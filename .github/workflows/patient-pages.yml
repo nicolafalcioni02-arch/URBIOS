@@ -30,7 +30,8 @@ jobs:
       # Sito: pagina di scelta alla radice, app paziente in paziente/, programma del medico in professionista/
       - run: |
           mkdir -p _site/paziente _site/professionista
-          cp site/index.html _site/index.html
+          cp site/*.html site/*.css site/*.js _site/
+          cp -r site/img _site/img
           cp -r dist-patient/. _site/paziente/
           cp _site/paziente/patient.html _site/paziente/index.html
           cp dist/index.html _site/professionista/index.html
