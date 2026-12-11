@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { ShaderCanvas } from '../components/visuals/ShaderCanvas';
+import { nomeProf } from '../logic/titolo';
 
 export const WelcomeView = ({ data, onComplete }) => {
-    const nome = data?.utente?.nome || 'Dottore';
-    const cognome = data?.utente?.cognome || '';
+    const nome = nomeProf(data?.utente);
     const [isExiting, setIsExiting] = useState(false);
 
     useEffect(() => {
@@ -26,7 +26,7 @@ export const WelcomeView = ({ data, onComplete }) => {
                 <div className="space-y-2">
                     <p className="text-sm text-gray-500 font-medium tracking-wide">Bentornato</p>
                     <h1 className="text-6xl md:text-5xl  font-bold text-gray-900 leading-none">
-                        {nome} {cognome}
+                        {nome}
                     </h1>
                 </div>
             </div>

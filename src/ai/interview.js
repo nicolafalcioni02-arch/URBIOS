@@ -1,6 +1,17 @@
 // URBIOS AI — l'intervista "alla Akinator": una domanda alla volta, a cui si risponde insieme al paziente.
 // `when` rende l'intervista adattiva: le domande compaiono solo se hanno senso per quel paziente.
 // Le risposte sono materiale grezzo: sarà l'AI a trasformarle nei campi strutturati.
+import { situazione } from '../logic/womenStatus';
+
+// la domanda sul ciclo segue la situazione scelta in anamnesi; se non c'è, resta quella generica
+const CICLO = {
+    ciclo: { q: 'Come va il ciclo mestruale?', chips: ['Regolare', 'Irregolare', 'Doloroso', 'Flusso abbondante', 'Sindrome premestruale'], placeholder: 'Disturbi, contraccettivi' },
+    perimenopausa: { q: 'Come sta cambiando il ciclo? Che sintomi senti?', chips: ['Cicli irregolari', 'Vampate', 'Sonno disturbato', 'Aumento di peso'], placeholder: 'Da quando, terapie ormonali' },
+    menopausa: { q: 'Come stai vivendo la menopausa?', chips: ['Nessun disturbo', 'Vampate', 'Sonno disturbato', 'Aumento di peso', 'Terapia ormonale'], placeholder: 'Da che età, densitometria, terapie' },
+    amenorrea: { q: 'Da quando manca il ciclo? Sai il perché?', chips: ['Meno di 6 mesi', 'Più di 6 mesi', 'Calo di peso', 'Molto sport', 'Stress'], placeholder: 'Visite fatte, contraccettivi, farmaci' },
+    gravidanza: { q: 'Come procede la gravidanza?', chips: ['Tutto regolare', 'Nausea', 'Glicemia alta', 'Pressione alta'], placeholder: 'Settimana, aumento di peso, controlli' },
+    allattamento: { q: 'Come va l’allattamento?', chips: ['Esclusivo', 'Misto', 'Stanchezza', 'Ciclo tornato'], placeholder: 'Mesi dal parto' },
+};
 
 export const QUESTIONS = [
     {
@@ -59,6 +70,7 @@ export const QUESTIONS = [
         chips: ['Regolare', 'Irregolare', 'Assente / menopausa', 'In gravidanza', 'Allattamento'],
         placeholder: 'Eventuali disturbi, contraccettivi, terapie ormonali',
         when: (_a, p) => (p?.sesso || '').toUpperCase() === 'F',
+        adapt: (p) => CICLO[situazione(p)],
     },
     {
         id: 'sonno',
@@ -282,4 +294,4 @@ export const QUESTIONS = [
 
 // Le domande con `sections` compaiono solo se almeno una di quelle sezioni è stata scelta.
 export const activeQuestions = (answers, patient, sections = ['anagrafica', 'visita']) =>
-    QUESTIONS.filter((q) => (!q.sections || q.sections.some((x) => sections.includes(x))) && (!q.when || q.when(answers, patient)));
+    QUESTIONS.filter((q) => (!q.sections || q.sections.some((x) => sections.includes(x))) && (!q.when || q.when(answers, patient))).map((q) => ({ ...q, ...q.adapt?.(patient) }));

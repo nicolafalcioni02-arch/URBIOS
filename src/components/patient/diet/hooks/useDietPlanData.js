@@ -1,3 +1,4 @@
+import { inMenopausa } from '../../../../logic/womenStatus';
 import { useState, useEffect, useRef } from 'react';
 import { defaultFoodDB } from '../data/defaultFoodDB';
 import { defaultDrv } from '../data/defaultDrv';
@@ -103,14 +104,16 @@ export const useDietPlanData = ({ db, onUpdateDb, patient, initialVisitId = null
                 if ((next[key] === '' || next[key] == null) && val) next[key] = val;
             };
             if (!next.sex && sessoP) next.sex = sessoP;
-            fill('weight', parseFloat(ultimaMisura?.peso) || '');
-            fill('height', parseFloat(ultimaMisura?.dettagli?.altezza) || '');
-            fill('waist', parseFloat(ultimaMisura?.dettagli?.cm_vita_min) || '');
-            fill('hip', parseFloat(ultimaMisura?.dettagli?.cm_fianchi_max) || '');
-            fill('wrist', parseFloat(ultimaMisura?.dettagli?.dm_polso) || '');
+            // ogni misura dall'ultimo posto in cui c'è: la visita in sospeso, poi le visite dalla più recente
+            const ultimo = (k) => parseFloat(String([currentPatient?.bozza, ...listaVisite.map((v) => ({ peso: v.peso, ...v.dettagli }))].find((d) => parseFloat(d?.[k]))?.[k] ?? '').replace(',', '.')) || '';
+            fill('weight', ultimo('peso'));
+            fill('height', ultimo('altezza'));
+            fill('waist', ultimo('cm_vita_min'));
+            fill('hip', ultimo('cm_fianchi_max'));
+            fill('wrist', ultimo('dm_polso'));
             return Object.keys(next).every((k) => next[k] === c[k]) ? c : next;
         });
-    }, [nascita, sessoP, ultimaMisura?.id, selectedVisitaId]);
+    }, [nascita, sessoP, ultimaMisura?.id, selectedVisitaId, currentPatient?.bozza]);
 
     // Quando si cambia piano il salvataggio automatico NON deve scrivere i dati del piano precedente dentro quello nuovo:
     // il primo passaggio dopo il cambio viene saltato, il successivo salva già i dati ricaricati.
@@ -140,6 +143,7 @@ export const useDietPlanData = ({ db, onUpdateDb, patient, initialVisitId = null
         pathologies: currentPatient?.patologie || [], // Agganciato al tuo DB reale se presente
         allergies: currentPatient?.allergie || [], // Agganciato al tuo DB reale se presente
         notes: currentPatient?.note || '',
+        menopause: inMenopausa(currentPatient),
     };
 
     // --- Autosave Reattivo sul Database Centrale ---
@@ -154,9 +158,12 @@ export const useDietPlanData = ({ db, onUpdateDb, patient, initialVisitId = null
                 if (p.id !== currentPatient.id) return p;
                 const nuoveVisite = (p.visite || []).map((v) => {
                     if (v.id !== selectedVisitaId) return v;
+                    // un piano su cui si è lavorato ma non ancora "pronto" o consegnato è "Da finire": compare in Nuova visita
+                    const lavorato = targets?.isConfigured || !!calcData?.guided?.activity || !!calcData?.guided?.goal || (dietDays || []).some((d) => (d.meals || []).some((m) => m.items?.length));
                     return {
                         ...v,
-                        dietStatus: v.dietStatus, // (prima: `status`, non definita → azzerava lo stato scelto in "Salva e Gestisci", vedi BUGS.md)
+                        dietStatus: lavorato && (!v.dietStatus || v.dietStatus === 'todo') ? 'draft' : v.dietStatus,
+                        ...(lavorato && { dietSavedAt: new Date().toISOString() }), // per ordinare quelle in sospeso
                         dettagli: {
                             ...v.dettagli,
                             diet_calc_data: calcData,

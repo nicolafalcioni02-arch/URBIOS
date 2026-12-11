@@ -1,6 +1,7 @@
 import React from 'react';
 import { buildPrintPlan, columnsFor } from '../logic/printPlan';
 import { goalById } from '../logic/science/guidelines';
+import { nomeProf } from '../../../../logic/titolo';
 
 const fmtDate = (iso) => {
     if (!iso) return '';
@@ -29,8 +30,8 @@ export const TrainingDocBody = ({ header, weeks, exerciseDB, massimali, profile,
         usesTempo = allRows.some((r) => r.tempo),
         usesWarm = allRows.some((r) => /risc\./.test(r.serie)),
         usesDrop = allRows.some((r) => /drop/.test(r.serie));
-    const profName = [prof.nome, prof.cognome].filter(Boolean).join(' ');
-    const hasProfile = profName && !(prof.nome === 'Dottore' && !prof.cognome); // 'Dottore' è il valore predefinito: non va stampato
+    const profName = nomeProf(prof);
+    const hasProfile = !!profName;
     const goal = goalById(header.tipo);
 
     return (

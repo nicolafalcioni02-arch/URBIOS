@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { useArchive } from '../../storage/ArchiveProvider';
 
-// Pastiglia sempre visibile in basso a sinistra: stato del salvataggio e pulsante "Salva".
-export const ArchiveStatusChip = () => {
+// Stato del salvataggio e pulsante "Salva": pastiglia in basso a sinistra, oppure tondo (orb) nella barra in alto.
+// Dove c'è il tondo la pastiglia si nasconde (index.css).
+export const ArchiveStatusChip = ({ orb = false }) => {
     const { dirty, ephemeral, encrypted, lastSavedAt, saveFile } = useArchive();
     const [busy, setBusy] = useState(false);
 
     if (ephemeral) {
-        if (import.meta.env.DEV) return null; // in sviluppo la pastiglia demo non serve
+        if (orb || import.meta.env.DEV) return null; // in sviluppo la pastiglia demo non serve
         return (
             <div className="archive-chip fixed bottom-3 left-3 z-[900] bg-amber-50 border border-amber-200 text-amber-700 rounded-full px-3 py-1.5 text-[11px] font-bold shadow-sm">
                 Demo · nulla viene salvato
@@ -26,6 +27,16 @@ export const ArchiveStatusChip = () => {
     };
 
     const time = lastSavedAt ? new Date(lastSavedAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : null;
+
+    if (orb) {
+        const label = busy ? 'Salvataggio…' : dirty ? 'Non salvato: salva ora' : `Salvato${time ? ' alle ' + time : ''}`;
+        return (
+            <button className="save-orb vw-chip relative !px-0 w-10 !h-10 justify-center flex-none" onClick={onSave} disabled={busy} title={label} aria-label={label}>
+                <i className={`ph ${busy ? 'ph-circle-notch animate-spin' : 'ph-floppy-disk'}`}></i>
+                <span className="absolute top-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[color:var(--surface)]" style={{ background: dirty ? 'var(--bad)' : 'var(--ok)' }}></span>
+            </button>
+        );
+    }
 
     return (
         <button

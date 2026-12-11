@@ -1,3 +1,4 @@
+import { nomeProf } from '../logic/titolo';
 // URBIOS AI — MENÙ: prompt per far comporre all'AI un menù per un evento (piatti scelti dal ricettario, special, lettera agli chef)
 // e lettura della risposta. L'AI non vede nessun dato di pazienti: solo l'evento e i nomi delle ricette.
 const list = (v) => (Array.isArray(v) ? v.map((x) => (typeof x === 'string' ? x : `${x.name}${x.n ? ` (${x.n} ${Number(x.n) === 1 ? 'persona' : 'persone'})` : ''}`)).join(', ') : v ? String(v) : '');
@@ -12,7 +13,7 @@ export const buildMenuPrompt = ({ a, recipes, user }) => {
         special: [{ nome: 'Senza glutine', persone: 0, sostituzioni: [{ da: '<ingrediente>', a: '<ingrediente sostitutivo>' }], attenzioni: '<contaminazioni e cautele>' }],
         lettera: '<lettera agli chef, paragrafi separati da una riga vuota>',
     };
-    const me = [user?.nome, user?.cognome].filter(Boolean).join(' ') || '[Nome Cognome]';
+    const me = nomeProf(user) || '[Nome Cognome]';
     const role = user?.titolo_professionale ? `, ${String(user.titolo_professionale).toLowerCase()},` : '';
     const byId = Object.fromEntries(recipes.map((r) => [r.id, r]));
     const lib = recipes.map((r) => `- ${r.id}: ${r.title}${r.category ? ` (${r.category})` : ''}`).join('\n');

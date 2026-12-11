@@ -15,7 +15,7 @@ export const ACTIVITY = [
 ];
 
 export const GOALS = [
-    { id: 'dim', label: 'Dimagrire', hint: '−15% delle kcal', adj: -15, icon: 'ph-trend-down' },
+    { id: 'dim', label: 'Dimagrire', hint: '-15% delle kcal', adj: -15, icon: 'ph-trend-down' },
     { id: 'man', label: 'Mantenere', hint: 'Fabbisogno pieno', adj: 0, icon: 'ph-equals' },
     { id: 'mass', label: 'Mettere massa', hint: '+10% delle kcal', adj: 10, icon: 'ph-trend-up' },
 ];
@@ -149,44 +149,31 @@ const syncMeals = (day, distribution) => {
     return [...synced, ...keep];
 };
 
-// Scrive gli obiettivi e allinea i giorni. "Tutte uguali": un solo obiettivo. "Differenziate": un giorno per tipo
-// (riposo, lavoro, lavoro + allenamento) con le sue kcal e la sua ripartizione dei pasti.
+// LAF proprio di una giornata (vuoto = vale l'attività scelta per il piano)
+export const dayLaf = (day) => parseFloat(String(day?.laf ?? (day?.type ? day.lafType : '') ?? '').replace(',', '.')) || 0;
+
+// Scrive gli obiettivi e allinea le giornate: l'elenco è quello degli Obiettivi, ognuna con le sue kcal
+// e con la stessa ripartizione dei pasti.
 export const applyGoals = ({ calcData, setCalcData, setTargets, setDietDays }) => {
     const tdee = computeTdee(calcData);
-    const calc = { ...calcData, matrixMode: 'global', activeMatrixDayId: null, dailyConfigs: {} };
+    const calc = { ...calcData, matrixMode: 'global', activeMatrixDayId: null, dailyConfigs: {}, guided: { ...(calcData.guided || {}), distByType: undefined } };
     setCalcData(calc);
     const macro = calc.macroTargets;
     setTargets({ kcal: tdee, c: macro.c, p: macro.p, f: macro.f, isConfigured: true });
-    const diff = calc.guided?.dayMode === 'diff';
-    const plan = { kcal: tdee, ...macro };
-    const types = getTypes(calc);
-    const typed = (id) => ({ type: id, typeLabel: typeName(calc, id), lafType: typeLaf(calc, id), targets: { kcal: typeTargetKcal(calc, id), ...macro } });
 
-    setDietDays((days) => {
-        let list = days.map((d) => ({ ...d }));
-        if (diff) {
-            // un giorno senza tipo diventa il giorno di lavoro; poi si creano i tipi che mancano
-            if (!list.some((d) => d.type === 'work')) {
-                const i = list.findIndex((d) => !d.type);
-                if (i >= 0) list[i] = { ...list[i], type: 'work' };
-            }
-            types.forEach((t) => {
-                if (!list.some((d) => d.type === t.id)) list.push({ id: genId(), title: t.name, meals: [], type: t.id });
-            });
-        }
-        return list.map((day) => {
-            const isTyped = diff && types.some((t) => t.id === day.type);
+    setDietDays((days) =>
+        (days.length ? days : [{ id: genId(), title: 'Giorno tipo', meals: [] }]).map((day) => {
+            const own = calc.guided?.dayMode === 'same' ? 0 : dayLaf(day); // "tutte uguali": il LAF delle giornate resta scritto ma non conta
             const base = { ...day };
-            if (isTyped) Object.assign(base, typed(day.type));
-            else if (day.type !== 'custom' || !diff) {
-                // giorno "personalizzato" in modalità differenziata: resta com'è; altrimenti torna all'obiettivo del piano
-                base.type = diff ? day.type : undefined;
-                base.lafType = undefined;
-                base.targets = plan;
+            if (own > 0) {
+                const kcal = computeTdee({ ...calc, laf: own });
+                Object.assign(base, { laf: String(own).replace('.', ','), type: 'own', typeLabel: `${kcal} kcal`, lafType: own, targets: { kcal, ...macro } });
+            } else if (!(day.type === 'custom' && day.laf === undefined)) {
+                Object.assign(base, { type: undefined, typeLabel: undefined, lafType: undefined, targets: { kcal: tdee, ...macro } });
             }
-            return { ...base, meals: syncMeals(day, distFor(calc, isTyped ? day.type : undefined)) };
-        });
-    });
+            return { ...base, meals: syncMeals(day, calc.distribution) };
+        })
+    );
 };
 
 // ---- totali di piano ----
@@ -334,18 +321,20 @@ const COMMON = new Set('pollo tacchino manzo bovino vitello maiale suino agnello
 export const suggestSubs = (item, foodDB, limit = 5) => {
     const key = normalize(item.name);
     const orig = foodDB.find((f) => normalize(f.name) === key);
-    if (!orig || !orig.category) return [];
-    const ov = foodValues(orig);
+    // alimento non in archivio o senza categoria: propongo in base ai suoi valori, così le proposte ci sono sempre
+    const ov = orig ? foodValues(orig) : { kcal: Number(item.kcal) || 0, p: Number(item.p) || 0, c: Number(item.c) || 0, f: Number(item.f) || 0 };
+    if (!(ov.kcal > 0)) return [];
     const share = (v) => {
         const e = v.p * 4 + v.c * 4 + v.f * 9 || 1;
         return [(v.p * 4) / e, (v.c * 4) / e, (v.f * 9) / e];
     };
     const os = share(ov);
     const cookedRe = /cott|bollit|less|griglia|frit|arrost/i;
-    const origCooked = cookedRe.test(orig.name);
+    const origCooked = cookedRe.test(orig?.name || item.name);
     const have = new Set((item.subs || []).map((s) => normalize(s.name)));
-    return foodDB
-        .filter((f) => f.category === orig.category && normalize(f.name) !== key && !have.has(normalize(f.name)))
+    const others = foodDB.filter((f) => normalize(f.name) !== key && !have.has(normalize(f.name)));
+    const sameKind = orig?.category ? others.filter((f) => f.category === orig.category) : [];
+    return (sameKind.length >= 3 ? sameKind : others)
         .map((f) => {
             const v = foodValues(f);
             const w = subWeight(item, v, 'kcal');
@@ -366,6 +355,21 @@ export const suggestSubs = (item, foodDB, limit = 5) => {
 // Un piano vive dentro una visita. Se la visita è "Solo Dieta" il piano è INDIPENDENTE (la visita è solo un contenitore).
 export const isIndependent = (v) => !!v && String(v.note || '').includes('Solo Dieta');
 export const INDEPENDENT_NOTE = 'Piano Nutrizionale Indipendente (Solo Dieta)';
+
+// ---- aggancio dei dati del piano a una visita ----
+export const visiteConMisure = (visite = []) => visite.filter((v) => !isIndependent(v) && parseFloat(v.peso)).sort((a, b) => String(b.data).localeCompare(String(a.data)) || b.id - a.id);
+// Misure della visita scelta (senza id: l'ultima). Ciò che lì manca si prende dalle visite precedenti.
+export const datiDaVisita = (visite, id) => {
+    const list = visiteConMisure(visite);
+    const i = id ? list.findIndex((v) => v.id === id) : 0;
+    if (!list[i]) return null;
+    const out = { dataVisitId: list[i].id };
+    [['weight', 'peso'], ['height', 'altezza'], ['waist', 'cm_vita_min'], ['hip', 'cm_fianchi_max'], ['wrist', 'dm_polso']].forEach(([key, campo]) => {
+        const v = list.slice(i).map((x) => parseFloat(String((campo === 'peso' ? x.peso : x.dettagli?.[campo]) ?? '').replace(',', '.'))).find((x) => x > 0);
+        if (v) out[key] = v;
+    });
+    return out;
+};
 
 // Data del piano: scelta dal professionista (diet_meta) oppure quella della visita; "senza data" è ammesso.
 export const planDateInfo = (v) => {

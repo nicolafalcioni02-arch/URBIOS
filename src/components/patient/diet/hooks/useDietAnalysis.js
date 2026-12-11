@@ -1,3 +1,4 @@
+import { ask } from '../../../ui/ask';
 import { useEffect } from 'react';
 import { legacyTargets } from '../analysis/drvEngine';
 
@@ -24,6 +25,7 @@ export const useDietAnalysis = ({
             sex: patientProfile.gender === 'Female' ? 'F' : 'M',
             weight: patientProfile.weight,
             kcal: targets?.kcal,
+            menopause: patientProfile.menopause,
         });
 
     // --- HELPER PER CATEGORIE ---
@@ -86,9 +88,10 @@ export const useDietAnalysis = ({
     };
 
     const deleteReport = (reportId) => {
-        if (window.confirm('Vuoi eliminare definitivamente questo report?')) {
+        ask('Vuoi eliminare definitivamente questo report?').then((ok) => {
+if (!ok) return;
             setSavedReports((prev) => prev.filter((r) => r.id !== reportId));
-        }
+        });
     };
 
     // Somma TOTALE di ogni singolo componente dei cibi nel piano

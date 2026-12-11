@@ -3,6 +3,7 @@ import { DOC_TYPES } from '../catalog';
 import { fmtDate } from '../logic/visits';
 import { artVars } from '../logic/printArt';
 import { UrbiosLogo } from '../../../../brand/UrbiosLogo';
+import { nomeProf } from '../../../../logic/titolo';
 
 // Marchio URBIOS con copyright, in fondo a ogni foglio
 const BrandMark = ({ style }) => (
@@ -17,7 +18,7 @@ const BrandMark = ({ style }) => (
 export const Sheet = ({ g, theme, layoutClass, accent, withHead, withFoot = true, lab = false, page, total, patientName, prof, title, children, bare = false, noBrand = false }) => {
     const m = g.m;
     const top = m.t + (withHead ? g.head : 0);
-    const studio = [prof.nome, prof.cognome].filter(Boolean).join(' ');
+    const studio = nomeProf(prof);
     return (
         <div className={`pc-sheet pc-theme ${layoutClass}`} style={{ '--accent': accent, ...artVars(accent), '--pc-scale': theme.scale, '--pc-font': theme.font || undefined, '--m-t': `${m.t}mm`, '--m-s': `${m.s}mm`, '--m-b': `${m.b}mm` }}>
             {!noBrand && (
@@ -104,7 +105,7 @@ export const FitBox = ({ children }) => {
 // Copertina con sommario (i numeri di pagina arrivano dall'impaginazione)
 export const CoverPage = ({ item, patient, prof, index }) => {
     const o = item.opts || {};
-    const studio = [prof.nome, prof.cognome].filter(Boolean).join(' ');
+    const studio = nomeProf(prof);
     const contacts = [prof.indirizzo_studio, prof.citta_studio, prof.telefono, prof.email].filter(Boolean);
     return (
         <div className="pc-cover">

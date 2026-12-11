@@ -1,5 +1,5 @@
 import React from 'react';
-import { SECTIONS, VISIT_MODES } from '../data/visitSections';
+import { SECTIONS, VISIT_MODES, modeFor } from '../data/visitSections';
 
 const byId = (id) => VISIT_MODES.find((m) => m.id === id);
 const stepName = (id) => (SECTIONS.find((s) => s.id === id) || {}).short || id;
@@ -50,12 +50,10 @@ const Path = ({ mode, hero, disabled, note, onPick, delay }) => {
 
 // Prima schermata di Nuova Visita: la scelta decide il percorso. La strada consigliata cambia con la storia del paziente:
 // senza visite si parte da quella completa, con visite in archivio il controllo è il caso più comune.
-export const VisitStart = ({ patient, onPick }) => {
+export const VisitStart = ({ patient, onPick, onAi, log }) => {
     const nVisite = patient?.visite?.length || 0;
-    const last = [...(patient?.visite || [])].sort((a, b) => new Date(b.data) - new Date(a.data))[0];
-    const lastLabel = last ? new Date(last.data).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
-    const completa = byId('completa');
-    const controllo = byId('controllo');
+    const completa = modeFor('completa', patient);
+    const controllo = modeFor('controllo', patient);
     const piani = [byId('dieta'), byId('training')];
     const suggestControl = nVisite > 0;
 
@@ -63,11 +61,6 @@ export const VisitStart = ({ patient, onPick }) => {
         <div className="st-wrap">
             <div className="rise st-head">
                 <h2>Che visita è?</h2>
-                <p>
-                    {nVisite
-                        ? `${patient.nome} ha ${nVisite} ${nVisite === 1 ? 'visita' : 'visite'} in archivio, l'ultima il ${lastLabel}.`
-                        : `${patient.nome} non ha ancora visite: si parte da quella completa.`}
-                </p>
             </div>
 
             <div className="st-paths">
@@ -84,7 +77,6 @@ export const VisitStart = ({ patient, onPick }) => {
             <div className="st-plans rise" style={{ animationDelay: '.2s' }}>
                 <div className="st-plans-head">
                     <h3>Solo i piani</h3>
-                    <p>Senza registrare una nuova visita.</p>
                 </div>
                 <div className="st-plans-row">
                     {piani.map((m) => (
@@ -101,6 +93,21 @@ export const VisitStart = ({ patient, onPick }) => {
                     ))}
                 </div>
             </div>
+
+            {onAi && (
+                <button onClick={onAi} className="st-plan rise w-full mt-3" style={{ animationDelay: '.25s' }}>
+                    <span className="st-ico is-sm">
+                        <i className="ph-bold ph-chats-circle"></i>
+                    </span>
+                    <span className="min-w-0 flex-1 text-left">
+                        <b>URBIOS AI</b>
+                        <small>Ti fa le domande e compila la visita con il tuo assistente AI.</small>
+                    </span>
+                    <i className="ph ph-arrow-right"></i>
+                </button>
+            )}
+
+            {log}
         </div>
     );
 };

@@ -1,4 +1,5 @@
 import React from 'react';
+import { nomeProf } from '../../../../../logic/titolo';
 
 export const CoverSheet = ({ a4Style, patient, prof, today }) => {
     return (
@@ -18,7 +19,7 @@ export const CoverSheet = ({ a4Style, patient, prof, today }) => {
                             outline: 'none',
                         }}
                     >
-                        {prof.nome}
+                        {nomeProf(prof)}
                     </div>
                     <div
                         contentEditable

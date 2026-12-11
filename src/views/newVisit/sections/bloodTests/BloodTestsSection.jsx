@@ -7,7 +7,7 @@ import { NutritionalPanels } from './panels/NutritionalPanels';
 import { OrganFunctionPanels } from './panels/OrganFunctionPanels';
 import { SpecialistPanels } from './panels/SpecialistPanels';
 
-export const BloodTestsSection = ({ activeSection, renderBloodInput, sectionRefs, setActiveSection }) => {
+export const BloodTestsSection = ({ activeSection, renderBloodInput, sectionRefs, setActiveSection, showPregnancy }) => {
     return (
         <div ref={(el) => (sectionRefs.current['ematochimico'] = el)}>
             <CollapsibleSection
@@ -24,7 +24,7 @@ export const BloodTestsSection = ({ activeSection, renderBloodInput, sectionRefs
                     <OrganFunctionPanels renderBloodInput={renderBloodInput} />
 
                     {/* Pannello Ormonale */}
-                    <HormonalAndInflammatoryPanels renderBloodInput={renderBloodInput} />
+                    <HormonalAndInflammatoryPanels showPregnancy={showPregnancy} renderBloodInput={renderBloodInput} />
 
                     {/* Pannello Celiachia */}
                     <NutritionalPanels renderBloodInput={renderBloodInput} />

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { FieldSelect } from './FieldSelect';
 
 export const InputGroup = ({ label, value: valueProp, placeholder, type = 'text', full = false, options = null, unit = null, grow = false, inputClass = '', maxLength, onChange, name }) => {
     const [local, setLocal] = useState(valueProp ?? '');
@@ -28,21 +29,15 @@ export const InputGroup = ({ label, value: valueProp, placeholder, type = 'text'
             <label className="fld-label">{label}</label>
             <div className="relative flex items-center">
                 {options ? (
-                    <div className="w-full relative">
-                        <select
-                            value={local}
-                            onChange={(e) => {
-                                setLocal(e.target.value);
-                                commit(e.target.value);
-                            }}
-                            className="fld"
-                        >
-                            {options.map((o) => (
-                                <option key={o}>{o}</option>
-                            ))}
-                        </select>
-                        <i className="ph ph-caret-down absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
-                    </div>
+                    <FieldSelect
+                        label={label}
+                        value={local}
+                        options={options}
+                        onChange={(v) => {
+                            setLocal(v);
+                            commit(v);
+                        }}
+                    />
                 ) : grow ? (
                     <textarea
                         ref={taRef}
@@ -115,12 +110,12 @@ export const TextAreaGroup = ({ label, value: valueProp, placeholder, rows = 3, 
 };
 
 // Riga sinistra / destra: il nome a sinistra e due caselle uguali (le intestazioni Sx / Dx stanno sopra, nella scheda)
-export const BilateralInput = ({ label, name, onChange }) => (
+export const BilateralInput = ({ label, name, values = {}, onChange }) => (
     <div className="bil-row">
         <span className="bil-label" title={label}>
             {label}
         </span>
-        <input type="text" inputMode="decimal" placeholder="–" aria-label={`${label} sinistro`} onBlur={(e) => onChange && onChange(`${name}_sx`, e.target.value)} className="fld bil-fld" />
-        <input type="text" inputMode="decimal" placeholder="–" aria-label={`${label} destro`} onBlur={(e) => onChange && onChange(`${name}_dx`, e.target.value)} className="fld bil-fld" />
+        <input key={`sx-${values[`${name}_sx`] ?? ''}`} defaultValue={values[`${name}_sx`] ?? ''} type="text" inputMode="decimal" placeholder="–" aria-label={`${label} sinistro`} onBlur={(e) => onChange && onChange(`${name}_sx`, e.target.value)} className="fld bil-fld" />
+        <input key={`dx-${values[`${name}_dx`] ?? ''}`} defaultValue={values[`${name}_dx`] ?? ''} type="text" inputMode="decimal" placeholder="–" aria-label={`${label} destro`} onBlur={(e) => onChange && onChange(`${name}_dx`, e.target.value)} className="fld bil-fld" />
     </div>
 );

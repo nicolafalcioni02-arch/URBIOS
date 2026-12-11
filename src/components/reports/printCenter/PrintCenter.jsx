@@ -15,6 +15,7 @@ import { TextTools } from './parts/TextTools';
 import { printCenterCss } from './printCenterStyles';
 import { wordMime } from './docs/lab';
 import { professionalFor } from '../../../storage/example/example';
+import { nomeProf } from '../../../logic/titolo';
 
 // Safari (e ogni browser su iPhone/iPad) salva i PDF con il motore WebKit: alcuni effetti vanno semplificati in stampa
 const IS_SAFARI = typeof navigator !== 'undefined' && /Apple/.test(navigator.vendor || '');
@@ -403,7 +404,7 @@ export const PrintCenter = ({ patient: patient0, db, onUpdateDb, readOnly = fals
         }
     };
 
-    const studioName = [prof.nome, prof.cognome].filter(Boolean).join(' ');
+    const studioName = nomeProf(prof);
     const mailText = () => {
         const docs = visible.filter((it) => it.type !== 'copertina').map((it) => DOC_TYPES[it.type].label.toLowerCase());
         const list = docs.length > 1 ? `${docs.slice(0, -1).join(', ')} e ${docs[docs.length - 1]}` : docs[0] || 'il documento';

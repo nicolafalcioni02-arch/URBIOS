@@ -1,5 +1,6 @@
 import { createReportHelpers } from './builders/createReportHelpers';
 import { buildPanelsHtml } from './builders/buildPanelsHtml';
+import { nomeProf } from '../../../../logic/titolo';
 
 export const getInitialContent = ({ patient, professionalData, visitDraft }) => {
     const today = new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -33,7 +34,7 @@ export const getInitialContent = ({ patient, professionalData, visitDraft }) => 
                     <div style="width: 60%;">
                         ${prof.logo_url ? `<img src="${prof.logo_url}" style="height: 45px; margin-bottom: 15px; display: block; filter: grayscale(100%);" />` : ''}
                         <div style="font-family: 'Playfair Display', serif; font-size: 22pt; font-weight: 700; text-transform: uppercase; letter-spacing: -0.5px; line-height: 1;">
-                            ${prof.nome || 'Dottore'} ${prof.cognome || ''}
+                            ${nomeProf(prof)}
                         </div>
                         <div style="font-size: 9pt; text-transform: uppercase; letter-spacing: 2px; margin-top: 5px; color: #666;">
                             ${prof.titolo_professionale || 'Biologo Nutrizionista'}

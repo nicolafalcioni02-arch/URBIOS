@@ -1,31 +1,32 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { BarSlot } from '../../../components/patient/shared/GuidedParts';
 
-const TABS = [
-    { id: 'dieta', label: 'Dieta', icon: 'ph-fork-knife' },
-    { id: 'training', label: 'Training', icon: 'ph-barbell' },
-];
+const NAME = { dieta: 'Dieta', training: 'Allenamento' };
 
-// Dopo il salvataggio della visita: Dieta e Training sono due lavori distinti, si passa dall'uno all'altro quando si vuole.
-export const PlansWorkspace = ({ patient, active, setActive, onDone, children }) => (
-    <div className="flex flex-col" style={{ minHeight: '100%' }}>
-        <div className="vw-steps sticky top-0 z-30 px-4 md:px-8 py-3">
-            <div className="max-w-5xl mx-auto flex items-center gap-3">
-                <div className="min-w-0 flex-1">
-                    <div className="vw-seg" role="tablist" aria-label={`Piani di ${patient.nome} ${patient.cognome}`}>
-                        {TABS.map((t) => (
-                            <button key={t.id} role="tab" aria-selected={active === t.id} onClick={() => setActive(t.id)} className={active === t.id ? 'is-on' : ''}>
-                                <i className={`ph ${t.icon}`}></i>
-                                {t.label}
-                            </button>
-                        ))}
-                    </div>
+// La schermata di lavoro di un piano: una riga sola (indietro, nome, passi). Si vede solo il piano in cui si è entrati;
+// se il percorso ne prevede due (prima visita completa), finito il primo compare il tasto per il secondo.
+export const PlansWorkspace = ({ patient, plans = [], active, setActive, onBack, children }) => {
+    const [slot, setSlot] = useState(null); // qui Dieta e Allenamento mettono i loro passi
+    const next = plans[plans.indexOf(active) + 1];
+    return (
+        <div className="flex flex-col" style={{ minHeight: '100%' }}>
+            <div className="vw-steps sticky top-0 z-30 px-4 md:px-8 py-3" aria-label={`${NAME[active]} di ${patient.nome} ${patient.cognome}`}>
+                <div className="max-w-5xl mx-auto flex items-center gap-3">
+                    <button onClick={onBack} className="vw-chip !px-0 w-10 !h-10 justify-center flex-none" aria-label="Torna a Che visita è" title="Torna a Che visita è">
+                        <i className="ph ph-arrow-left"></i>
+                    </button>
+                    <h2 className="flex-none text-[17px] font-semibold text-[color:var(--ink)]">{NAME[active]}</h2>
+                    <div ref={setSlot} className="min-w-0 flex-1 flex"></div>
+                    {next && (
+                        <button onClick={() => setActive(next)} className="vw-chip flex-none">
+                            Poi {NAME[next].toLowerCase()} <i className="ph ph-arrow-right"></i>
+                        </button>
+                    )}
                 </div>
-                <button onClick={onDone} className="vw-next vw-save" style={{ minWidth: 0, height: 42 }}>
-                    <i className="ph-bold ph-check"></i>
-                    <span>Fine</span>
-                </button>
+            </div>
+            <div className="flex-1">
+                <BarSlot.Provider value={slot}>{children}</BarSlot.Provider>
             </div>
         </div>
-        <div className="flex-1">{children}</div>
-    </div>
-);
+    );
+};

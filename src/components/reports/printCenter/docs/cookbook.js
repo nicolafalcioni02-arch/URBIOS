@@ -1,4 +1,5 @@
 import { esc, fmtDate, multiline } from '../logic/visits';
+import { nomeProf } from '../../../../logic/titolo';
 
 // Ricettario: un piccolo libro di cucina firmato dallo studio, con le ricette salvate (db.diet_meal_library, kind 'ricetta').
 // Frontespizio, lettera "Prima di cominciare", indice, una ricetta per pagina (o due, nella vista compatta) e chiusura.
@@ -92,13 +93,13 @@ export const buildCookbookHtml = ({ patient: p, prof, db, visit, opts = {} }) =>
     const { list, uses, fromPlan } = pickRecipes(db, visit, o.scope, o.ids);
     if (!list.length) return '<div class="d-doc"><p class="d-placeholder">Non ci sono ancora ricette salvate: si creano dal piano alimentare, con il pulsante «Ricetta».</p></div>';
     const recipes = [...list].sort((a, b) => courseRank(courseOf(a, uses, fromPlan)) - courseRank(courseOf(b, uses, fromPlan)) || a.title.localeCompare(b.title, 'it'));
-    const author = [prof.nome, prof.cognome].filter(Boolean).join(' ');
+    const author = nomeProf(prof);
     const role = prof.titolo_professionale || '';
     const patientName = `${p.nome || ''} ${p.cognome || ''}`.trim();
     const month = new Date().toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
     const sig = author ? `<div class="d-sig">${esc(author)}</div>` : '';
 
-    const initials = (author || 'R')
+    const initials = ([prof.nome, prof.cognome].filter(Boolean).join(' ') || 'R')
         .split(/\s+/)
         .filter(Boolean)
         .slice(0, 2)

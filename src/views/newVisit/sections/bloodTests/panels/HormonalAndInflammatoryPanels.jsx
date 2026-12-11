@@ -1,7 +1,7 @@
 import React from 'react';
 import { CardCompattabile } from '../../../../../components/ui/Card';
 
-export const HormonalAndInflammatoryPanels = ({ renderBloodInput }) => {
+export const HormonalAndInflammatoryPanels = ({ renderBloodInput, showPregnancy }) => {
     return (
         <>
             <CardCompattabile title="Profilo Ormonale" icon="ph-crescent-moon">
@@ -38,14 +38,16 @@ export const HormonalAndInflammatoryPanels = ({ renderBloodInput }) => {
             </CardCompattabile>
 
             {/* Pannello Gravidanza e Lattazione */}
-            <CardCompattabile title="Gravidanza e Lattazione" icon="ph-baby">
-                <div className="space-y-3">
-                    {renderBloodInput('br_hcg')}
-                    {renderBloodInput('br_estradiolo_e2_gravidanza')}
-                    {renderBloodInput('br_progesterone_gravidanza')}
-                    {renderBloodInput('br_alpha_fetoproteina')}
-                </div>
-            </CardCompattabile>
+            {showPregnancy && (
+                <CardCompattabile title="Gravidanza e Lattazione" icon="ph-baby">
+                    <div className="space-y-3">
+                        {renderBloodInput('br_hcg')}
+                        {renderBloodInput('br_estradiolo_e2_gravidanza')}
+                        {renderBloodInput('br_progesterone_gravidanza')}
+                        {renderBloodInput('br_alpha_fetoproteina')}
+                    </div>
+                </CardCompattabile>
+            )}
 
             {/* Pannello Tiroide */}
             <CardCompattabile title="Funzionalità Tiroidea" icon="ph-butterfly">

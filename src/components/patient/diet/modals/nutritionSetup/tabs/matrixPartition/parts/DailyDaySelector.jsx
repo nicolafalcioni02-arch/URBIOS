@@ -1,3 +1,4 @@
+import { ask } from '../../../../../../../ui/ask';
 import React from 'react';
 
 export const DailyDaySelector = ({ calcData, dietDays, isDailyMode, removeDay, setCalcData, setDietDays, updateDayTitle }) => {
@@ -55,7 +56,8 @@ export const DailyDaySelector = ({ calcData, dietDays, isDailyMode, removeDay, s
                                 <span
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        if (window.confirm(`Eliminare "${day.title}"? Perderai tutti i pasti e la configurazione di questo giorno.`)) {
+                                        ask(`Eliminare "${day.title}"? Perderai tutti i pasti e la configurazione di questo giorno.`).then((ok) => {
+if (!ok) return;
                                             // 1. Rimuovi il giorno dal piano
                                             removeDay(day.id);
 
@@ -72,7 +74,7 @@ export const DailyDaySelector = ({ calcData, dietDays, isDailyMode, removeDay, s
                                                     activeMatrixDayId: remainingDays[0]?.id || null,
                                                 };
                                             });
-                                        }
+                                        });
                                     }}
                                     style={{
                                         fontSize: '10px',

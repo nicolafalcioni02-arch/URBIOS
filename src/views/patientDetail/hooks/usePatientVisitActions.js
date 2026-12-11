@@ -1,3 +1,4 @@
+import { fotografia } from '../../../logic/womenStatus';
 import { calculateEquation } from '../../../logic/calculations';
 
 // Bozza visita: aggiornamento campi, anagrafica paziente, salvataggio visita (handleFinalizeVisit)
@@ -106,6 +107,7 @@ export const usePatientVisitActions = ({ configA, configB, db, onUpdateDb, patie
                 note: visitDraft.note || 'Nessuna nota principale',
                 dettagli: {
                     ...visitDraft,
+                    ...fotografia(patient),
                     risultati_metodo_A: risultatiA,
                     risultati_metodo_B: risultatiB,
                 },

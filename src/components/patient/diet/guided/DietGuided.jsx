@@ -7,9 +7,9 @@ import { RecipeModal } from './RecipeModal';
 import { PlanLinkModal } from './PlanLinkModal';
 import { DietBookModal } from './DietBookModal';
 import { MeasuresModal } from '../../MeasuresModal';
-import { addItems, makeIndependentVisit, planLabel, statusOf, todayIso } from './guidedLogic';
+import { addItems, applyGoals, goalsReady, makeIndependentVisit, planLabel, statusOf, todayIso } from './guidedLogic';
 import { guidedCss } from './guidedStyles';
-import { GuidedHead, GuidedSteps, StepTitle, stepDir } from '../../shared/GuidedParts';
+import { stepDir, GuidedBar } from '../../shared/GuidedParts';
 import { createPortal } from 'react-dom';
 import { useCompact } from '../../../../hooks/useCompact';
 import { ActionSheet } from '../../../mobile/MobileChrome';
@@ -24,12 +24,6 @@ const STEPS = [
     { id: 'menu', n: 2, label: 'Menù' },
     { id: 'deliver', n: 3, label: 'Consegna' },
 ];
-
-const TITLES = {
-    goals: ['Partiamo dall’obiettivo', 'Poche domande: kcal, macro e pasti li calcolo io.'],
-    menu: ['Costruiamo il menù', 'Giorni, pasti e alimenti: tutto in questa pagina.'],
-    deliver: ['Ultimo controllo', 'Verifica il piano, imposta lo stato e consegna.'],
-};
 const ORDER = ['goals', 'menu', 'deliver'];
 
 export const DietGuided = ({
@@ -60,7 +54,6 @@ export const DietGuided = ({
     onActiveDay,
 }) => {
     const configured = !!targets?.isConfigured;
-    const [hint, setHint] = useState('');
     const [step, setStep] = useState(configured ? 'menu' : 'goals');
     const [helpOpen, setHelpOpen] = useState(false);
     const [recipeFor, setRecipeFor] = useState(null); // { dayId, mealId }
@@ -76,18 +69,24 @@ export const DietGuided = ({
     useEffect(() => {
         const t = visitaAttiva?.dettagli?.diet_targets;
         setStep(t && t.isConfigured ? 'menu' : 'goals');
-        setHint('');
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedVisitaId]);
 
+    // un passo non ancora disponibile porta agli obiettivi, senza avvisi
+    // Gli obiettivi si salvano da soli passando a un altro passo (solo se cambiati, per non toccare il menù senza motivo)
+    const goalsSig = () => JSON.stringify([calcData.age, calcData.weight, calcData.height, calcData.sex, calcData.laf, calcData.kcalAdjustPct, calcData.macroTargets, calcData.distribution, calcData.formula, calcData.weightTarget, calcData.fatPct, calcData.guided, dietDays.map((d) => [d.id, d.laf])]); // anche aggiungere una giornata va applicato
+    const entrySig = useRef('');
+    const ready = goalsReady(calcData) && (configured || !!calcData.guided?.activity);
     const go = (id) => {
-        if (id !== 'goals' && !configured) {
-            setStep('goals');
-            setHint('Prima imposta gli obiettivi: servono per calcolare kcal e pasti.');
-            return;
+        if (id === 'goals') {
+            if (step !== 'goals') entrySig.current = goalsSig();
+            return setStep(id);
         }
-        setHint('');
-        setStep(id);
+        if (step === 'goals' && ready && (!configured || goalsSig() !== entrySig.current)) {
+            applyGoals({ calcData, setCalcData, setTargets, setDietDays });
+            return setStep(id);
+        }
+        setStep(configured ? id : 'goals');
     };
 
     // nessun piano: se ne crea uno INDIPENDENTE (non legato a una visita), con la data scelta o senza data
@@ -128,7 +127,6 @@ export const DietGuided = ({
                 ),
             }));
         }
-        setHint('');
         setStep('menu');
     };
 
@@ -153,35 +151,15 @@ export const DietGuided = ({
             <style>{guidedCss}</style>
 
             {/* 1 · Testata: il piano e gli strumenti globali · 2 · I passi del lavoro */}
-            <GuidedHead
-                progress={progress}
-                kicker="Piano alimentare"
-                plan={visitaAttiva ? { label: compact ? planLabel(visitaAttiva).split(' · ')[0] : planLabel(visitaAttiva), status: st, onClick: () => setPlanOpen(true), title: 'Nome, data, stato e collegamento del piano' } : null}
-                tools={compact ? [
-                    { label: 'Altro', icon: 'ph-dots-three-outline', onClick: () => setMenuOpen(true), title: 'Strumenti, libro diete, misure, Aiuto AI' },
-                ] : [
-                    { label: 'Misure', icon: 'ph-ruler', onClick: () => setMeasuresOpen(true), title: 'Le misure del paziente registrate in archivio' },
-                    { label: 'Libro diete', icon: 'ph-books', onClick: () => setBookOpen(true), title: 'Le diete già fatte, da riusare' },
-                    { label: 'Aiuto AI', icon: 'ph-sparkle', onClick: () => setHelpOpen(true), primary: true, title: "Fatti aiutare dall'intelligenza artificiale" },
-                ]}
+            <GuidedBar
+                current={step}
+                onGo={go}
+                onMore={() => setMenuOpen(true)}
+                steps={visitaAttiva ? STEPS.map((s) => ({ ...s, locked: s.id !== 'goals' && !configured && !ready })) : []}
             />
-            {visitaAttiva && (
-                <GuidedSteps
-                    progress={progress}
-                    current={step}
-                    onGo={go}
-                    steps={STEPS.map((s) => ({
-                        ...s,
-                        sub: sub[s.id],
-                        locked: s.id !== 'goals' && !configured,
-                        done: (s.id === 'goals' && configured) || (s.id === 'menu' && configured && dietDays.length > 0),
-                    }))}
-                />
-            )}
 
             {/* 3 · Il passo */}
             <div className="dg-body" data-step={step}>
-                {hint && <p className="dg-warn max-w-3xl mx-auto mb-3">{hint}</p>}
 
                 {!visitaAttiva ? (
                     <div className="max-w-xl mx-auto text-center dg-in py-10">
@@ -206,22 +184,16 @@ export const DietGuided = ({
                     </div>
                 ) : (
                     <div key={step} className={dir}>
-                        <div className="max-w-3xl mx-auto">
-                            <StepTitle id={step} dir="" title={TITLES[step][0]} hint={TITLES[step][1]} />
-                        </div>
                         {step === 'goals' && (
                             <GoalsStep
                                 patient={patient}
+                                dietDays={dietDays}
                                 calcData={calcData}
                                 setCalcData={setCalcData}
                                 setTargets={setTargets}
                                 setDietDays={setDietDays}
                                 targets={targets}
                                 onLaf={onLaf}
-                                onDone={() => {
-                                    setHint('');
-                                    setStep('menu');
-                                }}
                             />
                         )}
                         {step === 'menu' && configured && (
@@ -238,7 +210,7 @@ export const DietGuided = ({
                                 onAnalysis={onAnalysis}
                                 onActiveDay={onActiveDay}
                                 onRecipe={(dayId, mealId) => setRecipeFor({ dayId, mealId })}
-                                onGoals={() => setStep('goals')}
+                                onGoals={() => go('goals')}
                                 onNext={() => setStep('deliver')}
                             />
                         )}
@@ -263,14 +235,16 @@ export const DietGuided = ({
             {menuOpen && createPortal(
                 <ActionSheet
                     title="Altro"
-                    subtitle="Strumenti e archivio"
+                    subtitle={visitaAttiva ? [planLabel(visitaAttiva), st?.label].filter(Boolean).join(' · ') : 'Strumenti e archivio'}
                     onClose={() => setMenuOpen(false)}
                     groups={[
+                        [
+                            ...(visitaAttiva ? [{ label: 'Nome, data e stato del piano', icon: 'ph-pencil-simple', onClick: () => setPlanOpen(true) }] : []),
+                        ],
                         [{ label: 'Aiuto AI', icon: 'ph-sparkle', note: 'crea o rivedi la dieta', onClick: () => setHelpOpen(true) }],
                         [
                             { label: 'Database alimenti', icon: 'ph-database', onClick: onFoods },
                             { label: 'Analisi nutrienti', icon: 'ph-stethoscope', onClick: onAnalysis },
-                            { label: 'Calcolatore LAF', icon: 'ph-calculator', onClick: onLaf },
                         ],
                         [
                             { label: 'Libro diete', icon: 'ph-books', note: 'da riusare', onClick: () => setBookOpen(true) },

@@ -67,6 +67,10 @@ export const ResultCard = ({ result, outcome, title, children }) => {
             <GroupsTable groups={result.groups} />
             {children}
             <div className="rs-apa">{text}</div>
+            <p className="rs-muted">
+                Indica un’associazione, non una causa: per quella serve uno studio con gruppo di controllo.
+                {result.groups?.some((g) => g.n < 10) && ' Almeno un gruppo ha meno di 10 casi: risultato molto incerto.'}
+            </p>
             <div className="flex justify-between items-start gap-3">
                 <div className="rs-muted">{result.notes && result.notes.length > 0 && <ul className="rs-list">{result.notes.map((n) => <li key={n}>{n}</li>)}</ul>}</div>
                 <button className="vw-chip flex-none" onClick={() => copy(text, setCopied)}>

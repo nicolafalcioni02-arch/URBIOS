@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { createContext, useContext, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ShaderCanvas } from '../../visuals/ShaderCanvas';
 
 // Pezzi comuni alle schermate guidate di Dieta e Training: stessa gerarchia, stesso aspetto, stessi effetti
@@ -96,3 +97,42 @@ export const StepTitle = ({ id, dir, title, hint }) => (
         <p className="dg-hint2">{hint}</p>
     </div>
 );
+
+// La riga unica di Dieta e Allenamento: i passi e "···" (tutto il resto). Se la pagina offre un posto nella sua barra
+// (PlansWorkspace), finisce lì accanto a Indietro, Dieta/Training e Fine.
+export const BarSlot = createContext(null);
+
+export const GuidedBar = ({ steps = [], current, onGo, onMore }) => {
+    const slot = useContext(BarSlot);
+    const next = steps[steps.findIndex((x) => x.id === current) + 1];
+    const bar = (
+        <div className="flex items-center gap-1 w-full no-print">
+            <nav className="flex items-center justify-center min-w-0 flex-1 overflow-x-auto no-scrollbar" aria-label="Passi">
+                {steps.map((s, i) => {
+                    const on = current === s.id;
+                    const past = i < steps.findIndex((x) => x.id === current);
+                    return (
+                        <React.Fragment key={s.id}>
+                            {i > 0 && <span className="w-6 h-px flex-none" style={{ background: past || on ? 'var(--ink)' : 'var(--line)' }} aria-hidden="true"></span>}
+                            <button onClick={() => onGo(s.id)} aria-current={on ? 'step' : undefined} className="flex items-center gap-2 px-2 h-10 flex-none text-[13.5px]" style={{ opacity: s.locked ? 0.45 : 1 }}>
+                                <span className="grid place-items-center w-6 h-6 rounded-full text-[12px] font-semibold" style={{ background: on ? 'var(--ink)' : '#fff', color: on ? '#fff' : 'var(--ink)', border: `1px solid ${on || past ? 'var(--ink)' : 'var(--line)'}` }}>
+                                    {past ? <i className="ph-bold ph-check"></i> : s.n}
+                                </span>
+                                <span style={{ color: on ? 'var(--ink)' : 'var(--muted)', fontWeight: on ? 600 : 400 }}>{s.label}</span>
+                            </button>
+                        </React.Fragment>
+                    );
+                })}
+            </nav>
+            {next && (
+                <button onClick={() => onGo(next.id)} className="vw-next flex-none" style={{ minWidth: 0, height: 40, opacity: next.locked ? 0.45 : 1 }}>
+                    <span>Avanti</span> <i className="ph ph-arrow-right"></i>
+                </button>
+            )}
+            <button onClick={onMore} className="vw-chip !px-0 w-10 !h-10 justify-center flex-none" aria-label="Altro: Aiuto AI, strumenti, piano" title="Aiuto AI, strumenti, piano">
+                <i className="ph ph-dots-three-outline"></i>
+            </button>
+        </div>
+    );
+    return slot ? createPortal(bar, slot) : <div className="max-w-3xl mx-auto mb-3">{bar}</div>;
+};

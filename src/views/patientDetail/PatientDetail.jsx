@@ -8,6 +8,7 @@ import { usePatientVisitActions } from './hooks/usePatientVisitActions';
 import { PrintCenterProvider, usePrintCenter } from '../../components/reports/printCenter/PrintCenterProvider';
 import { useCompact } from '../../hooks/useCompact';
 import { MobileTabBar } from '../../components/mobile/MobileChrome';
+import { hasDraftData } from '../newVisit/layout/VisitLog';
 import { docsSummary } from '../../components/patient/info/documentsLogic';
 
 export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = false, onOpenAgenda, onOpenChef }) => {
@@ -180,7 +181,20 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
         Note_Funzioni_Organiche: '',
         Note_Metabolismo_Cardio: '',
         valutazione_report: '',
+        // visita lasciata in sospeso: si ritrova com'era
+        ...patient?.bozza,
     });
+
+    // la visita non ancora salvata sta in patient.bozza (fuori da `visite`), così non si perde
+    useEffect(() => {
+        if (readOnly) return;
+        const bozza = hasDraftData(visitDraft) ? visitDraft : undefined;
+        onUpdateDb((prev) => {
+            const p = prev.pazienti.find((x) => x.id === patient.id);
+            if (!p || (!bozza && !p.bozza) || JSON.stringify(bozza) === JSON.stringify(p.bozza)) return prev;
+            return { ...prev, pazienti: prev.pazienti.map((x) => (x === p ? { ...x, bozza, bozzaAt: bozza ? new Date().toISOString() : undefined } : x)) };
+        });
+    }, [visitDraft]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const goTab = (id, visitId = null) => {
         const plan = id === 'diet' ? 'dieta' : id === 'Allenamento' ? 'training' : null;
@@ -218,7 +232,6 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                     status={status}
                     view={view}
                     readOnly={readOnly}
-                    onAi={() => setAiOpen(true)}
                     widgets={canWidgets ? { editing: widgetsEditing, hidden: widgetsHidden, toggleEdit: () => setWidgetsEditing((v) => !v), toggleHidden } : null}
                     printButton={<PrintButton compact={compact} />}
                     compact={compact}
@@ -232,6 +245,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                 configB={configB}
                 db={db}
                 dietViewMode={dietViewMode}
+                onAi={readOnly ? null : () => setAiOpen(true)}
                 handleFinalizeVisit={handleFinalizeVisit}
                 updateDraftMany={updateDraftMany}
                 visitStart={visitStart}

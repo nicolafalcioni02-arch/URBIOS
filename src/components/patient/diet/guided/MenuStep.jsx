@@ -1,12 +1,16 @@
+import { ask } from '../../../ui/ask';
 import React, { useEffect, useMemo, useState } from 'react';
 import { buildIndex, foodValues, searchFoods } from '../../../../ai/foodMatcher';
 import { CountUp } from '../../shared/fx';
 import { createPortal } from 'react-dom';
 import { useCompact } from '../../../../hooks/useCompact';
 import { ActionSheet } from '../../../mobile/MobileChrome';
-import { NameSheet, AddMealSheet } from './MealSheets';
-import { DayTypeSheet } from './DayTypeSheet';
-import { dayTarget, dayTypeOf, distFor, addFood, addMeal, renameMeal, removeMeal, moveMeal, addSub, removeSub, setSubMode, suggestSubs, swapSub, SUB_MODES, dayStatus, dayTotals, duplicateDay, macroGrams, mealKcal, newDay, removeItem, scaleDayTo, setGrams } from './guidedLogic';
+import { MenuTable } from './MenuTable';
+import { FoodPicker } from './FoodPicker';
+import { SubsModal } from './SubsModal';
+import { DayCharts } from './DayCharts';
+import { SaveMealModal } from './SaveMealModal';
+import { dayTarget, dayTypeOf, distFor, addFood, addItems, removeMeal, swapSub, dayStatus, dayTotals, duplicateDay, macroGrams, mealKcal, newDay, removeItem, scaleDayTo, setGrams } from './guidedLogic';
 
 // Passo 2 — Menù: giorni, pasti e alimenti si modificano sul posto. In alto, sempre visibile, l'andamento rispetto all'obiettivo.
 
@@ -56,83 +60,42 @@ export const FoodSearch = ({ index, onPick, onClose }) => {
 };
 
 
-// Alternative equivalenti di un alimento: grammi calcolati per pareggiare kcal o un macro dell'originale.
-const SubsPanel = ({ item, day, meal, foodDB, index, update }) => {
-    const [adding, setAdding] = useState(false);
-    const suggestions = useMemo(() => suggestSubs(item, foodDB), [item, foodDB]);
-    const subs = item.subs || [];
-    return (
-        <div className="dg-subs">
-            <p className="text-[12px] font-semibold tracking-wider uppercase text-[color:var(--muted)] mb-2">Alternative a {item.name}</p>
-            {subs.length === 0 && <p className="text-[13px] text-[color:var(--muted)] mb-2">Nessuna alternativa. Scegline una qui sotto o cercala.</p>}
-            {subs.map((s) => (
-                <div key={s.id} className="dg-subrow">
-                    <div className="flex items-center gap-2">
-                        <div className="flex-1 min-w-0">
-                            <p className="text-[14px] font-medium break-words">{s.name}</p>
-                            <p className="text-[12px] text-[color:var(--muted)]">{Math.round((s.kcal * s.weight) / 100)} kcal · P {Math.round((s.p * s.weight) / 100)} · C {Math.round((s.c * s.weight) / 100)} · G {Math.round((s.f * s.weight) / 100)}</p>
-                        </div>
-                        <b className="text-[15px]">{s.weight} g</b>
-                        <button className="dg-ghost" title="Usa questa nel piano" aria-label="Usa questa nel piano" onClick={() => update((d) => swapSub(d, day.id, meal.id, item.id, s.id))}>
-                            <i className="ph ph-arrows-left-right"></i>
-                        </button>
-                        <button className="dg-ghost" aria-label="Rimuovi alternativa" onClick={() => update((d) => removeSub(d, day.id, meal.id, item.id, s.id))}>
-                            <i className="ph ph-x"></i>
-                        </button>
-                    </div>
-                    <div className="flex gap-1.5 flex-wrap mt-1.5">
-                        {SUB_MODES.map((m) => (
-                            <button key={m.val} className={`dg-mini ${(s.mode || 'kcal') === m.val ? 'on' : ''}`} onClick={() => update((d) => setSubMode(d, day.id, meal.id, item.id, s.id, m.val))}>
-                                {m.label}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            ))}
-            {suggestions.length > 0 && (
-                <>
-                    <p className="text-[12px] text-[color:var(--muted)] mt-3 mb-1.5">Proposte simili</p>
-                    <div className="flex flex-wrap gap-1.5">
-                        {suggestions.map((f) => (
-                            <button key={f.name} className="dg-mini" onClick={() => update((d) => addSub(d, day.id, meal.id, item.id, f))}>
-                                <i className="ph ph-plus"></i> {f.name}
-                            </button>
-                        ))}
-                    </div>
-                </>
-            )}
-            {adding ? (
-                <FoodSearch
-                    index={index}
-                    onClose={() => setAdding(false)}
-                    onPick={(f) => {
-                        update((d) => addSub(d, day.id, meal.id, item.id, f));
-                        setAdding(false);
-                    }}
-                />
-            ) : (
-                <button className="dg-link mt-3" onClick={() => setAdding(true)}>
-                    <i className="ph ph-magnifying-glass"></i> Cerca un’altra alternativa
-                </button>
-            )}
-        </div>
-    );
-};
-
 export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mealLibrary, setMealLibrary, onLaf, onFoods, onAnalysis, onActiveDay, onRecipe, onGoals, onNext }) => {
     const index = useMemo(() => buildIndex(foodDB), [foodDB]);
     const [dayIdx, setDayIdx] = useState(0);
     const [searching, setSearching] = useState(null); // id del pasto con la ricerca aperta
-    const [confirmDel, setConfirmDel] = useState(false);
     const [openSubs, setOpenSubs] = useState(null); // id dell'alimento con le alternative aperte
     const [dragId, setDragId] = useState(null); // giorno trascinato
     const [overId, setOverId] = useState(null);
     const [savedMeal, setSavedMeal] = useState(null);
+    const [saving, setSaving] = useState(null); // pasto di cui si sta scegliendo il nome per salvarlo
     const compact = useCompact(639);
+    // giornate e pasti si decidono negli Obiettivi: qui si mettono solo gli alimenti. Con un solo giorno i sostituti sono in evidenza
+    const single = dietDays.length <= 1;
+    const [copying, setCopying] = useState(false);
     const [sheet, setSheet] = useState(null); // 'day' | 'delDay' (telefono)
     const [mealSheet, setMealSheet] = useState(null); // { id, kind: 'menu' | 'del' | 'rename' } per un pasto
-    const [addingMeal, setAddingMeal] = useState(false);
-    const [typing, setTyping] = useState(false); // pannello 'tipo di giornata'
+    // su computer il menù si apre accanto al tasto toccato (sul telefono resta il pannello dal basso)
+    const anchor = (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        const css = document.documentElement.style;
+        css.setProperty('--menu-top', `${Math.max(12, Math.min(r.bottom + 6, window.innerHeight - 280))}px`);
+        css.setProperty('--menu-left', `${Math.max(12, Math.min(r.left, window.innerWidth - 336))}px`);
+        css.setProperty('--menu-right', 'auto');
+    };
+    const free = () => ['--menu-top', '--menu-left', '--menu-right'].forEach((k) => document.documentElement.style.removeProperty(k));
+    useEffect(() => {
+        if (mealSheet || copying) return undefined;
+        const t = setTimeout(free, 500); // non subito: un sotto-menù si riapre nello stesso punto
+        return () => clearTimeout(t);
+    }, [mealSheet, copying]);
+    useEffect(() => free, []);
+    const [view, setView] = useState(() => localStorage.getItem('urbios_menu_view') || 'tabella');
+    const chooseView = (v) => {
+        setView(v);
+        localStorage.setItem('urbios_menu_view', v);
+    };
+    const table = view === 'tabella' && !compact; // sul telefono la tabella non ci sta
 
     const day = dietDays[Math.min(dayIdx, dietDays.length - 1)];
     // ogni giorno ha il suo obiettivo se gli è stato dato un tipo (riposo, lavoro...), altrimenti vale quello del piano
@@ -160,10 +123,10 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
         setDayIdx(to);
     };
 
-    const saveMeal = (meal) => {
+    const saveMeal = (meal, title, note) => {
         if (!meal.items.length) return;
         const t = dayTotals({ meals: [meal] });
-        setMealLibrary((prev) => [{ id: 'lib-' + Date.now(), title: meal.title, items: JSON.parse(JSON.stringify(meal.items)), totals: t, savedAt: new Date().toLocaleDateString('it-IT'), note: '' }, ...prev]);
+        setMealLibrary((prev) => [{ id: 'lib-' + Date.now(), title, items: JSON.parse(JSON.stringify(meal.items)), totals: t, savedAt: new Date().toLocaleDateString('it-IT'), note }, ...prev]);
         setSavedMeal(meal.id);
         setTimeout(() => setSavedMeal(null), 2500);
     };
@@ -197,20 +160,11 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
     const update = (fn) => setDietDays((days) => fn(days));
 
     return (
-        <div className="max-w-3xl mx-auto dg-in">
-            {/* Strumenti del passo */}
-            {!compact && <div className="dg-toolbar" style={{ marginTop: 0 }}>
-                <button className="dg-sm" onClick={onFoods}>
-                    <i className="ph ph-database"></i> Database alimenti
-                </button>
-                <button className="dg-sm" onClick={onAnalysis}>
-                    <i className="ph ph-stethoscope"></i> Analisi nutrienti
-                </button>
-            </div>}
+        <div className={`max-w-3xl mx-auto dg-in dg-menu ${table ? 'is-table' : ''}`}>
 
             {/* Giorni (si riordinano trascinando o con le frecce) */}
             <div className="flex items-center gap-2 mt-4">
-                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 flex-1 min-w-0 t-fade">
+                <div className={compact ? 'flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 flex-1 min-w-0 t-fade' : 'mt-view gd-tabs'}>
                     {dietDays.map((d, i) => {
                         const sd = dayStatus(d, tdeeOf(d));
                         return (
@@ -232,44 +186,53 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
                                     setDragId(null);
                                     setOverId(null);
                                 }}
-                                className={`dg-chip row ${i === dayIdx ? 'on' : ''}`}
+                                className={compact ? `dg-chip row ${i === dayIdx ? 'on' : ''}` : i === dayIdx ? 'on' : ''}
+                                title={`${d.title}, ${Math.round(tdeeOf(d))} kcal`}
                                 style={{ opacity: dragId === d.id ? 0.4 : 1, outline: overId === d.id && dragId && dragId !== d.id ? '2px dashed var(--ink)' : 'none', outlineOffset: 2 }}
                                 onClick={() => setDayIdx(i)}
                             >
-                                <span className="inline-block w-2 h-2 rounded-full mr-2" style={{ background: i === dayIdx ? '#fff' : sd.color }}></span>
-                                {d.title}
-                                {dayTypeOf(d) && d.targets && <em className="dg-badge-type">{dayTypeOf(d).short || dayTypeOf(d).label}</em>}
+                                <span className={`inline-block flex-none w-2 h-2 rounded-full ${compact ? 'mr-2' : ''}`} style={{ background: i === dayIdx ? '#fff' : sd.color }}></span>
+                                {compact ? d.title : <span className="truncate">{d.title}</span>}
+                                {compact && dayTypeOf(d) && d.targets && <em className="dg-badge-type">{dayTypeOf(d).short || dayTypeOf(d).label}</em>}
                             </button>
                         );
                     })}
-                    <button className="dg-chip row" onClick={addDay}>
-                        <i className="ph ph-plus"></i> Giorno
-                    </button>
                 </div>
-                {compact ? (
-                    <button className="dg-ghost dg-more" aria-label="Opzioni del giorno" onClick={() => setSheet('day')}>
+                {!compact && (
+                    <div className="mt-view" role="group" aria-label="Visualizzazione">
+                        {[['tabella', 'ph-table', 'Tabella'], ['schede', 'ph-cards', 'Schede']].map(([id, icon, label]) => (
+                            <button key={id} aria-pressed={view === id} className={view === id ? 'on' : ''} onClick={() => chooseView(id)}>
+                                <i className={`ph ${icon}`}></i> {label}
+                            </button>
+                        ))}
+                    </div>
+                )}
+                {compact && (
+                    !single && <button className="dg-ghost dg-more" aria-label="Opzioni del giorno" onClick={() => setSheet('day')}>
                         <i className="ph-bold ph-dots-three"></i>
                     </button>
-                ) : dietDays.length > 1 && (
-                    <div className="flex gap-1 flex-none">
-                        <button className="dg-ghost" title="Sposta il giorno prima" aria-label="Sposta il giorno prima" disabled={dayIdx === 0} style={dayIdx === 0 ? { opacity: 0.3 } : undefined} onClick={() => moveDay(dayIdx, dayIdx - 1)}>
-                            <i className="ph ph-arrow-left"></i>
-                        </button>
-                        <button className="dg-ghost" title="Sposta il giorno dopo" aria-label="Sposta il giorno dopo" disabled={dayIdx === dietDays.length - 1} style={dayIdx === dietDays.length - 1 ? { opacity: 0.3 } : undefined} onClick={() => moveDay(dayIdx, dayIdx + 1)}>
-                            <i className="ph ph-arrow-right"></i>
-                        </button>
-                    </div>
                 )}
             </div>
 
             {/* Riepilogo sticky */}
-            <div className="dg-sticky">
+            {!compact && (
+                <div className="dg-sticky">
+                    <DayCharts tot={tot} tdee={Math.round(tdee)} gT={gT} meals={day.meals.map((m) => ({ id: m.id, title: m.title, kcal: mealKcal(m), target: budgetFor(m) }))}>
+                        {st.id === 'off' && tot.kcal > 0 && tdee / tot.kcal >= 0.5 && tdee / tot.kcal <= 1.8 ? (
+                            <button className="dg-link" onClick={() => update((days) => days.map((d) => (d.id === day.id ? scaleDayTo(d, tdee) : d)))}>
+                                <i className="ph ph-magic-wand"></i> Adatta le quantità a {Math.round(tdee)} kcal
+                            </button>
+                        ) : null}
+                    </DayCharts>
+                </div>
+            )}
+            {compact && <div className="dg-sticky">
                 <div className="flex items-baseline justify-between gap-3 flex-wrap">
                     <p className="text-[26px] font-semibold leading-none">
                         <CountUp value={tot.kcal} duration={450} /> <span className="text-[14px] font-medium text-[color:var(--muted)]">{tdee ? `/ ${Math.round(tdee)} kcal` : 'kcal'}</span>
                     </p>
                     {dType && (
-                        <button className="text-[12.5px] font-semibold px-2.5 py-1 rounded-full" style={{ background: 'var(--ink)', color: '#fff' }} onClick={() => setTyping(true)} aria-label="Cambia il tipo di giornata">
+                        <button className="text-[12.5px] font-semibold px-2.5 py-1 rounded-full" style={{ background: 'var(--ink)', color: '#fff' }} onClick={onGoals} aria-label="Cambia negli Obiettivi">
                             <i className={`ph ${dType.icon}`}></i> {dType.label}
                         </button>
                     )}
@@ -289,10 +252,11 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
                         <i className="ph ph-magic-wand"></i> Adatta le quantità a {tdee} kcal
                     </button>
                 )}
-            </div>
+            </div>}
 
             {/* Pasti */}
-            {day.meals.map((meal) => {
+            {table && <MenuTable day={day} index={index} update={update} budgetFor={budgetFor} onMealMenu={(id, e) => { anchor(e); setMealSheet({ id, kind: 'menu' }); }} onRecipe={onRecipe} onSearch={setSearching} openSubs={openSubs} setOpenSubs={setOpenSubs} single={single} />}
+            {!table && day.meals.map((meal) => {
                 const mk = mealKcal(meal);
                 const budget = budgetFor(meal);
                 return (
@@ -303,7 +267,7 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
                                 {Math.round(mk)} kcal{budget ? ` · obiettivo ${budget}` : ''}
                             </span>
                             {savedMeal === meal.id && <span className="text-[12px] font-semibold" style={{ color: 'var(--ok)' }}>Salvato</span>}
-                            <button className="dg-ghost" aria-label={`Opzioni di ${meal.title}`} onClick={() => setMealSheet({ id: meal.id, kind: 'menu' })}>
+                            <button className="dg-ghost" aria-label={`Opzioni di ${meal.title}`} onClick={(e) => { anchor(e); setMealSheet({ id: meal.id, kind: 'menu' }); }}>
                                 <i className="ph-bold ph-dots-three"></i>
                             </button>
                         </div>
@@ -323,7 +287,7 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
                                         <div className="flex-1 min-w-0">
                                             <p className="text-[14.5px] font-medium break-words">{it.name || 'Alimento senza nome'}</p>
                                             <p className="text-[12px] text-[color:var(--muted)]">
-                                                {Math.round(k)} kcal · P {Math.round(((parseFloat(it.p) || 0) * (parseFloat(it.weight) || 0)) / 100)} · C {Math.round(((parseFloat(it.c) || 0) * (parseFloat(it.weight) || 0)) / 100)} · G {Math.round(((parseFloat(it.f) || 0) * (parseFloat(it.weight) || 0)) / 100)}
+                                                {Math.round(k)} kcal, P {Math.round(((parseFloat(it.p) || 0) * (parseFloat(it.weight) || 0)) / 100)}, C {Math.round(((parseFloat(it.c) || 0) * (parseFloat(it.weight) || 0)) / 100)}, G {Math.round(((parseFloat(it.f) || 0) * (parseFloat(it.weight) || 0)) / 100)}
                                             </p>
                                         </div>
                                         <div className="dg-stepper">
@@ -336,99 +300,109 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
                                                 <i className="ph ph-plus"></i>
                                             </button>
                                         </div>
-                                        <button className={`dg-ghost ${(it.subs || []).length ? 'has' : ''}`} title="Alternative" aria-label="Alternative" onClick={() => setOpenSubs(openSubs === it.id ? null : it.id)}>
+                                        <button className={`dg-ghost ${(it.subs || []).length ? 'has' : ''}`} title="Alternative" aria-label="Alternative" onClick={() => setOpenSubs(it.id)}>
                                             <i className="ph ph-arrows-left-right"></i>
+                                            {single && !compact && <span className="ml-1 text-[12.5px]">Sostituti</span>}
                                             {(it.subs || []).length > 0 && <em>{it.subs.length}</em>}
                                         </button>
-                                        <button className="dg-ghost" aria-label="Rimuovi" onClick={() => update((d) => removeItem(d, day.id, meal.id, it.id))}>
+                                        <button className="dg-ghost" aria-label="Rimuovi" onClick={() => ask(`Eliminare ${it.name || 'questo alimento'}?`).then((ok) => ok && update((d) => removeItem(d, day.id, meal.id, it.id)))}>
                                             <i className="ph ph-trash"></i>
                                         </button>
                                     </div>
-                                    {openSubs === it.id && <SubsPanel item={it} day={day} meal={meal} foodDB={foodDB} index={index} update={update} />}
+                                    {(it.subs || []).map((alt) => (
+                                        <div key={alt.id} className="dg-alt">
+                                            <span>
+                                                oppure {alt.name}, {alt.weight} g
+                                                <small>{Math.round(((parseFloat(alt.kcal) || 0) * (parseFloat(alt.weight) || 0)) / 100)} kcal</small>
+                                            </span>
+                                                <button onClick={() => update((d) => swapSub(d, day.id, meal.id, it.id, alt.id))} aria-label={`Scambia ${alt.name} con ${it.name}`}>
+                                                    <i className="ph ph-arrows-down-up"></i>
+                                                </button>
+                                        </div>
+                                    ))}
+                                    
                                     </div>
                                 );
                             })}
                         </div>
 
-                        {searching === meal.id ? (
-                            <FoodSearch
-                                index={index}
-                                onClose={() => setSearching(null)}
-                                onPick={(f) => {
-                                    update((d) => addFood(d, day.id, meal.id, f, Number(f.portion) > 0 ? Number(f.portion) : 100));
-                                    setSearching(null);
-                                }}
-                            />
-                        ) : (
-                            <div className="flex gap-2">
-                                <button className="dg-add" onClick={() => setSearching(meal.id)}>
-                                    <i className="ph ph-plus-circle"></i> {compact ? 'Alimento' : 'Aggiungi alimento'}
-                                </button>
-                                <button className="dg-add" onClick={() => onRecipe(day.id, meal.id)}>
-                                    <i className="ph ph-cooking-pot"></i> Ricetta
-                                </button>
-                            </div>
-                        )}
+                        <div className="flex gap-2">
+                            <button className="dg-add" onClick={() => setSearching(meal.id)}>
+                                <i className="ph ph-plus-circle"></i> {compact ? 'Alimento' : 'Aggiungi alimento'}
+                            </button>
+                            <button className="dg-add" onClick={() => onRecipe(day.id, meal.id)}>
+                                <i className="ph ph-cooking-pot"></i> Ricetta
+                            </button>
+                        </div>
                     </section>
                 );
             })}
 
-            <button className="dg-add" style={{ marginTop: 14 }} onClick={() => setAddingMeal(true)}>
-                <i className="ph ph-plus-circle"></i> Pasto
-            </button>
-
-            {/* Azioni del giorno */}
-            {!compact && <div className="flex flex-wrap items-center gap-2 mt-4">
-                <input className="fld !w-auto min-w-[180px]" value={day.title} onChange={(e) => update((d) => d.map((x) => (x.id === day.id ? { ...x, title: e.target.value } : x)))} aria-label="Nome del giorno" />
-                <button className="dg-chip row" onClick={() => setTyping(true)}>
-                    <i className="ph ph-calendar-check"></i> Tipo di giornata
+            {!single && (
+                <button className="dg-add" style={{ marginTop: 14 }} onClick={(e) => { anchor(e); setCopying(true); }}>
+                    <i className="ph ph-copy"></i> Copia il menù da un altro giorno
                 </button>
-                <button className="dg-chip row" onClick={() => { update((d) => [...d, duplicateDay(day)]); setDayIdx(dietDays.length); }}>
-                    <i className="ph ph-copy"></i> Duplica giorno
-                </button>
-                {confirmDel ? (
-                    <>
-                        <button className="dg-chip row" style={{ color: '#C2413A' }} onClick={() => { update((d) => d.filter((x) => x.id !== day.id)); setDayIdx(0); setConfirmDel(false); }}>
-                            Sì, elimina
-                        </button>
-                        <button className="dg-chip row" onClick={() => setConfirmDel(false)}>
-                            Annulla
-                        </button>
-                    </>
-                ) : (
-                    <button className="dg-chip row" onClick={() => setConfirmDel(true)}>
-                        <i className="ph ph-trash"></i> Elimina giorno
-                    </button>
-                )}
-            </div>}
-
-            <div className="dg-foot">
-                <button className="vw-back" onClick={onGoals}>
-                    <i className="ph ph-arrow-left"></i> <span>Obiettivi</span>
-                </button>
-                <button className="vw-next" onClick={onNext}>
-                    {compact ? 'Consegna' : 'Verifica e consegna'} <i className="ph ph-arrow-right"></i>
-                </button>
-            </div>
+            )}
+            {copying && createPortal(
+                <ActionSheet
+                    title={`Copia in ${day.title}`}
+                    subtitle="Da quale giorno?"
+                    onClose={() => setCopying(false)}
+                    groups={[dietDays.filter((x) => x.id !== day.id).map((x) => ({
+                        label: x.title,
+                        icon: 'ph-copy',
+                        note: `${Math.round(dayTotals(x).kcal)} kcal`,
+                        disabled: !dayTotals(x).kcal,
+                        onClick: async () => {
+                            if (dayTotals(day).kcal && !(await ask(`Sostituire gli alimenti di ${day.title} con quelli di ${x.title}?`, 'Sostituisci'))) return;
+                            const copy = duplicateDay(x);
+                            update((d) => d.map((y) => (y.id === day.id ? { ...y, meals: copy.meals } : y)));
+                        },
+                    }))]}
+                />,
+                document.body
+            )}
 
             {(() => {
                 const m = mealSheet && day.meals.find((x) => x.id === mealSheet.id);
                 if (!m) return null;
-                const idxM = day.meals.indexOf(m);
-                if (mealSheet.kind === 'rename') return <NameSheet title="Rinomina il pasto" initial={m.title} placeholder="Nome del pasto" onSubmit={(v) => update((d) => renameMeal(d, day.id, m.id, v))} onClose={() => setMealSheet(null)} />;
+                // i pasti si cambiano negli Obiettivi; qui si può eliminare solo un pasto rimasto fuori dalla ripartizione
+                const extra = !budgetFor(m);
+                // lo stesso pasto del giorno prima o del giorno dopo
+                const here = dietDays.indexOf(day);
+                const near = [['prima', dietDays[here - 1]], ['dopo', dietDays[here + 1]]]
+                    .filter(([, d]) => d)
+                    .map(([when, d]) => {
+                        const src = d.meals.find((x) => String(x.title).toLowerCase() === String(m.title).toLowerCase());
+                        const empty = !src?.items.length;
+                        return {
+                            label: `Copia da ${d.title} (giorno ${when})`,
+                            icon: 'ph-copy',
+                            disabled: empty,
+                            onClick: async () => {
+                                if (m.items.length && !(await ask(`Sostituire gli alimenti di ${m.title} con quelli di ${d.title}?`, 'Sostituisci'))) return;
+                                const items = duplicateDay({ ...d, meals: [src] }).meals[0].items;
+                                update((days) => days.map((x) => (x.id !== day.id ? x : { ...x, meals: x.meals.map((y) => (y.id === m.id ? { ...y, items } : y)) })));
+                            },
+                        };
+                    });
                 const cfg = {
                     menu: {
                         title: m.title || 'Pasto',
-                        subtitle: `${m.items.length} ${m.items.length === 1 ? 'alimento' : 'alimenti'} · ${Math.round(mealKcal(m))} kcal`,
+                        subtitle: `${m.items.length} ${m.items.length === 1 ? 'alimento' : 'alimenti'}, ${Math.round(mealKcal(m))} kcal`,
                         groups: [
+                            ...(near.length ? [near] : []),
                             [
-                                { label: 'Rinomina', icon: 'ph-pencil-simple', note: m.title, onClick: () => setTimeout(() => setMealSheet({ id: m.id, kind: 'rename' }), 280) },
-                                { label: 'Sposta su', icon: 'ph-arrow-up', disabled: idxM <= 0, onClick: () => update((d) => moveMeal(d, day.id, m.id, -1)) },
-                                { label: 'Sposta giù', icon: 'ph-arrow-down', disabled: idxM >= day.meals.length - 1, onClick: () => update((d) => moveMeal(d, day.id, m.id, 1)) },
+                                { label: 'Salva nei pasti salvati', icon: 'ph-bookmark-simple', disabled: !m.items.length, onClick: () => setSaving(m) },
+                                { label: 'Inserisci un pasto salvato', icon: 'ph-download-simple', disabled: !mealLibrary.length, onClick: () => setTimeout(() => setMealSheet({ id: m.id, kind: 'lib' }), 280) },
                             ],
-                            [{ label: 'Salva nei pasti salvati', icon: 'ph-bookmark-simple', disabled: !m.items.length, onClick: () => saveMeal(m) }],
-                            [{ label: 'Elimina il pasto', icon: 'ph-trash', tone: 'danger', onClick: () => setTimeout(() => setMealSheet({ id: m.id, kind: 'del' }), 280) }],
+                            ...(extra ? [[{ label: 'Elimina il pasto', icon: 'ph-trash', tone: 'danger', onClick: () => setTimeout(() => setMealSheet({ id: m.id, kind: 'del' }), 280) }]] : []),
                         ],
+                    },
+                    lib: {
+                        title: `Inserisci in ${m.title}`,
+                        subtitle: 'Pasti salvati',
+                        groups: [mealLibrary.map((l) => ({ label: l.title, icon: 'ph-bookmark-simple', note: `${Math.round(l.totals?.kcal || 0)} kcal`, onClick: () => update((d) => addItems(d, day.id, m.id, l.items.map((it, i) => ({ ...it, id: `${Date.now()}-${i}` })))) }))],
                     },
                     del: {
                         title: `Eliminare ${m.title || 'il pasto'}?`,
@@ -441,18 +415,15 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
                 }[mealSheet.kind];
                 return createPortal(<ActionSheet key={mealSheet.kind} {...cfg} onClose={() => setMealSheet(null)} />, document.body);
             })()}
-            {typing && (
-                <DayTypeSheet
-                    day={day}
-                    calcData={calcData}
-                    targets={targets}
-                    onLaf={onLaf}
-                    onApply={(patch) => update((d) => d.map((x) => (x.id === day.id ? { ...x, ...patch } : x)))}
-                    onClear={() => update((d) => d.map((x) => (x.id === day.id ? { ...x, type: undefined, typeLabel: undefined, lafType: undefined, targets: undefined } : x)))}
-                    onClose={() => setTyping(false)}
-                />
-            )}
-            {addingMeal && <AddMealSheet library={mealLibrary} day={day} tdee={tdee} gT={gT} onAdd={(title, items) => update((d) => addMeal(d, day.id, title, items))} onClose={() => setAddingMeal(false)} />}
+            {(() => {
+                const m = searching && day.meals.find((x) => x.id === searching);
+                return m ? <FoodPicker mealTitle={m.title} kcal={mealKcal(m)} target={budgetFor(m)} index={index} onAdd={(f, grams) => update((d) => addFood(d, day.id, m.id, f, grams))} onClose={() => setSearching(null)} /> : null;
+            })()}
+            {(() => {
+                const meal = openSubs && day.meals.find((m) => m.items.some((x) => x.id === openSubs));
+                return meal ? <SubsModal item={meal.items.find((x) => x.id === openSubs)} day={day} meal={meal} foodDB={foodDB} index={index} update={update} onClose={() => setOpenSubs(null)} /> : null;
+            })()}
+            {saving && <SaveMealModal meal={saving} kcal={mealKcal(saving)} library={mealLibrary} onSave={(title, note) => saveMeal(saving, title, note)} onClose={() => setSaving(null)} />}
 
             {sheet && createPortal(
                 <ActionSheet
@@ -461,24 +432,13 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
                     {...({
                         day: {
                             title: day.title || 'Giorno',
-                            subtitle: `${day.meals.length} pasti · ${Math.round(tot.kcal)} kcal`,
+                            subtitle: `${day.meals.length} pasti, ${Math.round(tot.kcal)} kcal`,
                             groups: [
-                                [{ label: 'Tipo di giornata', icon: 'ph-calendar-check', note: dType ? dType.label : 'nessuno', onClick: () => setTimeout(() => setTyping(true), 280) }],
                                 [
-                                    { label: 'Rinomina', icon: 'ph-pencil-simple', note: day.title, onClick: () => setTimeout(() => { const v = window.prompt('Nome del giorno', day.title || ''); if (v !== null) update((d) => d.map((x) => (x.id === day.id ? { ...x, title: v } : x))); }, 280) },
                                     { label: 'Sposta prima', icon: 'ph-arrow-left', disabled: dayIdx <= 0, onClick: () => moveDay(dayIdx, dayIdx - 1) },
                                     { label: 'Sposta dopo', icon: 'ph-arrow-right', disabled: dayIdx >= dietDays.length - 1, onClick: () => moveDay(dayIdx, dayIdx + 1) },
                                 ],
-                                [{ label: 'Duplica il giorno', icon: 'ph-copy', onClick: () => { update((d) => [...d, duplicateDay(day)]); setDayIdx(dietDays.length); } }],
-                                [{ label: 'Elimina il giorno', icon: 'ph-trash', tone: 'danger', disabled: dietDays.length < 2, onClick: () => setTimeout(() => setSheet('delDay'), 280) }],
-                            ],
-                        },
-                        delDay: {
-                            title: `Eliminare ${day.title || 'il giorno'}?`,
-                            subtitle: 'Pasti e alimenti del giorno andranno persi.',
-                            groups: [
-                                [{ label: 'Elimina il giorno', icon: 'ph-trash', tone: 'danger', onClick: () => { update((d) => d.filter((x) => x.id !== day.id)); setDayIdx(0); } }],
-                                [{ label: 'Annulla', icon: 'ph-x', onClick: () => {} }],
+                                [{ label: 'Cambia le giornate negli Obiettivi', icon: 'ph-sliders', onClick: onGoals }],
                             ],
                         },
                     }[sheet])}

@@ -3,12 +3,14 @@ import { UrbiosLogo } from '../brand/UrbiosLogo';
 import { SettingsModal } from './settings/SettingsModal';
 import { PatientDetail } from './patientDetail/PatientDetail';
 import { StudentMode } from './StudentMode';
+import { ArchiveStatusChip } from '../components/archive/ArchiveStatusChip';
 import { useArchive } from '../storage/ArchiveProvider';
 import { WidgetDock } from '../components/widgets/WidgetDock';
 import { AgendaView } from './agenda/AgendaView';
 import { dateKey, isActive, sameDay, startOf } from '../components/agenda/agendaLogic';
 import { useCompact } from '../hooks/useCompact';
 import { HomeMobile } from './home/HomeMobile';
+import { UpdateBanner } from './home/UpdateBanner';
 import { MobileTabBar, ActionSheet } from '../components/mobile/MobileChrome';
 import { isExample } from '../storage/example/example';
 import { Research } from '../research/Research';
@@ -272,7 +274,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
         return (
             <div className="m-shell">
                 {agenda ? <div className="flex-1 min-h-0 overflow-hidden">{agendaView}</div> : (
-                    <HomeMobile patients={data.pazienti} list={list} query={query} setQuery={setQuery} onOpen={setSelectedPatientId} onAdd={() => setAdding(true)} lastVisit={lastVisit} showSave={showSave} onSave={handleSave} />
+                    <HomeMobile banner={<UpdateBanner db={data} onUpdateDb={onUpdateDb} />} patients={data.pazienti} list={list} query={query} setQuery={setQuery} onOpen={setSelectedPatientId} onAdd={() => setAdding(true)} lastVisit={lastVisit} showSave={showSave} onSave={handleSave} />
                 )}
                 <MobileTabBar items={tabs} active={agenda ? 'agenda' : 'patients'} onSelect={pick} />
                 {!agenda && showSettings && <SettingsModal db={data} onUpdateDb={onUpdateDb} onClose={() => setShowSettings(false)} />}
@@ -324,12 +326,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                         <BarBtn icon="ph-calendar-dots" label="Agenda" badge={todayAppts || null} onClick={() => setAgenda({ date: dateKey(new Date()) })} />
                         <BarBtn icon={widgetsEditing ? 'ph-check' : 'ph-squares-four'} label={widgetsEditing ? 'Fine' : 'Widget'} onClick={() => setWidgetsEditing((v) => !v)} className="max-[1359px]:!hidden" />
                         <BarBtn icon="ph-gear" label="Impostazioni" onClick={() => setShowSettings(true)} />
-                        {!ephemeral && dirty && (
-                            <button onClick={handleSave} className="home-quiet" style={{ color: 'var(--bad)' }}>
-                                <i className="ph ph-floppy-disk"></i>
-                                <span>Salva</span>
-                            </button>
-                        )}
+                        <ArchiveStatusChip orb />
                         {onSwitchArea && <BarBtn icon="ph-swap" label="Cambia area" onClick={onSwitchArea} />}
                         <BarBtn icon="ph-sign-out" label="Esci" onClick={openExitDialog} />
                     </div>
@@ -357,6 +354,8 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                         </div>
                     )}
                 </div>
+
+                <UpdateBanner db={data} onUpdateDb={onUpdateDb} />
 
                 {data.pazienti.length > 3 && (
                     <div className="relative mb-4 rise" style={{ animationDelay: '.1s' }}>

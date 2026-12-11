@@ -14,14 +14,19 @@ import { BloodTestsSection } from './sections/bloodTests/BloodTestsSection';
 import { ConclusionsSection } from './sections/ConclusionsSection';
 import { GeneralSection } from './sections/GeneralSection';
 import { ClinicalAnamnesis } from '../../components/patient/info/ClinicalAnamnesis';
-import { buildSections, VISIT_MODES, carryOver } from './data/visitSections';
+import { buildSections, modeFor, carryOver } from './data/visitSections';
+import { VisitLog } from './layout/VisitLog';
+import { isIndependent, makeIndependentVisit } from '../../components/patient/diet/guided/guidedLogic';
 import { VisitStart } from './layout/VisitStart';
 import { PlansWorkspace } from './layout/PlansWorkspace';
 import { DietPlan } from '../../components/patient/diet/DietPlan';
 import { TrainingPlan } from '../../components/patient/training/TrainingPlan';
 import { SkinfoldsSection } from './sections/SkinfoldsSection';
+import { situazione } from '../../logic/womenStatus';
+import { WomenHealth } from '../../components/patient/info/WomenHealth';
+import { TherapyList } from '../../components/patient/info/TherapyList';
 
-export const NewVisitView = ({ patient, visitDraft, updateDraft, handleFinalizeVisit, updatePatientInfo, configA, setConfigA, configB, setConfigB, db, onUpdateDb, onDone, initialMode, initialVisitId, updateDraftMany }) => {
+export const NewVisitView = ({ patient, visitDraft, updateDraft, handleFinalizeVisit, updatePatientInfo, configA, setConfigA, configB, setConfigB, db, onUpdateDb, onDone, initialMode, initialVisitId, updateDraftMany, onAi }) => {
     const printCenter = usePrintCenter();
     const [showAnalisi, setShowAnalisi] = useState(false);
     const [show3D, setShow3D] = useState(null); // 'circ' | 'pliche': misure guidate sul corpo 3D
@@ -34,9 +39,26 @@ export const NewVisitView = ({ patient, visitDraft, updateDraft, handleFinalizeV
 
     // Passo corrente della visita (indice in SECTIONS)
     const [step, setStep] = useState(0);
+    const [resumeId, setResumeId] = useState(null); // il piano su cui lavorare
+    // Un piano vuoto già presente si riusa (non se ne accumulano); altrimenti se ne crea uno indipendente
+    const newDietPlan = () => {
+        const empty = (v) => v.dietStatus !== 'draft' && !v.dettagli?.diet_targets?.isConfigured && !v.dettagli?.diet_calc_data?.guided?.activity && !(v.dettagli?.diet_plan_data || []).some((d) => (d.meals || []).some((x) => x.items?.length));
+        const visits = patient.visite || [];
+        const free = visits[0] && empty(visits[0]) ? visits[0] : visits.find((v) => isIndependent(v) && empty(v));
+        if (free) return free.id;
+        const last = visits.find((v) => v.dettagli?.diet_calc_data)?.dettagli.diet_calc_data;
+        const v = makeIndependentVisit({ calcData: last && { ...last, kcalAdjustPct: 0, dailyConfigs: {}, activeMatrixDayId: null, guided: {}, dataScelta: false }, targets: { kcal: 0, p: 0, c: 0, f: 0, isConfigured: false }, dietDays: [], savedReports: [] });
+        v.dietStatus = 'todo'; // diventa "Da finire" solo se ci si lavora
+        // il peso è quello vero dell'ultima visita, non un valore di riempimento
+        v.peso = visits.find((x) => !isIndependent(x) && parseFloat(x.peso))?.peso ?? '';
+        if (last) v.dettagli.diet_calc_data = { ...v.dettagli.diet_calc_data, weight: parseFloat(v.peso) || '' };
+        if (!last) delete v.dettagli.diet_calc_data;
+        onUpdateDb((prev) => ({ ...prev, pazienti: prev.pazienti.map((p) => (p.id === patient.id ? { ...p, visite: [v, ...(p.visite || [])] } : p)) }));
+        return v.id;
+    };
     // percorso scelto nella schermata iniziale: { mode, rilievi, plans }; null = ancora da scegliere
     const [path, setPath] = useState(() => {
-        const m = VISIT_MODES.find((x) => x.id === initialMode);
+        const m = modeFor(initialMode, patient);
         return m ? { mode: m, rilievi: m.rilievi, plans: m.plans } : null;
     });
     const sections = useMemo(() => (path ? buildSections(path.rilievi) : []), [path]);
@@ -204,6 +226,11 @@ export const NewVisitView = ({ patient, visitDraft, updateDraft, handleFinalizeV
         const common = { activeSection: id, sectionRefs, setActiveSection: noop, updateDraft, visitDraft };
         return (
             <StepContext.Provider value={true}>
+                {id === 'femminile' && (
+                    <div className="panel [&>div]:!mt-0 [&>div]:!pt-0 [&>div]:!border-0">
+                        <WomenHealth patient={patient} updatePatientInfo={updatePatientInfo} />
+                    </div>
+                )}
                 {id === 'anamnesi' && <ClinicalAnamnesis patient={patient} updatePatientInfo={updatePatientInfo} />}
                 {id === 'antropometria' && (
                     <>
@@ -228,8 +255,14 @@ export const NewVisitView = ({ patient, visitDraft, updateDraft, handleFinalizeV
                     </>
                 )}
                 {id === 'bioimpedenza' && <BioimpedanceSection {...common} monoPhA={monoPhA} rawRz={rawRz} rawXc={rawXc} rzH={rzH} xcH={xcH} />}
-                {id === 'ematochimico' && <BloodTestsSection activeSection={id} renderBloodInput={renderBloodInput} sectionRefs={sectionRefs} setActiveSection={noop} />}
+                {id === 'ematochimico' && <BloodTestsSection showPregnancy={sessoPaziente === 'F' && situazione(patient) !== 'menopausa'} activeSection={id} renderBloodInput={renderBloodInput} sectionRefs={sectionRefs} setActiveSection={noop} />}
                 {id === 'generale' && <GeneralSection {...common} />}
+                {/* nella prima visita l'elenco sta nell'anamnesi */}
+                {id === 'generale' && !sections.some((s) => s.id === 'anamnesi') && (
+                    <div className="panel [&>div]:!mt-0 [&>div]:!pt-0 [&>div]:!border-0">
+                        <TherapyList patient={patient} updatePatientInfo={updatePatientInfo} />
+                    </div>
+                )}
                 {id === 'conclusioni' && <ConclusionsSection sectionRefs={sectionRefs} updateDraft={updateDraft} visitDraft={visitDraft} />}
             </StepContext.Provider>
         );
@@ -239,7 +272,34 @@ export const NewVisitView = ({ patient, visitDraft, updateDraft, handleFinalizeV
         return (
             <VisitStart
                 patient={patient}
+                onAi={onAi}
+                log={
+                    <VisitLog
+                        visits={patient.visite}
+                        draftAt={patient.bozzaAt}
+                        onResumeDiet={(id) => {
+                            const m = modeFor('dieta', patient);
+                            setResumeId(id);
+                            setPath({ mode: m, rilievi: m.rilievi, plans: m.plans });
+                            setPlan('dieta');
+                            setInPlans(true);
+                        }}
+                        onDropDiet={(id) => onUpdateDb((prev) => ({ ...prev, pazienti: prev.pazienti.map((p) => (p.id !== patient.id ? p : { ...p, visite: p.visite.map((v) => (v.id === id ? { ...v, dietStatus: 'todo' } : v)) })) }))}
+                        draft={visitDraft}
+                        onDiscard={() => updateDraftMany(Object.fromEntries(Object.keys(visitDraft).map((k) => [k, ''])))}
+                        onResume={() => {
+                            const m = modeFor(visitDraft.percorso || (patient.visite?.length ? 'controllo' : 'completa'), patient);
+                            setStep(0);
+                            setPath({ mode: m, rilievi: m.rilievi, plans: m.plans });
+                            setPlan(m.plans[0]);
+                            setInPlans(false);
+                        }}
+                    />
+                }
                 onPick={(m) => {
+                    // «Piano alimentare» parte da un piano nuovo; quello a metà si riapre da «Riprendi»
+                    setResumeId(m.id === 'dieta' ? newDietPlan() : null);
+                    if (m.rilievi.length) updateDraft('percorso', m.id);
                     setStep(0);
                     setPath({ mode: m, rilievi: m.rilievi, plans: m.plans });
                     setPlan(m.plans[0]);
@@ -253,8 +313,8 @@ export const NewVisitView = ({ patient, visitDraft, updateDraft, handleFinalizeV
 
     if (inPlans) {
         return (
-            <PlansWorkspace patient={patient} active={plan} setActive={setPlan} onDone={onDone} >
-                {plan === 'dieta' ? <DietPlan patient={patient} onUpdateDb={onUpdateDb} db={db} initialVisitId={initialVisitId} /> : <TrainingPlan patient={patient} onUpdateDb={onUpdateDb} db={db} />}
+            <PlansWorkspace patient={patient} plans={path.plans} active={plan} setActive={setPlan} onBack={() => { setPath(null); setInPlans(false); }}>
+                {plan === 'dieta' ? <DietPlan patient={patient} onUpdateDb={onUpdateDb} db={db} initialVisitId={resumeId || initialVisitId} /> : <TrainingPlan patient={patient} onUpdateDb={onUpdateDb} db={db} />}
             </PlansWorkspace>
         );
     }
@@ -278,7 +338,11 @@ export const NewVisitView = ({ patient, visitDraft, updateDraft, handleFinalizeV
                         handleFinalizeVisit();
                         return;
                     }
-                    if (handleFinalizeVisit({ stay: true })) setInPlans(true);
+                    // salvata la visita non si apre nulla: si torna a «Che visita è»
+                    if (handleFinalizeVisit({ stay: true })) {
+                        setStep(0);
+                        setPath(null);
+                    }
                 }}
                 renderStep={renderStep}
             />

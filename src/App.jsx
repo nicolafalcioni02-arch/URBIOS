@@ -3,6 +3,7 @@ import { StartScreen } from './views/start/StartScreen';
 import { WelcomeView } from './views/WelcomeView';
 import { ProfessionalSuite } from './views/ProfessionalSuite';
 import { ModeSelect } from './views/ModeSelect';
+import { ProfileSetup, needsProfile } from './views/ProfileSetup';
 import { Lab } from './lab/Lab';
 import { ArchiveProvider, useArchive } from './storage/ArchiveProvider';
 import { RecoveryCodeModal } from './components/archive/RecoveryCodeModal';
@@ -28,6 +29,7 @@ const AppShell = () => {
     let content = null;
     if (!a.ready) content = <div className="h-screen" style={{ background: "var(--paper)" }} />;
     else if (a.status !== 'open') content = <StartScreen />;
+    else if (needsProfile(a.db)) content = <ProfileSetup data={a.db} onUpdateDb={a.setDb} />;
     else if (!welcomeDone) content = <WelcomeView data={a.db} onComplete={finishWelcome} />;
     else if (!mode) content = <ModeSelect data={a.db} onSelect={setMode} onExit={a.openExitDialog} />;
     else if (mode === 'lab')

@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Button } from 'glisse';
+import { ArchiveStatusChip } from '../../../components/archive/ArchiveStatusChip';
 import { docsSummary } from '../../../components/patient/info/documentsLogic';
 import { isExample } from '../../../storage/example/example';
 
@@ -26,6 +27,7 @@ const PatientNavMobile = ({ onBack, patient, status, view, readOnly, onAi, print
                 <span className="m-nav-sub">{inVisit ? `${patient.nome} ${patient.cognome}` : readOnly ? 'Caso dimostrativo' : status}</span>
             </span>
             <div className="m-nav-side end">
+                <ArchiveStatusChip orb />
                 {printButton}
                 {onAi && !readOnly && (
                     <Button className="m-gbtn" onClick={onAi} aria-label="URBIOS AI" icon={<i className="ph ph-sparkle"></i>} />
@@ -127,6 +129,7 @@ const PatientHeaderFull = ({ onBack, patient, setView, status, view, readOnly = 
             </div>
 
             <div className="flex items-center justify-end gap-2 min-w-0">
+            <ArchiveStatusChip orb />
             {printButton}
             {widgets && (
                 <div className="flex items-center gap-1.5 flex-none max-[1359px]:hidden">

@@ -1,3 +1,4 @@
+import { ask } from '../../../ui/ask';
 import React from 'react';
 
 export const DrvEditorModal = ({ drvDB, drvFileInputRef, drvSearch, isDrvEditorOpen, setDrvDB, setDrvSearch, setIsDrvEditorOpen }) => {
@@ -215,11 +216,12 @@ export const DrvEditorModal = ({ drvDB, drvFileInputRef, drvSearch, isDrvEditorO
                                                         <td className="p-2 text-center w-16">
                                                             <button
                                                                 onClick={() => {
-                                                                    if (window.confirm('Eliminare definitivamente questo record?')) {
+                                                                    ask('Eliminare definitivamente questo record?').then((ok) => {
+if (!ok) return;
                                                                         const newDB = [...drvDB];
                                                                         newDB.splice(realIdx, 1);
                                                                         setDrvDB(newDB);
-                                                                    }
+                                                                    });
                                                                 }}
                                                                 className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-400 hover:bg-red-50 hover:text-red-600 hover:border-red-200 font-bold transition-all shadow-sm opacity-0 group-hover:opacity-100 flex items-center justify-center mx-auto"
                                                             >

@@ -280,6 +280,9 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: #000; b
     .report-toolbar { display: none !important; }
     @page { size: A4; margin: 20mm; }
 }
+/* se il salvataggio è già nella barra in alto, la pastiglia in basso non serve */
+body:has(.save-orb) .archive-chip { display: none; }
+
 /* --- NUOVA VISITA A PASSI --- */
 /* su larghezze medie il badge di salvataggio sta sopra la barra Indietro/Avanti, non sopra i pulsanti */
 @media (min-width: 640px) and (max-width: 1279px) { body:has(.visit-bar) .archive-chip { bottom: 92px; } }
@@ -1236,3 +1239,32 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 
 /* le Impostazioni aperte dal Laboratorio non ereditano il riempimento di .m-scroll del lab */
 .m-settings > .m-scroll { padding: 0; }
+
+/* Il foglio "Altro" aperto su computer: niente sfocatura, un riquadro netto e leggibile */
+@media (min-width: 900px) and (hover: hover) {
+    .sheet-back.m-sheet-back, html[data-look] body .sheet-back.m-sheet-back { background: rgba(18, 19, 23, .28) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    html body .sheet-back .sheet.m-sheet, html[data-look] body .sheet-back.m-sheet-back .sheet.m-sheet { opacity: 1 !important; background: #fff !important; border: 1px solid var(--line); border-radius: 18px !important; box-shadow: 0 18px 50px rgba(18, 19, 23, .18) !important; padding: 14px !important; }
+    .sheet.m-sheet .m-grabber { display: none; }
+    .sheet.m-sheet .m-sheet-group { box-shadow: none !important; border: 1px solid var(--line); border-radius: 12px !important; margin-top: 8px; }
+}
+
+
+/* "Altro" su computer: un menù ordinato in alto a destra, sotto i tre puntini */
+@media (min-width: 900px) and (hover: hover) {
+    html[data-look] body .sheet-back.m-sheet-back { display: block !important; background: rgba(18, 19, 23, .12) !important; }
+    html[data-look] body .sheet-back.m-sheet-back .sheet.m-sheet { position: absolute !important; top: var(--menu-top, 120px) !important; bottom: auto !important; left: var(--menu-left, auto) !important; right: var(--menu-right, max(24px, calc(50vw - 550px))) !important; width: 320px !important; max-width: 90vw; max-height: calc(100vh - var(--menu-top, 120px) - 20px); overflow-y: auto; margin: 0 !important; padding: 8px !important; }
+    html body .sheet.m-sheet .m-sheet-head { text-align: left; padding: 6px 12px 10px; margin: 0; border-bottom: 1px solid var(--line); }
+    html body .sheet.m-sheet .m-sheet-head p { font-size: 14px; font-weight: 600; margin: 0 0 2px; }
+    html body .sheet.m-sheet .m-sheet-head span { display: block; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+    html body .sheet.m-sheet .m-sheet-group { border: 0 !important; border-radius: 0 !important; margin: 0 !important; padding: 6px 0; background: transparent !important; }
+    html body .sheet.m-sheet .m-sheet-group + .m-sheet-group { border-top: 1px solid var(--line) !important; }
+    html body .sheet.m-sheet .m-sheet-group:empty { display: none; }
+    html body .sheet.m-sheet .m-sheet-row { min-height: 40px; height: 40px; padding: 0 12px; gap: 12px; font-size: 14.5px; font-weight: 400; border: 0 !important; border-radius: 10px; background: transparent !important; box-shadow: none !important; }
+    html body .sheet.m-sheet .m-sheet-row:hover:not(:disabled) { background: rgba(18, 19, 23, .06) !important; }
+    html body .sheet.m-sheet .m-sheet-row i { font-size: 18px; width: 20px; }
+    html body .sheet.m-sheet .m-sheet-note { display: none; }
+}
+
+/* finestre del piano: dietro solo un velo, senza sfocatura, e riquadro pieno */
+html[data-look] body .dg-overlay { background: rgba(18, 19, 23, .28) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html[data-look] body .dg-overlay .dg-modal { background: #fff !important; }

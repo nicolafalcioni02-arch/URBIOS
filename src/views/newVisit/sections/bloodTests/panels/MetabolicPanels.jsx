@@ -4,7 +4,7 @@ import { CardCompattabile } from '../../../../../components/ui/Card';
 export const MetabolicPanels = ({ renderBloodInput }) => {
     return (
         <>
-            <CardCompattabile title="Metabolismo Glicidico" icon="ph-cookie">
+            <CardCompattabile title="Metabolismo Glucidico" icon="ph-cookie">
                 <div className="space-y-3">
                     {renderBloodInput('bg_glicemia')}
                     {renderBloodInput('bg_insulina')}

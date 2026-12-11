@@ -5,6 +5,7 @@ import { PATIENT_FIELDS, FREE_TEXT_KEY_RE } from '../../dataExchange/anonymize';
 import { humanize, toNum } from '../../dataExchange/util';
 import { isExample } from '../../storage/example/example';
 import { VAR_LABELS } from '../data/labels';
+import { colonneTerapie } from '../../logic/therapies';
 
 // livelli di analisi: cosa rappresenta una riga
 export const LEVELS = [
@@ -14,10 +15,14 @@ export const LEVELS = [
 ];
 
 // mai tra le variabili: identificativi, date esatte, testi liberi
-const BLOCKED = new Set(['id', 'paziente_id', 'visita_id', 'data', 'dataNascita', 'esempio', 'professionista', 'documenti', 'anamnesi_verificata', 'nome', 'cognome', ...PATIENT_FIELDS.map((f) => f.key)]);
+const BLOCKED = new Set(['id', 'paziente_id', 'visita_id', 'data', 'dataNascita', 'esempio', 'professionista', 'documenti', 'anamnesi_verificata', 'nome', 'cognome', 'terapie', 'terapie_dal', 'terapie_nessuna', ...PATIENT_FIELDS.map((f) => f.key)]);
 const isBlocked = (k) => BLOCKED.has(k) || FREE_TEXT_KEY_RE.test(k) || /^_/.test(k);
 
-export const labelOf = (key) => VAR_LABELS[key] || humanize(key);
+const PREFISSI = [['cx_', 'Assume '], ['sf_sintomo_', 'Sintomo: '], ['sf_x_', '']];
+export const labelOf = (key) => {
+    const p = PREFISSI.find(([k]) => key.startsWith(k));
+    return p ? `${p[1]}${key.slice(p[0].length)}` : VAR_LABELS[key] || humanize(key);
+};
 
 const byDate = (a, b) => String(a.data || '').localeCompare(String(b.data || ''));
 
@@ -29,7 +34,7 @@ export const buildDataset = (db, level = 'prima', { includeExample = false } = {
     const patients = (db.pazienti || []).filter((p) => includeExample || !isExample(p));
     const codes = patientCodes(patients);
     const ids = new Set(codes.keys());
-    const visitRows = buildVisitTable({ pazienti: patients }).rows.filter((r) => ids.has(String(r.paziente_id))).sort(byDate);
+    const visitRows = colonneTerapie(patients, buildVisitTable({ pazienti: patients }).rows.filter((r) => ids.has(String(r.paziente_id)))).sort(byDate);
 
     const pInfo = new Map(patients.map((p) => [String(p.id), { status: p.status || 'Attivo', n_visite: (p.visite || []).length }]));
     const withCode = (r) => ({ _code: codes.get(String(r.paziente_id)), ...pInfo.get(String(r.paziente_id)), ...r });

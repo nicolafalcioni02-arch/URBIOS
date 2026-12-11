@@ -1,10 +1,11 @@
 import { createReportHelpers } from '../../reportPreview/logic/builders/createReportHelpers';
 import { buildPanelsHtml } from '../../reportPreview/logic/builders/buildPanelsHtml';
 import { ageAt, esc, fmt, fmtDate, keyFigures, multiline } from '../logic/visits';
+import { nomeProf } from '../../../../logic/titolo';
 
 // Intestazione dello studio, comune ai documenti del Centro stampa
 export const mastheadHtml = (prof) => {
-    const name = [prof.nome, prof.cognome].filter(Boolean).join(' ');
+    const name = nomeProf(prof);
     const right = [prof.indirizzo_studio, prof.citta_studio, prof.telefono, prof.email, prof.ordine_appartenenza && `${prof.ordine_appartenenza}${prof.numero_albo ? ` n. ${prof.numero_albo}` : ''}`, prof.p_iva && `P.IVA ${prof.p_iva}`]
         .filter(Boolean)
         .map((x) => `<div>${esc(x)}</div>`)
@@ -166,5 +167,5 @@ ${signHtml(prof, prof.disclaimer_report || 'Il presente documento riporta misura
 
 export const signHtml = (prof, disclaimer) => `<div class="d-sign">
     <div class="d-disclaimer">${esc(disclaimer)}${prof.footer ? `<br>${esc(prof.footer)}` : ''}</div>
-    <div class="d-firma"><div class="d-firma-line"></div><span>${esc([prof.nome, prof.cognome].filter(Boolean).join(' ') || 'Firma del professionista')}</span></div>
+    <div class="d-firma"><div class="d-firma-line"></div><span>${esc(nomeProf(prof) || 'Firma del professionista')}</span></div>
 </div>`;

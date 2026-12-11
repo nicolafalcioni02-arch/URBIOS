@@ -499,3 +499,100 @@ html[data-look='vetro'] body .wd-cal-grid span, html[data-look='vetro'] body .wd
 html[data-look='vetro'] body .wd-agenda { padding-bottom: 22px; }
 html[data-look='vetro'] body .wd-agenda .wd-open { margin-top: 12px; }
 html[data-look='vetro'] body .wd-fit.scroll { padding-bottom: 6px; }
+
+/* ---------- Leggibilità: testi secondari scuri e bordi dei riquadri visibili ---------- */
+html[data-look='vetro'],
+html[data-look='vetro'] body :is(.dg-modal, .t-modal-card, .modal-window, .sr-modal, .sheet, .vd-sheet, .ch-pop, .ch-sc, .bg-white.shadow-2xl):not(.pc-main *) {
+    --muted: #45433E;
+    --line: rgba(23, 24, 27, 0.2);
+}
+html[data-look='vetro'] body :is(.dg-card, .panel, .patient-row, .m-group, .m-empty):not(.pc-main *) { border: 1px solid var(--line); }
+html[data-look='vetro'] body :is(.dg-chip, .uai-chip, .vw-chip):not(.on):not(.pc-main *) { border: 1px solid var(--line); }
+html[data-look='vetro'] body .fld:not(:focus):not(.pc-main *) { border-color: rgba(23, 24, 27, 0.26); }
+html[data-look='vetro'] body .fld::placeholder { color: #77746D; }
+html[data-look='vetro'] body :is(.text-gray-300, .text-gray-400, .text-gray-500):not(.pc-main *) { color: var(--muted); }
+html[data-look='vetro'] body .dg-chip small, html[data-look='vetro'] body .fld-label .opacity-60 { opacity: 1; }
+
+/* Nutrienti: le scelte stanno su una riga sola */
+html body .dg-oneline > .dg-chip { flex: 1 0 auto; padding-left: 12px; padding-right: 12px; }
+html body .dg-oneline > button.dg-chip.row { flex: 0 0 auto; align-self: stretch; justify-content: center; }
+
+/* Pasti affiancati su una riga */
+.gm-line { display: flex; gap: 8px; margin-top: 14px; overflow-x: auto; }
+.gm-meal { position: relative; flex: 1 1 0; min-width: 92px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 6px 10px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.gm-x { position: absolute; top: 3px; right: 5px; font-size: 12px; color: var(--muted); }
+.gm-name { width: 100%; resize: none; text-align: center; font-size: 13px; font-weight: 600; line-height: 1.25; background: transparent; border: 0; border-radius: 8px; overflow: hidden; }
+.gm-name:focus { outline: 2px solid var(--ink); }
+.gm-val { display: flex; flex-direction: column; align-items: center; font-size: 13px; }
+.gm-val small, .gm-val em { font-size: 11.5px; font-style: normal; color: var(--muted); }
+.gm-val input { width: 44px; text-align: center; font-size: 16px; font-weight: 600; border: 1px solid var(--line); border-radius: 9px; padding: 4px 0; margin-right: 3px; background: #fff; }
+.gm-confirm { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #fff; border-radius: 13px; font-size: 13px; }
+.gm-confirm button { height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); font-size: 12.5px; font-weight: 600; }
+.gm-confirm button.yes { background: var(--bad); border-color: var(--bad); color: #fff; }
+
+
+/* Obiettivi su schermo largo: due colonne ordinate, caratteri grandi, stessi pesi del sito */
+@media (min-width: 1180px) {
+    html body .dg-body:has(.gs-grid) { padding: 0; }
+    html body .dg-root:has(.gs-grid) { max-width: 82rem; padding: 8px 24px 16px; }
+    html body .gs-grid.max-w-3xl { max-width: none; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+    html body .gs-grid .gs-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    html body .gs-grid .dg-card { margin: 0; padding: 18px 20px; }
+    html body .gs-grid .gs-paz { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; padding: 12px 20px; }
+    html body .gs-grid .gs-paz > * { margin: 0; }
+    html body .gs-grid .gs-paz .dg-q { margin: 0 10px 0 0; }
+    html body .gs-grid .gs-paz .gm-sum { flex: 1; }
+    html body .gs-grid .gs-days .fld-label { display: none; }
+    html body .gs-grid .gs-days .dg-seg { margin-bottom: 12px; }
+    html body .gs-grid > .dg-foot { grid-column: 1 / -1; position: static; margin: 0; padding: 0; background: none; justify-content: flex-end; }
+}
+.gs-back { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 16px; background: rgba(18, 19, 23, 0.35); }
+.gs-panel { width: min(440px, 100%); max-height: 90vh; overflow-y: auto; background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 22px; box-shadow: 0 24px 60px rgba(18, 19, 23, 0.22); color: var(--ink); }
+/* gerarchia: titoli chiari, testi medi invece che tutto in grassetto */
+html body .gs-grid .dg-q { font-size: 18px; font-weight: 500; letter-spacing: -0.015em; }
+html body .gs-grid .dg-chip { font-weight: 500; font-size: 15px; }
+html body .gs-grid .dg-chip small { font-size: 13px; font-weight: 400; }
+/* Nutrienti: quattro colonne uguali più la matita */
+html body .gs-grid .dg-oneline > .dg-chip { flex: 1 1 0; min-width: 0; }
+html body .gs-grid .dg-oneline > button.dg-chip.row { flex: 0 0 52px; }
+html body .gs-grid .dg-oneline small > span { flex-direction: column; gap: 0; }
+html body .gs-grid .gm-name { font-size: 14px; font-weight: 500; }
+html body .gs-grid .gm-line { gap: 8px; }
+html body .gs-grid .gm-meal { min-width: 100px; }
+html body .gs-grid .gm-meal { min-width: 86px; padding-left: 3px; padding-right: 3px; }
+@media (min-width: 1180px) {
+    html body .gs-grid.max-w-3xl, html body .gs-grid .gs-col { gap: 12px; }
+    html body .gs-grid .dg-card { padding: 14px 20px; }
+    html body .gs-grid .gs-paz { padding: 10px 20px; }
+    html body .dg-root:has(.gs-grid) { padding-bottom: 6px; }
+}
+/* riquadri uguali: due colonne della stessa larghezza e, su ogni riga, della stessa altezza */
+@media (min-width: 1180px) {
+    html body .gs-grid.max-w-3xl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+    html body .gs-grid .gs-col { display: contents; }
+    html body .gs-grid .gs-days { grid-column: 1; grid-row: 2; }
+    html body .gs-grid .gs-nut { grid-column: 2; grid-row: 2; }
+    html body .gs-grid .gs-goal { grid-column: 1; grid-row: 3; }
+    html body .gs-grid .gs-meals { grid-column: 2; grid-row: 3; }
+}
+
+/* attività: tutte le risposte, "Altro LAF" compreso, su una riga */
+@media (min-width: 1180px) {
+    html body .gs-grid .gs-act { flex-wrap: nowrap; gap: 6px; }
+    html body .gs-grid .gs-act .dg-chip { flex: 1 1 auto; justify-content: center; align-items: center; white-space: nowrap; padding-left: 8px; padding-right: 8px; font-size: 13.5px; min-width: 0; }
+}
+
+/* Il numero del riquadro in un cerchio che ne "taglia" l'angolo in alto a sinistra (l'anello chiaro fa il taglio) */
+html body .gs-grid .dg-card.gs-paz, html body .gs-grid .dg-card.gs-days, html body .gs-grid .dg-card.gs-goal, html body .gs-grid .dg-card.gs-nut, html body .gs-grid .dg-card.gs-meals { position: relative; overflow: visible; border-top-left-radius: 26px; padding-left: 28px; }
+.gs-paz::before, .gs-days::before, .gs-goal::before, .gs-nut::before, .gs-meals::before { position: absolute; top: -13px; left: -13px; z-index: 2; display: grid; place-items: center; width: 38px; height: 38px; box-sizing: border-box; border-radius: 50%; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; border: 5px solid var(--paper); box-shadow: 0 0 0 1px var(--line); }
+.gs-paz::before { content: '1'; }
+.gs-days::before { content: '2'; }
+.gs-goal::before { content: '3'; }
+.gs-nut::before { content: '4'; }
+.gs-meals::before { content: '5'; }
+@media (min-width: 1180px) { html body .dg-root:has(.gs-grid) { padding-top: 14px; padding-bottom: 2px; } }
+/* Avanti e Fine in alto: senza ombra */
+html[data-look] body .vw-steps .vw-next, html[data-look] body .vw-steps .vw-next:hover { box-shadow: none !important; filter: none; }
+
+/* niente ombre sotto i tasti d'azione */
+html body .vw-next, html body .vw-back, html[data-look] body .vw-next, html[data-look] body .vw-back, html[data-look='vetro'] body .gs-back .vw-next, html[data-look='vetro'] body .dg-foot button { box-shadow: none !important; filter: none; }

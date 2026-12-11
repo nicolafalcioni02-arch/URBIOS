@@ -6,7 +6,7 @@ import { isExample } from '../../storage/example/example';
 
 // Elenco pazienti su telefono: titolo grande che si ritira nella barra scorrendo, ricerca sempre a portata,
 // righe raggruppate. Le azioni secondarie stanno nella barra in basso (vedi ProfessionalSuite).
-export const HomeMobile = ({ patients, list, query, setQuery, onOpen, onAdd, lastVisit, showSave, onSave }) => {
+export const HomeMobile = ({ patients, list, query, setQuery, onOpen, onAdd, lastVisit, showSave, onSave, banner }) => {
     const [scrolled, setScrolled] = useState(false);
     const count = patients.length;
 
@@ -29,6 +29,8 @@ export const HomeMobile = ({ patients, list, query, setQuery, onOpen, onAdd, las
                 <h1>Pazienti</h1>
                 <p>{count === 0 ? 'Nessun paziente per ora' : `${count} ${count === 1 ? 'paziente' : 'pazienti'} in archivio`}</p>
             </div>
+
+            {banner && <div className="px-4">{banner}</div>}
 
             {count > 0 && (
                 <label className="m-search rise" style={{ animationDelay: '.04s' }}>

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { guidedCss } from '../guided/guidedStyles';
 import { GROUPS, STATUS, analyzePlan, richFoods } from './drvEngine';
+import { situazione, inMenopausa } from '../../../../logic/womenStatus';
 
 // Analisi del piano — una schermata sola: sintesi, energia e macro, vitamine e minerali.
 // Mostra solo ciò che si può dire con onestà: un dato mancante nel database alimenti non diventa una "carenza".
@@ -67,11 +68,11 @@ const NutrientRow = ({ n, foodDB, open, onToggle }) => {
 
 export const AnalysisModal = ({ isOpen, onClose, patient, calcData, targets, dietDays, foodDB, drvDB, onOpenDrv }) => {
     const [scope, setScope] = useState('avg');
-    const [mode, setMode] = useState('standard');
+    const [mode, setMode] = useState(() => ({ gravidanza: 'pregnant', allattamento: 'lactating' })[situazione(patient)] || 'standard');
     const [openRow, setOpenRow] = useState(null);
 
     const days = scope === 'avg' ? dietDays : dietDays.filter((d) => d.id === scope);
-    const profile = { sex: calcData?.sex, age: calcData?.age, weight: calcData?.weight };
+    const profile = { sex: calcData?.sex, age: calcData?.age, weight: calcData?.weight, menopause: inMenopausa(patient) };
     const a = useMemo(() => (isOpen ? analyzePlan({ days: days.length ? days : dietDays, foodDB, drvDB, profile, mode, targets }) : null), [isOpen, scope, mode, dietDays, foodDB, drvDB, calcData, targets]); // eslint-disable-line react-hooks/exhaustive-deps
     if (!isOpen || !a) return null;
 
@@ -112,7 +113,7 @@ export const AnalysisModal = ({ isOpen, onClose, patient, calcData, targets, die
                         <i className="ph ph-stethoscope text-lg"></i>
                     </div>
                     <div className="flex-1 min-w-0">
-                        <h2 className="text-[18px] font-semibold leading-tight">Analisi del piano</h2>
+                        <h2 className="text-[18px] font-semibold leading-tight">Analisi dei nutrienti</h2>
                         <p className="text-[12.5px] text-[color:var(--muted)] truncate">
                             {patient?.nome} {patient?.cognome} · {a.reference}
                         </p>
@@ -297,11 +298,9 @@ const anCss = `
 .an-rowhead { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
 .an-more { margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: #FBFAF8; font-size: 13px; line-height: 1.5; color: #3b3a36; }
 .an-more p + p { margin-top: 6px; }
-.an-sum { background: var(--ink); color: #fff; border-color: var(--ink); }
-.an-sum .dg-q { color: rgba(255,255,255,.7); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.an-sum .an-line { color: var(--ink); }
 .an-line { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; line-height: 1.45; padding: 5px 0; }
 .an-line i { font-size: 19px; flex: none; margin-top: 1px; }
-.an-sum .an-line i { filter: brightness(1.5); }
 .an-details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
 .an-details summary { cursor: pointer; font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; list-style: none; }
 .an-details summary::-webkit-details-marker { display: none; }

@@ -78,3 +78,6 @@ src/research/
   Attenzione: l'aggancio è finito per sbaglio nel commit 2f9e1b7 di un'altra chat ("Aspetto Vetro"), mentre `src/research/`
   non è ancora in git → finché non si fa il commit di `src/research/`, una copia pulita del repo non compila.
   Provato con 40 pazienti finti (rendering di tutte le schede, nessun nome nei risultati).
+- **2026-12-11** — Variabili `sf_*` (salute femminile per visita, vedi `logic/womenStatus.js`) nel dataset; testi esclusi (`sf_note_*`).
+  `ResultCard` avvisa che il risultato è un'associazione, non una causa, e segnala gruppi con meno di 10 casi.
+- **2026-12-11** — Variabili `cx_<nome>` (assume sì/no alla data della visita) da `patient.terapie`, vedi `logic/therapies.js`.

@@ -107,12 +107,12 @@ const genderOk = (g, sex) => {
 };
 
 // Popolazioni da provare, in ordine di priorità.
-const populationsFor = ({ age, sex, mode }) => {
+const populationsFor = ({ age, sex, mode, menopause }) => {
     const base = [];
     if (age < 1) base.push('Infants');
     else if (age < 18) base.push('Children');
     else {
-        if (sex === 'F') base.push(age >= 50 ? 'Postmenopausal women' : 'Premenopausal women');
+        if (sex === 'F') base.push((menopause ?? age >= 50) ? 'Postmenopausal women' : 'Premenopausal women');
         base.push('Adults', 'Adults (LPI 900 mg/day)'); // zinco: dipende dai fitati, scelgo la fascia di una dieta mista ricca di cereali
     }
     if (mode === 'pregnant') return ['Pregnant women', ...base];
@@ -127,9 +127,9 @@ export const describeReference = ({ age, sex, mode }) => {
 };
 
 // -> { [nome nutriente EFSA]: { ar, pri, ai, ul, ri, safe, population } } con i valori ancora "grezzi" (parseDrv)
-export const referenceFor = (drvDB, { age, sex = 'M', mode = 'standard' }) => {
+export const referenceFor = (drvDB, { age, sex = 'M', mode = 'standard', menopause }) => {
     const a = Number(age) > 0 ? Number(age) : 30;
-    const pops = populationsFor({ age: a, sex, mode });
+    const pops = populationsFor({ age: a, sex, mode, menopause });
     const byNutrient = {};
     (drvDB || []).forEach((row) => {
         if (!genderOk(row.Gender, sex)) return;
@@ -248,7 +248,7 @@ export const analyzePlan = ({ days, foodDB, drvDB, profile, mode = 'standard', t
     const foodMap = buildFoodMap(foodDB);
     const cov = dbCoverage(foodDB);
     const intake = intakeOf(days, foodMap);
-    const refs = referenceFor(drvDB, { age: age ?? 30, sex, mode });
+    const refs = referenceFor(drvDB, { age: age ?? 30, sex, mode, menopause: profile.menopause });
     const mj = (intake.kcal * 4.184) / 1000;
     const ctx = { weight, mj };
 
@@ -337,8 +337,8 @@ export const richFoods = (def, foodDB, limit = 4) => {
 };
 
 // Compatibilità con il grafico "Smart": { chiaveAlimento: { name, target, ul, unit } } scelto per età e sesso.
-export const legacyTargets = (drvDB, { age, sex, weight, kcal, mode }) => {
-    const refs = referenceFor(drvDB, { age, sex: sex === 'F' ? 'F' : 'M', mode });
+export const legacyTargets = (drvDB, { age, sex, weight, kcal, mode, menopause }) => {
+    const refs = referenceFor(drvDB, { age, sex: sex === 'F' ? 'F' : 'M', mode, menopause });
     const mj = ((kcal || 0) * 4.184) / 1000;
     const out = {};
     NUTRIENTS.forEach((def) => {

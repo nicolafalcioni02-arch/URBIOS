@@ -51,12 +51,12 @@ export const AnthropometrySection = ({ activeSection, sectionRefs, setActiveSect
                             <span>Dx</span>
                         </div>
                         <div className="space-y-1.5">
-                            <BilateralInput label="Braccio" name="circ_braccio" value={visitDraft.circ_braccio} onChange={updateDraft} />
-                            <BilateralInput label="Avambraccio" name="circ_avambr" value={visitDraft.circ_avambr} onChange={updateDraft} />
-                            <BilateralInput label="Polso" name="circ_polso" value={visitDraft.circ_polso} onChange={updateDraft} />
-                            <BilateralInput label="Coscia" name="circ_coscia" value={visitDraft.circ_coscia} onChange={updateDraft} />
-                            <BilateralInput label="Polpaccio" name="circ_polpaccio" value={visitDraft.circ_polpaccio} onChange={updateDraft} />
-                            <BilateralInput label="Caviglia" name="circ_caviglia" value={visitDraft.circ_caviglia} onChange={updateDraft} />
+                            <BilateralInput label="Braccio" name="circ_braccio" values={visitDraft} onChange={updateDraft} />
+                            <BilateralInput label="Avambraccio" name="circ_avambr" values={visitDraft} onChange={updateDraft} />
+                            <BilateralInput label="Polso" name="circ_polso" values={visitDraft} onChange={updateDraft} />
+                            <BilateralInput label="Coscia" name="circ_coscia" values={visitDraft} onChange={updateDraft} />
+                            <BilateralInput label="Polpaccio" name="circ_polpaccio" values={visitDraft} onChange={updateDraft} />
+                            <BilateralInput label="Caviglia" name="circ_caviglia" values={visitDraft} onChange={updateDraft} />
                         </div>
                     </Card>
                     <CustomMeasures value={visitDraft.misure_extra} onChange={(v) => updateDraft('misure_extra', v)} />

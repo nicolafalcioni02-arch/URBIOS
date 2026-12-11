@@ -1,4 +1,5 @@
 import React from 'react';
+import { nomeProf } from '../../../../../logic/titolo';
 
 export const FinalSheet = ({ a4Style, fullDisclaimer, prof }) => {
     return (
@@ -50,7 +51,7 @@ export const FinalSheet = ({ a4Style, fullDisclaimer, prof }) => {
                         <div style={{ borderBottom: '1px solid #000', height: '40px', marginBottom: '5px' }}></div>
                         <div style={{ fontSize: '8pt', textTransform: 'uppercase', fontWeight: 600 }}>Timbro e Firma</div>
                         <div contentEditable suppressContentEditableWarning style={{ fontSize: '7pt', color: '#666', marginTop: '2px', outline: 'none' }}>
-                            {prof.nome}
+                            {nomeProf(prof)}
                         </div>
                     </div>
                 </div>

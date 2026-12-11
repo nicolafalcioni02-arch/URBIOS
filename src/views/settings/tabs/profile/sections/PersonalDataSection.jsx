@@ -1,6 +1,7 @@
 import React from 'react';
 import { Group } from '../../../ui/kit';
 import { InputGroup } from '../../../../../components/ui/InputGroup';
+import { TITOLI, titoloProf } from '../../../../../logic/titolo';
 
 export const PersonalDataSection = ({ localUser, updateUser }) => {
     return (
@@ -9,10 +10,10 @@ export const PersonalDataSection = ({ localUser, updateUser }) => {
                 <InputGroup label="Nome" value={localUser.nome} name="nome" onChange={updateUser} />
                 <InputGroup label="Cognome" value={localUser.cognome} name="cognome" onChange={updateUser} />
                 <div>
-                    <span className="fld-label">Sesso biologico</span>
-                    <div className="flex gap-2 mt-1.5">
-                        {[['M', 'Maschio · Dott.'], ['F', 'Femmina · Dott.ssa']].map(([v, l]) => (
-                            <button key={v} type="button" onClick={() => updateUser('sesso', v)} className="vw-chip" aria-pressed={localUser.sesso === v} style={localUser.sesso === v ? { background: 'var(--ink)', color: 'var(--paper)', borderColor: 'var(--ink)' } : undefined}>{l}</button>
+                    <span className="fld-label">Titolo</span>
+                    <div className="flex gap-2 flex-wrap mt-1.5">
+                        {TITOLI.map((t) => (
+                            <button key={t} type="button" onClick={() => updateUser('titolo', t)} className="vw-chip" aria-pressed={titoloProf(localUser) === t} style={{ boxShadow: 'none', ...(titoloProf(localUser) === t && { background: 'var(--ink)', color: 'var(--paper)', borderColor: 'var(--ink)' }) }}>{t}</button>
                         ))}
                     </div>
                 </div>

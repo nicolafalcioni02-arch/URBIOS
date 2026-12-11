@@ -2,6 +2,7 @@ import React from 'react';
 import { UrbiosLogo } from '../brand/UrbiosLogo';
 import { LabIcon } from '../lab/LabIcon';
 import { useCompact } from '../hooks/useCompact';
+import { nomeProf } from '../logic/titolo';
 
 // Scelta dell'area dopo il login: Laboratorio oppure Sport & Nutrizione (la suite con pazienti, agenda, ecc.)
 const AREAS = [
@@ -11,7 +12,7 @@ const AREAS = [
 
 export const ModeSelect = ({ data, onSelect, onExit }) => {
     const compact = useCompact(639);
-    const nome = [data?.utente?.nome, data?.utente?.cognome].filter(Boolean).join(' ');
+    const nome = nomeProf(data?.utente);
     return (
         <div className="h-screen w-full bg-[var(--paper)] overflow-y-auto font-sans relative">
             <div className="w-full max-w-3xl mx-auto px-4 sm:px-6 flex flex-col" style={{ minHeight: '100%', paddingTop: 0, paddingBottom: 0 }}>

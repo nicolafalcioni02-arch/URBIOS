@@ -11,6 +11,7 @@ export const PatientTabContent = ({
     configB,
     db,
     dietViewMode,
+    onAi,
     handleFinalizeVisit,
     onDone,
     updateDraftMany,
@@ -46,6 +47,7 @@ export const PatientTabContent = ({
                 <div hidden={view !== 'visit'} className="h-full">
                 <NewVisitView
                     key={visitKey}
+                    onAi={onAi}
                     initialMode={visitStart}
                     initialVisitId={visitStartId}
                     updateDraftMany={updateDraftMany}

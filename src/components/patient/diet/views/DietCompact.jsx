@@ -1,3 +1,4 @@
+import { ask } from '../../../ui/ask';
 import React, { useEffect, useRef, useState } from 'react';
 import { calculateTotals } from '../logic/dietTotals';
 import { MacroProgressBar } from '../ui/MacroProgressBar';
@@ -162,7 +163,7 @@ export const DietCompact = ({
                                     <button
                                         className="del"
                                         onClick={() => {
-                                            if (window.confirm('Eliminare questo giorno?')) removeDay(day.id);
+                                            ask('Eliminare questo giorno?').then((ok) => ok && removeDay(day.id));
                                         }}
                                     >
                                         <i className="ph ph-trash"></i> Elimina

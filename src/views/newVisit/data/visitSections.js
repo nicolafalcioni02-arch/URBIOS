@@ -20,6 +20,15 @@ export const SECTIONS = [
         countPatient: (p) => ['patologie', 'farmaci', 'allergie', 'anamnesi_familiare', 'obiettivo'].filter((k) => String(p[k] || '').trim()).length,
     },
     {
+        id: 'femminile',
+        short: 'Ciclo',
+        title: 'Salute femminile',
+        hint: 'Già compilata con i dati precedenti: cambia solo ciò che è diverso.',
+        icon: 'ph-flower-lotus',
+        match: () => false,
+        countPatient: (p) => (p.f_stato_ciclo || p.f_gravidanza_attuale === 'Sì' || p.f_allattamento ? 1 : 0),
+    },
+    {
         id: 'antropometria',
         short: 'Misure',
         title: 'Misure del corpo',
@@ -73,11 +82,17 @@ const RILIEVI_ALL = ['anamnesi', 'antropometria', 'plicometria', 'bioimpedenza',
 
 // Cosa si fa oggi: ogni voce decide i passi (rilievi + piani) del percorso.
 export const VISIT_MODES = [
-    { id: 'completa', title: 'Prima visita completa', desc: 'Anamnesi, misure, esami e poi piano alimentare e scheda.', icon: 'ph-clipboard-text', rilievi: RILIEVI_ALL, plans: ['dieta', 'training'] },
-    { id: 'controllo', title: 'Visita di controllo', desc: 'Nuove misure e conclusioni, poi aggiorni la dieta.', icon: 'ph-arrows-clockwise', rilievi: ['antropometria', 'plicometria', 'bioimpedenza', 'ematochimico', 'generale', 'conclusioni'], plans: ['dieta'], needsVisit: true },
+    { id: 'completa', title: 'Prima visita completa', desc: 'Anamnesi, misure ed esami.', icon: 'ph-clipboard-text', rilievi: RILIEVI_ALL, plans: [] },
+    { id: 'controllo', title: 'Visita di controllo', desc: 'Anamnesi da ricontrollare, nuove misure e conclusioni.', icon: 'ph-arrows-clockwise', rilievi: ['anamnesi', 'antropometria', 'plicometria', 'bioimpedenza', 'ematochimico', 'generale', 'conclusioni'], plans: [], needsVisit: true },
     { id: 'dieta', title: 'Solo piano alimentare', desc: 'Lavori sulla dieta, agganciata all\'ultima visita.', icon: 'ph-fork-knife', rilievi: [], plans: ['dieta'], needsVisit: true },
     { id: 'training', title: 'Solo scheda di allenamento', desc: 'Lavori sul training, agganciato all\'ultima visita.', icon: 'ph-barbell', rilievi: [], plans: ['training'], needsVisit: true },
 ];
+
+// Per una paziente la salute femminile è un passo a sé, subito dopo l'anamnesi (primo dei rilievi in entrambe le visite)
+export const modeFor = (id, patient) => {
+    const m = VISIT_MODES.find((x) => x.id === id);
+    return m && m.rilievi[0] === 'anamnesi' && String(patient?.sesso || '').toUpperCase() === 'F' ? { ...m, rilievi: ['anamnesi', 'femminile', ...m.rilievi.slice(1)] } : m;
+};
 
 // I passi dei rilievi di un percorso, nell'ordine
 export const buildSections = (rilievi) => SECTIONS.filter((s) => rilievi.includes(s.id));

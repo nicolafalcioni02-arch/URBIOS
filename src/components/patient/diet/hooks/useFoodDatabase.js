@@ -1,3 +1,4 @@
+import { ask } from '../../../ui/ask';
 import { useState } from 'react';
 import { defaultFoodDB } from '../data/defaultFoodDB';
 
@@ -36,11 +37,12 @@ export const useFoodDatabase = ({ foodDB, newFood, setFoodDB, setNewFood }) => {
 
     // Elimina un alimento dal database (con richiesta di conferma)
     const deleteFoodDB = (index) => {
-        if (window.confirm('Sei sicuro di voler eliminare questo alimento dal database?')) {
+        ask('Sei sicuro di voler eliminare questo alimento dal database?').then((ok) => {
+if (!ok) return;
             const newDb = [...foodDB];
             newDb.splice(index, 1);
             setFoodDB(newDb);
-        }
+        });
     };
 
     // Esporta l'intero database come file JSON per backup o condivisione
@@ -70,9 +72,10 @@ export const useFoodDatabase = ({ foodDB, newFood, setFoodDB, setNewFood }) => {
 
     // Ripristina il database ai 5 alimenti di default iniziali
     const resetDatabase = () => {
-        if (window.confirm('Attenzione: Vuoi ripristinare il database ai valori di default? Perderai tutti gli alimenti personalizzati.')) {
+        ask('Attenzione: Vuoi ripristinare il database ai valori di default? Perderai tutti gli alimenti personalizzati.', 'Ripristina').then((ok) => {
+if (!ok) return;
             setFoodDB([...defaultFoodDB]);
-        }
+        });
     };
 
     return { isChangeVisitOpen, setIsChangeVisitOpen, deleteFoodDB, exportJSON, importJSON };
