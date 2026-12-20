@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { buildPrompt, newRequestId, redactText } from '../../../../ai/promptBuilder';
 import { parseAiResponse } from '../../../../ai/responseParser';
 import { DietReview } from '../../../../ai/DietReview';
@@ -39,7 +40,7 @@ const copyText = async (text) => {
     }
 };
 
-export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db, onClose, onApply }) => {
+export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db, onClose, onApply, page = false }) => {
     const [step, setStep] = useState('problema');
     const [kind, setKind] = useState(null);
     const [detail, setDetail] = useState('');
@@ -119,6 +120,87 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
         onApply({ payload: built.payload, mode, configured });
         onClose();
     };
+
+    // Nuovo: un clic su un'altra voce della barra chiude la pagina
+    useEffect(() => {
+        if (!page) return undefined;
+        const leave = (e) => e.target.closest?.('.pn button:not(.nv-ainav)') && onClose();
+        document.addEventListener('click', leave, true);
+        return () => document.removeEventListener('click', leave, true);
+    }, [page, onClose]);
+
+    // Nuovo: tutto in una pagina, tre colonne numerate; la verifica prende il posto delle colonne
+    if (page) {
+        const checking = step === 'verifica' && result?.ok && aligned;
+        return createPortal(
+            <div className="nv-aipage">
+                <header>
+                    <h2>URBIOS AI <span>Dieta</span></h2>
+                    <button type="button" className="nv-link" onClick={onClose}>Torna alla dieta</button>
+                </header>
+                {checking ? (
+                    <>
+                        <div className="nv-aicheck">
+                            {result.notes.map((n, i) => <p key={i} className="nv-ainote">{n}</p>)}
+                            <DietReview parsed={aligned} foodDB={foodDB} ctx={ctx} onPayload={setBuilt} />
+                        </div>
+                        <footer>
+                            <button type="button" className="nv-link" onClick={() => setStep('problema')}>Indietro</button>
+                            <button type="button" className="nv-new" disabled={!built} onClick={apply}>{mode === 'append' && dietDays.length ? 'Aggiungi al piano' : 'Applica il piano'}</button>
+                        </footer>
+                    </>
+                ) : (
+                    <div className="nv-aicols">
+                        <section>
+                            <h3><b>1</b>Cosa ti serve?</h3>
+                            <div className="nv-aichoices">
+                                {PROBLEMS.map((p) => (
+                                    <button key={p.id} type="button" className={kind === p.id ? 'on' : ''} aria-pressed={kind === p.id} onClick={() => { setKind(p.id); setResult(null); }}>{p.label}</button>
+                                ))}
+                            </div>
+                            {problem?.fillsPlan && (
+                                <div className="nv-aidays">
+                                    <span>Giorni di menù</span>
+                                    {[1, 3, 5, 7].map((n) => <button key={n} type="button" className={days === n ? 'on' : ''} onClick={() => setDays(n)}>{n}</button>)}
+                                </div>
+                            )}
+                            <textarea aria-label="Dettagli" rows={3} placeholder="Dettagli, se vuoi. Es. non mangia pesce. Niente nomi o contatti." value={detail} onChange={(e) => setDetail(e.target.value)} />
+                        </section>
+                        <section className={problem ? '' : 'is-off'}>
+                            <h3><b>2</b>Copia il testo</h3>
+                            <p>Incollalo in ChatGPT, Claude o Gemini.</p>
+                            <button type="button" className="nv-aibig" disabled={!problem} onClick={doCopy}>{copied ? 'Copiato' : 'Copia il testo'}</button>
+                            {problem && (
+                                <details>
+                                    <summary>Vedi il testo</summary>
+                                    <pre>{prompt}</pre>
+                                </details>
+                            )}
+                        </section>
+                        <section className={problem ? '' : 'is-off'}>
+                            <h3><b>3</b>{problem && !problem.fillsPlan ? 'Leggi la risposta' : 'Incolla la risposta'}</h3>
+                            {problem && !problem.fillsPlan ? (
+                                <p>Per questa richiesta la risposta si legge nella tua AI: le modifiche le fai tu nel menù.</p>
+                            ) : (
+                                <>
+                                    <textarea className="is-grow" aria-label="Risposta dell'AI" disabled={!problem} placeholder="Incolla qui tutta la risposta" value={pasted} onChange={(e) => { setPasted(e.target.value); setResult(null); }} />
+                                    {dietDays.length > 0 && (
+                                        <div className="nv-aidays">
+                                            <button type="button" className={mode === 'append' ? 'on' : ''} onClick={() => setMode('append')}>Aggiungi giorni</button>
+                                            <button type="button" className={mode === 'replace' ? 'on' : ''} onClick={() => setMode('replace')}>Sostituisci</button>
+                                        </div>
+                                    )}
+                                    {result && !result.ok && <p className="nv-ainote" role="alert">{result.fatal}</p>}
+                                    <button type="button" className="nv-aibig" disabled={!problem || !pasted.trim()} onClick={read}>Controlla</button>
+                                </>
+                            )}
+                        </section>
+                    </div>
+                )}
+            </div>,
+            document.querySelector('.pn-main') || document.body,
+        );
+    }
 
     return (
         <div className="dg-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>

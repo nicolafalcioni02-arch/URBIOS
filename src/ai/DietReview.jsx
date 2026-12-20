@@ -7,7 +7,7 @@ import { buildDietPayload, defaultChoice, dayKcal } from './dietSection';
 
 const BADGE = {
     ok: { t: 'Riconosciuto', bg: '#DCE9E1', fg: '#1F6B49', icon: 'ph-check-circle' },
-    check: { t: 'Da verificare', bg: '#FFFBD1', fg: '#111820', icon: 'ph-question' },
+    check: { t: 'Da verificare', bg: '#F1F4F7', fg: '#111820', icon: 'ph-question' },
     none: { t: 'Non trovato', bg: '#FDECEA', fg: '#8A1F11', icon: 'ph-x-circle' },
     ai: { t: 'Valori stimati AI', bg: '#EAF1FB', fg: '#1F4E8A', icon: 'ph-sparkle' },
     skip: { t: 'Escluso', bg: '#EDEBE6', fg: '#6E6D69', icon: 'ph-minus-circle' },

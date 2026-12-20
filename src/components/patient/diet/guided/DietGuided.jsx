@@ -11,6 +11,7 @@ import { DietBookModal } from './DietBookModal';
 import { MeasuresModal } from '../../MeasuresModal';
 import { addItems, applyGoals, goalsReady, makeIndependentVisit, planDateInfo, planLabel, planName, planSummaryOf, statusOf, todayIso, patchVisit, visiteConMisure } from './guidedLogic';
 import { guidedCss } from './guidedStyles';
+import { AiPage } from '../../../../ai/aiPage';
 import { stepDir, GuidedBar } from '../../shared/GuidedParts';
 import { createPortal } from 'react-dom';
 import { useCompact } from '../../../../hooks/useCompact';
@@ -84,6 +85,7 @@ export const DietGuided = ({
         : undefined;
     const [step, setStep] = useState(configured ? 'menu' : 'goals');
     const [helpOpen, setHelpOpen] = useState(false);
+    const ai = useContext(AiPage); // Nuovo: la pagina si apre dalla barra, non da qui
     const [recipeFor, setRecipeFor] = useState(null); // { dayId, mealId }
     const [planOpen, setPlanOpen] = useState(false);
     const [pickVisit, setPickVisit] = useState(false);
@@ -195,7 +197,6 @@ export const DietGuided = ({
                 groups={diete}
                 extra={nuovo && visitaAttiva ? <VisitBox patient={patient} visitId={calcData.dataVisitId} none={!!calcData.dataScelta} onPick={() => { go('goals'); setPickVisit(true); }} /> : null}
                 onMore={() => setMenuOpen(true)}
-                onAi={() => setHelpOpen(true)}
                 steps={visitaAttiva ? STEPS.map((s) => ({ ...s, locked: s.id !== 'goals' && !configured && !ready })) : []}
             />
 
@@ -286,7 +287,7 @@ export const DietGuided = ({
                         [
                             ...(visitaAttiva ? [{ label: 'Nome, data e stato del piano', icon: 'ph-pencil-simple', onClick: () => setPlanOpen(true) }] : []),
                         ],
-                        [{ label: 'Aiuto AI', icon: 'ph-sparkle', note: 'crea o rivedi la dieta', onClick: () => setHelpOpen(true) }],
+                        ai ? [] : [{ label: 'Aiuto AI', icon: 'ph-sparkle', note: 'crea o rivedi la dieta', onClick: () => setHelpOpen(true) }],
                         [
                             { label: 'Database alimenti', icon: 'ph-database', onClick: onFoods },
                             { label: 'Analisi nutrienti', icon: 'ph-stethoscope', onClick: onAnalysis },
@@ -342,6 +343,7 @@ export const DietGuided = ({
                 />
             )}
             {helpOpen && <DietHelpModal patient={patient} calcData={calcData} targets={targets} dietDays={dietDays} foodDB={foodDB} db={db} onClose={() => setHelpOpen(false)} onApply={applyAiPlan} />}
+            {ai?.[0] && <DietHelpModal page patient={patient} calcData={calcData} targets={targets} dietDays={dietDays} foodDB={foodDB} db={db} onClose={() => ai[1](false)} onApply={applyAiPlan} />}
         </div>
     );
 };

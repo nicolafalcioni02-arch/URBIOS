@@ -5,6 +5,7 @@ import { PatientHeader } from './parts/PatientHeader';
 import { PatientTabContent } from './parts/PatientTabContent';
 import { UrbiosAiModal } from '../../ai/UrbiosAiModal';
 import { AiGuide } from '../../ai/AiGuide';
+import { AiPage } from '../../ai/aiPage';
 import { usePatientVisitActions } from './hooks/usePatientVisitActions';
 import { PrintCenterProvider, usePrintCenter } from '../../components/reports/printCenter/PrintCenterProvider';
 import { useCompact } from '../../hooks/useCompact';
@@ -28,6 +29,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
     // cambia solo quando un percorso comincia o finisce: nel frattempo Nuova visita resta com'e' anche se si guarda altro
     const [visitKey, setVisitKey] = useState(0);
     const [aiOpen, setAiOpen] = useState(false);
+    const [aiPage, setAiPage] = useState(false);
     const [aiGuide, setAiGuide] = useState(false); // Nuovo: dove si usa l'AI
     const [widgetsEditing, setWidgetsEditing] = useState(false);
     const [headTop, setHeadTop] = useState(72);
@@ -247,7 +249,8 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                     patient={patient}
                     onBack={onBack}
                     setSlot={setNavSlot}
-                    onAi={() => setAiGuide(true)}
+                    onAi={() => ((view === 'diet' || (view === 'visit' && visitStart === 'dieta')) && !home && !summary ? setAiPage(true) : setAiGuide(true))}
+                    aiOn={aiPage}
                     bare={summary || !!home}
                     active={summary ? 'summary' : home ? home : view === 'visit' && visitStart ? (visitStart === 'dieta' ? 'diet' : 'Allenamento') : view}
                     onPick={(id) => {
@@ -258,6 +261,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                     }}
                 />
             )}
+            <AiPage.Provider value={nuovo ? [aiPage, setAiPage] : null}>
             <NavSlot.Provider value={nuovo ? navSlot || noSlot : null}>
             <PlanHome.Provider value={nuovo && visitStart ? () => fromMenu(visitStart === 'dieta' ? 'diet' : 'Allenamento') : null}>
             <div className={nuovo ? 'pn-main flex-1 min-w-0 h-full flex flex-col relative' : 'contents'}>
@@ -341,7 +345,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                     onClose={() => setAiGuide(false)}
                     rows={[
                         ['Visita', 'Intervista e misure: l\'AI compila la scheda', 'Inizia', () => setAiOpen(true)],
-                        ['Dieta', 'Apri un piano: tasto URBIOS AI in alto', 'Vai alla dieta', () => fromMenu('diet')],
+                        ['Dieta', 'Apri un piano, poi di nuovo URBIOS AI a sinistra', 'Vai alla dieta', () => fromMenu('diet')],
                         ['Allenamento', 'Apri una scheda: tasto URBIOS AI in alto', 'Vai alle schede', () => fromMenu('Allenamento')],
                     ]}
                 />
@@ -363,6 +367,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
         </div>
             </PlanHome.Provider>
             </NavSlot.Provider>
+            </AiPage.Provider>
         </div>
         </PrintCenterProvider>
     );
