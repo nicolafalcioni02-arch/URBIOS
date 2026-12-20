@@ -145,8 +145,14 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
             <header>
                 <span className="brand"><UrbiosLogo size={34} />URBIOS</span>
                 <h2>{patient.nome} {patient.cognome}</h2>
-                {metric && <button type="button" onClick={() => setAll(!all)}>{all ? 'Una alla volta' : 'Confronta'}</button>}
-                <button type="button" onClick={onClose}>Chiudi</button>
+                {metric && (
+                    <div className="seg-apple" role="group" aria-label="Vista">
+                        {[[false, 'Una alla volta'], [true, 'Confronta']].map(([v, l]) => (
+                            <button key={l} type="button" className={all === v ? 'sel' : ''} aria-pressed={all === v} onClick={() => setAll(v)}>{l}</button>
+                        ))}
+                    </div>
+                )}
+                <button type="button" className="close" onClick={onClose}>Chiudi</button>
             </header>
             {!metric ? (
                 <main><h3>Ancora nessuna misura da mostrare.</h3></main>
