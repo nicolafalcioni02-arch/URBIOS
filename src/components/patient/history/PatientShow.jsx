@@ -34,7 +34,7 @@ const diff = (now, then, unit) => {
 
 // tutte le misure sullo stesso grafico: unità diverse, quindi si confronta la variazione % dalla partenza
 // un grafico solo, una corsia per misura: le linee non si toccano mai e le date sono in comune.
-// L'inclinazione è confrontabile tra corsie (stessa scala, in "errori di misura").
+// Ogni corsia ha la sua scala: si confronta la forma dell'andamento, i numeri a destra dicono quanto.
 const AllChart = ({ series, pick, onPick }) => {
     const W = 1000;
     const H = 560;
@@ -42,7 +42,6 @@ const AllChart = ({ series, pick, onPick }) => {
     const RIGHT = 860;
     const dates = [...new Set(series.flatMap((m) => m.points.map((p) => p.date)))].sort((a, b) => new Date(a) - new Date(b));
     const lines = series.map((m) => ({ ...m, rel: m.points.map((p) => ({ date: p.date, v: (p.v - m.points[0].v) / noiseOf(m.id) })) }));
-    const top = Math.max(1, ...lines.flatMap((l) => l.rel.map((p) => Math.abs(p.v))));
     const lane = Math.min(90, (H - 40) / lines.length);
     const x = (d) => (dates.length === 1 ? LEFT : LEFT + (dates.indexOf(d) * (RIGHT - LEFT)) / (dates.length - 1));
     const real = (l) => {
@@ -54,7 +53,11 @@ const AllChart = ({ series, pick, onPick }) => {
         <svg className="all" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Variazione di tutte le misure">
             {lines.map((l, i) => {
                 const mid = i * lane + lane / 2;
-                const y = (v) => mid - (v / top) * lane * 0.4;
+                // ogni linea riempie la sua corsia; sotto 3 errori di misura resta schiacciata, così il rumore non sembra un andamento
+                const vs = l.rel.map((p) => p.v);
+                const min = Math.min(...vs);
+                const max = Math.max(...vs);
+                const y = (v) => mid - ((v - (min + max) / 2) / Math.max(max - min, 3)) * lane * 0.74;
                 return (
                     <g key={l.id} className={`lane ${l.id === pick ? 'sel' : ''}`} onClick={() => onPick(l.id)}>
                         <rect x="0" y={i * lane} width={W} height={lane} />
@@ -153,7 +156,7 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
                 <main className="all">
                     <p>
                         <b>{metric.label}: {change(metric)}</b>
-                        <span>Ogni riga è una misura: la linea sale se è aumentata e scende se è diminuita. Più è inclinata, più il cambiamento è netto.</span>
+                        <span>Ogni riga è una misura: la linea sale se è aumentata e scende se è diminuita. A destra c’è di quanto.</span>
                     </p>
                     <div className="groups" role="group" aria-label="Quali misure">
                         {GROUPS.filter(([, , has]) => metrics.some((m) => has(m.id))).map(([id, label]) => (
