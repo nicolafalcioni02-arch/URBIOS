@@ -311,6 +311,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                 db={db}
                 dietViewMode={dietViewMode}
                 onAi={readOnly ? null : () => warned(() => setAiOpen(true))}
+                onImport={readOnly ? null : () => warned(() => setAiImport(true))}
                 handleFinalizeVisit={handleFinalizeVisit}
                 updateDraftMany={updateDraftMany}
                 visitStart={visitStart}

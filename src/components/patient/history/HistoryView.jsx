@@ -14,7 +14,7 @@ import { isIndependent } from '../diet/guided/guidedLogic';
 import { statusById } from '../shared/planCommon';
 
 // ─── Main Component ───────────────────────────────────────────────────────────
-export const HistoryView = ({ patient, events = [], recipes = {}, onOpenChef, onUpdateDb, onOpenDiet, onOpenTraining, prof = {} }) => {
+export const HistoryView = ({ patient, events = [], recipes = {}, onOpenChef, onUpdateDb, onOpenDiet, onOpenTraining, prof = {}, onImport }) => {
     const [showSmartPlot, setShowSmartPlot] = useState(false);
     const [activeMenu, setActiveMenu] = useState(null);
     const [selectedVisit, setSelectedVisit] = useState(null);
@@ -114,6 +114,7 @@ export const HistoryView = ({ patient, events = [], recipes = {}, onOpenChef, on
             <div className="max-w-md mx-auto text-center py-20 px-6">
                 <p className="text-[17px] font-semibold text-[color:var(--ink)]">Ancora nessuna visita</p>
                 <p className="text-[14px] text-[color:var(--muted)] mt-1">Le visite che registri compaiono qui, dalla più recente.</p>
+                {onImport && <button onClick={onImport} className="vw-chip text-[13px] font-medium text-[color:var(--ink)] mt-4">Importa vecchie misure</button>}
             </div>
         );
     }
@@ -132,6 +133,7 @@ export const HistoryView = ({ patient, events = [], recipes = {}, onOpenChef, on
                 setSearchTerm={setSearchTerm}
                 setShowSmartPlot={setShowSmartPlot}
                 onShow={() => setShowPatient(true)}
+                onImport={onImport}
             />
 
             {invoiceFor && <InvoiceModal patient={patient} prof={prof} visit={invoiceFor.visit} menu={invoiceFor.menu} service={invoiceFor.service} invoice={invoiceFor.invoice} onUpdateDb={onUpdateDb} onPrint={printCenter ? (id) => printCenter.open([{ type: 'fattura', invoiceId: id }]) : null} onClose={() => setInvoiceFor(null)} />}
