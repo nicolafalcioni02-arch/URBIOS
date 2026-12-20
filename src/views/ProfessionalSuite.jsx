@@ -419,9 +419,9 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                         <BarBtn icon="ph-calendar-dots" label="Agenda" badge={todayAppts || null} onClick={() => setAgenda({ date: dateKey(new Date()) })} />
                         <BarBtn icon={widgetsEditing ? 'ph-check' : 'ph-squares-four'} label={widgetsEditing ? 'Fine' : 'Widget'} onClick={() => setWidgetsEditing((v) => !v)} className="max-[1359px]:!hidden" />
                         <BarBtn icon="ph-gear" label="Impostazioni" onClick={() => setShowSettings(true)} />
-                        <ArchiveStatusChip orb />
                         {onSwitchArea && <BarBtn icon="ph-swap" label="Cambia area" onClick={onSwitchArea} />}
                         <BarBtn icon="ph-globe" label="Vai al sito" onClick={vaiAlSito} />
+                        <ArchiveStatusChip orb />
                         <BarBtn icon="ph-sign-out" label="Esci" onClick={openExitDialog} />
                     </div>
                 </div>}
