@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { MODELS, generateWeeks } from '../logic/periodization';
+import { ProgressionNuovo } from './ProgressionNuovo';
 import { analyzeScheda } from '../logic/analysis';
 import { Card, Field, Pick, Btn, Table, Info, isNuovo, n1 } from '../tools/ui';
 
@@ -39,6 +40,8 @@ export const ProgressionModal = ({ weeks, header, massimali, profile, onApply, o
     const dropped = mode === 'after' ? weeks.length - 1 - idx : 0;
     const A = useMemo(() => analyzeScheda({ weeks: generated, header, massimali, profile }), [generated, header, massimali, profile]);
     const m = MODELS.find((x) => x.id === model);
+
+    if (isNuovo()) return <ProgressionNuovo weeks={weeks} massimali={massimali} onApply={onApply} onClose={onClose} />;
 
     return ReactDOM.createPortal(
         <div className="t-modal-overlay" style={{ display: 'flex', zIndex: 25000 }} onClick={onClose}>
