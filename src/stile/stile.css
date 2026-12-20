@@ -1027,3 +1027,7 @@ html[data-look="nuovo"] .nv-guide button:disabled { border-color: var(--line); c
     html[data-look="nuovo"] .nv-withmuscle > .nv-guide { margin-right: calc(-1 * (var(--nv-mw) + 12px)); }
     html[data-look="nuovo"] .nv-withmuscle > .nv-guide ~ .nv-muscle { top: 62px; height: calc(100vh - 302px); }
 }
+@media (min-width: 1100px) {
+    html[data-look="nuovo"] .nv-withmuscle > .nv-guide + * { margin-right: calc(-1 * (var(--nv-mw) + 12px)); }
+    html[data-look="nuovo"] .nv-withmuscle > .nv-guide ~ .nv-muscle { top: 108px; height: calc(100vh - 302px); }
+}
