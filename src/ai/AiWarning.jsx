@@ -13,7 +13,7 @@ export const AiWarning = ({ onAccept, onClose }) => createPortal(
         <div className="nv-aipage w-full max-w-lg max-h-full overflow-y-auto rounded-2xl bg-white p-6" role="alertdialog" aria-labelledby="ai-warning-title">
             <div className="nv-aiask flex flex-col gap-3">
                 <h3 id="ai-warning-title" className="text-xl font-semibold text-center">Non dare informazioni sanitarie all’AI</h3>
-                <p className="text-sm text-center italic">L’AI non ha mai preso una plica in vita sua. Tu sì, e hai pure due lauree: sfruttale!</p>
+                <p className="text-sm text-center italic">Fermo lì! Hai due lauree e vuoi far fare la dieta a uno che non ha mai assaggiato un piatto di pasta? Sfruttale, che le hai pagate!</p>
                 <ol className="nv-aihow flex flex-col gap-2 pl-0">
                     {WHY.map(([t, d]) => <li key={t}><b>{t}.</b> {d}</li>)}
                 </ol>
