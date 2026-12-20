@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { StartScreen } from './views/start/StartScreen';
 import { WelcomeView } from './views/WelcomeView';
 import { ProfessionalSuite } from './views/ProfessionalSuite';
@@ -32,8 +32,11 @@ const AppShell = () => {
         else delete document.documentElement.dataset.area;
     }, [mode]);
 
-    useEffect(() => {
-        if (a.status !== 'open') { setWelcomeDone(false); setMode(null); }
+    // l'area scelta nella prima schermata si apre direttamente, senza benvenuto né seconda scelta
+    useLayoutEffect(() => {
+        if (a.status !== 'open') { setWelcomeDone(false); setMode(null); return; }
+        const area = sessionStorage.getItem('urbios_area');
+        if (area) { setWelcomeDone(true); setMode(area); }
     }, [a.status]);
 
     let content = null;

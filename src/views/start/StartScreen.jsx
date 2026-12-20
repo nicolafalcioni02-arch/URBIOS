@@ -4,6 +4,7 @@ import { useArchive } from '../../storage/ArchiveProvider';
 import { readFileAsText } from '../../storage/fileIO';
 import { ALLOW_DEMO_ENTRY } from '../../config';
 import { canInstall, install, howTo } from '../../install';
+import { LabIcon } from '../../lab/LabIcon';
 
 const errText = (e) =>
     ({
@@ -54,19 +55,10 @@ export const StartScreen = () => {
         setHelp(false);
     };
 
-    // chi ha già la cartella vede una schermata con un tasto solo; se il browser ha già il consenso si entra da soli
-    const [tutte, setTutte] = useState(false);
-    const autoFatto = useRef(false);
-    useEffect(() => {
-        if (autoFatto.current || !a.folderSupported || !a.hasFolder || a.status !== 'start') return;
-        autoFatto.current = true;
-        if (sessionStorage.getItem('urbios_uscito')) return;
-        a.folderAllowed().then((ok) => {
-            if (!ok) return;
-            if (a.resumeInfo && a.resumeInfo.dirty) onResume();
-            else onFolder(false);
-        }).catch(() => {});
-    }, []);
+    // la prima domanda è l'area: scelta quella, si entra direttamente lì (App.jsx la legge da sessionStorage)
+    const [area, setArea] = useState(null);
+    const [tutte, setTutte] = useState(false); // chi ha la cartella ma vuole un altro archivio o la demo
+    useEffect(() => { sessionStorage.removeItem('urbios_area'); }, []);
 
     // form
     const [encrypt, setEncrypt] = useState(true);
@@ -350,33 +342,23 @@ export const StartScreen = () => {
     }
 
     const small = mode !== 'home';
-    if (mode === 'home' && a.folderSupported && a.hasFolder && !tutte) {
-        const inSospeso = a.resumeInfo && a.resumeInfo.dirty;
-        return (
-            <div className="start-wrap st-home">
-                <input type="file" ref={fileInput} onChange={onFile} accept=".json,application/json" className="hidden" />
-                <div className="st-testa">
-                    <div className="st-sfera">
-                        <ShaderCanvas size={canvasSize} className="rounded-full" />
-                        <span style={{ fontSize: canvasSize * 0.27 }} aria-hidden="true">Ciao</span>
-                    </div>
-                    <p>Il tuo archivio è qui, su questo computer.</p>
-                </div>
-                <div className="st-fine">
-                    <button type="button" className="st-crea st-entra" onClick={() => (inSospeso ? onResume() : onFolder(false))} disabled={busy} autoFocus>
-                        {busy ? 'Apro…' : 'Entra'} <i className="ph ph-arrow-right" aria-hidden="true"></i>
-                    </button>
-                    <Err />
-                    <div className="st-altro">
-                        {error && <button type="button" onClick={() => onFolder(true)}>Cerca la cartella</button>}
-                        <button type="button" onClick={() => setTutte(true)}>Un altro archivio</button>
-                        <button type="button" onClick={a.enterDemo}>Demo</button>
-                    </div>
-                </div>
-            </div>
-        );
-    }
     if (mode === 'home') {
+        const diretto = a.folderSupported && a.hasFolder && !tutte; // cartella già nota: scelta l'area si entra
+        const scegliArea = (id) => {
+            sessionStorage.setItem('urbios_area', id);
+            if (!diretto) return setArea(id);
+            if (a.resumeInfo && a.resumeInfo.dirty) onResume();
+            else onFolder(false);
+        };
+        const carta = (id, icona, titolo, testo) => (
+            <button type="button" className="st-carta" onClick={() => scegliArea(id)} disabled={busy}>
+                {icona}
+                <span>
+                    <b>{titolo}</b>
+                    <small>{testo}</small>
+                </span>
+            </button>
+        );
         return (
             <div className="start-wrap st-home">
                 <div className="st-testa">
@@ -384,9 +366,39 @@ export const StartScreen = () => {
                         <ShaderCanvas size={canvasSize} className="rounded-full" />
                         <span style={{ fontSize: canvasSize * 0.27 }} aria-hidden="true">Ciao</span>
                     </div>
-                    <p>Da dove partiamo?</p>
+                    <p>{area ? 'Da dove partiamo?' : 'Dove vuoi lavorare?'}</p>
                 </div>
-                {body}
+                {area ? (
+                    <>
+                        {body}
+                        <div className="st-altro">
+                            <button type="button" onClick={() => setArea(null)}>Cambia area</button>
+                        </div>
+                    </>
+                ) : (
+                    <div className="w-full">
+                        <input type="file" ref={fileInput} onChange={onFile} accept=".json,application/json" className="hidden" />
+                        <div className="st-due st-aree rise">
+                            {carta('sport', <i className="ph ph-heartbeat" aria-hidden="true"></i>, 'Sport e Nutrizione', 'Pazienti, diete, allenamenti')}
+                            {carta('lab', <LabIcon size="36px" />, 'Laboratorio', 'Protocolli ed esperimenti')}
+                        </div>
+                        <Err />
+                        <div className="st-altro">
+                            {diretto && error && <button type="button" onClick={() => onFolder(true)}>Cerca la cartella</button>}
+                            {diretto && <button type="button" onClick={() => { setTutte(true); setError(''); }}>Un altro archivio o la demo</button>}
+                            {!diretto && canInstall() && (
+                                <button type="button" onClick={async () => { if (!(await install())) setHelp(true); }}>Installa sul computer</button>
+                            )}
+                            {location.protocol.startsWith('http') && (
+                                <>
+                                    <a href={import.meta.env.DEV ? 'http://localhost:5300/' : '../'}>Vai al sito</a>
+                                    <a href={`${import.meta.env.DEV ? 'http://localhost:5300/' : '../'}tutorial.html#aiuto`} target="_blank" rel="noopener">Serve una mano?</a>
+                                </>
+                            )}
+                        </div>
+                        {help && !proponi && <p className="st-aiuto">{howTo()}</p>}
+                    </div>
+                )}
                 <p className="start-foot">I dati restano solo su questo dispositivo</p>
                 {proponi && a.status !== 'locked' && (
                     <div className="st-velo">
