@@ -1,3 +1,4 @@
+import { NavSlot } from '../../../stile/PatientNav';
 import React, { createContext, useContext, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ShaderCanvas } from '../../visuals/ShaderCanvas';
@@ -104,10 +105,17 @@ export const BarSlot = createContext(null);
 
 export const GuidedBar = ({ steps = [], current, onGo, onMore }) => {
     const slot = useContext(BarSlot);
+    const navSlot = useContext(NavSlot); // aspetto Nuovo: i passi stanno anche nel menu a sinistra
     const next = steps[steps.findIndex((x) => x.id === current) + 1];
     const bar = (
         <div className="flex items-center gap-1 w-full no-print">
-            <nav className="flex items-center justify-center min-w-0 flex-1 overflow-x-auto no-scrollbar" aria-label="Passi">
+            {navSlot && createPortal(
+                steps.map((s, i) => (
+                    <button key={s.id} className={`pn-sub ${current === s.id ? 'on' : ''} ${i === steps.length - 1 ? 'last' : ''}`} onClick={() => onGo(s.id)}>{s.label}</button>
+                )),
+                navSlot
+            )}
+            <nav className="gb-steps flex items-center justify-center min-w-0 flex-1 overflow-x-auto no-scrollbar" aria-label="Passi">
                 {steps.map((s, i) => {
                     const on = current === s.id;
                     const past = i < steps.findIndex((x) => x.id === current);

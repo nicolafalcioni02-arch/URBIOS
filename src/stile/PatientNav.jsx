@@ -18,7 +18,8 @@ export const PatientNav = ({ patient, active, onBack, onPick, setSlot }) => (
         {ITEMS.map(([id, label]) => (
             <React.Fragment key={id}>
                 <button className={`pn-item ${active === id ? 'on' : ''}`} onClick={() => onPick(id)}>{label}</button>
-                {id === 'visit' && <div ref={setSlot} hidden={active !== 'visit'} />}
+                {/* fasi o passi della voce aperta */}
+                {active === id && ['visit', 'diet', 'Allenamento'].includes(id) && <div ref={setSlot} />}
             </React.Fragment>
         ))}
     </nav>

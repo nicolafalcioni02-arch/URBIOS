@@ -1,3 +1,5 @@
+import { useContext } from 'react';
+import { NavSlot } from '../../../../stile/PatientNav';
 import { ask } from '../../../ui/ask';
 import React, { useEffect, useMemo, useState } from 'react';
 import { buildIndex, foodValues, searchFoods } from '../../../../ai/foodMatcher';
@@ -70,6 +72,7 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
     const [savedMeal, setSavedMeal] = useState(null);
     const [saving, setSaving] = useState(null); // pasto di cui si sta scegliendo il nome per salvarlo
     const compact = useCompact(639);
+    const nuovo = !!useContext(NavSlot);
     // giornate e pasti si decidono negli Obiettivi: qui si mettono solo gli alimenti. Con un solo giorno i sostituti sono in evidenza
     const single = dietDays.length <= 1;
     const [copying, setCopying] = useState(false);
@@ -213,6 +216,10 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
                     </button>
                 )}
             </div>
+
+            {nuovo && !single && (
+                <div className="mn-copy"><button onClick={(e) => { anchor(e); setCopying(true); }}>Copia in {day.title} da un altro giorno</button></div>
+            )}
 
             {/* Riepilogo sticky */}
             {!compact && (
