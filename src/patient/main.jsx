@@ -13,8 +13,7 @@ function inTelefono() {
   const tel = document.createElement('div');
   tel.className = 'pt-iphone';
   const app = document.createElement('iframe');
-  app.src = window.location.href;
-  const inDemo = /demo\.html$/.test(window.location.pathname);
+  app.src = new URL('demo.html', window.location.href).href; // da computer si parte sempre dalla prova
   app.title = 'App paziente URBIOS';
   app.allow = 'camera; clipboard-read; clipboard-write; screen-wake-lock';
   tel.append(app);
@@ -33,7 +32,7 @@ function inTelefono() {
     const d = document.createElement('span');
     d.textContent = sotto;
     b.append(t, d);
-    b.setAttribute('aria-pressed', String(inDemo === (pagina === 'demo.html')));
+    b.setAttribute('aria-pressed', String(pagina === 'demo.html'));
     b.onclick = () => {
       voci.forEach((v) => v.setAttribute('aria-pressed', String(v === b)));
       app.src = new URL(pagina, window.location.href).href;
