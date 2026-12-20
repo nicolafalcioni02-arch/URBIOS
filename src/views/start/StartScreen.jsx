@@ -243,43 +243,6 @@ export const StartScreen = () => {
                 <Err />
             </div>
         );
-    } else if (mode === 'new') {
-        body = (
-            <Card>
-                <h3 className="text-lg font-bold mb-1">Nuovo archivio</h3>
-                <p className="text-xs text-gray-500 mb-4">
-                    {a.folderSupported
-                        ? <>Si apre una finestra: premi <b>Nuova cartella</b>, chiamala <b>Archivio URBIOS</b> e selezionala. Poi URBIOS salva da solo, con una copia di riserva. I file non escono dal tuo computer.<br />Se Chrome dice che contiene file di sistema, sei su una cartella che non concede: fanne una nuova lì dentro.</>
-                        : 'I dati restano solo su questo dispositivo, dentro un file che gestisci tu.'}
-                </p>
-                <label className={`flex items-start gap-3 p-3 rounded-xl border mb-4 ${a.cryptoAvailable ? 'cursor-pointer' : 'opacity-50'} ${encrypt ? 'border-black bg-gray-50' : 'border-gray-200'}`}>
-                    <input type="checkbox" className="mt-1" checked={encrypt && a.cryptoAvailable} disabled={!a.cryptoAvailable} onChange={(e) => setEncrypt(e.target.checked)} />
-                    <span className="text-sm">
-                        <strong>Proteggi con password (cifratura)</strong>
-                        <span className="block text-xs text-gray-500 mt-0.5">Consigliato. Il file è illeggibile senza password. Se la perdi servirà il codice di recupero.</span>
-                    </span>
-                </label>
-                {encrypt && a.cryptoAvailable && (
-                    <>
-                        <Field label="Password (min. 8 caratteri)" type="password" value={pwd} onChange={(e) => setPwd(e.target.value)} autoComplete="new-password" />
-                        <Field label="Ripeti la password" type="password" value={pwd2} onChange={(e) => setPwd2(e.target.value)} autoComplete="new-password" />
-                    </>
-                )}
-                {!encrypt && <p className="text-xs text-gray-900 border-2 border-black rounded-xl p-3 mb-3">Senza password chiunque abbia il file può leggerlo. Potrai attivare la cifratura più tardi dalle Impostazioni.</p>}
-                <Err />
-                <Btn onClick={() => onCreate()} disabled={busy}>
-                    {busy ? 'Creazione…' : a.folderSupported ? 'Scegli la cartella e crea' : 'Crea archivio'}
-                </Btn>
-                {a.folderSupported && (
-                    <button type="button" onClick={() => onCreate(true)} disabled={busy} className="w-full text-xs text-gray-600 underline mt-3">
-                        Chrome non accetta la cartella? Crea senza, e salvi tu
-                    </button>
-                )}
-                <button onClick={() => go('home')} className="w-full text-xs text-gray-500 mt-3">
-                    ← Indietro
-                </button>
-            </Card>
-        );
     } else if (mode === 'secret') {
         body = (
             <Card>
@@ -318,6 +281,58 @@ export const StartScreen = () => {
                     ← Indietro
                 </button>
             </Card>
+        );
+    }
+
+    if (mode === 'new') {
+        const conPassword = encrypt && a.cryptoAvailable;
+        const cartella = a.folderSupported;
+        return (
+            <div className="start-wrap st-home st-new">
+                <div className="st-testa">
+                    <h1>Il tuo nuovo archivio</h1>
+                </div>
+                <div className={`st-passi ${cartella ? '' : 'solo'}`}>
+                    <section className="st-passo">
+                        <h2><span>1</span> Proteggilo</h2>
+                        <div className="st-interr" role="group" aria-label="Password">
+                            <button type="button" aria-pressed={conPassword} disabled={!a.cryptoAvailable} onClick={() => setEncrypt(true)}>Con password</button>
+                            <button type="button" aria-pressed={!conPassword} onClick={() => setEncrypt(false)}>Senza</button>
+                        </div>
+                        {conPassword ? (
+                            <>
+                                <Field label="Password, almeno 8 caratteri" type="password" value={pwd} onChange={(e) => setPwd(e.target.value)} autoComplete="new-password" />
+                                <Field label="Ripeti la password" type="password" value={pwd2} onChange={(e) => setPwd2(e.target.value)} autoComplete="new-password" />
+                                <p>Nessun altro può leggere i tuoi dati. Se la dimentichi ti serve il codice di recupero.</p>
+                            </>
+                        ) : (
+                            <p className="st-attento">Chiunque usi questo computer può aprire il file. Puoi mettere la password più avanti, dalle Impostazioni.</p>
+                        )}
+                    </section>
+                    {cartella && (
+                        <section className="st-passo">
+                            <h2><span>2</span> Dagli una casa</h2>
+                            <p>Premi il tasto qui sotto. Nella finestra che si apre:</p>
+                            <ol>
+                                <li><i className="ph ph-desktop" aria-hidden="true"></i> Vai sulla <b>Scrivania</b></li>
+                                <li><i className="ph ph-folder-plus" aria-hidden="true"></i> Premi <b>Nuova cartella</b> e chiamala <b>Archivio URBIOS</b></li>
+                                <li><i className="ph ph-check" aria-hidden="true"></i> Premi <b>Seleziona</b>, poi <b>Consenti</b></li>
+                            </ol>
+                            <p>Da lì in poi salva da solo, con una copia di riserva. I file non escono dal computer.</p>
+                        </section>
+                    )}
+                </div>
+                <div className="st-fine">
+                    <Err />
+                    <button type="button" className="st-crea" onClick={() => onCreate()} disabled={busy}>
+                        {busy ? 'Creazione…' : cartella ? 'Scegli la cartella e crea' : 'Crea il mio archivio'}
+                    </button>
+                    <div className="st-altro">
+                        <button type="button" onClick={() => go('home')}>Indietro</button>
+                        {cartella && <button type="button" onClick={() => onCreate(true)} disabled={busy}>La cartella non va? Crea senza, e salvi tu</button>}
+                    </div>
+                </div>
+            </div>
         );
     }
 

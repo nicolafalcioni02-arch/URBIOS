@@ -54,7 +54,7 @@ const hasArchive = async (dir) => !!((await getFile(dir, MAIN)) || (await getFil
 
 // Vanno chiamate subito dopo un clic.
 const ask = async () => {
-    const dir = await window.showDirectoryPicker({ mode: 'readwrite', id: 'urbios', startIn: 'documents' });
+    const dir = await window.showDirectoryPicker({ mode: 'readwrite', id: 'urbios', startIn: 'desktop' });
     await allow(dir);
     return dir;
 };
