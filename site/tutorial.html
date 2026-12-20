@@ -47,6 +47,25 @@ nav{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
 .ai .come{margin-top:14px;font-size:14px}
 .tt-extra{margin-top:14px}.tt-extra .tt{display:block}.tt-extra .tt p{color:#17181B}
 @media (max-width:900px){.tt-corpo{grid-template-columns:minmax(0,1fr)}.tt-indice{position:static}.tt{grid-template-columns:minmax(0,1fr)}.tt-foto{grid-column:1;grid-row:auto;max-width:420px;margin-top:14px}}
+
+/* riquadri alla Apple: grandi, tondi, senza bordi, ombra morbida, titoli grossi */
+.tt,.ai{border:0;border-radius:30px;background:#fff;box-shadow:0 2px 6px rgba(20,20,40,.04),0 20px 50px -28px rgba(30,30,70,.28)}
+.tt{padding:clamp(24px,3vw,38px);margin-bottom:20px;column-gap:34px}
+.tt h3{font-size:clamp(25px,2.5vw,32px);font-weight:700;letter-spacing:-.025em;line-height:1.1}
+.tt>p{font-size:18px;color:#6e6e73;margin:8px 0 18px;letter-spacing:-.01em}
+.tt li{border-top:0;padding:7px 0 7px 40px;font-size:16px;line-height:1.45;min-height:28px}
+.tt li::before{width:28px;height:28px;top:4px;display:grid;place-items:center;border-radius:50%;background:#f2f2f7;color:#1d1d1f;font-size:13px}
+.tt-foto{border:0;border-radius:18px;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 14px 30px -18px rgba(0,0,0,.3)}.tt-foto.tel{box-shadow:none}
+.tt-poi{margin-top:18px;font-size:15px;color:#0071e3;text-decoration:none}.tt-poi::after{content:" ›"}.tt-poi:hover{text-decoration:underline}
+.tt-cap h2{font-size:clamp(34px,4vw,46px);font-weight:700;letter-spacing:-.03em}.tt-cap{margin-bottom:20px}
+.ai{padding:clamp(28px,4vw,46px)}.ai h2{font-size:clamp(30px,3.6vw,42px);font-weight:700;letter-spacing:-.03em}.ai>p{font-size:18px;color:#6e6e73}
+.ai .temi button{background:#f2f2f7;min-height:38px;padding:0 16px}.ai .temi button[aria-pressed=true]{background:#1d1d1f}
+#ai-copia{background:#0071e3}#ai-copia:hover{background:#0077ed}
+.tt-porte a{border-radius:28px;padding:24px 22px;flex-direction:column;align-items:flex-start;gap:30px;min-height:150px;justify-content:space-between;box-shadow:0 2px 6px rgba(20,20,40,.04),0 20px 50px -28px rgba(30,30,70,.28)}
+.tt-porte a:hover{background:#fff;color:var(--ink);transform:scale(1.025)}
+.tt-porte svg{width:34px;height:34px;color:#0071e3}.tt-porte b{font-size:21px;font-weight:700;letter-spacing:-.02em}.tt-porte small{font-size:14.5px;color:#6e6e73;opacity:1}
+.tt-extra .tt{margin-bottom:14px}.tt-extra .tt h3{font-size:22px}.tt-extra .tt p{font-size:16px;margin:10px 0 0}
+@media (max-width:700px){.tt-porte a{flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;min-height:0}}
 </style>
 </head>
 <body class="">
