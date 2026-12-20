@@ -134,7 +134,7 @@ export const ProgramStep = ({ weeks, setWeeks, ops, exerciseDB, suggestions, mas
                 ]} />}
             </div>
             {onlyGrid || mode === 'grid' ? (
-                <GridView weeks={weeks} di={di} onDay={setDi} onOpen={(weekId, dayIndex, exKey) => setCell({ weekId, dayIndex, exKey })}
+                <GridView setWeeks={setWeeks} weeks={weeks} di={di} onDay={setDi} onOpen={(weekId, dayIndex, exKey) => setCell({ weekId, dayIndex, exKey })}
                     onWeek={setWeekPanel}
                     onTools={{ progression: onProgression, analysis: onAnalysis, massimali: onTools, exercises: onExercises }}
                     onAddDay={(name) => setWeeks((prev) => prev.map((w) => ({ ...w, days: [...w.days, { ...blankDay(), title: name || `Giorno ${'ABCDEFG'[w.days.length] || w.days.length + 1}`, exercises: [] }] })))}

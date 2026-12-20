@@ -700,3 +700,24 @@ html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid-tools2 { 
 /* niente giallo: "scarico" e gli avvisi in bianco e nero */
 html[data-look="nuovo"] .pn-main .dg-badge { background: #fff !important; color: var(--ink) !important; border: 1px solid var(--line); }
 html[data-look="nuovo"] .pn-main .dg-warn { background: #fff !important; color: var(--ink) !important; border: 1px solid var(--line) !important; border-left: 3px solid var(--ink) !important; }
+/* scheda completa: tutti i valori delle serie in tabella */
+html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] > div > div { max-width: none !important; }
+html[data-look="nuovo"] .nv-full { margin-top: 10px; overflow-x: auto; }
+html[data-look="nuovo"] .nv-full table { border-collapse: collapse; table-layout: fixed; width: 100%; min-width: 1040px; font-size: 12px; }
+html[data-look="nuovo"] .nv-full col.c-ex { width: 130px; }
+html[data-look="nuovo"] .nv-full col.c-set { width: 40px; }
+html[data-look="nuovo"] .nv-full col.c-tempo { width: 58px; }
+html[data-look="nuovo"] .nv-full :is(th, td) { border: 1px solid var(--line); padding: 0; height: 28px; text-align: center; vertical-align: middle; color: var(--ink); }
+html[data-look="nuovo"] .nv-full thead th { font-weight: 600; font-size: 11.5px; }
+html[data-look="nuovo"] .nv-full thead th.wk { border-left-color: var(--ink); height: 32px; font-size: 12.5px; }
+html[data-look="nuovo"] .nv-full :is(th, td).first { border-left-color: var(--ink); }
+html[data-look="nuovo"] .nv-full tbody { border-top: 2px solid var(--ink); }
+html[data-look="nuovo"] .nv-full tbody th { text-align: left; vertical-align: top; padding: 6px 8px; }
+html[data-look="nuovo"] .nv-full tbody th.on { background: var(--soft); }
+html[data-look="nuovo"] .nv-full tbody th .name { display: block; font-weight: 700; font-size: 13px; text-align: left; }
+html[data-look="nuovo"] .nv-full tbody th .count { display: flex; gap: 10px; margin-top: 4px; font-weight: 400; color: var(--muted); }
+html[data-look="nuovo"] .nv-full td.num { color: var(--muted); }
+html[data-look="nuovo"] .nv-full input { width: 100%; height: 27px; border: 0; border-radius: 0; background: transparent; text-align: center; font-size: 12px; padding: 0 2px; color: var(--ink); }
+html[data-look="nuovo"] .nv-full tr.note input { text-align: left; padding: 0 8px; }
+html[data-look="nuovo"] .nv-full input:focus { outline: 2px solid var(--ink); outline-offset: -2px; }
+html[data-look="nuovo"] .nv-full .nv-addweek { margin-top: 8px; height: 32px; padding: 0 14px; border: 1px solid var(--line); font-size: 13px; font-weight: 600; }

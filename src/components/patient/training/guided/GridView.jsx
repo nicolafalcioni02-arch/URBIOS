@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { summarizeSets } from '../logic/trainingModel';
+import { FullGrid } from './FullGrid';
 
 // Vista a griglia: gli esercizi di una seduta (A, B, C…) in righe, le settimane in colonne.
 // Serve a leggere la progressione (serie, carico, RPE) a colpo d'occhio; un tocco su una cella apre quella settimana per modificarla.
 const norm = (s) => String(s || '').trim().toLowerCase();
 
-export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, onWeek, onSuperset, onAddDay, onTools }) => {
+export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, onWeek, onSuperset, onAddDay, onTools, setWeeks }) => {
+    const nuovo = document.documentElement.dataset.look === 'nuovo';
     const [ask, setAsk] = useState(null); // 'ex' | 'day': pannello per il nome
     const [name, setName] = useState('');
     const [ssMode, setSsMode] = useState(false);
@@ -53,7 +55,7 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
     };
 
     return (
-        <div className="max-w-3xl mx-auto dg-in">
+        <div className={nuovo ? 'dg-in' : 'max-w-3xl mx-auto dg-in'}>
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 t-bleed t-fade">
                 {Array.from({ length: maxDays }, (_, i) => (
                     <button key={i} className={`dg-chip row ${i === d ? 'on' : ''}`} onClick={() => onDay(i)}>
@@ -66,6 +68,14 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
             </div>
             {rows.length === 0 ? (
                 <p className="dg-sub mt-4">Questa seduta non ha ancora esercizi con un nome.</p>
+            ) : nuovo ? (
+                <FullGrid
+                    weeks={weeks} d={d} rows={rows} sigs={sigs} setWeeks={setWeeks} onWeek={onWeek} onAddWeek={onAddWeek} ssMode={ssMode} sel={sel} onPick={pick}
+                    onName={(k) => {
+                        const w = weeks.find((x) => x.days[d] && x.days[d].exercises.some((e) => norm(e.name) === k));
+                        if (w) onOpen(w.id, d, k);
+                    }}
+                />
             ) : (
                 <div className="t-grid-wrap">
                     <table className="t-grid">
