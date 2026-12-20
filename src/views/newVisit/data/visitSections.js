@@ -13,7 +13,7 @@ export const SECTIONS = [
         id: 'anamnesi',
         short: 'Anamnesi',
         title: 'Anamnesi clinica',
-        hint: 'Controlla che sia ancora valida e aggiorna solo cio\' che e\' cambiato.',
+        hint: 'Controlla che sia ancora valida e aggiorna solo ciò che è cambiato.',
         icon: 'ph-heartbeat',
         match: () => false,
         // l'anamnesi vive nella scheda del paziente, non nella bozza della visita

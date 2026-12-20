@@ -1498,3 +1498,9 @@ html[data-look="nuovo"] .nv-aihow li::before { content: counter(passo); position
 html[data-look="nuovo"] .nv-aiback header .nv-aihelp { order: 1; margin-left: auto; margin-right: 8px; width: 34px; height: 34px; padding: 0; display: grid; place-items: center; border-radius: 999px; background: #e8e8ed; font-size: 16px; font-weight: 600; text-decoration: none; }
 html[data-look="nuovo"] .nv-aiback header .nv-aihelp.on { background: #1d1d1f; color: #fff; }
 html[data-look="nuovo"] .nv-aiback header .nv-aihelp ~ .nv-aiburger { margin-left: 0; }
+/* Visita: allineamenti */
+html[data-look="nuovo"] .pn-main .visit-wizard .grid:has(> .panel) { align-items: stretch !important; }
+html[data-look="nuovo"] .pn-main .visit-wizard .panel [style*="color: var(--warn)"] { border: 0 !important; padding: 0 !important; color: var(--muted) !important; }
+/* anamnesi: etichette tutte larghe uguali, su una riga, anche l'obiettivo */
+html[data-look="nuovo"] .pn-main .visit-wizard .panel:has(textarea) div:has(> .fld-label):has(> textarea) { display: grid !important; grid-template-columns: 180px minmax(0, 1fr) !important; align-items: stretch; column-gap: 0; }
+html[data-look="nuovo"] .pn-main .visit-wizard .panel:has(textarea) div:has(> textarea) > .fld-label { display: flex; align-items: center; margin: 0; }
