@@ -9,7 +9,8 @@ import { RecipeModal } from './RecipeModal';
 import { PlanLinkModal } from './PlanLinkModal';
 import { DietBookModal } from './DietBookModal';
 import { MeasuresModal } from '../../MeasuresModal';
-import { addItems, applyGoals, goalsReady, makeIndependentVisit, planDateInfo, planLabel, planName, planSummaryOf, statusOf, todayIso, patchVisit, visiteConMisure, sumPct, sumDist, MEAL_PRESETS } from './guidedLogic';
+import { addItems, applyGoals, goalsReady, makeIndependentVisit, planDateInfo, planLabel, planName, planSummaryOf, statusOf, todayIso, patchVisit, visiteConMisure, sumPct, sumDist, MEAL_PRESETS, isIndependent } from './guidedLogic';
+import { PlanHome } from '../../../../stile/PatientNav';
 import { guidedCss } from './guidedStyles';
 import { AiPage } from '../../../../ai/aiPage';
 import { stepDir, GuidedBar } from '../../shared/GuidedParts';
@@ -71,6 +72,24 @@ export const DietGuided = ({
     const configured = !!targets?.isConfigured;
     const nuovo = !!useContext(NavSlot);
     // le diete del paziente, elencate nel menu a sinistra (la più recente per prima)
+    // elimina la dieta di quella data: un piano a sé sparisce, da una visita con misure si toglie solo la dieta
+    const toHome = useContext(PlanHome);
+    const deleteDiet = (v) => {
+        const alone = isIndependent(v);
+        const giorno = new Date(planDateInfo(v).iso || v.data).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+        if (!window.confirm(alone ? `Eliminare la dieta del ${giorno}? Non si può annullare.` : `Eliminare la dieta del ${giorno}? La visita con le sue misure resta. Non si può annullare.`)) return;
+        const clean = (x) => {
+            const { diet_calc_data, diet_targets, diet_plan_data, diet_saved_reports, diet_supplements, diet_notes, diet_meta, ...dettagli } = x.dettagli || {};
+            const { dietSavedAt, ...visit } = x;
+            return { ...visit, dietStatus: 'todo', dettagli };
+        };
+        onUpdateDb((prev) => ({
+            ...prev,
+            pazienti: prev.pazienti.map((p) => (p.id !== patient.id ? p : { ...p, visite: alone ? (p.visite || []).filter((x) => x.id !== v.id) : (p.visite || []).map((x) => (x.id === v.id ? clean(x) : x)) })),
+        }));
+        if (toHome) toHome();
+        else setSelectedVisitaId(listaVisite.find((x) => x.id !== v.id)?.id ?? null);
+    };
     const diete = nuovo && visitaAttiva
         ? [...listaVisite].sort((a, b) => String(planDateInfo(b).iso || b.data).localeCompare(String(planDateInfo(a).iso || a.data))).map((v) => {
               const d = planDateInfo(v);
@@ -80,6 +99,7 @@ export const DietGuided = ({
                   label: d.none ? 'Senza data' : new Date(d.iso).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }),
                   note: planName(v) || (planSummaryOf(v) === 'Piano vuoto' ? 'vuota' : statusOf(v).label.toLowerCase()),
                   onPick: () => setSelectedVisitaId(v.id),
+                  onDelete: isIndependent(v) || v.dietStatus === 'draft' || planSummaryOf(v) !== 'Piano vuoto' ? () => deleteDiet(v) : undefined,
               };
           })
         : undefined;

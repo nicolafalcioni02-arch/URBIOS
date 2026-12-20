@@ -1463,3 +1463,4 @@ html[data-look="nuovo"] .nv-aiback :is(textarea, .nv-aiqlist) { border-radius: 2
 html[data-look="nuovo"] .nv-aiback .nv-aiqlist button { border-radius: 999px !important; }
 html[data-look="nuovo"] .nv-aiback .nv-aipage, html[data-look="nuovo"] .sheet.nv-ai { border-radius: 34px !important; }
 html[data-look="nuovo"] .sheet.nv-ai .nv-aimenu button { border-radius: 999px !important; text-align: center; }
+html[data-look="nuovo"] .pn .pn-del { color: #8a1c1c; font-weight: 600; }

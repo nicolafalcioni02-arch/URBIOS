@@ -118,8 +118,9 @@ export const GuidedBar = ({ steps = [], current, onGo, onMore, groups, extra }) 
                             <small>{g.note}</small>
                         </button>
                         {g.on && steps.map((s, i) => (
-                            <button key={s.id} className={`pn-sub pn-sub2 ${current === s.id ? 'on' : ''} ${i === steps.length - 1 ? 'last' : ''}`} onClick={() => onGo(s.id)}>{s.label}</button>
+                            <button key={s.id} className={`pn-sub pn-sub2 ${current === s.id ? 'on' : ''} ${i === steps.length - 1 && !g.onDelete ? 'last' : ''}`} onClick={() => onGo(s.id)}>{s.label}</button>
                         ))}
+                        {g.on && g.onDelete && <button className="pn-sub pn-sub2 pn-del last" data-noarrow onClick={g.onDelete}>Elimina</button>}
                     </React.Fragment>
                 )) : steps.map((s, i) => (
                     <button key={s.id} className={`pn-sub ${current === s.id ? 'on' : ''} ${i === steps.length - 1 ? 'last' : ''}`} onClick={() => onGo(s.id)}>{s.label}</button>
