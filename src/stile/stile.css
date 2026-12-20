@@ -498,3 +498,5 @@ html[data-look="nuovo"] .pn-main .dg-body .gs-days .dg-seg button { white-space:
     html[data-look="nuovo"] .pn-main .dg-body .gs-meals > :nth-child(2) > * { white-space: nowrap; justify-content: center; }
     html[data-look="nuovo"] .pn-main .dg-body .gs-meals .gm-val em { display: inline-block; width: 60px; text-align: right; }
 }
+/* giornate: la casella del nome lascia libero il posto a matita e x */
+html[data-look="nuovo"] .pn-main .dg-body .gs-days .gm-meal .gm-name { margin-left: 52px; margin-right: 52px; width: calc(100% - 104px); }
