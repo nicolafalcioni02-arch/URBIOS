@@ -32,7 +32,11 @@ const dbHash = (d) => hashString(JSON.stringify(d));
 
 const STALE = '__da_salvare__'; // forza "modifiche non salvate" (es. cambio password)
 
-const todayStamp = () => new Date().toISOString().split('T')[0];
+// data e ora locali, senza i due punti (non ammessi nei nomi dei file): 2026-12-20_15-42
+const todayStamp = () => {
+    const d = new Date(), p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}`;
+};
 
 export const ArchiveProvider = ({ children }) => {
     const [status, setStatus] = useState('start'); // start | locked | open
