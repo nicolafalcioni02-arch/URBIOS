@@ -14,7 +14,7 @@ export const MuscleBars = ({ muscles, goal, level, deload }) => {
             {rows.map(([m, v]) => {
                 const low = range && !deload && v.direct > 0 && v.direct < range[0];
                 const high = range && v.direct > range[1];
-                const color = high ? '#FF9500' : low ? '#FFCC00' : '#34C759';
+                const color = high ? '#FFE600' : low ? '#FFE600' : '#34C759';
                 return (
                     <div key={m} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 7, fontSize: 13 }}>
                         <div style={{ width: 110, fontWeight: 700 }}>{m}</div>

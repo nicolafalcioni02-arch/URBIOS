@@ -14,14 +14,14 @@ const GRAY = '#a8a29e';
 const ACTIVE = '#111827';
 const FOV = 28;
 const RING_COLORS = { collo: '#8b5cf6', torace: '#0ea5e9', fianchi: '#14b8a6', braccio: '#6366f1', coscia: '#f97316', polpaccio: '#ec4899' };
-const PLI_COLOR = '#f59e0b';
+const PLI_COLOR = '#FFE600';
 // lato dell'etichetta guardando il paziente di fronte (-1 sinistra, 1 destra)
 const RING_SIDE = { collo: 1, torace: -1, vita: 1, fianchi: -1, braccio: -1, coscia: 1, polpaccio: -1 };
 const short = (l) => l.replace(/ \(.*\)/, '');
 
 export const waistColor = (m) => {
     const whtr = m.vita > 0 && m.altezza > 0 ? m.vita / m.altezza : 0;
-    return !whtr ? '#0ea5e9' : whtr < 0.5 ? '#10b981' : whtr < 0.6 ? '#f59e0b' : '#ef4444';
+    return !whtr ? '#0ea5e9' : whtr < 0.5 ? '#10b981' : whtr < 0.6 ? '#FFE600' : '#ef4444';
 };
 
 // ---------- scena ----------

@@ -13,7 +13,7 @@ const STEP_LABEL = { todo: 'Non ancora iniziato', draft: 'In bozza', edit: 'Da c
 const MACROS = [
     { key: 'c', label: 'Carboidrati', perG: 4, tone: '#2F54EB' },
     { key: 'p', label: 'Proteine', perG: 4, tone: '#1F8A5B' },
-    { key: 'f', label: 'Grassi', perG: 9, tone: '#B7791F' },
+    { key: 'f', label: 'Grassi', perG: 9, tone: '#FFE600' },
 ];
 
 // Anteprima (sola lettura) della dieta legata a una visita dello storico. "Modifica" apre la dieta di quella visita.

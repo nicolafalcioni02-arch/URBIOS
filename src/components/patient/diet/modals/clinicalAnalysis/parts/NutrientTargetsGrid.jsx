@@ -22,9 +22,9 @@ export const NutrientTargetsGrid = ({ currentProfile, multiplier, patientTargets
 
                 if (val < target * 0.75) {
                     status = 'low';
-                    glowColor = 'bg-amber-400';
-                    barColor = 'bg-amber-400';
-                    borderColor = 'border-amber-400';
+                    glowColor = 'bg-yellow-300';
+                    barColor = 'bg-yellow-300';
+                    borderColor = 'border-yellow-300';
                 }
                 if (ul && val > ul) {
                     status = 'high';
@@ -53,7 +53,7 @@ export const NutrientTargetsGrid = ({ currentProfile, multiplier, patientTargets
                             </span>
                             {status !== 'ok' && (
                                 <i
-                                    className={`ph-fill ${status === 'low' ? 'ph-warning text-amber-500' : 'ph-warning-octagon text-red-500'} animate-pulse drop-shadow-md`}
+                                    className={`ph-fill ${status === 'low' ? 'ph-warning text-yellow-300' : 'ph-warning-octagon text-red-500'} animate-pulse drop-shadow-md`}
                                 ></i>
                             )}
                         </div>
@@ -61,7 +61,7 @@ export const NutrientTargetsGrid = ({ currentProfile, multiplier, patientTargets
                         {/* Valore e Unità */}
                         <div className="flex items-baseline gap-1 z-10 relative mb-4">
                             <span
-                                className={`text-3xl font-black tracking-tighter transition-colors duration-500 ${status === 'low' ? 'text-amber-500' : status === 'high' ? 'text-red-500' : 'text-gray-900 group-hover:text-blue-600'}`}
+                                className={`text-3xl font-black tracking-tighter transition-colors duration-500 ${status === 'low' ? 'text-yellow-300' : status === 'high' ? 'text-red-500' : 'text-gray-900 group-hover:text-blue-600'}`}
                             >
                                 {val.toFixed(1)}
                             </span>

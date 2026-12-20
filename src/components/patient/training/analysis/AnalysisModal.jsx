@@ -6,7 +6,7 @@ import { WeekLoadChart } from './WeekLoadChart';
 import { Card, Table, n1 } from '../tools/ui';
 import { fmtDuration } from '../logic/science/parse';
 
-const COLORS = { info: ['#EAF3FF', '#0A57B5', 'ℹ'], warn: ['#FFF4DD', '#8A5A00', '⚠'], alert: ['#FFE5E3', '#B3261E', '⛔'] };
+const COLORS = { info: ['#EAF3FF', '#0A57B5', 'ℹ'], warn: ['#FFFBD1', '#111820', '⚠'], alert: ['#FFE5E3', '#B3261E', '⛔'] };
 const kg = (x) => (x >= 1000 ? `${n1(x / 1000, 2)} t` : x ? `${Math.round(x)} kg` : '-');
 
 // Cruscotto di analisi della scheda: serve al professionista per controllare volume, intensità, carico e coerenza con l'obiettivo.
@@ -38,7 +38,7 @@ export const AnalysisModal = ({ weeks, header, massimali, profile, onClose }) =>
                 </div>
                 <div style={{ flex: 1, overflowY: 'auto', padding: '8px 28px 28px' }}>
                     {(!A.goal || !A.level) && (
-                        <div style={{ background: '#FFF4DD', color: '#8A5A00', borderRadius: 12, padding: '10px 14px', fontSize: 13, marginBottom: 14 }}>
+                        <div style={{ background: '#FFFBD1', color: '#111820', borderRadius: 12, padding: '10px 14px', fontSize: 13, marginBottom: 14 }}>
                             Scegli <b>tipo di obiettivo</b> e <b>livello</b> nell'intestazione della scheda: l'analisi confronterà il volume con le fasce
                             indicate e controllerà ripetizioni e recuperi.
                         </div>

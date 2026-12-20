@@ -33,7 +33,7 @@ const copyText = async (text) => {
 
 const BADGE = {
     ok: { t: 'Riconosciuto', bg: '#DCE9E1', fg: '#1F6B49' },
-    check: { t: 'Da verificare', bg: '#FFF1D6', fg: '#9A5B00' },
+    check: { t: 'Da verificare', bg: '#FFFBD1', fg: '#111820' },
     none: { t: 'Scegli l’alimento', bg: '#FDECEA', fg: '#8A1F11' },
     ai: { t: 'Valori stimati AI', bg: '#EAF1FB', fg: '#1F4E8A' },
 };
@@ -337,7 +337,7 @@ export const RecipeModal = ({ patient, db, foodDB, mealLibrary, setMealLibrary, 
                             <label className="fld-label mt-3">Richieste particolari (facoltative)</label>
                             <AiTextTools value={ai.notes} onChange={(v) => setAi({ ...ai, notes: v })} getEl={() => document.getElementById('ai-notes')} />
                             <textarea id="ai-notes" className="fld" rows={3} style={{ height: 'auto', padding: 14 }} placeholder="Es. senza lattosio, poco zucchero, ricca di proteine, adatta a una colazione…" value={ai.notes} onChange={(e) => setAi({ ...ai, notes: e.target.value })} />
-                            <p className="dg-hint" style={{ color: '#7A5B0B' }}><i className="ph ph-shield-warning"></i> Non scrivere nome, residenza, contatti o altri dati che identificano il paziente (GDPR e AI Act): solo dati clinici.</p>
+                            <p className="dg-hint" style={{ color: '#111820' }}><i className="ph ph-shield-warning"></i> Non scrivere nome, residenza, contatti o altri dati che identificano il paziente (GDPR e AI Act): solo dati clinici.</p>
                             <label className="flex items-start gap-2.5 mt-4 p-4 rounded-2xl border border-[color:var(--line)] bg-white cursor-pointer">
                                 <input type="checkbox" className="mt-1 w-4 h-4" checked={ai.includeFoodList} onChange={(e) => setAi({ ...ai, includeFoodList: e.target.checked })} />
                                 <span className="text-[14px]">

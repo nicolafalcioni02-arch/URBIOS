@@ -6,7 +6,7 @@ const TIPI = [
     ['riscaldamento', 'Serie di riscaldamento (non conta nel volume)'],
     ['drop', 'Drop set (riduzione del carico senza recupero)'],
 ];
-const BADGE = { '': { bg: '#E6E4DE', fg: '#6E6D69' }, riscaldamento: { bg: '#FFF1D6', fg: '#B26A00' }, drop: { bg: '#EEE2FF', fg: '#6B3FC2' } };
+const BADGE = { '': { bg: '#E6E4DE', fg: '#6E6D69' }, riscaldamento: { bg: '#FFFBD1', fg: '#111820' }, drop: { bg: '#EEE2FF', fg: '#6B3FC2' } };
 
 // Una riga di serie. Il pallino col numero cambia il tipo (lavoro → riscaldamento → drop).
 export const SetRow = ({ set, index, cardio, oneRm, onChange, onRemove }) => {

@@ -37,7 +37,7 @@ export const SaveStatusModal = ({
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                         {[
                             { id: 'todo', label: 'Da Creare', color: '#8E8E93', icon: 'ph-clock' },
-                            { id: 'draft', label: 'Da Finire', color: '#FF9500', icon: 'ph-pencil-line' },
+                            { id: 'draft', label: 'Da Finire', color: '#FFE600', icon: 'ph-pencil-line' },
                             { id: 'pending', label: 'Finito ma da Inviare', color: '#121317', icon: 'ph-paper-plane-tilt' },
                             { id: 'delivery', label: 'Consegnato', color: '#1F8A5B', icon: 'ph-check-circle' },
                             { id: 'edit', label: 'Da Modificare', color: '#C2413A', icon: 'ph-warning-octagon' },

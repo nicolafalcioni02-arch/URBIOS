@@ -271,7 +271,7 @@ export const trainingCss = `
                 .t-cell-actions { display: flex; gap: 8px; margin: 12px 0 14px; }
                 .t-cell-empty { padding: 18px 4px 22px; color: var(--muted); font-size: 14.5px; }
                 .t-cell-empty .dg-sm { margin-top: 12px; }
-                .t-grid-sig { display: inline-block; margin-right: 6px; padding: 1px 6px; border-radius: 6px; background: #E8730C; color: #fff; font-size: 11.5px; }
+                .t-grid-sig { display: inline-block; margin-right: 6px; padding: 1px 6px; border-radius: 6px; background: #FFE600; color: #fff; font-size: 11.5px; }
                 .t-chip-add { border-style: dashed; color: var(--muted); }
                 .t-grid-actions { display: flex; gap: 8px; margin-top: 14px; }
                 .t-grid-actions .dg-sm { flex: 1; justify-content: center; height: 46px; border-radius: 14px; background: #fff; border-color: var(--line); }
@@ -313,7 +313,7 @@ export const trainingCss = `
                 .t-ss-link { display: flex; width: max-content; max-width: 100%; align-items: center; justify-content: center; gap: 6px; margin: -6px auto 10px; min-height: 38px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); border: 1.5px dashed #CFCCC3; background: transparent; }
                 .t-ss-link:active { transform: scale(.96); }
                 /* superserie: un box arancione attorno al blocco, stessa sporgenza (12px) su tutti i lati; dentro, le schede restano normali */
-                .t-ss-box { --ss: #E8730C; padding: 12px; margin: 0 0 16px; border-radius: 26px; background: var(--ss); border: 0; }
+                .t-ss-box { --ss: #FFE600; padding: 12px; margin: 0 0 16px; border-radius: 26px; background: var(--ss); border: 0; }
                 .t-ss-box .t-exercise-item, .t-root .t-ss-box .t-exercise-item { margin-bottom: 0 !important; }
                 .t-ss-box .t-ss-link { margin: 10px auto; color: #fff; background: var(--ink); border: 0; animation: ssPop .4s var(--ease) both; }
                 .t-ss-box .t-ss-link i { font-size: 17px; }

@@ -137,7 +137,7 @@ export const DayEditorModal = ({ week, day, exerciseDB, suggestions, massimali, 
                             </p>
                         )}
                         {week.kind === 'deload' && (
-                            <p style={{ fontSize: 13, color: '#B26A00', background: '#FFF4DD', borderRadius: 12, padding: '10px 14px', marginBottom: 18 }}>
+                            <p style={{ fontSize: 13, color: '#111820', background: '#FFFBD1', borderRadius: 12, padding: '10px 14px', marginBottom: 18 }}>
                                 Settimana di scarico: gli avvisi sul volume non vengono applicati.
                             </p>
                         )}

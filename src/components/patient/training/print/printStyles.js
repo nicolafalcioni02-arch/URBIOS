@@ -35,7 +35,7 @@ export const trainingDocCss = `
 .tp-load b { display: block; } .tp-load small { color: #666; font-size: 8pt; }
 .tp-sum { font-size: 8pt; color: #555; margin: -1mm 0 2.5mm; }
 .tp-daynote { font-size: 8.5pt; color: #333; margin-top: 2mm; padding: 1.5mm 2.5mm; background: #f4f4f6; border-left: 1mm solid #111; break-inside: avoid; }
-.tp-deload { display: inline-block; margin-left: 3mm; background: #FF9F0A; color: #fff; font-size: 7.5pt; font-weight: 800; padding: .4mm 2mm; border-radius: 1mm; vertical-align: 2px; letter-spacing: .06em; }
+.tp-deload { display: inline-block; margin-left: 3mm; background: #FFE600; color: #fff; font-size: 7.5pt; font-weight: 800; padding: .4mm 2mm; border-radius: 1mm; vertical-align: 2px; letter-spacing: .06em; }
 .tp-weeknote { font-size: 9pt; color: #555; margin: -2mm 0 3mm; }
 .tp-legend { margin-top: 7mm; padding-top: 2.5mm; border-top: 1px solid #ccc; font-size: 7.5pt; color: #666; line-height: 1.5; break-inside: avoid; }
 .tp-empty { color: #aaa; }

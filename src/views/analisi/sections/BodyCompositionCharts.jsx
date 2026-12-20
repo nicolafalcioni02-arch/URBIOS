@@ -7,7 +7,7 @@ import { BandGauge, Donut, HBars, MiniTrend, fmt } from './svgCharts';
 
 const num = (v) => parseFloat(String(v ?? '').replace(',', '.')) || 0;
 
-const C = { fat: '#f43f5e', lean: '#10b981', blue: '#bfdbfe', green: '#86efac', mint: '#bbf7d0', yellow: '#fde68a', red: '#fecaca' };
+const C = { fat: '#f43f5e', lean: '#10b981', blue: '#bfdbfe', green: '#86efac', mint: '#bbf7d0', yellow: '#FFE600', red: '#fecaca' };
 
 const FM_BANDS = {
     M: { min: 2, bands: [{ label: 'Essenziale', max: 5, color: C.blue }, { label: 'Atletico', max: 13, color: C.green }, { label: 'Fitness', max: 17, color: C.mint }, { label: 'Media', max: 24, color: C.yellow }, { label: 'Eccesso', max: 40, color: C.red }] },
@@ -229,7 +229,7 @@ export const BodyCompositionCharts = ({ visitData = {}, report = {}, sesso = 'M'
     push(
         'pliche',
         <Card key="pliche" compact={compact} icon="ph-ruler" title="Pliche" sub={pliche.length ? `Somma di ${pliche.length}: ${fmt(sumPl)} mm` : 'Spessore in millimetri'}>
-            {pliche.length ? <HBars rows={pliche} unit="mm" color="#f59e0b" rowH={compact ? 17 : 22} /> : <Empty>Nessuna plica inserita.</Empty>}
+            {pliche.length ? <HBars rows={pliche} unit="mm" color="#FFE600" rowH={compact ? 17 : 22} /> : <Empty>Nessuna plica inserita.</Empty>}
         </Card>,
         pliche.length > 0
     );

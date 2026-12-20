@@ -162,7 +162,7 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
                                         value={detail}
                                         onChange={(e) => setDetail(e.target.value)}
                                     />
-                                    <p className="dg-hint" style={{ color: '#7A5B0B' }}><i className="ph ph-shield-warning"></i> Non scrivere nome, residenza, contatti o altri dati che identificano il paziente (GDPR e AI Act): solo dati clinici.</p>
+                                    <p className="dg-hint" style={{ color: '#111820' }}><i className="ph ph-shield-warning"></i> Non scrivere nome, residenza, contatti o altri dati che identificano il paziente (GDPR e AI Act): solo dati clinici.</p>
                                     {problem.fillsPlan && (
                                         <div className="mt-4">
                                             <p className="fld-label">Quante settimane?</p>
@@ -185,7 +185,7 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
                         <div className="dg-in">
                             <h3 className="text-[22px] font-semibold">Copia il prompt</h3>
                             <p className="dg-sub">Incollalo nel tuo agente AI preferito e aspetta la risposta.{problem?.fillsPlan ? ' Poi copiala esattamente com’è e torna qui.' : ''}</p>
-                            <p className="dg-hint" style={{ color: '#7A5B0B' }}><i className="ph ph-shield-warning"></i> Non scrivere nome, residenza, contatti o altri dati che identificano il paziente (GDPR e AI Act): solo dati clinici.</p>
+                            <p className="dg-hint" style={{ color: '#111820' }}><i className="ph ph-shield-warning"></i> Non scrivere nome, residenza, contatti o altri dati che identificano il paziente (GDPR e AI Act): solo dati clinici.</p>
                             <details className="mt-4">
                                 <summary className="cursor-pointer text-[13px] text-[color:var(--muted)]">Mostra il testo ({prompt.length.toLocaleString('it-IT')} caratteri)</summary>
                                 <AiTextTools value={prompt} getEl={() => document.getElementById('ai-prompt')} />
@@ -222,7 +222,7 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
                     {step === 'verifica' && result?.ok && result.training && (
                         <div className="dg-in">
                             {result.notes.length > 0 && (
-                                <div className="p-4 rounded-2xl text-[13.5px] space-y-1" style={{ background: '#FFF6E5' }}>
+                                <div className="p-4 rounded-2xl text-[13.5px] space-y-1" style={{ background: '#FFFBD1' }}>
                                     {result.notes.map((n, i) => (
                                         <p key={i}>
                                             <i className="ph ph-warning mr-1"></i>

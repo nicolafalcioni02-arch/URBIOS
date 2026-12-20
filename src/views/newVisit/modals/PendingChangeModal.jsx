@@ -5,7 +5,7 @@ export const PendingChangeModal = ({ confirmSettingsChange, db, pendingChange, s
         pendingChange && (
             <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
                 <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-gray-100 fade-enter">
-                    <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center mb-4 text-amber-600">
+                    <div className="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mb-4 text-gray-900">
                         <i className="ph-fill ph-warning text-2xl"></i>
                     </div>
 

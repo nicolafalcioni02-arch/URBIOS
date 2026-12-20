@@ -210,7 +210,7 @@ export const StartScreen = () => {
                         <Field label="Ripeti la password" type="password" value={pwd2} onChange={(e) => setPwd2(e.target.value)} autoComplete="new-password" />
                     </>
                 )}
-                {!encrypt && <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3 mb-3">Senza password chiunque abbia il file può leggerlo. Potrai attivare la cifratura più tardi dalle Impostazioni.</p>}
+                {!encrypt && <p className="text-xs text-gray-900 bg-yellow-50 border border-yellow-200 rounded-xl p-3 mb-3">Senza password chiunque abbia il file può leggerlo. Potrai attivare la cifratura più tardi dalle Impostazioni.</p>}
                 <Err />
                 <Btn onClick={onCreate} disabled={busy}>
                     {busy ? 'Creazione…' : 'Crea archivio'}

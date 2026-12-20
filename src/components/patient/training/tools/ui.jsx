@@ -49,7 +49,7 @@ export const Pick = ({ label, value, onChange, options, width = 220 }) => (
 export const Result = ({ children, tone = 'blue' }) => (
     <div
         style={{
-            background: tone === 'blue' ? '#EAF3FF' : tone === 'green' ? '#EAF8EE' : '#FFF4DD',
+            background: tone === 'blue' ? '#EAF3FF' : tone === 'green' ? '#EAF8EE' : '#FFFBD1',
             color: '#121317',
             borderRadius: 12,
             padding: '10px 14px',

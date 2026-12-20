@@ -15,9 +15,9 @@ export const ConfirmSaveModal = ({ executeSave, setShowConfirmModal, showConfirm
                         Queste informazioni verranno inserite nel <strong>Report PDF</strong> e salvate nello <strong>storico del paziente</strong>.
                     </p>
 
-                    <div className="bg-amber-50 p-4 rounded-xl border border-amber-100 mb-6 flex gap-3 items-start">
-                        <i className="ph-fill ph-warning text-amber-500 text-xl flex-shrink-0 mt-0.5"></i>
-                        <div className="text-xs text-amber-800">
+                    <div className="bg-yellow-50 p-4 rounded-xl border border-yellow-100 mb-6 flex gap-3 items-start">
+                        <i className="ph-fill ph-warning text-yellow-300 text-xl flex-shrink-0 mt-0.5"></i>
+                        <div className="text-xs text-gray-900">
                             <strong>Nota Bene:</strong> Se salvi nuovamente, il testo precedente verrà sovrascritto. In caso di errore, puoi correggere i dati e
                             premere "Salva" di nuovo tranquillamente.
                         </div>

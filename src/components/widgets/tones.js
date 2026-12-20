@@ -1,7 +1,7 @@
 // Toni dei widget: tutti derivati dalla palette di URBIOS (carta, inchiostro, accento blu, verde salvia).
 export const TONES = [
     { id: 'carta', label: 'Carta', bg: '#FFFFFF', fg: '#121317', mut: '#6E6D69', line: '#E6E4DE', acc: '#2F54EB', soft: '#F3F2EE' },
-    { id: 'sabbia', label: 'Sabbia', bg: '#EFE9DC', fg: '#2B2418', mut: '#7A705C', line: '#E0D7C3', acc: '#B7791F', soft: '#E6DFCE' },
+    { id: 'sabbia', label: 'Sabbia', bg: '#EFE9DC', fg: '#2B2418', mut: '#7A705C', line: '#E0D7C3', acc: '#FFE600', soft: '#E6DFCE' },
     { id: 'salvia', label: 'Salvia', bg: '#DCE9E1', fg: '#14382A', mut: '#4E7563', line: '#C7DBCE', acc: '#1F8A5B', soft: '#CFE0D5' },
     { id: 'cielo', label: 'Cielo', bg: '#E1E8FB', fg: '#14204D', mut: '#5C6A99', line: '#CCD7F5', acc: '#2F54EB', soft: '#D4DEF8' },
     { id: 'inchiostro', label: 'Inchiostro', bg: '#1A1C22', fg: '#F6F5F2', mut: '#A3A29D', line: '#2C2F39', acc: '#8DA2FF', soft: '#262933' },

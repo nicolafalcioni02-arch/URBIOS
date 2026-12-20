@@ -7,7 +7,7 @@ import { buildDietPayload, defaultChoice, dayKcal } from './dietSection';
 
 const BADGE = {
     ok: { t: 'Riconosciuto', bg: '#DCE9E1', fg: '#1F6B49', icon: 'ph-check-circle' },
-    check: { t: 'Da verificare', bg: '#FFF1D6', fg: '#9A5B00', icon: 'ph-question' },
+    check: { t: 'Da verificare', bg: '#FFFBD1', fg: '#111820', icon: 'ph-question' },
     none: { t: 'Non trovato', bg: '#FDECEA', fg: '#8A1F11', icon: 'ph-x-circle' },
     ai: { t: 'Valori stimati AI', bg: '#EAF1FB', fg: '#1F4E8A', icon: 'ph-sparkle' },
     skip: { t: 'Escluso', bg: '#EDEBE6', fg: '#6E6D69', icon: 'ph-minus-circle' },
@@ -167,7 +167,7 @@ export const DietReview = ({ parsed, foodDB, ctx, onPayload }) => {
                                                     {c.type === 'db' ? c.food.name : it.aiName}
                                                 </p>
                                                 {c.type === 'db' && c.food.name !== it.aiName && <p className="text-[12px] text-[color:var(--muted)]">l’AI aveva scritto “{it.aiName}”</p>}
-                                                {it.warn && <p className="text-[12px]" style={{ color: '#B25E00' }}>{it.warn}</p>}
+                                                {it.warn && <p className="text-[12px]" style={{ color: '#111820' }}>{it.warn}</p>}
                                             </div>
                                             <div className="text-right flex-none">
                                                 <p className="text-[14px] font-semibold">{grams} g</p>
@@ -215,7 +215,7 @@ export const DietReview = ({ parsed, foodDB, ctx, onPayload }) => {
             })}
 
             {built.notes.length > 0 && (
-                <div className="mt-4 p-4 rounded-2xl text-[13.5px] space-y-1" style={{ background: '#FFF6E5' }}>
+                <div className="mt-4 p-4 rounded-2xl text-[13.5px] space-y-1" style={{ background: '#FFFBD1' }}>
                     {built.notes.map((n, i) => (
                         <p key={i}><i className="ph ph-warning mr-1"></i>{n}</p>
                     ))}

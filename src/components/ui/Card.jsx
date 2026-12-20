@@ -29,7 +29,7 @@ const IconTile = ({ icon, tint }) => {
 
 export const Card = ({ children, title, icon, colorTheme = 'gray', className = '' }) => {
     // il colore del tema resta come prop per compatibilita', ma lo stile e' unico: carta bianca, filo sottile
-    const tint = { red: '#C2413A', orange: '#B7791F', green: '#1F8A5B', blue: '#2F54EB' }[colorTheme];
+    const tint = { red: '#C2413A', orange: '#FFE600', green: '#1F8A5B', blue: '#2F54EB' }[colorTheme];
 
     return (
         <div className={`panel ${className}`}>

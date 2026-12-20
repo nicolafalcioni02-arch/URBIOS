@@ -234,7 +234,7 @@ export const intakeOf = (days, foodMap) => {
 // ---------------------------------------------------------------- valutazione
 export const STATUS = {
     ok: { label: 'Adeguato', color: '#1F8A5B', bg: '#DCE9E1', rank: 4 },
-    mid: { label: 'Da migliorare', color: '#9A5B00', bg: '#FFF1D6', rank: 1 },
+    mid: { label: 'Da migliorare', color: '#111820', bg: '#FFFBD1', rank: 1 },
     low: { label: 'Insufficiente', color: '#C2413A', bg: '#FDECEA', rank: 0 },
     high: { label: 'Sopra il limite', color: '#C2413A', bg: '#FDECEA', rank: 0 },
     partial: { label: 'Dato incompleto', color: '#6E6D69', bg: '#EDEBE6', rank: 3 },

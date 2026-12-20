@@ -9,7 +9,7 @@ import { goalById, LEVELS } from '../components/patient/training/logic/science/g
 
 const BADGE = {
     ok: { t: 'Riconosciuto', bg: '#DCE9E1', fg: '#1F6B49', icon: 'ph-check-circle' },
-    check: { t: 'Da verificare', bg: '#FFF1D6', fg: '#9A5B00', icon: 'ph-question' },
+    check: { t: 'Da verificare', bg: '#FFFBD1', fg: '#111820', icon: 'ph-question' },
     free: { t: 'Fuori database', bg: '#EAF1FB', fg: '#1F4E8A', icon: 'ph-pencil-simple' },
     skip: { t: 'Escluso', bg: '#EDEBE6', fg: '#6E6D69', icon: 'ph-minus-circle' },
 };
@@ -118,7 +118,7 @@ export const TrainingReview = ({ parsed, patient, exerciseDB, opts, ctx, onPaylo
                                     </p>
                                     {c.type === 'db' && c.ex.name !== e.aiName && <p className="text-[12px] text-[color:var(--muted)]">l’AI aveva scritto “{e.aiName}”</p>}
                                     {e.note && <p className="text-[12.5px] text-[color:var(--muted)]">{e.note}</p>}
-                                    {e.warn && <p className="text-[12px]" style={{ color: '#B25E00' }}>{e.warn}</p>}
+                                    {e.warn && <p className="text-[12px]" style={{ color: '#111820' }}>{e.warn}</p>}
                                 </div>
                                 <div className="text-right flex-none text-[13px]">
                                     <p className="font-semibold">{sum.serie}</p>
@@ -165,7 +165,7 @@ export const TrainingReview = ({ parsed, patient, exerciseDB, opts, ctx, onPaylo
                     <p className="flex items-center gap-2 text-[12px] font-semibold tracking-wider uppercase text-[color:var(--muted)] mb-2">
                         <i className="ph ph-chart-line-up text-base"></i> Controllo di programmazione (settimana tipo)
                     </p>
-                    <div className="rounded-2xl p-4 text-[13.5px] space-y-1.5" style={{ background: '#FFF6E5' }}>
+                    <div className="rounded-2xl p-4 text-[13.5px] space-y-1.5" style={{ background: '#FFFBD1' }}>
                         {warnings.map((w, i) => (
                             <p key={i}>
                                 <i className={`ph ${w.level === 'warn' ? 'ph-warning' : 'ph-info'} mr-1`}></i>

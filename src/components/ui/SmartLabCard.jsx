@@ -48,10 +48,10 @@ export const SmartLabCard = ({ label, name, unit, defaultMin, defaultMax, value,
             iconClass = 'text-emerald-500';
             textClass = 'text-emerald-700 font-bold';
         } else if ((val >= range.min - tolerance && val < range.min) || (val > range.max && val <= range.max + tolerance)) {
-            statusClass = 'border-[#E9D3A6] bg-[#FBF5E8]';
+            statusClass = 'border-[#FFE600] bg-[#FFFBD1]';
             icon = 'ph-warning';
-            iconClass = 'text-amber-500';
-            textClass = 'text-amber-700 font-bold';
+            iconClass = 'text-yellow-300';
+            textClass = 'text-gray-900 font-bold';
         } else {
             statusClass = 'border-[#E7BDB9] bg-[#FBEFEE]';
             icon = 'ph-warning-octagon';

@@ -94,7 +94,7 @@ export const agendaStyles = `
 .ag-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .ag-chips button { height: 34px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 13px; font-weight: 600; } .ag-chips button.on { background: var(--ink); border-color: var(--ink); color: #fff; } .ag-chips button small { opacity: .6; font-weight: 500; }
 .ag-dur { width: 76px; height: 34px; border-radius: 999px; border: 1px solid var(--line); padding: 0 10px; font-size: 13px; font-weight: 600; text-align: center; }
-.ag-notes { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; } .ag-notes p { font-size: 12.5px; color: var(--muted); display: flex; gap: 6px; line-height: 1.35; } .ag-notes p.warn { color: #9A5B0B; background: #FBF1D9; border-radius: 10px; padding: 7px 10px; }
+.ag-notes { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; } .ag-notes p { font-size: 12.5px; color: var(--muted); display: flex; gap: 6px; line-height: 1.35; } .ag-notes p.warn { color: #111820; background: #FFFBD1; border-radius: 10px; padding: 7px 10px; }
 .ag-hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
 .ag-sheet-actions { display: flex; align-items: center; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
 .ag-danger, .ag-ghost { height: 44px; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); } .ag-danger { color: var(--bad); } .ag-danger:hover { border-color: var(--bad); } .ag-ghost:hover { border-color: var(--ink); }
@@ -191,13 +191,13 @@ export const agendaStyles = `
 .ag-slotctl { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: #fff; } .ag-slotctl small { padding: 0 8px 0 10px; font-size: 11.5px; color: var(--muted); }
 .ag-slotctl button { height: 28px; min-width: 38px; padding: 0 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--muted); transition: background-color .2s, color .2s; } .ag-slotctl button.on { background: var(--ink); color: #fff; }
 .ag-bcol .agm-free { gap: 0; }
-.ag-bcol .agm-free-body { min-height: 28px; padding: 0 5px; font-size: 10.5px; font-weight: 600; border-radius: 11px; gap: 3px; font-variant-numeric: tabular-nums; width: 100%; white-space: nowrap; letter-spacing: -.01em; overflow: hidden; background: color-mix(in srgb, #B8892B 6%, transparent); border-color: color-mix(in srgb, #B8892B 38%, #D6D3CC); color: color-mix(in srgb, #B8892B 80%, #000); }
+.ag-bcol .agm-free-body { min-height: 28px; padding: 0 5px; font-size: 10.5px; font-weight: 600; border-radius: 11px; gap: 3px; font-variant-numeric: tabular-nums; width: 100%; white-space: nowrap; letter-spacing: -.01em; overflow: hidden; background: color-mix(in srgb, #FFE600 6%, transparent); border-color: color-mix(in srgb, #FFE600 38%, #D6D3CC); color: color-mix(in srgb, #FFE600 80%, #000); }
 
 /* slot liberi della settimana: griglia compatta di orari */
 .agm-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-.agm-slot { height: 24px; min-height: 0; border-radius: 9px; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; color: color-mix(in srgb, #B8892B 80%, #000); background: color-mix(in srgb, #B8892B 6%, transparent);
-    border: 1px dashed color-mix(in srgb, #B8892B 40%, #D6D3CC); transition: background-color .15s, transform .15s var(--ease); }
-.agm-slot:hover { background: color-mix(in srgb, #B8892B 16%, #fff); } .agm-slot:active { transform: scale(.94); }
+.agm-slot { height: 24px; min-height: 0; border-radius: 9px; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; color: color-mix(in srgb, #FFE600 80%, #000); background: color-mix(in srgb, #FFE600 6%, transparent);
+    border: 1px dashed color-mix(in srgb, #FFE600 40%, #D6D3CC); transition: background-color .15s, transform .15s var(--ease); }
+.agm-slot:hover { background: color-mix(in srgb, #FFE600 16%, #fff); } .agm-slot:active { transform: scale(.94); }
 .ag-board { align-items: stretch; }
 @media (min-width: 640px) { .ag-wrap:has(.ag-board) .ag-main { padding-bottom: 12px; } }
 

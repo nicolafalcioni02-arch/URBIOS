@@ -24,7 +24,7 @@ export const ExitDialog = () => {
     return ReactDOM.createPortal(
         <div className="fixed inset-0 z-[20000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
             <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 md:p-8">
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center mb-4 ${dirty && !ephemeral ? 'bg-amber-100 text-amber-600' : 'bg-gray-100 text-gray-600'}`}>
+                <div className={`w-12 h-12 rounded-full flex items-center justify-center mb-4 ${dirty && !ephemeral ? 'bg-yellow-100 text-gray-900' : 'bg-gray-100 text-gray-600'}`}>
                     <i className={`ph-fill ${dirty && !ephemeral ? 'ph-warning' : 'ph-sign-out'} text-2xl`}></i>
                 </div>
                 {ephemeral ? (

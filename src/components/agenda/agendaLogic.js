@@ -6,7 +6,7 @@
 
 export const TIPI = [
     { id: 'prima', label: 'Prima visita', color: '#2F54EB' },
-    { id: 'controllo', label: 'Controllo', color: '#B8892B' },
+    { id: 'controllo', label: 'Controllo', color: '#FFE600' },
     { id: 'altro', label: 'Altro', color: '#8C5A2B' },
 ];
 export const STATI = [
@@ -191,7 +191,7 @@ export const newApptId = () => 'a' + Math.random().toString(36).slice(2, 9);
 
 // ---- sede: ogni luogo ha il suo colore e la sua sigla; l'online ha il suo (viola, con la videocamera) ----
 // palette: blu dell'app, oro e bronzo, piu' due toni di appoggio piu' due toni di appoggio: tutti con la stessa luminosita'
-export const PLACE_COLORS = ['#2F54EB', '#B8892B', '#8C5A2B', '#B0476D', '#2C7F92'];
+export const PLACE_COLORS = ['#2F54EB', '#FFE600', '#8C5A2B', '#B0476D', '#2C7F92'];
 export const ONLINE_COLOR = '#6A55D8';
 export const isOnline = (p) => /online|video|remot|meet|zoom|teams|skype/i.test(String(p || ''));
 export const placeColor = (places, p) => {

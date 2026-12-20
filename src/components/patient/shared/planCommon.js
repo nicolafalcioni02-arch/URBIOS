@@ -10,7 +10,7 @@ export const fmtLong = (iso) => {
 // Stati di un piano (gli stessi di "Salva e Gestisci" della Dieta; 'active'/'created' = attivo)
 export const STATUSES = [
     { id: 'todo', label: 'Da creare', color: '#8E8E93', bg: '#EDEBE6', icon: 'ph-clock' },
-    { id: 'draft', label: 'Da finire', color: '#B25E00', bg: '#FFF1D6', icon: 'ph-pencil-line' },
+    { id: 'draft', label: 'Da finire', color: '#111820', bg: '#FFFBD1', icon: 'ph-pencil-line' },
     { id: 'pending', label: 'Pronto da inviare', color: '#121317', bg: '#E6E4DE', icon: 'ph-paper-plane-tilt' },
     { id: 'delivery', label: 'Consegnato', color: '#1F6B49', bg: '#DCE9E1', icon: 'ph-check-circle' },
     { id: 'edit', label: 'Da modificare', color: '#8A1F11', bg: '#FDECEA', icon: 'ph-warning-octagon' },

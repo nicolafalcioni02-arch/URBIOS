@@ -33,7 +33,7 @@ export const CountUp = ({ value, duration = 650, format = (v) => Math.round(v).t
 export const confetti = (el) => {
     if (!el || typeof document === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const r = el.getBoundingClientRect();
-    const colors = ['#1F8A5B', '#121317', '#F2B84B', '#7AA7FF', '#E8795B'];
+    const colors = ['#1F8A5B', '#121317', '#FFE600', '#7AA7FF', '#E8795B'];
     for (let i = 0; i < 26; i++) {
         const c = document.createElement('span');
         c.className = 'dg-confetti';

@@ -136,7 +136,7 @@ export const BivaChart = ({ rz, xc, h }) => {
         x: el75.x,
         y: el75.y,
         z: el75.z_floor,
-        line: { color: '#F59E0B', width: 4 },
+        line: { color: '#FFE600', width: 4 },
         showlegend: false,
         scene: 'scene1',
     };
@@ -165,7 +165,7 @@ export const BivaChart = ({ rz, xc, h }) => {
         hoverinfo: 'skip',
     };
     const line2D_50 = { type: 'scatter', mode: 'lines', x: el50.x, y: el50.y, line: { color: '#10B981', width: 3 }, name: '50%', xaxis: 'x', yaxis: 'y' };
-    const line2D_75 = { type: 'scatter', mode: 'lines', x: el75.x, y: el75.y, line: { color: '#F59E0B', width: 3 }, name: '75%', xaxis: 'x', yaxis: 'y' };
+    const line2D_75 = { type: 'scatter', mode: 'lines', x: el75.x, y: el75.y, line: { color: '#FFE600', width: 3 }, name: '75%', xaxis: 'x', yaxis: 'y' };
     const line2D_95 = { type: 'scatter', mode: 'lines', x: el95.x, y: el95.y, line: { color: '#EF4444', width: 3 }, name: '95%', xaxis: 'x', yaxis: 'y' };
 
     // Layout

@@ -70,7 +70,7 @@ export const Measure3DModal = ({ layer: initialLayer = 'circ', sesso = 'M', visi
                     <div className="flex-1 min-h-[300px] bg-gradient-to-b from-gray-50 to-white relative">
                         <Body3D model={model} showRings={layer === 'circ'} showPliche={layer === 'pliche'} interactive activeId={activeId} onPick={select} />
                         {!model.altezza && (
-                            <div className="absolute top-3 left-3 right-3 text-[11px] bg-amber-50 text-amber-700 border border-amber-200 rounded-lg px-3 py-1.5">
+                            <div className="absolute top-3 left-3 right-3 text-[11px] bg-yellow-50 text-gray-900 border border-yellow-200 rounded-lg px-3 py-1.5">
                                 Inserisci altezza e peso per un modello più fedele al paziente.
                             </div>
                         )}

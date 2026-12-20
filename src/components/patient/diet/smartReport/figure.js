@@ -21,7 +21,7 @@ export const readTheme = () => ({
     soft: cssVar('--soft', '#EFEEEA'),
     accent: cssVar('--accent', '#2F54EB'),
     ok: cssVar('--ok', '#1F8A5B'),
-    warn: cssVar('--warn', '#B7791F'),
+    warn: cssVar('--warn', '#FFE600'),
     bad: cssVar('--bad', '#C2413A'),
 });
 

@@ -31,7 +31,7 @@ export const RecoveryCodeModal = ({ code, onConfirm }) => {
     return ReactDOM.createPortal(
         <div className="fixed inset-0 z-[20000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
             <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 md:p-8 max-h-[95vh] overflow-y-auto">
-                <div className="w-12 h-12 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mb-4">
+                <div className="w-12 h-12 bg-yellow-100 text-gray-900 rounded-full flex items-center justify-center mb-4">
                     <i className="ph-fill ph-key text-2xl"></i>
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 mb-2">Codice di recupero</h3>

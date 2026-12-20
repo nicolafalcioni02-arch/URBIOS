@@ -81,7 +81,7 @@ export const ClinicalAnalysisModal = ({
                 ];
 
                 if (aminos.includes(key)) return { label: 'Pool Amminoacidico', icon: 'ph-dna', color: 'text-purple-500' };
-                if (carbo.includes(key)) return { label: 'Carboidrati & Fibre Dettagliate', icon: 'ph-grains', color: 'text-amber-500' };
+                if (carbo.includes(key)) return { label: 'Carboidrati & Fibre Dettagliate', icon: 'ph-grains', color: 'text-yellow-300' };
                 if (bio.includes(key)) return { label: 'Fitocomposti & Bioattivi', icon: 'ph-leaf', color: 'text-green-500' };
                 if (key.includes(':') || key.toLowerCase().includes('fatty_acid') || key === 'cholesterol')
                     return { label: 'Profilo Lipidico Specifico', icon: 'ph-drop', color: 'text-blue-500' };
@@ -145,7 +145,7 @@ export const ClinicalAnalysisModal = ({
                                                 </span>
                                             ))}
                                             {patientProfile.pathologies.map((p) => (
-                                                <span key={p} className="bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-md text-[11px] font-bold ">
+                                                <span key={p} className="bg-yellow-300/20 text-yellow-300 px-2 py-0.5 rounded-md text-[11px] font-bold ">
                                                     {p}
                                                 </span>
                                             ))}
