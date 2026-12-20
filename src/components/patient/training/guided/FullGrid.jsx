@@ -51,12 +51,13 @@ export const FullGrid = ({ weeks, d, rows, sigs, setWeeks, onWeek, onAddWeek, on
                 {rows.map((r, k) => {
                     const count = Math.max(1, ...weeks.map((w) => exOf(w, r.k)?.sets.length || 0));
                     return (
-                        <tbody key={r.k}>
+                        <tbody key={r.k} className={sigs[k] ? (sigs[k - 1]?.[0] === sigs[k][0] ? 'ss cont' : 'ss') : ''}>
                             {Array.from({ length: count }, (_, i) => (
                                 <tr key={i}>
                                     {i === 0 && (
                                         <th rowSpan={count + 1} scope="rowgroup" className={ssMode && sel.includes(r.k) ? 'on' : ''}>
-                                            <button type="button" className="name" onClick={() => (ssMode ? onPick(r.k) : onName(r.k))}>
+                                            <button type="button" className="name" aria-pressed={ssMode ? sel.includes(r.k) : undefined} onClick={() => (ssMode ? onPick(r.k) : onName(r.k))}>
+                                                {ssMode && <i className={`nv-check ${sel.includes(r.k) ? 'on' : ''}`} aria-hidden="true"></i>}
                                                 {sigs[k] && <b>{sigs[k]} </b>}
                                                 {r.name}
                                             </button>

@@ -738,3 +738,12 @@ html[data-look="nuovo"] .nv-full tbody th .count [aria-label^="Togli"] { positio
 html[data-look="nuovo"] .nv-full col.c-pct { width: 48px; }
 html[data-look="nuovo"] .pn-main .nv-full thead th { font-size: 11px; letter-spacing: 0; white-space: nowrap; }
 html[data-look="nuovo"] .nv-full thead th.wk { font-size: 12.5px; }
+/* superserie: gli esercizi uniti sono un blocco solo, con la riga nera a sinistra */
+html[data-look="nuovo"] .nv-full tbody.ss th { box-shadow: inset 4px 0 0 var(--ink); padding-left: 12px; }
+html[data-look="nuovo"] .nv-full tbody.ss.cont tr:first-child > * { border-top: 0; }
+html[data-look="nuovo"] .nv-full tbody th.on { background: #fff; }
+html[data-look="nuovo"] .nv-full .nv-check { display: inline-block; width: 13px; height: 13px; margin-right: 6px; border: 1px solid var(--ink); vertical-align: -2px; }
+html[data-look="nuovo"] .nv-full .nv-check.on { background: var(--ink); box-shadow: inset 0 0 0 2px #fff; }
+html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid-bar { position: static; display: flex; justify-content: flex-start; align-items: center; gap: 8px; margin: 8px 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
+html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid-bar > button { flex: 0 0 auto; width: auto; height: 32px; min-height: 0; padding: 0 14px; font-size: 13px; }
+html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid-bar > p { margin: 0; font-size: 13px; }
