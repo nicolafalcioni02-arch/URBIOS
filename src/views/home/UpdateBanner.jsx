@@ -92,7 +92,7 @@ export const UpdateBanner = ({ db, onUpdateDb }) => {
     return (
         <>
             <style>{css}</style>
-            <div className="up-hero mb-4 px-6 py-5 flex flex-wrap items-center justify-between gap-4 rise" role="status">
+            <div className="up-hero rounded-2xl mb-4 px-6 py-5 flex flex-wrap items-center justify-between gap-4 rise" role="status">
                 <span aria-hidden="true" className="up-big">NOVITÀ</span>
                 <div className="relative">
                     <h3 className="text-[24px] font-bold tracking-[-.03em] leading-tight">URBIOS si è rifatto il look</h3>
