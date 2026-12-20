@@ -629,3 +629,8 @@ html[data-look="nuovo"] .sheet [aria-label="Quando"] .dg-mini { white-space: now
 html[data-look="nuovo"] .nv-table .nv-supp td:first-child { text-align: left; }
 html[data-look="nuovo"] .nv-table .nv-supp .nv-food { display: inline; width: auto; }
 html[data-look="nuovo"] .nv-table .nv-supp small { margin-left: 10px; color: var(--muted); }
+/* finestra integratore: campi della stessa larghezza, suggerimenti in due colonne uguali */
+html[data-look="nuovo"] .sheet .nv-sugg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+html[data-look="nuovo"] .sheet .nv-sugg .dg-mini { width: 100%; height: 34px; justify-content: center; text-align: center; font-size: 12.5px; }
+html[data-look="nuovo"] .sheet.t-cellsheet :is(.fld, .fld-label, .t-cell-done) { width: 100%; box-sizing: border-box; margin-left: 0; margin-right: 0; }
+html[data-look="nuovo"] .sheet.t-cellsheet .fld-label { display: block; margin-bottom: 4px; }

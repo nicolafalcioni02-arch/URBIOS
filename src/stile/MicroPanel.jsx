@@ -23,7 +23,7 @@ export const MealSupplements = ({ meal }) => {
                 <tr key={s.id} className="nv-supp">
                     <td colSpan={6}>
                         <button className="nv-food" onClick={() => setEdit(i)} title={s.why || 'Modifica'}>{s.name}</button>
-                        <small>{['integratore', s.dose, String(s.when || '').split(', ')[0].toLowerCase()].filter((x) => x && x !== meal.toLowerCase()).join(', ')}</small>
+                        <small>{['integratore', s.dose, String(s.when || '')].filter((x) => x && x !== meal.toLowerCase()).join(', ')}</small>
                     </td>
                     <td><button className="mt-btn" aria-label={`Elimina ${s.name}`} onClick={() => ask(`Togliere ${s.name} dal piano?`).then((ok) => ok && save(list.filter((_, j) => j !== i)))}><i className="ph ph-x"></i></button></td>
                 </tr>

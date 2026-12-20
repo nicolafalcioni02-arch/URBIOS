@@ -242,25 +242,21 @@ export const SupplementSheet = ({ initial, onSubmit, onClose, meal }) => {
                 <Head title={initial ? 'Modifica integratore' : 'Aggiungi un integratore'} onClose={onClose} />
                 <label className="fld-label">Nome</label>
                 <input className="fld" autoFocus value={f.name} onChange={set('name')} placeholder="Es. Vitamina D3" />
-                <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+                <div style={{ display: 'flex', flexDirection: meal ? 'column' : 'row', gap: meal ? 10 : 8, marginTop: 10 }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                         <label className="fld-label">Dose</label>
                         <input className="fld" value={f.dose} onChange={set('dose')} placeholder="Es. 2000 UI" />
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                         <label className="fld-label">Quando</label>
-                        {meal ? (
-                            // dal Menù: solo rispetto al pasto
-                            <div role="group" aria-label="Quando" style={{ display: 'flex', gap: 6 }}>
-                                {['Prima di mangiare', 'Dopo mangiato'].map((x) => {
-                                    const on = f.when.startsWith(x);
-                                    return (
-                                        <button key={x} type="button" className={`dg-mini ${on ? 'on' : ''}`} aria-pressed={on} style={{ flex: 1 }} onClick={() => setF({ ...f, when: on ? '' : `${x}, ${meal}` })}>{x}</button>
-                                    );
-                                })}
+                        <input className="fld" value={f.when} onChange={set('when')} placeholder={meal ? 'Scrivi quando vuoi' : 'Es. A colazione'} />
+                        {meal && (
+                            // suggerimenti: riempiono il campo, poi si può scrivere quello che si vuole
+                            <div className="nv-sugg">
+                                {['Prima di mangiare', 'Dopo mangiato'].map((x) => (
+                                    <button key={x} type="button" className="dg-mini" onClick={() => setF({ ...f, when: x })}>{x}</button>
+                                ))}
                             </div>
-                        ) : (
-                            <input className="fld" value={f.when} onChange={set('when')} placeholder="Es. A colazione" />
                         )}
                     </div>
                 </div>
