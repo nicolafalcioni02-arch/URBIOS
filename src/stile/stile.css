@@ -500,3 +500,14 @@ html[data-look="nuovo"] .pn-main .dg-body .gs-days .dg-seg button { white-space:
 }
 /* giornate: la casella del nome lascia libero il posto a matita e x */
 html[data-look="nuovo"] .pn-main .dg-body .gs-days .gm-meal .gm-name { margin-left: 52px; margin-right: 52px; width: calc(100% - 104px); }
+/* menù: giorni e "copia da" su una riga, sotto la tabella, a destra i totali */
+@media (min-width: 1100px) {
+    html[data-look="nuovo"] .pn-main .dg-menu.is-table { display: grid; grid-template-columns: minmax(0, 1fr) 250px !important; grid-template-rows: auto auto !important; grid-auto-rows: auto; gap: 8px 16px !important; align-content: start; align-items: start; }
+    html[data-look="nuovo"] .pn-main .dg-menu.is-table > * { margin: 0 !important; }
+    html[data-look="nuovo"] .pn-main .dg-menu.is-table > :first-child { grid-area: 1 / 1; justify-self: start; align-self: center; }
+    html[data-look="nuovo"] .pn-main .dg-menu.is-table > .mn-copy { grid-area: 1 / 1; justify-self: end; align-self: center; }
+    html[data-look="nuovo"] .pn-main .dg-menu.is-table > .mn-copy button { min-height: 0; height: auto; padding: 6px 10px; font-size: 12.5px; }
+    html[data-look="nuovo"] .pn-main .dg-menu.is-table > .nv-box { grid-area: 2 / 1; max-height: calc(100vh - 215px); }
+    html[data-look="nuovo"] .pn-main .dg-menu.is-table > .dg-sticky { grid-area: 1 / 2 / span 2 / auto !important; position: static; }
+    html[data-look="nuovo"] .pn-main .dg-menu.is-table > .dg-add:has(.ph-copy) { display: none; }
+}
