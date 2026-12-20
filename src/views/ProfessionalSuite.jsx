@@ -1,6 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { UrbiosLogo } from '../brand/UrbiosLogo';
 import { AppNav, SubSlot } from '../stile/AppNav';
+import { AiGuide } from '../ai/AiGuide';
+import { createPortal } from 'react-dom';
 import { SettingsModal } from './settings/SettingsModal';
 import { PatientDetail } from './patientDetail/PatientDetail';
 import { StudentMode } from './StudentMode';
@@ -58,6 +60,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
         setWidgetsEditing(false);
         setNoWidgets(!noWidgets);
     };
+    const [aiGuide, setAiGuide] = useState(false);
     const [subSlot, setSubSlot] = useState(null); // Nuovo: sottomenu nella barra laterale
     const compact = useCompact(639); // telefono: cornice da app nativa
     const [form, setForm] = useState({ nome: '', cognome: '', sesso: 'M' });
@@ -237,6 +240,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                     ['conti', 'Contabilità', go(() => setInvoices(true))],
                     ['ricerca', 'Ricerca', go(() => setResearch(true)), 'anteprima'],
                     ['chef', 'Chef', go(() => setChef(true))],
+                    ['ai', 'URBIOS AI', () => setAiGuide(true)],
                     ['student', 'Student', () => setStudentSoonOpen(true), 'presto'],
                     ['pets', 'Pets', () => setPetsOpen(true), 'presto'],
                 ]}
@@ -251,6 +255,16 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                 ]}
             >
                 <div className="nv-homenav-orb"><ArchiveStatusChip orb /></div>
+                {aiGuide && createPortal(
+                    <AiGuide
+                        onClose={() => setAiGuide(false)}
+                        rows={[
+                            ['Ricetta o menù', 'In Chef: tasto URBIOS AI', 'Vai a Chef', go(() => setChef(true))],
+                            ['Visita, dieta, allenamento', 'Apri un paziente: URBIOS AI è nella barra a sinistra', 'Scegli il paziente', go()],
+                        ]}
+                    />,
+                    document.body,
+                )}
             </AppNav>
         );
     };

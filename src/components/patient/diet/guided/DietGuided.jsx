@@ -195,6 +195,7 @@ export const DietGuided = ({
                 groups={diete}
                 extra={nuovo && visitaAttiva ? <VisitBox patient={patient} visitId={calcData.dataVisitId} none={!!calcData.dataScelta} onPick={() => { go('goals'); setPickVisit(true); }} /> : null}
                 onMore={() => setMenuOpen(true)}
+                onAi={() => setHelpOpen(true)}
                 steps={visitaAttiva ? STEPS.map((s) => ({ ...s, locked: s.id !== 'goals' && !configured && !ready })) : []}
             />
 

@@ -4,6 +4,7 @@ import { WidgetDock } from '../../components/widgets/WidgetDock';
 import { PatientHeader } from './parts/PatientHeader';
 import { PatientTabContent } from './parts/PatientTabContent';
 import { UrbiosAiModal } from '../../ai/UrbiosAiModal';
+import { AiGuide } from '../../ai/AiGuide';
 import { usePatientVisitActions } from './hooks/usePatientVisitActions';
 import { PrintCenterProvider, usePrintCenter } from '../../components/reports/printCenter/PrintCenterProvider';
 import { useCompact } from '../../hooks/useCompact';
@@ -27,6 +28,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
     // cambia solo quando un percorso comincia o finisce: nel frattempo Nuova visita resta com'e' anche se si guarda altro
     const [visitKey, setVisitKey] = useState(0);
     const [aiOpen, setAiOpen] = useState(false);
+    const [aiGuide, setAiGuide] = useState(false); // Nuovo: dove si usa l'AI
     const [widgetsEditing, setWidgetsEditing] = useState(false);
     const [headTop, setHeadTop] = useState(72);
     const compact = useCompact(639);
@@ -245,6 +247,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                     patient={patient}
                     onBack={onBack}
                     setSlot={setNavSlot}
+                    onAi={() => setAiGuide(true)}
                     bare={summary || !!home}
                     active={summary ? 'summary' : home ? home : view === 'visit' && visitStart ? (visitStart === 'dieta' ? 'diet' : 'Allenamento') : view}
                     onPick={(id) => {
@@ -329,6 +332,17 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                         { id: 'info', label: 'Anagrafica', icon: 'ph-user', dot: !readOnly && !docsSummary(patient).completo },
                         { id: 'visit', label: 'Nuova visita', icon: 'ph-plus', primary: true },
                         { id: 'history', label: 'Storico', icon: 'ph-clock-counter-clockwise' },
+                    ]}
+                />
+            )}
+
+            {aiGuide && (
+                <AiGuide
+                    onClose={() => setAiGuide(false)}
+                    rows={[
+                        ['Visita', 'Intervista e misure: l\'AI compila la scheda', 'Inizia', () => setAiOpen(true)],
+                        ['Dieta', 'Apri un piano: tasto URBIOS AI in alto', 'Vai alla dieta', () => fromMenu('diet')],
+                        ['Allenamento', 'Apri una scheda: tasto URBIOS AI in alto', 'Vai alle schede', () => fromMenu('Allenamento')],
                     ]}
                 />
             )}

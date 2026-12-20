@@ -19,7 +19,7 @@ export const PlanHome = createContext(null);
 // un passo del piano può dire alla freccia di tornare al passo prima (ref con la funzione)
 export const StepBack = createContext(null);
 
-export const PatientNav = ({ patient, active, onBack, onPick, setSlot, bare }) => {
+export const PatientNav = ({ patient, active, onBack, onPick, setSlot, bare, onAi }) => {
     const nav = useNavArrows();
     return (
     <nav className="pn" ref={nav}>
@@ -33,6 +33,7 @@ export const PatientNav = ({ patient, active, onBack, onPick, setSlot, bare }) =
                 {active === id && !bare && ['visit', 'diet', 'Allenamento'].includes(id) && <div ref={setSlot} />}
             </React.Fragment>
         ))}
+        {onAi && <button className="pn-item nv-ainav" onClick={onAi} data-noarrow>URBIOS AI</button>}
     </nav>
     );
 };

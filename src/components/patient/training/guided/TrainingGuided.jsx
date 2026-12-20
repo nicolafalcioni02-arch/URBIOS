@@ -119,7 +119,7 @@ export const TrainingGuided = ({
         <div className="dg-root">
             <style>{guidedCss}</style>
 
-            <GuidedBar current={step} onGo={setStep} steps={STEPS} groups={schede?.some((g) => g.on) ? schede : undefined} onMore={() => setMenuOpen(true)} />
+            <GuidedBar current={step} onGo={setStep} steps={STEPS} groups={schede?.some((g) => g.on) ? schede : undefined} onMore={() => setMenuOpen(true)} onAi={() => setHelpOpen(true)} />
 
             <div className="dg-body" data-step={step}>
                 <div key={step} className={dir}>
