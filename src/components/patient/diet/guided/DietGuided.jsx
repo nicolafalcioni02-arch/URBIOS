@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
+import { SuppCtx } from '../../../../stile/MicroPanel';
 import { NavSlot } from '../../../../stile/PatientNav';
 import { GoalsStep } from './GoalsStep';
 import { MenuStep } from './MenuStep';
@@ -213,6 +214,7 @@ export const DietGuided = ({
                             />
                         )}
                         {step === 'menu' && configured && (
+                            <SuppCtx.Provider value={{ patient, visit: visitaAttiva, onUpdateDb }}>
                             <MenuStep
                                 calcData={calcData}
                                 targets={targets}
@@ -229,6 +231,7 @@ export const DietGuided = ({
                                 onGoals={() => go('goals')}
                                 onNext={() => setStep('deliver')}
                             />
+                            </SuppCtx.Provider>
                         )}
                         {step === 'deliver' && configured && (
                             <DeliverStep

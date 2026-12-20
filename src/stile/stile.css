@@ -613,3 +613,7 @@ html[data-look="nuovo"] .nv-micro-info { border: 1px solid var(--ink); padding: 
     html[data-look="nuovo"] .pn-main .dg-menu.is-table > .dg-sticky > .nv-tot { flex: none; }
     html[data-look="nuovo"] .pn-main .dg-menu.is-table > .dg-sticky > .nv-micro { flex: 1 1 0; min-height: 0; max-height: none; }
 }
+html[data-look="nuovo"] .nv-micro .nv-supp th:nth-child(2) { width: 90px; }
+html[data-look="nuovo"] .nv-micro .nv-supp th:nth-child(3) { width: 30px; }
+html[data-look="nuovo"] .nv-micro .nv-supp td:first-child { text-align: left; }
+html[data-look="nuovo"] .nv-micro .nv-supp :is(.nv-link, .nv-add) { text-align: left; }

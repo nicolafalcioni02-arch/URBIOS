@@ -2,8 +2,46 @@
 import React, { createContext, useContext, useMemo, useState } from 'react';
 import { GROUPS, analyzePlan } from '../components/patient/diet/analysis/drvEngine';
 import { situazione, inMenopausa } from '../logic/womenStatus';
+import { SupplementSheet } from '../components/patient/diet/guided/MealSheets';
+import { patchVisit } from '../components/patient/diet/guided/guidedLogic';
+import { ask } from '../components/ui/ask';
 
 export const MicroCtx = createContext(null); // { drvDB, patient }
+export const SuppCtx = createContext(null); // { patient, visit, onUpdateDb }
+
+// Gli stessi integratori della Consegna, aggiungibili anche dal Menù
+const Supplements = () => {
+    const ctx = useContext(SuppCtx);
+    const [edit, setEdit] = useState(null); // indice, -1 = nuovo
+    if (!ctx?.visit) return null;
+    const det = ctx.visit.dettagli || {};
+    const list = Array.isArray(det.diet_supplements) ? det.diet_supplements : [];
+    const save = (next) => patchVisit(ctx.onUpdateDb, ctx.patient.id, ctx.visit.id, (v) => ({ ...v, dettagli: { ...v.dettagli, diet_supplements: next } }));
+    return (
+        <>
+            <table className="nv-grid nv-supp">
+                <thead><tr><th>Integratori</th><th>Dose</th><th aria-label="Azioni"></th></tr></thead>
+                <tbody>
+                    {list.map((s, i) => (
+                        <tr key={s.id || `${s.name}-${i}`}>
+                            <td><button className="nv-link" onClick={() => setEdit(i)} title={[s.when, s.why].filter(Boolean).join(', ') || 'Modifica'}>{s.name}</button></td>
+                            <td>{s.dose}</td>
+                            <td><button aria-label={`Elimina ${s.name}`} onClick={() => ask(`Togliere ${s.name} dal piano?`).then((ok) => ok && save(list.filter((_, j) => j !== i)))}><i className="ph ph-x"></i></button></td>
+                        </tr>
+                    ))}
+                    <tr><td colSpan={3}><button className="nv-add" onClick={() => setEdit(-1)}>+ Aggiungi integratore</button></td></tr>
+                </tbody>
+            </table>
+            {edit !== null && (
+                <SupplementSheet
+                    initial={edit >= 0 ? list[edit] : null}
+                    onSubmit={(val) => save(edit >= 0 ? list.map((x, j) => (j === edit ? { ...x, ...val } : x)) : [...list, { id: 'sup-' + Date.now(), ...val }])}
+                    onClose={() => setEdit(null)}
+                />
+            )}
+        </>
+    );
+};
 
 const num = (x) => x.toLocaleString('it-IT', { maximumFractionDigits: x < 10 ? 1 : 0 });
 
@@ -15,9 +53,10 @@ export const MicroPanel = ({ day, calcData, targets, foodDB }) => {
         profile: { sex: calcData?.sex, age: calcData?.age, weight: calcData?.weight, menopause: inMenopausa(ctx.patient) },
         mode: { gravidanza: 'pregnant', allattamento: 'lactating' }[situazione(ctx.patient)] || 'standard',
     }), [ctx, day, calcData, targets, foodDB]);
-    if (!a?.ready) return null;
+    if (!a?.ready) return <div className="nv-micro"><Supplements /></div>;
     return (
         <div className="nv-micro">
+            <Supplements />
             {info && (
                 <p className="nv-micro-info">
                     Riferimento per {a.reference.replace(' · ', ', valori ')}.<br />
