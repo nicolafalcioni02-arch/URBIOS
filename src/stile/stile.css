@@ -220,3 +220,6 @@ html[data-look="nuovo"] .nv-summary { font-size: 13.5px; max-width: 1000px; marg
 html[data-look="nuovo"] .pn-main .hs-root i[class*="ph-"] { display: none; }
 @media (min-width: 900px) { html[data-look="nuovo"] .nv-form { grid-template-columns: 1fr 1fr; } html[data-look="nuovo"] .nv-form > :last-child:nth-child(odd) { grid-column: 1 / -1 !important; } }
 html[data-look="nuovo"] .nv-summary { width: 100%; text-align: left; }
+/* ogni campo del modulo ha il suo riquadro, come una cella di tabella */
+html[data-look="nuovo"] .pn-main .nv-page .nv-form > div:nth-child(n) { border: solid var(--line); border-width: 0 1px 1px 0; }
+html[data-look="nuovo"] .pn-main .nv-form .fld-label { align-self: stretch; display: flex; align-items: center; border-right: 1px solid var(--line); }
