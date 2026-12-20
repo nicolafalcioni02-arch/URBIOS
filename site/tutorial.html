@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aiuto, URBIOS</title>
 <meta name="description" content="Le novità di URBIOS spiegate passo per passo, con le schermate.">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <style id="tt">
 body::after{display:none}
 .tt-hero{text-align:center;padding:clamp(36px,5vw,64px) 0 0}
@@ -19,7 +19,7 @@ body::after{display:none}
 .tt-stile button{border:0;border-radius:99px;background:none;padding:8px 16px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}.tt-stile button[aria-pressed=true]{background:#17181B;color:#fff}
 @media (max-width:700px){.tt-porte{grid-template-columns:minmax(0,1fr)}}
 .tt-corpo{display:grid;grid-template-columns:210px minmax(0,1fr);gap:clamp(20px,3vw,36px);margin-top:44px;align-items:start}
-.tt-indice{position:sticky;top:90px;font-size:14px}
+.tt-indice{position:sticky;top:112px;font-size:14px}
 .tt-indice input{width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 12px;border:1px solid #dcdad3;border-radius:10px;font:inherit;background:#fff}
 .tt-indice h4{margin:0;font-size:14px;font-weight:600}.tt-indice h4 a{display:block;padding:7px 10px;border-radius:9px;color:inherit;text-decoration:none}.tt-indice h4 a:hover{background:#ebe9e3}
 .tt-indice h4~a{display:none;padding:4px 10px 4px 22px;font-size:13px;color:var(--muted);text-decoration:none;border-radius:8px}
@@ -36,12 +36,15 @@ body::after{display:none}
 .tt-foto.tel{display:flex;justify-content:center;gap:10px;border:0;cursor:default}.tt-foto.tel img{width:min(130px,48%);border-radius:14px}
 .tt-poi{align-self:end;margin-top:12px;font-size:13.5px;color:var(--muted)}
 .tt-zoom{border:0;padding:0;background:none;max-width:96vw;max-height:96vh}.tt-zoom::backdrop{background:rgba(10,11,18,.85)}.tt-zoom img{display:block;max-width:96vw;max-height:92vh;border-radius:12px;cursor:zoom-out}
-.ai{padding:26px;border-radius:18px;background:#17181B;color:#fff}.ai h2{margin:0;font-size:30px;font-weight:600;color:#fff}.ai>p{margin:8px 0 0;color:rgba(255,255,255,.72)}
-.ai .temi{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 14px}.ai button{font-family:inherit;border-radius:99px;cursor:pointer}
-.ai .temi button{min-height:36px;padding:0 14px;font-size:13.5px;background:none;color:#fff;border:1px solid rgba(255,255,255,.28)}.ai .temi button[aria-pressed=true]{background:#fff;color:#17181B}
-#ai-copia{border:0;min-height:48px;padding:0 26px;background:#fff;color:#17181B;font-size:16px;font-weight:700}
-.ai textarea{width:100%;box-sizing:border-box;height:110px;margin-top:16px;padding:12px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:none;color:rgba(255,255,255,.65);font:12.5px/1.5 ui-monospace,Menlo,monospace;resize:vertical}
-.ai .occhio{color:#fff;font-weight:600;font-size:14px}
+nav{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+.ai{padding:28px;border-radius:18px;background:#fff;border:1px solid #e6e4de;text-align:center;scroll-margin-top:96px}.ai h2{margin:0;font-size:30px;font-weight:600}.ai>p{margin:8px auto 0;max-width:520px;color:var(--muted)}
+.ai ol{display:none}.ai .temi{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:20px 0 18px}.ai button{font-family:inherit;border-radius:99px;cursor:pointer}
+.ai .temi button{min-height:36px;padding:0 14px;font-size:13.5px;background:#f1f0ec;color:#17181B;border:0}.ai .temi button[aria-pressed=true]{background:#17181B;color:#fff}
+#ai-copia{border:0;min-height:52px;padding:0 34px;background:#17181B;color:#fff;font-size:16px;font-weight:700}
+.ai details{margin:14px 0 0;padding:0;border:0;background:none;box-shadow:none;border-radius:0;font-size:13.5px}.ai summary{display:inline-block;cursor:pointer;padding:4px;font-size:13.5px;font-weight:400;color:var(--muted);text-decoration:underline;list-style:none}.ai summary::after,.ai summary::before{content:none}.ai summary::-webkit-details-marker{display:none}
+.ai textarea{width:100%;box-sizing:border-box;height:170px;margin-top:10px;padding:12px;border:1px solid #e2e0da;border-radius:12px;background:#faf9fc;color:#4a4a52;font:12.5px/1.5 ui-monospace,Menlo,monospace;resize:vertical}
+.ai .occhio{margin:16px auto 0;color:var(--ink);font-weight:600;font-size:14px}
+.ai .come{margin-top:14px;font-size:14px}
 .tt-extra{margin-top:14px}.tt-extra .tt{display:block}.tt-extra .tt p{color:#17181B}
 @media (max-width:900px){.tt-corpo{grid-template-columns:minmax(0,1fr)}.tt-indice{position:static}.tt{grid-template-columns:minmax(0,1fr)}.tt-foto{grid-column:1;grid-row:auto;max-width:420px;margin-top:14px}}
 </style>
@@ -81,11 +84,10 @@ body::after{display:none}
 <section class="tt" id="chef"><h3>Le ricette</h3><p>Cerchi, filtri, trovi.</p><ol><li>Apri <b>Chef</b>.</li><li>Cerca o filtra per portata.</li><li>Premi una ricetta, o creane una nuova.</li></ol><figure class="tt-foto"><img width="1600" height="1000" data-n="chef" src="img/tut-chef.jpg" alt="Le ricette" loading="lazy"></figure><a class="tt-poi" href="#ricetta">Poi: La ricetta aperta</a></section>
 <section class="tt" id="ricetta"><h3>La ricetta aperta</h3><p>Ingredienti, calorie e preparazione.</p><ol><li>Cambia le porzioni.</li><li>Leggi calorie e macro.</li><li>Segui la preparazione, o premi <b>Cucina</b>.</li></ol><figure class="tt-foto"><img width="1600" height="1000" data-n="ricetta" src="img/tut-ricetta.jpg" alt="La ricetta aperta" loading="lazy"></figure></section>
 </div>
-<div class="tt-gruppo" id="aiuto" style="scroll-margin-top:90px"><section class="ai"><h2>Chiedilo alla tua AI.</h2><p>Qui c’è scritto nel dettaglio come funziona URBIOS. La tua AI di fiducia lo legge e ti guida, un passo alla volta.</p>
-<ol><li>Scegli l’argomento e premi <b>Copia</b>.</li><li>Apri la tua AI (ChatGPT, Claude, Gemini) e <b>incolla</b>.</li><li>Scrivi in fondo cosa vuoi fare, e invia.</li></ol>
+<div class="tt-gruppo" id="aiuto" style="scroll-margin-top:90px"><section class="ai"><h2>Chiedilo alla tua AI.</h2><p>Scegli l’argomento, copia, e incolla in ChatGPT, Claude o Gemini. In fondo scrivi cosa vuoi fare.</p>
 <div class="temi" id="ai-temi" role="group" aria-label="Argomento"></div>
 <button type="button" id="ai-copia">Copia tutto</button>
-<textarea id="ai-testo" readonly aria-label="Istruzioni su come funziona URBIOS">Sto preparando il testo…</textarea>
+<details><summary>Vedi il testo che copi</summary><textarea id="ai-testo" readonly aria-label="Istruzioni su come funziona URBIOS">Sto preparando il testo…</textarea></details>
 <p class="occhio">All’AI non incollare mai la password, il file dell’archivio o dati dei pazienti.</p></section><header class="tt-cap" id="trasloco" style="margin-top:40px"><h2>Cambio computer.</h2></header><div class="tt-extra"><section class="tt fisso"><h3>1. Sul computer vecchio</h3><p>Chiudi URBIOS e copia la cartella <b>Archivio URBIOS</b> su una chiavetta.</p></section><section class="tt fisso"><h3>2. Sul computer nuovo</h3><p>Copia la cartella sulla <b>Scrivania</b>. Non aprirla direttamente dalla chiavetta.</p></section><section class="tt fisso"><h3>3. Apri URBIOS</h3><p>Con <b>Chrome</b> premi <b>Apri il mio archivio</b> e scegli quella cartella. Se c’è la password, inseriscila. Funziona anche tra Mac e Windows.</p></section><section class="tt fisso"><h3>Rimettere dati salvati prima</h3><p>Hai una vecchia copia della cartella? Premi <b>Un altro archivio</b>, poi <b>Cerca un’altra cartella</b>. Hai un vecchio file che finisce con .json? Premi <b>Ho un file salvato altrove</b>. I due archivi non si uniscono: ne usi uno o l’altro.</p></section><section class="tt fisso"><h3>Tre cose da ricordare</h3><p><b>Un computer alla volta.</b> Se lavori sulla copia vecchia e sulla nuova, ti ritrovi due archivi diversi.</p><p><b>La riserva non basta.</b> Sta nello stesso computer: ogni tanto copia la cartella su una chiavetta.</p><p><b>La password.</b> Sul computer nuovo serve quella, o il codice di recupero.</p></section></div></div></div></div>
 </main>
 <footer class="wrap"><a class="brand" href="index.html"><svg viewBox="304.2 290.6 647.1 647.1" fill="currentColor" aria-hidden="true"><path d="M945.28,614.13 A317.54,317.54 0 1,0 940.29,670.16 A92.62,92.62 0 1,0 757.31,641.74 A211.69,211.69 0 0,1 378.07,741.14 A145.54,145.54 0 0,1 403.97,539.87 L534.29,436.27 A277.85,277.85 0 0,1 783.13,386.57 A105.85,105.85 0 0,1 859.53,478.14 A52.92,52.92 0 0,0 887.94,520.05 A105.85,105.85 0 0,1 945.28,614.13 Z"/></svg>URBIOS</a></footer>
@@ -122,7 +124,7 @@ if('IntersectionObserver'in window){var o=new IntersectionObserver(function(e){e
   var o=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;
     document.querySelectorAll('.tt-indice a').forEach(function(a){a.classList.toggle('qui',a.getAttribute('href')==='#'+e.target.id)});
     var q=document.querySelector('.tt-indice a.qui');document.querySelectorAll('.tt-indice>div').forEach(function(d){d.classList.toggle('aperto',!!q&&d.contains(q))})})},{rootMargin:'-25% 0px -65% 0px'});
-  document.querySelectorAll('.tt:not(.fisso)').forEach(function(t){o.observe(t)});
+  document.querySelectorAll('.tt:not(.fisso),#aiuto').forEach(function(t){o.observe(t)});
   var z=document.createElement('dialog');z.className='tt-zoom';z.innerHTML='<img alt="">';document.body.appendChild(z);
   z.onclick=function(){z.close()};
   document.querySelectorAll('.tt-foto:not(.tel)').forEach(function(f){f.onclick=function(){z.firstChild.src=f.querySelector('img').src;z.showModal()}});
