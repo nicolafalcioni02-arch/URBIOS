@@ -22,6 +22,17 @@ const diff = (now, then, unit) => {
     return d === 0 ? 'invariato' : `${fmt(Math.abs(d))}${unit ? ` ${unit}` : ' punti'} in ${d < 0 ? 'meno' : 'più'}`;
 };
 
+const Spark = ({ values }) => {
+    const min = Math.min(...values);
+    const range = Math.max(...values) - min;
+    const pts = values.map((v, i) => `${values.length === 1 ? 50 : (i * 100) / (values.length - 1)},${range ? 27 - ((v - min) / range) * 24 : 15}`).join(' ');
+    return (
+        <svg className="spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
+            <polyline points={pts} vectorEffect="non-scaling-stroke" />
+        </svg>
+    );
+};
+
 const Chart = ({ points, unit }) => {
     const W = 800;
     const H = 380;
@@ -55,6 +66,7 @@ const Chart = ({ points, unit }) => {
 
 export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
     const [sel, setSel] = useState('');
+    const [all, setAll] = useState(false); // tutte le misure in una schermata
     const [since, setSince] = useState('first'); // confronto con la prima visita o con la precedente
 
     const rows = [...visits]
@@ -95,9 +107,23 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
                         <button type="button" className={since === 'last' ? 'on' : ''} aria-pressed={since === 'last'} onClick={() => setSince('last')}>Dall’ultima visita</button>
                     </div>
                 )}
+                <button type="button" className={all ? 'on' : ''} aria-pressed={all} onClick={() => setAll(!all)}>Tutte insieme</button>
                 <button type="button" className="close" onClick={onClose}>Chiudi</button>
             </header>
-            {metric ? (
+            {metric && all ? (
+                <ul style={{ gridTemplateColumns: `repeat(${Math.ceil(Math.sqrt(metrics.length * 1.6))}, minmax(0, 1fr))` }}>
+                    {metrics.map((m) => (
+                        <li key={m.id}>
+                            <button type="button" onClick={() => { setSel(m.id); setAll(false); }}>
+                                <span>{m.label}</span>
+                                <b>{fmt(now(m).v)} <small>{m.unit}</small></b>
+                                <em>{change(m)}</em>
+                                <Spark values={m.points.map((p) => p.v)} />
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            ) : metric ? (
                 <>
                     <nav>
                         {metrics.map((m) => (
