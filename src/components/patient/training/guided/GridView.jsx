@@ -5,6 +5,7 @@ import { FullGrid } from './FullGrid';
 import { MusclePanel } from './MusclePanel';
 import { ExercisePicker } from './ExercisePicker';
 import { WeekView } from './WeekView';
+import { Info } from '../tools/ui';
 
 // Vista a griglia: gli esercizi di una seduta (A, B, C…) in righe, le settimane in colonne.
 // Serve a leggere la progressione (serie, carico, RPE) a colpo d'occhio; un tocco su una cella apre quella settimana per modificarla.
@@ -118,14 +119,29 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
                 />
             ) : rows.length === 0 ? (
                 <p className="dg-sub mt-4">Questa seduta non ha ancora esercizi con un nome.</p>
-            ) : nuovo ? (
-                <FullGrid onOne={nuovo && !ssMode ? () => setAllWeeks(false) : undefined}
+            ) : nuovo ? (<>
+                {/* stesse istruzioni e avvertenze della vista a una settimana */}
+                <div className="nv-week-help">
+                    <div>
+                        <span>{ssMode ? 'Clicca gli esercizi da unire in superserie.' : 'Clicca il nome o la matita per modificare un esercizio.'}</span>
+                        {weeks.some((w) => w.days[d]?.note) && (
+                            <span className="nv-weekwarn">Avvertenze <Info label="Avvertenze di questa seduta" text={weeks.find((w) => w.days[d]?.note).days[d].note} /></span>
+                        )}
+                    </div>
+                    {!ssMode && (
+                        <div>
+                            <button type="button" className="link" onClick={() => setAllWeeks(false)}>Una settimana alla volta</button>
+                        </div>
+                    )}
+                </div>
+                <FullGrid
                     weeks={weeks} d={d} rows={rows} sigs={sigs} setWeeks={setWeeks} onWeek={onWeek} onAddWeek={onAddWeek} ssMode={ssMode} sel={sel} onPick={pick}
                     onName={(k) => {
                         const w = weeks.find((x) => x.days[d] && x.days[d].exercises.some((e) => norm(e.name) === k));
                         if (w) onOpen(w.id, d, k);
                     }}
                 />
+            </>
             ) : (
                 <div className="t-grid-wrap">
                     <table className="t-grid">
