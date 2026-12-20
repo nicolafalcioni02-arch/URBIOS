@@ -169,7 +169,7 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
         const blocked = problem.fillsPlan && !kcal ? (noData ? 'Scrivi età, peso e altezza.' : 'Scegli quanto si muove.') : '';
         return (
             <AiBox area="Dieta" form={form} blocked={blocked} question={`Menù di ${patient.nome}`} placeholder="Note, se vuoi: senza pesce"
-                chips={[['menu', 'Crea il menù'], ['kcal', 'Aggiusta le kcal'], ['variety', 'Più varietà'], ['other', 'Altro']]}
+                chips={dietDays.some((d) => d.meals.some((m) => m.items.length)) ? [['menu', 'Crea il menù'], ['kcal', 'Aggiusta le kcal'], ['variety', 'Più varietà'], ['other', 'Altro']] : [['menu', 'Crea il menù']]}
                 kind={kind} onKind={(id) => { setKind(id); setResult(null); }} detail={detail} onDetail={(v) => { setDetail(v); setResult(null); }}
                 fillsPlan={problem.fillsPlan} optionsKey={days} options={<>
                     <AiSeg label="Giorni" items={[1, 3, 5, 7].map((n) => [n, n])} value={days} onPick={setDays} />
