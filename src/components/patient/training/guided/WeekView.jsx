@@ -14,6 +14,7 @@ export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDeta
     const [swap, setSwap] = useState(null); // esercizio da sostituire
     const [choice, setChoice] = useState(null); // { text, run(scope) }: solo questa settimana o anche le dopo
     const [sure, setSure] = useState(false);
+    const [warmFor, setWarmFor] = useState(null); // riga di riscaldamento o defaticamento di cui si sceglie l'esercizio
     const wi = weeks.indexOf(week);
     const list = (week.days[d]?.exercises || []).filter((e) => e.name);
     const last = wi === weeks.length - 1;
@@ -51,7 +52,10 @@ export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDeta
     const extraRows = (e, tipo, label) =>
         e.sets.filter((s) => s.tipo === tipo).map((s) => (
             <tr key={s.id} className="extra">
-                <td className="ex">{label}</td>
+                <td className="ex">
+                    <small>{label}</small>
+                    <button type="button" onClick={() => setWarmFor({ name: e.name, id: s.id, label })} title="Scegli con quale esercizio">{s.ex || e.name}</button>
+                </td>
                 <td>1</td>
                 {FIELDS.map(([f, l]) => (
                     <td key={f}><input value={s[f] ?? ''} aria-label={`${l}, ${label.toLowerCase()}, ${e.name}`} onChange={(ev) => setOne(e.name, s.id, f, ev.target.value)} /></td>
@@ -166,6 +170,13 @@ export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDeta
                 </table>
             </div>
             {swap && <ExercisePicker replacing={swap} exerciseDB={exerciseDB} dayTitle={dayTitle} present={list.map((e) => e.name)} onAdd={(n) => replace(swap, n)} onClose={() => setSwap(null)} />}
+            {warmFor && (
+                <ExercisePicker
+                    exerciseDB={exerciseDB} dayTitle={dayTitle} present={[]} onClose={() => setWarmFor(null)}
+                    onAdd={(n) => { setOne(warmFor.name, warmFor.id, 'ex', norm(n) === norm(warmFor.name) ? '' : n); setWarmFor(null); }}
+                    title={`${warmFor.label}: quale esercizio?`} subtitle={`Prima o dopo “${warmFor.name}”, in questa settimana`}
+                />
+            )}
             {choice &&
                 createPortal(
                     <div className="t-modal-overlay" style={{ display: 'flex', zIndex: 26000 }} onClick={() => setChoice(null)}>

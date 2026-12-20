@@ -1141,3 +1141,6 @@ html[data-look="nuovo"] .nv-week-table tr.extra td :is(input, button.del) { heig
 html[data-look="nuovo"] .nv-week-table td.ex .adds button { white-space: nowrap; }
 html[data-look="nuovo"] .nv-full.nv-week-table table th.ex { width: 31% !important; }
 html[data-look="nuovo"] .nv-week-table td.ex .adds { flex-direction: column; align-items: flex-start; gap: 0; }
+html[data-look="nuovo"] .nv-week-table tr.extra td { height: 38px; }
+html[data-look="nuovo"] .nv-week-table tr.extra td.ex small { display: block; font-size: 10.5px; line-height: 1.2; color: var(--muted); }
+html[data-look="nuovo"] .nv-week-table tr.extra td.ex button { display: block; width: auto; padding: 0; line-height: 1.3; color: var(--ink); text-decoration: underline; text-align: left; }

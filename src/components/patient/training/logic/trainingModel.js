@@ -117,8 +117,9 @@ export const summarizeSets = (allSets) => {
         else serie = `${sets.length} serie: ${reps.map((r) => r || '–').join(' / ')}`;
     }
     if (drops.length && sets.length && !sets.includes(drops[0])) serie += ` + ${drops.length} drop`;
-    if (warm.length) serie += `${serie ? ' ' : ''}(+${warm.length} risc.)`;
-    if (cool.length) serie += `${serie ? ' ' : ''}(+${cool.length} defat.)`;
+    const named = (l, label) => `${l.length} ${label}${l.some((s) => s.ex) ? ` ${uniq(l.map((s) => s.ex).filter(Boolean)).join(', ')}` : ''}`;
+    if (warm.length) serie += `${serie ? ' ' : ''}(+${named(warm, 'risc.')})`;
+    if (cool.length) serie += `${serie ? ' ' : ''}(+${named(cool, 'defat.')})`;
     return {
         serie,
         rec: rec.join(' / '),
