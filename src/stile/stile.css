@@ -1153,3 +1153,8 @@ html[data-look="nuovo"] .nv-week-bar > [role="tablist"] { display: flex; flex-wr
 html[data-look="nuovo"] .nv-week-help { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; padding: 6px 0; }
 html[data-look="nuovo"] .nv-week-help > span:first-child { flex: 1 0 100%; }
 html[data-look="nuovo"] .nv-week-help .nv-weekwarn { color: var(--ink); margin-right: auto; }
+/* avvertenze sulla stessa riga del testo di aiuto */
+html[data-look="nuovo"] .nv-week-help { flex-wrap: nowrap; justify-content: flex-start; }
+html[data-look="nuovo"] .nv-week-help > span:first-child { flex: 1 1 0; }
+html[data-look="nuovo"] .nv-week-help .nv-weekwarn { margin-right: 0; }
+html[data-look="nuovo"] .nv-week-help button.link { white-space: nowrap; }
