@@ -127,8 +127,13 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
     useEffect(() => {
         if (!page) return undefined;
         const leave = (e) => e.target.closest?.('.pn button:not(.nv-ainav)') && onClose();
+        const esc = (e) => e.key === 'Escape' && onClose();
         document.addEventListener('click', leave, true);
-        return () => document.removeEventListener('click', leave, true);
+        window.addEventListener('keydown', esc);
+        return () => {
+            document.removeEventListener('click', leave, true);
+            window.removeEventListener('keydown', esc);
+        };
     }, [page, onClose]);
 
     const send = async () => {
@@ -152,10 +157,11 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
     if (page) {
         const checking = step === 'verifica' && result?.ok && aligned;
         return createPortal(
-            <div className="nv-aipage">
+            <div className="nv-aiback" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+            <div className={`nv-aipage ${checking ? 'is-wide' : ''}`} role="dialog" aria-label="URBIOS AI">
                 <header>
                     <h2>URBIOS AI <span>Dieta</span></h2>
-                    <button type="button" className="nv-link" onClick={onClose}>Torna alla dieta</button>
+                    <button type="button" className="nv-link" onClick={onClose}>Chiudi</button>
                 </header>
                 {checking ? (
                     <>
@@ -198,6 +204,7 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
                         </p>
                     </div>
                 )}
+            </div>
             </div>,
             document.querySelector('.pn-main') || document.body,
         );
