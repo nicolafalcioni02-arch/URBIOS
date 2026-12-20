@@ -624,3 +624,4 @@ html[data-look="nuovo"] .nv-suppbox :is(th, td) { padding: 3px 6px; }
 html[data-look="nuovo"] .nv-suppbox th:nth-child(2) { width: 105px; }
 html[data-look="nuovo"] .nv-suppbox th:nth-child(3) { width: 30px; }
 html[data-look="nuovo"] .nv-suppbox .nv-add { width: 100%; text-align: center; font-weight: 600; color: var(--ink); }
+html[data-look="nuovo"] .sheet [aria-label="Quando"] .dg-mini { white-space: nowrap; min-height: 36px; padding: 0 6px; font-size: 12px; }
