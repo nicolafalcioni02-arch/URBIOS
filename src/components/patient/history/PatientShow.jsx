@@ -15,6 +15,16 @@ const METRICS = [
     ['magra', 'Massa magra', 'kg', (c) => c.comp.ffmKg],
     ...[...CIRC_SITES, ...PLI_SITES].map((m) => [m.id, m.id.startsWith('pl_') ? `Plica ${m.label.toLowerCase()}` : m.label.replace(' (min)', '').replace(' (max)', '').replace(' (dx)', ''), m.unit, (c) => num(c.visitData[m.key])]),
 ];
+// Normalizzazione per "Tutte insieme": ogni variazione è divisa per la soglia sotto la quale può essere solo errore di misura.
+// Valori indicativi, da correggere secondo il proprio metodo. Le pliche valgono tutte 1 mm, le altre circonferenze 1 cm.
+const NOISE = { peso: 0.5, bmi: 0.2, grassop: 1, grasso: 0.7, magra: 0.7, collo: 0.5, braccio: 0.5, polpaccio: 0.5 };
+const noiseOf = (id) => NOISE[id] || 1;
+const GROUPS = [
+    ['', 'Tutte', () => true],
+    ['comp', 'Peso e composizione', (id) => ['peso', 'bmi', 'grassop', 'grasso', 'magra'].includes(id)],
+    ['circ', 'Circonferenze', (id) => CIRC_SITES.some((s) => s.id === id)],
+    ['pli', 'Pliche', (id) => id.startsWith('pl_')],
+];
 const fmt = (n) => n.toLocaleString('it-IT', { maximumFractionDigits: 1 });
 const day = (d, long) => new Date(d).toLocaleDateString('it-IT', { day: 'numeric', month: long ? 'long' : 'short', year: 'numeric' });
 const diff = (now, then, unit) => {
@@ -28,36 +38,38 @@ const AllChart = ({ series, pick, onPick }) => {
     const H = 560;
     const RIGHT = 700;
     const dates = [...new Set(series.flatMap((m) => m.points.map((p) => p.date)))].sort((a, b) => new Date(a) - new Date(b));
-    const lines = series.map((m) => ({ ...m, pct: m.points.map((p) => ({ date: p.date, v: ((p.v - m.points[0].v) / m.points[0].v) * 100 })) }));
-    const top = Math.max(1, ...lines.flatMap((l) => l.pct.map((p) => Math.abs(p.v)))) * 1.1;
-    const x = (d) => (dates.length === 1 ? 60 : 60 + (dates.indexOf(d) * (RIGHT - 60)) / (dates.length - 1));
+    const lines = series.map((m) => ({ ...m, rel: m.points.map((p) => ({ date: p.date, v: (p.v - m.points[0].v) / noiseOf(m.id) })) }));
+    const top = Math.max(2, ...lines.flatMap((l) => l.rel.map((p) => Math.abs(p.v)))) * 1.15;
+    const x = (d) => (dates.length === 1 ? 110 : 110 + (dates.indexOf(d) * (RIGHT - 110)) / (dates.length - 1));
     const y = (v) => 20 + ((top - v) / (2 * top)) * (H - 70);
     // le scritte a destra non si sovrappongono: in ordine di altezza, distanziate di almeno 24
     let prev = -Infinity;
-    const labels = [...lines].sort((a, b) => b.pct.at(-1).v - a.pct.at(-1).v).map((l) => {
-        prev = Math.max(y(l.pct.at(-1).v), prev + 24);
+    const labels = [...lines].sort((a, b) => b.rel.at(-1).v - a.rel.at(-1).v).map((l) => {
+        prev = Math.max(y(l.rel.at(-1).v), prev + 24);
         return { l, at: prev };
     });
     const over = Math.max(0, prev - (H - 40));
-    const signed = (v) => `${v > 0 ? '+' : ''}${fmt(v)}%`;
+    const real = (l) => {
+        const d = Math.round((l.points.at(-1).v - l.points[0].v) * 10) / 10;
+        return `${d > 0 ? '+' : ''}${fmt(d)}${l.unit ? ` ${l.unit}` : ''}`;
+    };
     const every = Math.ceil(dates.length / 6);
     const ordered = [...lines].sort((a) => (a.id === pick ? 1 : -1));
     return (
         <svg className="all" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Variazione di tutte le misure">
-            {[top / 1.1, 0, -top / 1.1].map((v) => (
-                <g key={v}>
-                    <line x1="60" x2={RIGHT} y1={y(v)} y2={y(v)} className={v ? 'axis' : 'zero'} />
-                    <text x="30" y={y(v) + 4}>{signed(v)}</text>
-                </g>
-            ))}
+            <rect x="110" width={RIGHT - 110} y={y(1)} height={y(-1) - y(1)} />
+            <line x1="110" x2={RIGHT} y1={y(0)} y2={y(0)} className="zero" />
+            <text x="50" y={y(0) + 4}>invariato</text>
+            <text x="50" y={24}>aumentato</text>
+            <text x="50" y={H - 52}>diminuito</text>
             {dates.map((d, i) => i % every === 0 && <text key={d} x={x(d)} y={H - 14}>{day(d)}</text>)}
             {ordered.map((l) => (
-                <polyline key={l.id} className={l.id === pick ? 'sel' : ''} points={l.pct.map((p) => `${x(p.date)},${y(p.v)}`).join(' ')} onClick={() => onPick(l.id)} />
+                <polyline key={l.id} className={l.id === pick ? 'sel' : ''} points={l.rel.map((p) => `${x(p.date)},${y(p.v)}`).join(' ')} onClick={() => onPick(l.id)} />
             ))}
             {labels.map(({ l, at }) => (
                 <g key={l.id} className={`label ${l.id === pick ? 'sel' : ''}`} onClick={() => onPick(l.id)}>
-                    <line x1={x(l.pct.at(-1).date)} y1={y(l.pct.at(-1).v)} x2={RIGHT + 30} y2={at - over} />
-                    <text x={RIGHT + 36} y={at - over + 5}>{l.label} {signed(l.pct.at(-1).v)}</text>
+                    <line x1={x(l.rel.at(-1).date)} y1={y(l.rel.at(-1).v)} x2={RIGHT + 30} y2={at - over} />
+                    <text x={RIGHT + 36} y={at - over + 5}>{l.label} {real(l)}</text>
                 </g>
             ))}
         </svg>
@@ -98,6 +110,7 @@ const Chart = ({ points, unit }) => {
 export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
     const [sel, setSel] = useState('');
     const [all, setAll] = useState(false); // tutte le misure in una schermata
+    const [group, setGroup] = useState('');
     const [since, setSince] = useState('first'); // confronto con la prima visita o con la precedente
 
     const rows = [...visits]
@@ -145,9 +158,17 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
                 <main className="all">
                     <p>
                         <b>{metric.label}: {change(metric)}</b>
-                        <span>Quanto è cambiata ogni misura, in percentuale, {since === 'first' ? 'dall’inizio' : 'dall’ultima visita'}. Clicca un nome per evidenziarlo.</span>
+                        <span>Più una linea si allontana dal centro, più il cambiamento è netto. Dentro la fascia azzurra può dipendere dalla misura.</span>
                     </p>
-                    <AllChart series={since === 'first' ? metrics : metrics.map((m) => ({ ...m, points: m.points.slice(-2) }))} pick={metric.id} onPick={setSel} />
+                    <div className="groups" role="group" aria-label="Quali misure">
+                        {GROUPS.filter(([, , has]) => metrics.some((m) => has(m.id))).map(([id, label]) => (
+                            <button key={id} type="button" className={group === id ? 'on' : ''} aria-pressed={group === id} onClick={() => setGroup(id)}>{label}</button>
+                        ))}
+                    </div>
+                    <AllChart
+                        series={metrics.filter((m) => GROUPS.find(([id]) => id === group)[2](m.id)).map((m) => (since === 'first' ? m : { ...m, points: m.points.slice(-2) }))}
+                        pick={metric.id} onPick={setSel}
+                    />
                 </main>
             ) : metric ? (
                 <>
