@@ -1290,8 +1290,8 @@ html[data-look] body .dg-overlay .dg-modal { background: #fff !important; }
 .st-riprendi { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 12px; padding: 18px 28px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 18px; text-align: left; }
 .st-riprendi b, .st-riprendi span span { display: block; } .st-riprendi span span { font-size: 13px; opacity: .65; }
 .st-altro { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 26px; margin-top: 22px; }
-.st-altro button { padding: 8px 0; font-size: 14px; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
-.st-altro button:hover { color: var(--ink); }
+.st-altro :is(button, a) { padding: 8px 0; font-size: 14px; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
+.st-altro :is(button, a):hover { color: var(--ink); }
 .st-aiuto { margin: 12px auto 0; max-width: 480px; text-align: center; font-size: 15px; line-height: 1.45; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .st-sfera { animation: none; } }
 /* proposta di installazione alla prima apertura */

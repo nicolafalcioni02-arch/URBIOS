@@ -199,6 +199,9 @@ export const StartScreen = () => {
                             Installa sul computer
                         </button>
                     )}
+                    {location.protocol.startsWith('http') && (
+                        <a href={import.meta.env.DEV ? 'http://localhost:5300/' : '../'}>Vai al sito</a>
+                    )}
                     {a.legacyFound && (
                         <button type="button" onClick={() => run(a.importLegacy)} disabled={busy}>
                             <i className="ph ph-clock-counter-clockwise" aria-hidden="true"></i> Recupera i dati della versione precedente

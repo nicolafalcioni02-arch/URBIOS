@@ -35,15 +35,15 @@ export default function Installa() {
           <ol>
             {iphone ? (
               <>
-                <li>Tocca <b>Condividi</b>, il quadrato con la freccia in su</li>
-                <li>Scegli <b>Aggiungi alla schermata Home</b></li>
-                <li>Tocca <b>Aggiungi</b> e apri URBIOS dalla sua icona</li>
+                <li><span>Tocca <b>Condividi</b>, il quadrato con la freccia in su</span></li>
+                <li><span>Scegli <b>Aggiungi alla schermata Home</b></span></li>
+                <li><span>Tocca <b>Aggiungi</b> e apri URBIOS dalla sua icona</span></li>
               </>
             ) : (
               <>
-                <li>Tocca i <b>tre puntini</b> in alto</li>
-                <li>Scegli <b>Installa app</b> o <b>Aggiungi a schermata Home</b></li>
-                <li>Apri URBIOS dalla sua icona</li>
+                <li><span>Tocca i <b>tre puntini</b> in alto</span></li>
+                <li><span>Scegli <b>Installa app</b> o <b>Aggiungi a schermata Home</b></span></li>
+                <li><span>Apri URBIOS dalla sua icona</span></li>
               </>
             )}
           </ol>
