@@ -130,7 +130,7 @@ export const StartScreen = () => {
             const info = await a.readFromFolder(choose);
             const res = await a.openFromFolder(info);
             if (res.needsSecret) {
-                setSource({ kind: 'folder', info, name: 'La tua cartella URBIOS' });
+                setSource({ kind: 'folder', info, name: 'La tua cartella Archivio URBIOS' });
                 go('secret');
             }
         });
