@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import ReactDOM from 'react-dom';
-import { WeekLoadChart } from './WeekLoadChart';
+import { Balance, MuscleDays, Trends, WorkType } from './AnalysisCharts';
+import { MUSCLE_NAMES } from '../guided/muscleShapes';
 import { Info, n1 } from '../tools/ui';
 import { weeklySetsRange } from '../logic/science/guidelines';
 import { fmtDuration } from '../logic/science/parse';
@@ -36,25 +37,6 @@ const weekRows = (weeks) => [
     ['Strain', 'Fatica × monotonia: quanto pesa la settimana nel complesso.', weeks.map((w) => int(w.strain))],
     ['ACWR', 'Fatica della settimana rispetto alle 4 precedenti. La zona consigliata è 0,8-1,3.', weeks.map((w) => dec(w.acwr, 2))],
 ];
-
-// barre orizzontali: [etichetta, valore, testo]; "band" segna la fascia indicata
-const Bars = ({ rows, band }) => {
-    const max = Math.max(...rows.map((r) => r[1]), band ? band[1] : 0, 1) * 1.05;
-    return (
-        <ul className="nv-bars">
-            {rows.map(([label, value, text]) => (
-                <li key={label}>
-                    <span>{label}</span>
-                    <div>
-                        {band && <u style={{ left: `${(band[0] / max) * 100}%`, width: `${((band[1] - band[0]) / max) * 100}%` }}></u>}
-                        <i style={{ width: `${(value / max) * 100}%` }}></i>
-                    </div>
-                    <b>{text ?? value}</b>
-                </li>
-            ))}
-        </ul>
-    );
-};
 
 // voci in riga e sedute (o settimane) in colonna; le voci senza nessun dato non compaiono
 const Pivot = ({ columns, rows }) => (
@@ -126,10 +108,9 @@ export const AnalysisNuovo = ({ A, onClose }) => {
 
                 <div className="nv-an-layout">
                 <aside>
-                    <h3>
-                        Serie per muscolo <Info label="Cos'è: Serie per muscolo" text="Serie della settimana, contando a metà quelle in cui il muscolo aiuta. Il riquadro grigio è la quantità indicata per obiettivo e livello." />
-                    </h3>
-                    <Bars rows={muscles.map(([m, v]) => [m, v.weighted, n1(v.weighted)])} band={deload ? null : range} />
+                    {W && <MuscleDays week={W} names={MUSCLE_NAMES} />}
+                    {W && <Balance week={W} />}
+                    {W && <WorkType week={W} />}
                 </aside>
                 <div>
                 {!all && (
@@ -230,14 +211,7 @@ export const AnalysisNuovo = ({ A, onClose }) => {
                 </button>
                 </div>
                 <aside>
-                    <h3>
-                        Fatica per settimana <Info label="Cos'è: Fatica per settimana" text="Una barra per settimana. Chiara: scarico. Scura: la fatica è salita molto rispetto alle settimane prima." />
-                    </h3>
-                    <WeekLoadChart weeks={A.weeks} />
-                    <h3>Serie per settimana</h3>
-                    <Bars rows={A.weeks.map((w, i) => [`S${i + 1}`, w.workSets])} />
-                    <h3>Durata delle sedute</h3>
-                    <Bars rows={(W?.days || []).map((d, i) => [d.title || `Seduta ${i + 1}`, d.trains ? Math.round(d.minutes) : 0, d.trains ? `${Math.round(d.minutes)} min` : '-'])} />
+                    <Trends weeks={A.weeks} selected={A.weeks.indexOf(W)} />
                 </aside>
                 </div>
             </div>
