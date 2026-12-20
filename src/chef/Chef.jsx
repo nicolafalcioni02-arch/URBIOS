@@ -133,7 +133,7 @@ const ChefInner = ({ db, onUpdateDb, onBack, initialMenuId }) => {
                         ) : list.length === 0 ? (
                             <p className="text-center text-[14px] text-[color:var(--muted)] py-10">Nessuna ricetta trovata</p>
                         ) : (
-                            <div className="ch-grid stagger">
+                            <div className="ch-grid ch-list stagger">
                                 {list.map((r) => (
                                     <Tilt key={r.id} onClick={() => setOpenId(r.id)}>
                                         <div className="ch-body">
