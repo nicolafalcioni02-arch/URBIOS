@@ -54,7 +54,7 @@ const hasArchive = async (dir) => !!((await getFile(dir, MAIN)) || (await getFil
 
 // Vanno chiamate subito dopo un clic.
 const ask = async () => {
-    const dir = await window.showDirectoryPicker({ mode: 'readwrite', id: 'urbios' });
+    const dir = await window.showDirectoryPicker({ mode: 'readwrite', id: 'urbios', startIn: 'documents' });
     await allow(dir);
     return dir;
 };
@@ -75,6 +75,7 @@ export const pickFolder = async () => {
 export const pickNewFolder = async () => {
     const dir = await ask();
     if (await hasArchive(dir)) throw err('ALTRO_ARCHIVIO');
+    if (dir.name.startsWith(NAME)) return dir; // la cartella nuova fatta a mano
     for (let n = 1; ; n++) {
         const sub = await dir.getDirectoryHandle(n === 1 ? NAME : `${NAME} ${n}`, { create: true });
         if (!(await hasArchive(sub))) return sub;

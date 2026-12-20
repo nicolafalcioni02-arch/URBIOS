@@ -15,7 +15,7 @@ const errText = (e) =>
         NOT_ENCRYPTED: "L'archivio non è cifrato: non serve il codice di recupero.",
         MANCA: 'Non trovo più la cartella Archivio URBIOS. Premi "Cerca un’altra cartella" e indica dov’è.',
         VUOTA: 'In quella cartella non c’è un archivio URBIOS.',
-        ALTRO_ARCHIVIO: 'Quella è già la cartella di un archivio. Per crearne un altro scegli, per esempio, Documenti.',
+        ALTRO_ARCHIVIO: 'Quella è già la cartella di un archivio. Per crearne un altro fai una cartella nuova.',
         PERMESSO: 'Senza il tuo consenso non posso usare la cartella.',
     }[e && (e.code && typeof e.code === 'string' ? e.code : e.message)] || 'Errore imprevisto: ' + ((e && e.message) || e));
 
@@ -249,7 +249,7 @@ export const StartScreen = () => {
                 <h3 className="text-lg font-bold mb-1">Nuovo archivio</h3>
                 <p className="text-xs text-gray-500 mb-4">
                     {a.folderSupported
-                        ? 'Ti chiederò dove tenere la cartella Archivio URBIOS (va bene Documenti). Poi salva da solo, con una copia di riserva. I file non escono dal tuo computer.'
+                        ? <>Si apre una finestra: premi <b>Nuova cartella</b>, chiamala <b>Archivio URBIOS</b> e selezionala. Poi URBIOS salva da solo, con una copia di riserva. I file non escono dal tuo computer.<br />Se Chrome dice che contiene file di sistema, sei su una cartella che non concede: fanne una nuova lì dentro.</>
                         : 'I dati restano solo su questo dispositivo, dentro un file che gestisci tu.'}
                 </p>
                 <label className={`flex items-start gap-3 p-3 rounded-xl border mb-4 ${a.cryptoAvailable ? 'cursor-pointer' : 'opacity-50'} ${encrypt ? 'border-black bg-gray-50' : 'border-gray-200'}`}>

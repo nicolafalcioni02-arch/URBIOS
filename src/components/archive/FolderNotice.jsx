@@ -64,7 +64,7 @@ export const FolderNotice = () => {
     if (a.folderOffer) {
         return (
             <Velo titolo="Vuoi che al salvataggio ci pensi URBIOS?">
-                <p>Scegli dove tenere la cartella, per esempio <b>Documenti</b>. Da quel momento salva da solo, con una copia di riserva.</p>
+                <p>Nella finestra premi <b>Nuova cartella</b>, chiamala <b>Archivio URBIOS</b> e selezionala. Da quel momento salva da solo, con una copia di riserva.</p>
                 {msg && <p className="fn-err">{msg}</p>}
                 <button type="button" className="fn-si" onClick={() => fai(a.adoptFolder)}>Scegli la cartella</button>
                 <button type="button" className="fn-no" onClick={a.dismissFolderOffer}>Non ora</button>
