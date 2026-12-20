@@ -1,4 +1,5 @@
 import React from 'react';
+import { ask } from '../../../ui/ask';
 
 // Aspetto Nuovo: la scheda tutta in una tabella. Righe = serie di ogni esercizio, colonne = per ogni settimana i valori della serie.
 const FIELDS = [['reps', 'Rip.'], ['load', 'Kg'], ['pct', '%1RM'], ['rpe', 'RPE'], ['tempo', 'Tempo'], ['rec', 'Rec.']];
@@ -61,7 +62,11 @@ export const FullGrid = ({ weeks, d, rows, sigs, setWeeks, onWeek, onAddWeek, on
                                             </button>
                                             <span className="count">
                                                 <button type="button" onClick={() => addSet(r.k)}>+ serie</button>
-                                                {count > 1 && <button type="button" onClick={() => removeSet(r.k)}>togli</button>}
+                                                {count > 1 && (
+                                                    <button type="button" aria-label={`Togli l’ultima serie di ${r.name}`} title="Togli l’ultima serie" onClick={() => ask(`Togliere la serie ${count} di ${r.name} da tutte le settimane?`).then((ok) => ok && removeSet(r.k))}>
+                                                        <i className="ph ph-trash"></i>
+                                                    </button>
+                                                )}
                                             </span>
                                         </th>
                                     )}
