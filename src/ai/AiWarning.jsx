@@ -29,7 +29,7 @@ export const AiWarning = ({ onAccept, onClose }) => createPortal(
                 <button type="button" className="nv-aibig av-si" onClick={onAccept}>Ho capito, continua</button>
                 <button type="button" className="av-no" onClick={onClose}>Annulla</button>
                 <p className="av-nota">Continuando usi questa funzione sotto la tua esclusiva responsabilità: URBIOS non risponde dei dati che invii né delle risposte che ricevi.</p>
-                <p className="av-nota nv-aiwit">Fermo lì! Hai due lauree e fai fare dieta e allenamento a uno che non ha mai mangiato un piatto di pasta né fatto un piegamento sulle gambe? Usa quel cervello!!!</p>
+                <p className="av-nota nv-aiwit">Fermo lì! Hai due lauree e fai fare dieta e allenamento a uno che non ha mai mangiato un piatto di pasta né fatto uno squat? Usa quel cervello!!!</p>
             </div>
         </div>
     </div>,
