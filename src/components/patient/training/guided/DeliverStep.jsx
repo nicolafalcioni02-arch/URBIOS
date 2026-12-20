@@ -26,6 +26,13 @@ export const DeliverStep = ({ db, patient, schedaId, onUpdateDb, weeks, header, 
     const problems = warn.length + (emptyDays ? 1 : 0);
     const nuovo = document.documentElement.dataset.look === 'nuovo';
     const sep = nuovo ? ', ' : ' · ';
+    // Nuovo: tutti gli avvisi, una riga per testo con le settimane in cui compare (prima i più seri)
+    const grouped = [...warnings.reduce((m, w) => {
+        const g = m.get(w.level + w.text) || { level: w.level, text: w.text, weeks: [] };
+        if (w.weekTitle && !g.weeks.includes(w.weekTitle)) g.weeks.push(w.weekTitle);
+        return m.set(w.level + w.text, g);
+    }, new Map()).values()].sort((a, b) => (a.level === 'warn' ? 0 : 1) - (b.level === 'warn' ? 0 : 1));
+    const whenOf = (g) => (weeks.length > 1 && g.weeks.length === weeks.length ? 'Tutte le settimane' : g.weeks.join(', '));
 
     return (
         <div className="max-w-3xl mx-auto dg-in">
@@ -66,6 +73,16 @@ export const DeliverStep = ({ db, patient, schedaId, onUpdateDb, weeks, header, 
             {warnings.length > 0 && (
                 <section className="dg-card">
                     <p className="dg-q">Controllo di programmazione</p>
+                    {nuovo ? (
+                        <div className="nv-warnlist">
+                            {grouped.map((g) => (
+                                <div key={g.level + g.text}>
+                                    <i className={`ph ${g.level === 'warn' ? 'ph-warning' : 'ph-info'}`} style={{ color: g.level === 'warn' ? 'var(--bad)' : 'var(--muted)' }} aria-label={g.level === 'warn' ? 'Da controllare' : 'Nota'}></i>
+                                    <p>{g.text}<small>{whenOf(g)}</small></p>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
                     <div className="space-y-1.5 text-[13.5px]">
                         {warnings.slice(0, 8).map((w, i) => (
                             <p key={i}>
@@ -75,6 +92,7 @@ export const DeliverStep = ({ db, patient, schedaId, onUpdateDb, weeks, header, 
                         ))}
                         {warnings.length > 8 && <p className="text-[color:var(--muted)]">…e altri {warnings.length - 8} avvisi nell’analisi della scheda.</p>}
                     </div>
+                    )}
                     <p className="dg-hint">Sono indicazioni di letteratura, non prescrizioni: la decisione è tua.</p>
                 </section>
             )}
