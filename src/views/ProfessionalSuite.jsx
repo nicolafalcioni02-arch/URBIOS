@@ -38,6 +38,9 @@ const BarBtn = ({ icon, label, note, badge, onClick, className = '' }) => (
     </button>
 );
 
+// il sito si apre in un'altra scheda: l'archivio resta aperto qui
+const vaiAlSito = () => window.open(import.meta.env.DEV ? 'http://localhost:5300/' : '../', '_blank', 'noopener');
+
 export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
     const [selectedPatientId, setSelectedPatientId] = useState(null);
     const [showSettings, setShowSettings] = useState(false);
@@ -271,6 +274,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                         </button>]] : []),
                     ['impostazioni', 'Impostazioni', () => setShowSettings(true)],
                     ...(onSwitchArea ? [['area', 'Cambia area', onSwitchArea]] : []),
+                    ['sito', 'Vai al sito', vaiAlSito],
                     ['esci', 'Esci', openExitDialog],
                 ]}
             >
@@ -384,7 +388,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                                 { label: 'Pets', icon: 'ph-dog', note: 'presto', onClick: () => setPetsOpen(true) },
                                 { label: 'Ricerca', icon: 'ph-chart-line', note: 'presto', onClick: () => setResearchSoon(true) },
                             ],
-                            [{ label: 'Esci', icon: 'ph-sign-out', tone: 'danger', onClick: openExitDialog }],
+                            [{ label: 'Vai al sito', icon: 'ph-globe', onClick: vaiAlSito }, { label: 'Esci', icon: 'ph-sign-out', tone: 'danger', onClick: openExitDialog }],
                         ]}
                     />
                 )}
@@ -417,6 +421,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                         <BarBtn icon="ph-gear" label="Impostazioni" onClick={() => setShowSettings(true)} />
                         <ArchiveStatusChip orb />
                         {onSwitchArea && <BarBtn icon="ph-swap" label="Cambia area" onClick={onSwitchArea} />}
+                        <BarBtn icon="ph-globe" label="Vai al sito" onClick={vaiAlSito} />
                         <BarBtn icon="ph-sign-out" label="Esci" onClick={openExitDialog} />
                     </div>
                 </div>}

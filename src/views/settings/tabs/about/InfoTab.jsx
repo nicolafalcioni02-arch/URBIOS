@@ -1,7 +1,6 @@
 import React from 'react';
-import { UrbiosWordmark } from '../../../../brand/UrbiosLogo';
-import { ShaderCanvas } from '../../../../components/visuals/ShaderCanvas';
-import { Label } from '../../ui/kit';
+import { UrbiosLogo } from '../../../../brand/UrbiosLogo';
+
 
 const TEAM = [
     { name: 'Nicola Falcioni', title: 'Dott.', role: 'Founder & Chief Executive Officer' },
@@ -10,129 +9,98 @@ const TEAM = [
     { name: 'Lorenzo Frattini', title: 'Dott.', role: 'Science Team' },
     { name: 'Riccardo Giardini', title: 'Dott.', role: 'Science Team' },
     { name: 'Silvia Planchenstainer', title: 'Dott.ssa', role: 'Science Team' },
-    { name: 'Elia Falcioni', title: 'Dott.', role: 'External Consultant' },
 ];
-// ramo d'alloro (lato sinistro); il destro e' lo stesso specchiato
-const Laurel = ({ flip }) => {
-    const leaves = Array.from({ length: 9 }, (_, i) => {
-        const t = i / 8;
-        const y = 8 + t * 84;
-        const x = 36 - Math.sin(t * Math.PI * 0.9) * 22 + t * 4;
-        const a = -24 - t * 34;
-        return { x, y, a, s: 1 - t * 0.28 };
-    });
-    return (
-        <svg viewBox="0 0 60 100" width="46" height="76" aria-hidden="true" style={{ transform: flip ? 'scaleX(-1)' : undefined, flex: 'none' }}>
-            <path d="M40 94 C 10 72 8 34 30 6" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity=".75" />
-            {leaves.map((l, i) => (
-                <g key={i} transform={`translate(${l.x} ${l.y}) rotate(${l.a}) scale(${l.s})`}>
-                    <ellipse cx="-7" cy="0" rx="8" ry="3.2" fill="currentColor" opacity=".85" />
-                    <ellipse cx="7" cy="-2" rx="7" ry="2.8" fill="currentColor" opacity=".6" transform="rotate(70)" />
-                </g>
-            ))}
-        </svg>
-    );
-};
 const initials = (n) => n.split(' ').map((w) => w[0]).join('');
 
+// stessa struttura e stessi testi della pagina "Chi siamo" del sito (site/chi-siamo.html): se cambia una, cambia l'altra
+const Sigla = ({ name, big }) => (
+    <span className="mx-auto grid place-items-center rounded-full font-semibold" style={{ width: big ? 64 : 40, height: big ? 64 : 40, fontSize: big ? 20 : 13, background: 'var(--ink)', color: '#fff' }}>{initials(name)}</span>
+);
+const Pilastro = ({ title, children }) => (
+    <article className="panel !p-6 space-y-3 text-[14px] leading-relaxed">
+        <h3 className="text-[20px] font-semibold leading-tight">{title}</h3>
+        {children}
+    </article>
+);
+const PARTI = [
+    ['URB', 'Nasce a Urbino, culla del Rinascimento, dell\'Umanesimo e del pensiero critico, tra i laboratori e i corridoi dell\'Università.'],
+    ['BIOS', 'Nel cuore del nome risiede la biologia, lo studio della vita stessa in tutte le sue sfumature.'],
+    ['OS', 'Non una scelta estetica, ma una chiara definizione tecnica e funzionale: un vero e proprio ambiente operativo (Operating System), strutturato per lavorare con rigore e precisione.'],
+];
+const titolo = 'text-[44px] sm:text-[56px] font-bold leading-none tracking-[-0.04em]';
+
 export const InfoTab = () => {
+    const [capo, ...team] = TEAM;
     return (
-        <div className="fade-enter max-w-xl mx-auto py-6 md:py-10 text-center">
-            <div className="mx-auto rounded-full overflow-hidden" style={{ width: 112, height: 112, boxShadow: '0 14px 34px rgba(18,19,23,.14)' }}>
-                <ShaderCanvas size={112} />
-            </div>
-            <h1 className="mt-6 text-[color:var(--ink)]">
-                <UrbiosWordmark size={36} />
-            </h1>
-            <p className="mt-2 text-[15px] text-[color:var(--muted)]">La piattaforma per nutrizionisti che vogliono crescere</p>
+        <div className="fade-enter max-w-2xl mx-auto py-6 md:py-10 text-center text-[color:var(--ink)]">
+            <div className="flex justify-center"><UrbiosLogo size={72} /></div>
+            <h1 className={`mt-5 ${titolo}`}>Chi siamo.</h1>
+            <p className="mt-3 text-[16px] text-[color:var(--muted)]">Sei persone e un progetto nato all’Università di Urbino.</p>
 
-            {/* riconoscimento */}
-            <div className="panel mt-8 !py-6 text-center">
-                <div className="flex items-center justify-center gap-2" style={{ color: 'var(--muted)' }}>
-                    <Laurel />
-                    <div className="min-w-0 text-center">
-                        <p className="text-[11px] font-semibold tracking-[0.3em] text-[color:var(--muted)]">VINCITORE</p>
-                        <p className="mt-1 text-[22px] font-semibold leading-tight text-[color:var(--ink)]">
-                            Impresa in Aula
-                        </p>
-                    </div>
-                    <Laurel flip />
-                </div>
-                <p className="mt-2 text-[14px] font-semibold text-[color:var(--ink)]">Miglior progetto</p>
-                <p className="text-[12.5px] text-[color:var(--muted)]">Università degli Studi di Urbino «Carlo Bo»</p>
+            <div className="panel mt-8 !py-7">
+                <Sigla name={capo.name} big />
+                <h2 className="mt-3 text-[22px] font-semibold">{capo.title} {capo.name}</h2>
+                <p className="text-[13.5px] text-[color:var(--muted)]">{capo.role}</p>
             </div>
-
-            {/* team */}
-            <Label className="mt-9 text-left">Il team</Label>
-            <div className="m-group !mx-0 text-left">
-                {TEAM.map((p) => (
-                    <div key={p.name} className="m-row !cursor-default" >
-                        <span className="m-avatar">{initials(p.name)}</span>
-                        <span className="m-row-body">
-                            <span className="m-row-text">
-                                <span className="m-row-title">
-                                    {p.title} {p.name}
-                                </span>
-                                <span className="m-row-sub">{p.role}</span>
-                            </span>
-                        </span>
+            <div className="mt-3 grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' }}>
+                {team.map((p) => (
+                    <div key={p.name} className="panel !p-4">
+                        <Sigla name={p.name} />
+                        <p className="mt-2 text-[14px] font-semibold leading-tight">{p.title} {p.name}</p>
+                        <p className="text-[12.5px] text-[color:var(--muted)]">{p.role}</p>
                     </div>
                 ))}
             </div>
 
-            {/* manifesto */}
-            <Label className="mt-9 text-left">Il nostro manifesto</Label>
-            <div className="text-left space-y-3 text-[14px] leading-relaxed text-[color:var(--ink)]">
-                <p className="display text-[22px]">
-                    Libertà. Cultura.
-                </p>
+            <div className="panel mt-8 !py-8">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-[color:var(--muted)]">Vincitore, miglior progetto</p>
+                <h2 className="mt-2 text-[30px] font-semibold tracking-[-0.03em]">Impresa in Aula</h2>
+                <p className="text-[13.5px] text-[color:var(--muted)]">Università degli Studi di Urbino «Carlo Bo»</p>
+                <p className="mt-3 text-[14px]">Un grazie speciale va a Impresa in Aula, all’Università di Urbino e alla professoressa Chiarantini.</p>
+                <a className="inline-block mt-4 text-[14px] font-semibold underline underline-offset-4" href="https://www.impresainaula.it/impresa-in-aula-uniurb-il-progetto-urbios-vincitore-della-fase-interna-del-secondo-semestre/" target="_blank" rel="noopener noreferrer">Leggi la notizia su Impresa in Aula</a>
+            </div>
+
+            <h1 className={`mt-14 ${titolo}`}>Libertà.<br />Cultura.</h1>
+            <p className="mt-3 text-[16px] text-[color:var(--muted)]">La conoscenza non è una merce, è un bene comune. È da qui che parte URBIOS.</p>
+            <div className="mt-7 space-y-3 text-left">
+                <Pilastro title="Da dove nasce">
                 <p>
                     URBIOS nasce da un’esigenza reale, vissuta in prima persona. Siamo studenti e, prima ancora, futuri professionisti. Durante il nostro percorso accademico ci siamo scontrati più volte con una difficoltà concreta, frustrante e diffusa: <b>la mancanza di strumenti accessibili, affidabili e immediatamente utilizzabili nella pratica quotidiana.</b>
                 </p>
                 <p>Troppo spesso la ricerca, lo studio e l’attività clinica non vengono rallentati dalla complessità biologica dei problemi, ma da barriere artificiali: l’assenza di mezzi adeguati, interfacce ostili e, soprattutto, software blindati da licenze proibitive ed ecosistemi chiusi.</p>
 
-                <p className="text-[16px] font-semibold leading-snug pt-2">Il diritto alla conoscenza: la cultura non può essere un lusso</p>
+                </Pilastro>
+                <Pilastro title="La cultura non può essere un lusso">
                 <p>Studiare, formarsi e fare scienza non dovrebbe essere un privilegio di chi ha più risorse: l'università nasce per ridurre le disuguaglianze, non per amplificarle. Nessuno studente o giovane ricercatore dovrebbe vedere frenato il proprio talento da un abbonamento o da un paywall.</p>
                 <p>La conoscenza non è una merce, è un bene comune: recintarla non protegge il lavoro, blocca il progresso. La cultura deve circolare libera e aperta a chiunque abbia la passione di mettersi in gioco.</p>
 
-                <p className="text-[16px] font-semibold leading-snug pt-2">Un vuoto da colmare, non un mercato da conquistare</p>
+                </Pilastro>
+                <Pilastro title="Un vuoto da colmare, non un mercato da conquistare">
                 <p>URBIOS non nasce con un obiettivo commerciale e non è stato progettato per generare profitto. Non ci sono costi nascosti, abbonamenti ricorrenti, licenze proprietarie o versioni “premium” con funzioni bloccate.</p>
                 <p>Allo stesso tempo, la nostra non è una crociata contro le realtà private: non vogliamo sostituirci ai software attualmente sul mercato, perché crediamo con convinzione che il buon lavoro debba sempre essere riconosciuto e remunerato.</p>
                 <p>URBIOS nasce per colmare un vuoto etico e pratico: offrire un’ancora di lancio e uno strumento solido a chi, in una fase iniziale, durante gli anni di studio o in condizioni di risorse limitate, non può permettersi soluzioni a pagamento. La nostra ricompensa non è economica, ma culturale: la consapevolezza che uno strumento concepito tra i banchi universitari possa sostenere il percorso formativo e lavorativo di un collega, abbattendo ogni ostacolo economico all'apprendimento.</p>
+</Pilastro>
             </div>
 
-            {/* identita' del nome */}
-            <Label className="mt-9 text-left">L'identità del nome</Label>
-            <div className="text-left space-y-3 text-[14px] leading-relaxed text-[color:var(--ink)]">
-                <p>URBIOS non è un nome scelto per caso, ma l’esatta sintesi della sua identità e della sua missione.</p>
-                <ul className="space-y-2">
-                    <li>
-                        <b>URB:</b> Nasce a Urbino, culla del Rinascimento, dell'Umanesimo e del pensiero critico, tra i laboratori e i corridoi dell'Università.
-                    </li>
-                    <li>
-                        <b>BIOS:</b> Nel cuore del nome risiede la biologia, lo studio della vita stessa in tutte le sue sfumature.
-                    </li>
-                    <li>
-                        <b>OS:</b> Non una scelta estetica, ma una chiara definizione tecnica e funzionale: un vero e proprio ambiente operativo (Operating System), strutturato per lavorare con rigore e precisione.
-                    </li>
-                </ul>
-                <p>Ma c'è un segreto finale, un sigillo invisibile impresso nella parola stessa. Osserva l'inizio e la fine, la prima e l'ultima lettera che lo aprono e lo chiudono:</p>
-                <p className="text-center text-[30px] leading-none font-semibold tracking-[0.18em]">
-                    <span>U</span>
-                    <span className="text-[color:var(--muted)] text-[22px]">RBIO</span>
-                    <span>S</span>
-                </p>
-                <p className="text-center text-[17px] font-semibold">US. Noi.</p>
+            <div className="mt-8 rounded-[32px] p-6 sm:p-9" style={{ background: 'var(--ink)', color: 'var(--surface)' }}>
+                <p className="text-[56px] sm:text-[80px] font-extralight leading-none tracking-[0.06em]" aria-label="URBIOS">U<span style={{ opacity: 0.35 }}>RBIO</span>S</p>
+                <p className="inline-block mt-5 rounded-full px-5 py-2 text-[14px] font-semibold tracking-[0.08em]" style={{ background: '#D8FD38', color: '#17181B' }}>US · Noi</p>
+                <div className="mt-8 grid gap-3 text-left" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' }}>
+                    {PARTI.map(([t, d]) => (
+                        <div key={t} className="rounded-[20px] p-5" style={{ background: 'rgba(127,127,127,.2)' }}>
+                            <b className="block text-[26px] font-light">{t}</b>
+                            <p className="mt-2 text-[13.5px] leading-relaxed opacity-80">{d}</p>
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            <h2 className="mt-10 text-[30px] font-semibold tracking-[-0.03em]">Perché «Noi».</h2>
+            <div className="mt-4 space-y-3 text-left text-[14px] leading-relaxed">
                 <p>Non è una coincidenza. URBIOS non è «mio» né «tuo»: è un’entità plurale e corale. È il <b>Noi</b> degli studenti che hanno rifiutato di arrendersi ai limiti imposti dai costi; è il <b>Noi</b> dei docenti che credono nella formazione libera; è il <b>Noi</b> dei professionisti che domani utilizzeranno questo strumento per fare la differenza sul territorio.</p>
                 <p>È l'abbraccio di una comunità accademica e scientifica che sceglie di non lasciare indietro nessuno e di camminare insieme. È uno strumento che, per definizione, appartiene a chiunque decida di farlo proprio, di difenderlo, di migliorarlo e di farlo vivere.</p>
                 <p className="font-semibold">Perché ciò che è patrimonio di tutti non potrà mai essere tolto a nessuno.</p>
             </div>
-
-            {/* ringraziamento */}
-            <Label className="mt-9 text-left">Con il sostegno di</Label>
-            <p className="text-left text-[14px] leading-relaxed text-[color:var(--ink)]">
-                Tutto il team di <b>Impresa in Aula</b>, a cui va la nostra più profonda gratitudine, dell'Università degli Studi di Urbino «Carlo Bo».
-            </p>
 
             <p className="mt-10 text-[12px] text-[color:var(--muted)] leading-relaxed">
                 Versione 1 · © 2026 URBIOS Software · Tutti i diritti riservati.
