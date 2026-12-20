@@ -18,7 +18,7 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
     const [saving, setSaving] = useState(false);
     const [sure, setSure] = useState('');
 
-    // un elenco solo: prima le schede salvate da chi usa il programma, poi quelle pronte
+    // un elenco solo: in cima quelle salvate da chi usa il programma
     const hit = (e) => e.name.toLowerCase().includes(q.trim().toLowerCase());
     const mine = book.filter(hit);
     const ready = [...BOOK_SEED, ...BOOK_EXTRAS].filter(hit);
@@ -31,7 +31,7 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
         const next = bookEntryFrom({ id: existing?.id, name: name.trim() || schedaTitle(header), note: existing?.note || '', header, weeks });
         setBook((prev) => (existing ? prev.map((e) => (e.id === existing.id ? next : e)) : [next, ...prev]));
         setId(next.id);
-        setDone(`“${next.name}” salvata in “Le mie schede”.`);
+        setDone(`“${next.name}” salvata: è la prima dell’elenco.`);
     };
     // la seduta entra al posto della prima vuota, altrimenti in coda; settimana per settimana
     const addSession = (k) => {
@@ -59,6 +59,7 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
     const item = (e) => (
         <button key={e.id} type="button" className={entry?.id === e.id ? 'on' : ''} onClick={() => pick(e)}>
             {e.name}
+            {!e.seed && <small>salvata da te</small>}
         </button>
     );
     const single = entry?.single;
@@ -86,19 +87,15 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
                     <aside>
                         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca per nome" aria-label="Cerca nel libro" />
                         <div>
-                            <h4>Le mie schede</h4>
                             {hasPlan && (saving ? (
                                 <form onSubmit={(e) => { e.preventDefault(); if (!name.trim()) return; save(); setSaving(false); setQ(''); }}>
                                     <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome della scheda" aria-label="Nome della scheda nel libro" />
                                     <button type="submit" disabled={!name.trim()}>Salva</button>
                                 </form>
                             ) : (
-                                <button type="button" className="add" onClick={() => setSaving(true)}>+ Salva qui la scheda aperta</button>
+                                <button type="button" className="add" onClick={() => setSaving(true)}>+ Salva la scheda aperta</button>
                             ))}
-                            {mine.map(item)}
-                            {!mine.length && !q && <p className="nv-tool-note">Ancora nessuna. Quelle che salvi compaiono qui.</p>}
-                            <h4>Schede pronte</h4>
-                            {ready.map(item)}
+                            {list.map(item)}
                             {!list.length && <p className="nv-tool-note">Niente con questo nome.</p>}
                         </div>
                     </aside>
