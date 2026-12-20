@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { AiBox } from '../ai/AiBox';
 import { AiTextTools } from '../ai/AiTextTools';
 import { buildIndex, foodValues } from '../ai/foodMatcher';
 import { newRequestId } from '../ai/promptBuilder';
@@ -30,8 +31,8 @@ export const AiRecipe = ({ db, foods, onForm, onClose }) => {
     const patient = { id: 'chef', nome: '', cognome: '' };
     const prompt = useMemo(() => buildRecipePrompt({ patient, foodDB: foods, requestId, title: a.title, servings: a.servings, notes: a.notes, includeFoodList: a.includeFoodList }), [foods, requestId, a]);
 
-    const read = () => {
-        const r = parseAiResponse(pasted, { patient, visitDraft: {}, db, requestId, foodDB: foods, exerciseDB: [] });
+    const read = (text = pasted) => {
+        const r = parseAiResponse(text, { patient, visitDraft: {}, db, requestId, foodDB: foods, exerciseDB: [] });
         if (!r.ok) return setErr(r.fatal);
         if (!r.recipe) return setErr('La risposta non contiene la sezione "ricetta". Rigenera con il prompt di URBIOS.');
         const rc = r.recipe;
@@ -44,6 +45,25 @@ export const AiRecipe = ({ db, foods, onForm, onClose }) => {
         });
         onForm({ ...emptyForm(), title: rc.title, servings: rc.servings, finalWeight: rc.finalWeight || '', ingredients, steps: rc.steps.length ? rc.steps : [''], note: rc.note });
     };
+
+    // nel look Nuovo: lo stesso riquadro di Dieta e Allenamento
+    if (document.documentElement.dataset.look === 'nuovo')
+        return (
+            <AiBox area="Chef" question="Nuova ricetta" chips={[]} prompt={prompt} copy={() => copy(prompt)} fillsPlan
+                placeholder="Richieste, se vuoi: senza glutine" detail={a.notes} onDetail={(notes) => setA({ ...a, notes })}
+                pasted={pasted} onPasted={(t) => { setPasted(t); setErr(''); }} onRead={read} result={err ? { ok: false, fatal: err } : null} onClose={onClose}
+                form={
+                    <div className="nv-aiform">
+                        <b>Che ricetta?</b>
+                        <input className="nv-aiother" autoFocus aria-label="Che ricetta vuoi?" placeholder="Es. torta di mele senza burro" value={a.title} onChange={(e) => setA({ ...a, title: e.target.value })} />
+                        <b>Porzioni</b>
+                        <div className="nv-aikind">
+                            {[1, 2, 4, 6, 8, 12].map((n) => <button key={n} type="button" className={Number(a.servings) === n ? 'on' : ''} aria-pressed={Number(a.servings) === n} onClick={() => setA({ ...a, servings: n })}>{n}</button>)}
+                        </div>
+                    </div>
+                }
+            />
+        );
 
     return (
         <div className="dg-overlay" style={{ zIndex: 9999 }} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -71,7 +91,7 @@ export const AiRecipe = ({ db, foods, onForm, onClose }) => {
                             {err && <p className="text-[13px]" style={{ color: 'var(--bad)' }}>{err}</p>}
                             <div className="flex gap-2 justify-between">
                                 <button className="vw-chip" onClick={() => setStep('ask')}><i className="ph ph-arrow-left"></i>Indietro</button>
-                                <button className="vw-next disabled:opacity-40" disabled={!pasted.trim()} onClick={read}><span>Leggi la ricetta</span><i className="ph ph-arrow-right"></i></button>
+                                <button className="vw-next disabled:opacity-40" disabled={!pasted.trim()} onClick={() => read()}><span>Leggi la ricetta</span><i className="ph ph-arrow-right"></i></button>
                             </div>
                         </>
                     )}

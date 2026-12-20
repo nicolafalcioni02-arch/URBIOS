@@ -1572,3 +1572,17 @@ html[data-look="nuovo"] .ch-wrap .ch-grid.ch-list .ch-body > * { margin: 0; padd
 html[data-look="nuovo"] .ch-wrap .ch-grid.ch-list .ch-body h3 { order: -1; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html[data-look="nuovo"] .ch-wrap .ch-grid.ch-list .ch-cat { font-size: 11px; position: static; background: none; border: 0; }
 html[data-look="nuovo"] .ch-wrap .ch-grid.ch-list .ch-meta { justify-content: flex-end; flex-wrap: nowrap; font-size: 12.5px; }
+/* Chef: la ricetta su tre colonne (dati, ingredienti, preparazione) */
+@media (min-width: 1200px) {
+    html[data-look="nuovo"] .ch-wrap:has(.ch-recipe) { max-width: none; margin: 0; padding: 12px 20px 30px; }
+    html[data-look="nuovo"] .ch-wrap:has(.ch-recipe) .ch-top { margin-bottom: 10px; }
+    html[data-look="nuovo"] .ch-wrap .ch-recipe { grid-template-columns: 260px minmax(0, 1fr) !important; gap: 28px; align-items: start; }
+    html[data-look="nuovo"] .ch-wrap .ch-recipe > article { column-count: 2; column-gap: 32px; }
+    html[data-look="nuovo"] .ch-wrap .ch-recipe > article > p.ch-h:has(+ .ch-steps) { break-before: column; }
+    html[data-look="nuovo"] .ch-wrap .ch-recipe > article > .ch-title { font-size: 22px; margin: 0 0 10px; }
+    html[data-look="nuovo"] .ch-wrap .ch-recipe .ch-ings { margin-bottom: 14px; }
+    html[data-look="nuovo"] .ch-wrap .ch-recipe .ch-ings li { padding: 5px 0; font-size: 14px; break-inside: avoid; }
+    html[data-look="nuovo"] .ch-wrap .ch-recipe .ch-steps { margin-bottom: 12px; }
+    html[data-look="nuovo"] .ch-wrap .ch-recipe .ch-steps li { padding: 6px 0; font-size: 14px; line-height: 1.45; break-inside: avoid; grid-template-columns: 30px 1fr; }
+    html[data-look="nuovo"] .ch-wrap .ch-recipe .ch-steps li::before { font-size: 20px; }
+}
