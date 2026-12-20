@@ -17,7 +17,8 @@ export const AiWarning = ({ onAccept, onClose }) => createPortal(
                     {WHY.map(([t, d]) => <li key={t}><b>{t}.</b> {d}</li>)}
                 </ol>
                 <p className="text-sm">URBIOS toglie nome e contatti, ma la richiesta può contenere patologie, allergie, farmaci, misure ed esami. Controlla cosa invii, non scrivere nomi o dettagli che facciano riconoscere la persona e usa l’AI solo se il paziente è informato.</p>
-                <button type="button" className="nv-aibig rounded-full bg-black text-white py-3 font-semibold" onClick={onAccept}>Ho capito, continua</button>
+                <p className="text-sm text-center font-semibold">Se usi questa funzione lo fai sotto la tua esclusiva responsabilità: URBIOS non risponde dei dati che invii all’AI né delle risposte che ricevi.</p>
+                <button type="button" className="nv-aibig rounded-full bg-black text-white py-3 font-semibold" onClick={onAccept}>Accetto e continuo</button>
                 <p className="nv-aialt text-center"><button type="button" className="underline" onClick={onClose}>Annulla</button></p>
             </div>
         </div>
