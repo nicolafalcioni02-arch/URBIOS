@@ -8,7 +8,7 @@ import { MusclePanel } from './MusclePanel';
 // Serve a leggere la progressione (serie, carico, RPE) a colpo d'occhio; un tocco su una cella apre quella settimana per modificarla.
 const norm = (s) => String(s || '').trim().toLowerCase();
 
-export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, onWeek, onSuperset, onAddDay, onTools, setWeeks, analysisCtx, exerciseDB, sex }) => {
+export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, onWeek, onSuperset, onAddDay, onTools, setWeeks, planName, onPlanName, analysisCtx, exerciseDB, sex }) => {
     const [muscles, setMuscles] = useState(() => localStorage.getItem('urbios_nv_muscoli') !== '0');
     const toggleMuscles = () => setMuscles((v) => { localStorage.setItem('urbios_nv_muscoli', v ? '0' : '1'); return !v; });
     const nuovo = document.documentElement.dataset.look === 'nuovo';
@@ -59,17 +59,45 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
         return (w && w.days[i].title) || `Seduta ${i + 1}`;
     };
 
+    // Nuovo: un secondo clic sulla seduta aperta la rinomina, in tutte le settimane
+    const [renaming, setRenaming] = useState(false);
+    const renameDay = (value) => {
+        setRenaming(false);
+        const title = value.trim();
+        if (title && title !== titleOf(d)) setWeeks((prev) => prev.map((w) => ({ ...w, days: w.days.map((x, i) => (i === d ? { ...x, title } : x)) })));
+    };
+
     return (
         <div className={nuovo ? `dg-in ${muscles ? 'nv-withmuscle' : ''}` : 'max-w-3xl mx-auto dg-in'}>
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 t-bleed t-fade">
                 {Array.from({ length: maxDays }, (_, i) => (
-                    <button key={i} className={`dg-chip row ${i === d ? 'on' : ''}`} onClick={() => onDay(i)}>
-                        {titleOf(i)}
-                    </button>
+                    nuovo && renaming && i === d ? (
+                        <input
+                            key={i}
+                            className="nv-rename"
+                            autoFocus
+                            defaultValue={titleOf(i)}
+                            aria-label="Nome della seduta"
+                            onFocus={(e) => e.target.select()}
+                            onBlur={(e) => renameDay(e.target.value)}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') e.currentTarget.blur();
+                                if (e.key === 'Escape') setRenaming(false);
+                            }}
+                        />
+                    ) : (
+                        <button key={i} className={`dg-chip row ${i === d ? 'on' : ''}`} onClick={() => (nuovo && i === d ? setRenaming(true) : onDay(i))}>
+                            {titleOf(i)}
+                            {nuovo && i === d && <i className="ph ph-pencil-simple" aria-label="Rinomina"></i>}
+                        </button>
+                    )
                 ))}
                 <button className="dg-chip row t-chip-add" onClick={() => { setName(''); setAsk('day'); }}>
                     <i className="ph ph-plus"></i> Seduta
                 </button>
+                {nuovo && onPlanName && (
+                    <input className="nv-planname" value={planName} onChange={(e) => onPlanName(e.target.value)} placeholder="Nome della scheda" aria-label="Nome della scheda" />
+                )}
                 {nuovo && (
                     <button className={`dg-chip row nv-muscle-tab ${muscles ? 'on' : ''}`} aria-pressed={muscles} onClick={toggleMuscles}>
                         Muscoli

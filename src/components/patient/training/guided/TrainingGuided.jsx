@@ -126,6 +126,8 @@ export const TrainingGuided = ({
                 {step === 'setup' && <SetupStep header={header} setHeader={setHeader} weeks={weeks} setWeeks={setWeeks} onDone={() => setStep('program')} />}
                 {step === 'program' && (
                     <ProgramStep
+                        planName={header.titolo || ''}
+                        onPlanName={(titolo) => setHeader({ ...header, titolo })}
                         weeks={weeks}
                         setWeeks={setWeeks}
                         ops={ops}

@@ -783,3 +783,8 @@ html[data-look="nuovo"] .nv-trained button { display: flex; justify-content: spa
 html[data-look="nuovo"] .nv-suggest { max-height: 55vh; overflow: auto; border-top: 1px solid var(--line); }
 html[data-look="nuovo"] .nv-suggest li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--line); }
 html[data-look="nuovo"] .nv-suggest button { flex: none; width: 30px; height: 28px; border: 1px solid var(--line); }
+/* nomi di scheda e seduta modificabili sul posto */
+html[data-look="nuovo"] :is(.nv-planname, .nv-rename) { flex: none; border: 1px solid var(--line); border-radius: 0; background: #fff; padding: 0 10px; font-size: 14px; align-self: stretch; }
+html[data-look="nuovo"] .nv-rename { width: 140px; border-color: var(--ink); }
+html[data-look="nuovo"] .nv-planname { margin-left: auto; width: 220px; }
+html[data-look="nuovo"] .nv-planname ~ .nv-muscle-tab { margin-left: 0; }

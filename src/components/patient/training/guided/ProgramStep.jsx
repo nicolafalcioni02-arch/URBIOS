@@ -71,7 +71,7 @@ const Tabs = ({ items, current, onSelect, onMove, onAdd, addLabel, badge, onMore
     );
 };
 
-export const ProgramStep = ({ weeks, setWeeks, ops, exerciseDB, suggestions, massimali, analysisCtx, onExercises, onTools, onProgression, onAnalysis, onSetup, onNext }) => {
+export const ProgramStep = ({ planName, onPlanName, weeks, setWeeks, ops, exerciseDB, suggestions, massimali, analysisCtx, onExercises, onTools, onProgression, onAnalysis, onSetup, onNext }) => {
     const [wi, setWi] = useState(0);
     const [di, setDi] = useState(0);
     const [confirmDel, setConfirmDel] = useState(null); // 'week' | 'day'
@@ -134,7 +134,7 @@ export const ProgramStep = ({ weeks, setWeeks, ops, exerciseDB, suggestions, mas
                 ]} />}
             </div>
             {onlyGrid || mode === 'grid' ? (
-                <GridView setWeeks={setWeeks} analysisCtx={analysisCtx} exerciseDB={exerciseDB} sex={analysisCtx?.profile?.sex} weeks={weeks} di={di} onDay={setDi} onOpen={(weekId, dayIndex, exKey) => setCell({ weekId, dayIndex, exKey })}
+                <GridView planName={planName} onPlanName={onPlanName} setWeeks={setWeeks} analysisCtx={analysisCtx} exerciseDB={exerciseDB} sex={analysisCtx?.profile?.sex} weeks={weeks} di={di} onDay={setDi} onOpen={(weekId, dayIndex, exKey) => setCell({ weekId, dayIndex, exKey })}
                     onWeek={setWeekPanel}
                     onTools={{ progression: onProgression, analysis: onAnalysis, massimali: onTools, exercises: onExercises }}
                     onAddDay={(name) => setWeeks((prev) => prev.map((w) => ({ ...w, days: [...w.days, { ...blankDay(), title: name || `Giorno ${'ABCDEFG'[w.days.length] || w.days.length + 1}`, exercises: [] }] })))}
