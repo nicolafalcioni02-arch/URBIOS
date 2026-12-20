@@ -85,7 +85,7 @@ export const AiBox = ({ area, question, placeholder, chips, kind, onKind, detail
                         {!sent ? (
                             <>
                                 <button type="button" className="nv-aibig" disabled={!!blocked} onClick={send}>Chiedi a {ai}</button>
-                                <p className="nv-aihint">{blocked || `Si apre ${ai}. Lì incolla e premi Invio.`}</p>
+                                {blocked && <p className="nv-aihint">{blocked}</p>}
                                 <div className="nv-aimore">
                                     <div className="nv-aichips nv-aiwho">
                                         {ASSISTANTS.map(([name]) => <button key={name} type="button" className={ai === name ? 'on' : ''} aria-pressed={ai === name} onClick={() => useAi(name)}>{name}</button>)}
