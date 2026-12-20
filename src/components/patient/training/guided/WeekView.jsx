@@ -109,7 +109,7 @@ export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDeta
                     </>
                 )}
                 {week.days[d]?.note && (
-                    <span className="nv-warn">Avvertenze <Info label="Avvertenze di questa seduta" text={week.days[d].note} /></span>
+                    <span className="nv-weekwarn">Avvertenze <Info label="Avvertenze di questa seduta" text={week.days[d].note} /></span>
                 )}
                 <button type="button" className="link" onClick={() => onDetail(week.id)}>Opzioni settimana</button>
             </div>
