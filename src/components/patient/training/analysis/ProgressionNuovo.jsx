@@ -69,6 +69,9 @@ export const ProgressionNuovo = ({ weeks, massimali, onApply, onClose }) => {
 
     const rows = base.days.flatMap((d, di) => d.exercises.map((e, ei) => ({ e, key: `${di}:${ei}`, di, ei, day: d.title || `Seduta ${di + 1}` })).filter((r) => r.e.name && !isCardio(r.e)));
     const noLoad = choice === 'carico' && rows.some((r) => !r.e.sets.some((s) => s.load || s.pct));
+    // esercizi cambiati a mano nelle settimane dopo: la progressione li rimetterebbe come nella partenza
+    const names = (w) => w.days.map((d) => d.exercises.map((e) => e.name).filter(Boolean).join('|')).join('/');
+    const differs = weeks.slice(idx + 1).some((w) => names(w) !== names(base));
     const toggle = (key) => setOff((c) => (c.includes(key) ? c.filter((k) => k !== key) : [...c, key]));
     const apply = () => {
         if (!sure && dropped > 0) return setSure(true);
@@ -127,6 +130,7 @@ export const ProgressionNuovo = ({ weeks, massimali, onApply, onClose }) => {
                     </div>
                 </div>
 
+                {differs && <p className="nv-pr-note">Attenzione: nelle settimane successive hai esercizi diversi. Applicando tornano quelli di partenza.</p>}
                 {noLoad && <p className="nv-pr-note">Alcuni esercizi non hanno il carico scritto: per loro il peso non può salire.</p>}
                 <div className="nv-pr-table">
                     <table className="nv-an-table">
