@@ -1238,3 +1238,12 @@ html:root .nv-show text.value { font-size: 84px; }
 html:root .nv-show line.guide { stroke: #e8e8ed; stroke-width: 1; }
 html:root .nv-show text.mid { font-size: 24px; fill: var(--ink); }
 html:root body > .nv-show { --line: #e8e8ed; color: #1d1d1f; }
+/* apertura: la sfera di URBIOS, poi si dissolve sui grafici */
+html:root body > .nv-show .intro { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6vh; background: #fff !important; border-radius: 0 !important; color: #1d1d1f; animation: nv-intro-out 0.5s ease 2.3s forwards; }
+html:root body > .nv-show .intro svg { animation: nv-intro-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+html:root body > .nv-show .intro span { font-size: clamp(24px, 3.2vw, 44px); font-weight: 600; animation: nv-intro-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s both; }
+@keyframes nv-intro-in { from { opacity: 0; transform: scale(0.82) rotate(-30deg); } to { opacity: 1; transform: none; } }
+@keyframes nv-intro-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { html:root body > .nv-show .intro, html:root body > .nv-show .intro * { animation: none !important; } }
+html:root body > .nv-show .intro span { animation-name: nv-intro-up; }
+@keyframes nv-intro-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

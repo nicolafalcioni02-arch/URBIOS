@@ -124,6 +124,11 @@ const Chart = ({ points, unit }) => {
 export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
     const [sel, setSel] = useState('');
     const [all, setAll] = useState(false); // tutte le misure in un grafico
+    const [intro, setIntro] = useState(true); // il tempo di girare lo schermo; clic o un tasto per saltare
+    useEffect(() => {
+        const t = setTimeout(() => setIntro(false), 2800);
+        return () => clearTimeout(t);
+    }, []);
 
     const rows = [...visits]
         .sort((a, b) => new Date(a.data) - new Date(b.data))
@@ -142,6 +147,7 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
     useEffect(() => {
         const key = (e) => {
             if (e.key === 'Escape') return onClose();
+            if (intro) return setIntro(false);
             const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
             if (!step || !metrics.length) return;
             e.preventDefault();
@@ -153,6 +159,12 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
 
     return createPortal(
         <div className="nv-show" role="dialog" aria-modal="true" aria-label={`Progressi di ${patient.nome}`}>
+            {intro && (
+                <button type="button" className="intro" autoFocus onClick={() => setIntro(false)}>
+                    <UrbiosLogo size="min(42vh, 60vw)" />
+                    <span>Gira lo schermo verso il paziente</span>
+                </button>
+            )}
             <header>
                 <span className="brand"><UrbiosLogo size={34} />URBIOS</span>
                 <h2>{patient.nome} {patient.cognome}</h2>
