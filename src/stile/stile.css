@@ -124,3 +124,13 @@ html[data-look="nuovo"]:not([data-area="lab"]) :is(.fixed.inset-0, [role="dialog
 html[data-look="nuovo"]:not([data-area="lab"]) :is(.fixed.inset-0, [role="dialog"]):not(.pc-overlay, .pc-overlay *) td { border-bottom: 1px solid var(--line); }
 /* numeri e valori buoni in nero */
 html[data-look="nuovo"]:not([data-area="lab"]) :is(.fixed.inset-0, [role="dialog"]):not(.pc-overlay, .pc-overlay *) :is(td, td *):is([class*="text-green"], [class*="text-emerald"], [class*="text-blue"]) { color: var(--ink); }
+
+/* home: barra con i nomi, elenco pazienti come una tabella */
+html[data-look="nuovo"] .home-title h1 { font-size: 24px; letter-spacing: -.01em; }
+html[data-look="nuovo"] .home-list { gap: 0; background: #fff; }
+html[data-look="nuovo"] .home-list .patient-row { border: 0; border-bottom: 1px solid var(--line); background: #fff; margin: 0; padding-top: 10px; padding-bottom: 10px; transform: none; }
+html[data-look="nuovo"] .home-list .patient-row:hover { background: var(--soft); transform: none; }
+html[data-look="nuovo"] .patient-avatar { background: #fff; border: 1px solid var(--line); color: var(--ink); }
+html[data-look="nuovo"] :is(.vw-next, .vw-chip, .vw-back) { transform: none; }
+/* titoli di pagina della stessa misura ovunque */
+html[data-look="nuovo"]:not([data-area="lab"]) h1:not(.pc-overlay *) { font-size: 24px !important; letter-spacing: -.01em !important; line-height: 1.2 !important; }
