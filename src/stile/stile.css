@@ -559,3 +559,8 @@ html[data-look="nuovo"] .fp-subs .fp-foot .vw-next { height: 34px; min-height: 0
 html[data-look="nuovo"] .fp-subs :is(.fp-use, .fp-plus) { display: flex; align-items: center; justify-content: center; gap: 5px; text-align: center; white-space: nowrap; }
 html[data-look="nuovo"] .fp-subs .fp-use { flex-basis: 120px; }
 html[data-look="nuovo"] .fp-subs .fp-plus { flex-basis: 120px; }
+/* sostituti scelti racchiusi in un riquadro */
+html[data-look="nuovo"] .fp-subs .fp-sub { border: solid var(--ink); border-width: 0 1px; border-bottom: 1px solid var(--line); }
+html[data-look="nuovo"] .fp-subs .fp-title + .fp-sub { border-top: 1px solid var(--ink); }
+html[data-look="nuovo"] .fp-subs .fp-sub:not(:has(+ .fp-sub)) { border-bottom: 1px solid var(--ink); }
+html[data-look="nuovo"] .fp-subs .fp-list > .fp-sub:last-of-type + .fp-title { margin-top: 14px; }
