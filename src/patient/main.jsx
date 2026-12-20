@@ -39,7 +39,11 @@ function inTelefono() {
     };
     return b;
   });
-  scelta.append(...voci);
+  const sito = document.createElement('a');
+  sito.className = 'pt-al-sito';
+  sito.href = import.meta.env.DEV ? 'http://localhost:5300/per-i-pazienti.html' : '../per-i-pazienti.html';
+  sito.textContent = 'Torna al sito';
+  scelta.append(...voci, sito);
   document.getElementById('root').append(scelta, tel);
 }
 

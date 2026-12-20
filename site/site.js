@@ -19,18 +19,19 @@ if(!calm)[].forEach.call(document.querySelectorAll('.stage3d'),function(st){st.a
 var wait;addEventListener('scroll',function(){if(!wait)wait=requestAnimationFrame(function(){wait=0;frame()})},{passive:true});frame();
 })();
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion');
-// "Apri la mia app" da computer: un cerchio verde fluo si allarga dal tasto, poi si apre l'app
+// "Apri la mia app" da computer: schermo blu col logo al centro, poi si apre l'app (che riparte dallo stesso schermo)
 if(matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches){
   addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('a[href$="paziente/patient.html"]');
     if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
     e.preventDefault();
-    var r=a.getBoundingClientRect(),x=(e.clientX||r.left+r.width/2)+'px',y=(e.clientY||r.top+r.height/2)+'px';
     var t=document.body.appendChild(document.createElement('div'));t.className='tenda';
-    t.style.cssText='position:fixed;inset:0;z-index:9999;background:#D8FD38';
-    var vai=function(){location.href=a.href};
-    t.animate([{clipPath:'circle(0px at '+x+' '+y+')'},{clipPath:'circle(150% at '+x+' '+y+')'}],{duration:480,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'}).onfinish=vai;
+    t.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 80% at 70% 10%, #3A2F7A 0%, #241552 45%, #160C33 100%)';
+    t.innerHTML="<svg width='112' height='112' viewBox='304.2 290.6 647.1 647.1' fill='#D8FD38' aria-hidden='true'><path d='M945.28,614.13 A317.54,317.54 0 1,0 940.29,670.16 A92.62,92.62 0 1,0 757.31,641.74 A211.69,211.69 0 0,1 378.07,741.14 A145.54,145.54 0 0,1 403.97,539.87 L534.29,436.27 A277.85,277.85 0 0,1 783.13,386.57 A105.85,105.85 0 0,1 859.53,478.14 A52.92,52.92 0 0,0 887.94,520.05 A105.85,105.85 0 0,1 945.28,614.13 Z'/></svg>";
+    t.firstChild.animate([{opacity:0,transform:'scale(.82) rotate(-30deg)'},{opacity:1,transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});
+    t.animate([{opacity:0},{opacity:1}],{duration:220,fill:'both'});
+    setTimeout(function(){location.href=a.href},750);
   });
-  // tornando indietro la tendina non deve restare
+  // tornando indietro lo schermo non deve restare
   addEventListener('pageshow',function(){[].forEach.call(document.querySelectorAll('.tenda'),function(n){n.remove()})});
 }
