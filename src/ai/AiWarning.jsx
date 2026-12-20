@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 
 const WHY = [
     ['Escono dal tuo computer', 'ChatGPT, Claude e Gemini sono servizi esterni: quello che incolli arriva ai loro server, anche fuori dall’Unione Europea.'],
-    ['Possono restare lì', 'La chat può essere conservata, letta per controlli o usata per addestrare l’AI. Una volta inviata non la puoi riprendere.'],
+    ['Possono restare sui loro server', 'L’azienda dell’AI esterna può conservare la tua chat sui propri computer, farla leggere per controlli o usarla per addestrare i suoi modelli. Una volta inviata non la puoi riprendere. Non succede dentro URBIOS.'],
     ['Sono dati protetti', 'Le informazioni sulla salute sono dati particolari (GDPR, art. 9): ne rispondi tu verso il paziente.'],
 ];
 
