@@ -33,21 +33,28 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
         setId(next.id);
         setDone(`“${next.name}” salvata: è la prima dell’elenco.`);
     };
-    // la seduta entra al posto della prima vuota, altrimenti in coda; settimana per settimana
-    const addSession = (k) => {
-        setWeeks((prev) => {
-            const count = Math.max(...prev.map((w) => w.days.length), 0);
-            let at = 0;
-            while (at < count && !isEmptyDay(prev, at)) at++;
-            return prev.map((w, i) => {
+    // la seduta va nel posto scelto, in tutte le settimane: se lì ci sono già esercizi, i nuovi vanno sotto
+    const [putting, setPutting] = useState(null); // indice della seduta del libro da mettere
+    const slots = Array.from({ length: Math.max(...weeks.map((w) => w.days.length), 0) }, (_, at) => {
+        const day = weeks.map((w) => w.days[at]).find(Boolean);
+        const count = Math.max(...weeks.map((w) => (w.days[at]?.exercises || []).filter((e) => e.name).length));
+        return { at, title: day?.title || `Seduta ${at + 1}`, count };
+    });
+    const sessionName = (k) => entry.weeks[0].days[k].title || `Seduta ${k + 1}`;
+    const addSession = (k, at) => {
+        setWeeks((prev) =>
+            prev.map((w, i) => {
                 const src = cloneWeeks([entry.weeks[Math.min(i, entry.weeks.length - 1)]])[0].days[k];
                 if (!src) return w;
                 const days = [...w.days];
-                days[at] = src;
+                const old = days[at];
+                const kept = (old?.exercises || []).filter((e) => e.name);
+                days[at] = kept.length ? { ...old, exercises: [...kept, ...src.exercises] } : src;
                 return { ...w, days };
-            });
-        });
-        setDone(`Seduta “${entry.weeks[0].days[k].title || k + 1}” aggiunta alla scheda.`);
+            })
+        );
+        setDone(`“${sessionName(k)}” messa in “${slots[at]?.title || 'una nuova seduta'}”, in tutte le settimane.`);
+        setPutting(null);
     };
     const confirmThen = (key, run) => () => (sure === key ? run() : setSure(key));
 
@@ -116,7 +123,7 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
                                         <article key={d.id}>
                                             <header>
                                                 <b>{d.title || `Seduta ${k + 1}`}</b>
-                                                {!single && <button type="button" disabled={!exs.length} onClick={() => addSession(k)}>Aggiungi solo questa</button>}
+                                                {!single && <button type="button" disabled={!exs.length} onClick={() => setPutting(k)}>Aggiungi alla scheda…</button>}
                                             </header>
                                             <ul>
                                                 {exs.map((x) => (
@@ -153,17 +160,38 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
                         </button>
                     )}
                     {entry && (single ? (
-                        <button type="button" className="dark" onClick={() => addSession(0)}>Aggiungi alla scheda aperta</button>
+                        <button type="button" className="dark" onClick={() => setPutting(0)}>Aggiungi alla scheda…</button>
                     ) : (
                         <>
-                            <button type="button" onClick={() => { setWeeks((w) => [...w, ...cloneWeeks(entry.weeks)]); onClose(); }}>Aggiungi in coda alla scheda aperta</button>
+                            <button type="button" onClick={() => { setWeeks((w) => [...w, ...cloneWeeks(entry.weeks).map((x, i) => (/^settimana \d+/i.test(x.title) ? { ...x, title: `Settimana ${w.length + i + 1}${x.kind === 'deload' ? ' (scarico)' : ''}` } : x))]); onClose(); }}>
+                                Aggiungi dopo: diventano le settimane {weeks.length + 1}–{weeks.length + entry.weeks.length}
+                            </button>
                             <button type="button" className="dark" onClick={confirmThen('use', () => { loadScheda(schedaFromBook(entry, patient)); onClose(); })}>
-                                {sure === 'use' ? 'Confermi?' : `Crea una nuova scheda per ${who}`}
+                                {sure === 'use' ? 'Confermi?' : `Nuova scheda per ${who} (quella aperta resta)`}
                             </button>
                         </>
                     ))}
                 </footer>
             </div>
+            {putting !== null && entry && (
+                <div className="t-modal-overlay" style={{ display: 'flex', zIndex: 26000 }} onClick={(e) => { e.stopPropagation(); setPutting(null); }}>
+                    <div className="t-modal-card nv-pr nv-put" onClick={(e) => e.stopPropagation()}>
+                        <h2>Dove metto “{sessionName(putting)}”?</h2>
+                        <p>Vale per tutte le {weeks.length} settimane della scheda aperta.</p>
+                        {slots.map((x) => (
+                            <button key={x.at} type="button" onClick={() => addSession(putting, x.at)}>
+                                <b>{x.title}</b>
+                                <span>{x.count ? `Ha ${x.count} esercizi: i nuovi vanno sotto` : 'È vuota: si riempie'}</span>
+                            </button>
+                        ))}
+                        <button type="button" onClick={() => addSession(putting, slots.length)}>
+                            <b>Nuova seduta</b>
+                            <span>Si aggiunge dopo le altre</span>
+                        </button>
+                        <button type="button" className="cancel" onClick={() => setPutting(null)}>Annulla</button>
+                    </div>
+                </div>
+            )}
         </div>,
         document.body
     );
