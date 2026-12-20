@@ -23,6 +23,12 @@ const err = (code) => Object.assign(new Error(code), { code });
 export const rememberFolder = (dir) => saveWorking(dir, 'folder').catch(() => {});
 export const savedFolder = () => loadWorking('folder').catch(() => null);
 
+// true = si può leggere senza chiedere niente (l'utente ha scelto "Consenti a ogni visita")
+export const allowed = async () => {
+    const dir = await savedFolder();
+    return !!dir && (await dir.queryPermission({ mode: 'readwrite' })) === 'granted';
+};
+
 export const allow = async (dir) => {
     const opt = { mode: 'readwrite' };
     if ((await dir.queryPermission(opt)) === 'granted') return;

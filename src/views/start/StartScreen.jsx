@@ -54,6 +54,20 @@ export const StartScreen = () => {
         setHelp(false);
     };
 
+    // chi ha già la cartella vede una schermata con un tasto solo; se il browser ha già il consenso si entra da soli
+    const [tutte, setTutte] = useState(false);
+    const autoFatto = useRef(false);
+    useEffect(() => {
+        if (autoFatto.current || !a.folderSupported || !a.hasFolder || a.status !== 'start') return;
+        autoFatto.current = true;
+        if (sessionStorage.getItem('urbios_uscito')) return;
+        a.folderAllowed().then((ok) => {
+            if (!ok) return;
+            if (a.resumeInfo && a.resumeInfo.dirty) onResume();
+            else onFolder(false);
+        }).catch(() => {});
+    }, []);
+
     // form
     const [encrypt, setEncrypt] = useState(true);
     const [pwd, setPwd] = useState('');
@@ -337,6 +351,32 @@ export const StartScreen = () => {
     }
 
     const small = mode !== 'home';
+    if (mode === 'home' && a.folderSupported && a.hasFolder && !tutte) {
+        const inSospeso = a.resumeInfo && a.resumeInfo.dirty;
+        return (
+            <div className="start-wrap st-home">
+                <input type="file" ref={fileInput} onChange={onFile} accept=".json,application/json" className="hidden" />
+                <div className="st-testa">
+                    <div className="st-sfera">
+                        <ShaderCanvas size={canvasSize} className="rounded-full" />
+                        <span style={{ fontSize: canvasSize * 0.27 }} aria-hidden="true">Ciao</span>
+                    </div>
+                </div>
+                <div className="st-fine">
+                    <button type="button" className="st-crea st-entra" onClick={() => (inSospeso ? onResume() : onFolder(false))} disabled={busy} autoFocus>
+                        {busy ? 'Apro…' : 'Entra'} <i className="ph ph-arrow-right" aria-hidden="true"></i>
+                    </button>
+                    <p className="st-nota">Il tuo archivio è pronto, su questo computer</p>
+                    <Err />
+                    <div className="st-altro">
+                        {error && <button type="button" onClick={() => onFolder(true)}>Cerca la cartella</button>}
+                        <button type="button" onClick={() => setTutte(true)}>Un altro archivio</button>
+                        <button type="button" onClick={a.enterDemo}>Demo</button>
+                    </div>
+                </div>
+            </div>
+        );
+    }
     if (mode === 'home') {
         return (
             <div className="start-wrap st-home">

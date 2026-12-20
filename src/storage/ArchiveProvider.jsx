@@ -8,7 +8,7 @@ import { buildEncryptedText, buildPlainText, parseArchiveText, openEncrypted } f
 import { createEmptyDb, normalizeDb } from './schema';
 import { saveWorking, loadWorking, clearWorking } from './workingCopy';
 import { saveTextFile } from './fileIO';
-import { allow, folderSupported, pickFolder, pickNewFolder, readFolder, rememberFolder, savedFolder, writeFolder, writeText, MAIN } from './folder';
+import { allow, allowed, folderSupported, pickFolder, pickNewFolder, readFolder, rememberFolder, savedFolder, writeFolder, writeText, MAIN } from './folder';
 import { hasLegacyData, readLegacyDb, wipeLegacy } from './legacy';
 import { freshExample, splitExample, stripExample, withExample } from './example/example';
 
@@ -420,6 +420,7 @@ export const ArchiveProvider = ({ children }) => {
 
     // Esci: cancella TUTTO dal browser (copia di lavoro + eventuali residui). Il chiamante deve aver già offerto di salvare.
     const logout = async () => {
+        sessionStorage.setItem('urbios_uscito', '1'); // dopo "Esci" non si riapre da solo
         try {
             await clearWorking();
         } catch {
@@ -518,6 +519,7 @@ export const ArchiveProvider = ({ children }) => {
         saveFile,
         folderSupported: folderSupported(),
         hasFolder,
+        folderAllowed: allowed,
         folderActive,
         folderProblem,
         folderWelcome,

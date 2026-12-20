@@ -1346,3 +1346,6 @@ html body .start-wrap.start-wrap { background: var(--paper) !important; }
 .st-crea { width: min(420px, 100%); min-height: 58px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 17px; font-weight: 700; }
 .st-crea:disabled { opacity: .5; }
 .st-fine .st-altro { margin-top: 10px; }
+
+.st-entra { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: min(340px, 100%); margin-top: 34px; min-height: 66px; font-size: 20px; }
+.st-nota { margin-top: 14px; font-size: 14px; color: var(--muted); }
