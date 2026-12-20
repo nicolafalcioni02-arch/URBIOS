@@ -3,7 +3,7 @@ import { AiBox, AiSeg } from '../../../../ai/AiBox';
 import { buildPrompt, newRequestId, redactText } from '../../../../ai/promptBuilder';
 import { parseAiResponse } from '../../../../ai/responseParser';
 import { DietReview } from '../../../../ai/DietReview';
-import { alignToPlan, computeRmr, computeTdee, planSummary } from './guidedLogic';
+import { ACTIVITY, GOALS, alignToPlan, computeRmr, computeTdee, planSummary } from './guidedLogic';
 import { AiTextTools } from '../../../../ai/AiTextTools';
 
 // Aiuto AI — "Dimmi qual è il problema": scegli cosa ti serve, copia il prompt, incollalo nel tuo agente AI.
@@ -40,7 +40,7 @@ const copyText = async (text) => {
     }
 };
 
-export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db, onClose, onApply, page = false }) => {
+export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db, onClose, onApply, onGoals, page = false }) => {
     const [step, setStep] = useState('problema');
     const [kind, setKind] = useState(page ? 'menu' : null);
     const [detail, setDetail] = useState('');
@@ -49,10 +49,21 @@ export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db
     const [pasted, setPasted] = useState('');
     const [result, setResult] = useState(null);
     const [aligned, setAligned] = useState(null);
-    const [mode, setMode] = useState(dietDays.length ? 'append' : 'replace');
+    const [mode, setMode] = useState(dietDays.some((d) => d.meals.some((m) => m.items.length)) ? 'append' : 'replace');
     const [built, setBuilt] = useState(null);
     const [requestId] = useState(newRequestId);
 
+    // Nuovo: senza Obiettivi, le due cose che servono si scelgono qui e le kcal le calcola URBIOS
+    const [asking] = useState(!targets?.isConfigured);
+    const [goal, setGoal] = useState(calcData.guided?.goal || 'man');
+    const [act, setAct] = useState(calcData.guided?.activity || '');
+    const choose = (g, a) => {
+        setGoal(g);
+        setAct(a);
+        setResult(null);
+        const activity = ACTIVITY.find((x) => x.id === a);
+        if (activity) onGoals(GOALS.find((x) => x.id === g), activity);
+    };
     const problem = PROBLEMS.find((p) => p.id === kind);
     const configured = !!targets?.isConfigured;
     const tdee = computeTdee(calcData);
@@ -127,8 +138,25 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
     // Nuovo: il riquadro condiviso sopra la schermata
     if (page) {
         const checking = step === 'verifica' && result?.ok && aligned;
+        const kcal = targets?.isConfigured ? Math.round(targets.kcal) : 0;
+        const noData = !computeRmr(calcData);
+        const pills = (items, value, onPick) => <div>{items.map((x) => <button key={x.id} type="button" className={value === x.id ? 'on' : ''} aria-pressed={value === x.id} onClick={() => onPick(x.id)}>{x.label}</button>)}</div>;
+        const form = !problem.fillsPlan ? null : (
+            <div className="nv-aiform">
+                {asking && !noData && (
+                    <>
+                        <b>Cosa vuole fare?</b>
+                        {pills(GOALS, goal, (g) => choose(g, act))}
+                        <b>Quanto si muove?</b>
+                        {pills(ACTIVITY, act, (a) => choose(goal, a))}
+                    </>
+                )}
+                {kcal > 0 && <p><strong>{kcal.toLocaleString('it-IT')}</strong> kcal al giorno, {calcData.distribution.length} pasti</p>}
+            </div>
+        );
+        const blocked = problem.fillsPlan && !kcal ? (noData ? 'Mancano peso, altezza o età: inseriscili in Obiettivi.' : 'Scegli quanto si muove.') : '';
         return (
-            <AiBox area="Dieta" question={`Menù di ${patient.nome}`} placeholder="Note, se vuoi: senza pesce"
+            <AiBox area="Dieta" form={form} blocked={blocked} question={`Menù di ${patient.nome}`} placeholder="Note, se vuoi: senza pesce"
                 chips={[['menu', 'Crea il menù'], ['kcal', 'Aggiusta le kcal'], ['variety', 'Più varietà'], ['other', 'Altro']]}
                 kind={kind} onKind={(id) => { setKind(id); setResult(null); }} detail={detail} onDetail={(v) => { setDetail(v); setResult(null); }}
                 fillsPlan={problem.fillsPlan} optionsKey={days} options={<>

@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 
 const ASSISTANTS = [['ChatGPT', 'https://chatgpt.com/'], ['Claude', 'https://claude.ai/new'], ['Gemini', 'https://gemini.google.com/app']];
 
-export const AiBox = ({ area, question, placeholder, chips, kind, onKind, detail, onDetail, options, optionsKey, prompt, copy, fillsPlan, pasted, onPasted, result, onRead, review, onBack, applyLabel, canApply, onApply, onClose }) => {
+export const AiBox = ({ area, question, placeholder, chips, kind, onKind, detail, onDetail, options, optionsKey, prompt, copy, fillsPlan, pasted, onPasted, result, onRead, review, onBack, applyLabel, canApply, onApply, onClose, form, blocked }) => {
     const [sent, setSent] = useState(false); // testo copiato: il tasto diventa "Incolla la risposta"
     const [manual, setManual] = useState(false); // appunti non leggibili: si incolla a mano
     const [more, setMore] = useState(false); // scelte e note, chiuse finché non servono
@@ -64,13 +64,17 @@ export const AiBox = ({ area, question, placeholder, chips, kind, onKind, detail
                     <div className="nv-aiask">
                         <h3>{question}</h3>
                         {chips.length === 0 && <p className="nv-aihint">{options}</p>}
+                        {!sent && form}
                         {manual && <textarea autoFocus aria-label="Risposta dell'AI" rows={4} placeholder="Incolla qui la risposta" value={pasted} onChange={(e) => onPasted(e.target.value)} />}
                         {!sent ? (
-                            <button type="button" className="nv-aibig" onClick={send}>Chiedi a {ai}</button>
+                            <>
+                                <button type="button" className="nv-aibig" disabled={!!blocked} onClick={send}>Chiedi a {ai}</button>
+                                <p className="nv-aihint">{blocked || `Si apre ${ai}. Lì incolla e premi Invio.`}</p>
+                            </>
                         ) : fillsPlan ? (
                             <button type="button" className="nv-aibig" disabled={manual && !pasted.trim()} onClick={manual ? () => onRead(pasted) : paste}>{manual ? 'Controlla' : 'Incolla la risposta'}</button>
                         ) : <p className="nv-aihint">La risposta è in {ai}.</p>}
-                        {sent && <p className="nv-aihint">Incolla in {ai}, poi copia la sua risposta.</p>}
+                        {sent && fillsPlan && <p className="nv-aihint">In {ai} incolla e premi Invio. Poi copia la risposta e premi qui.</p>}
                         <p className="nv-aialt"><button type="button" aria-expanded={more} onClick={() => setMore(!more)}>{more ? 'Chiudi opzioni' : 'Opzioni'}</button></p>
                         {(more || kind === 'other') && (
                             <div className="nv-aimore">

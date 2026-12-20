@@ -9,7 +9,7 @@ import { RecipeModal } from './RecipeModal';
 import { PlanLinkModal } from './PlanLinkModal';
 import { DietBookModal } from './DietBookModal';
 import { MeasuresModal } from '../../MeasuresModal';
-import { addItems, applyGoals, goalsReady, makeIndependentVisit, planDateInfo, planLabel, planName, planSummaryOf, statusOf, todayIso, patchVisit, visiteConMisure } from './guidedLogic';
+import { addItems, applyGoals, goalsReady, makeIndependentVisit, planDateInfo, planLabel, planName, planSummaryOf, statusOf, todayIso, patchVisit, visiteConMisure, sumPct, sumDist, MEAL_PRESETS } from './guidedLogic';
 import { guidedCss } from './guidedStyles';
 import { AiPage } from '../../../../ai/aiPage';
 import { stepDir, GuidedBar } from '../../shared/GuidedParts';
@@ -169,6 +169,21 @@ export const DietGuided = ({
         }
         setStep('menu');
     };
+
+    // Nuovo: obiettivo e attività scelti nel riquadro AI diventano gli Obiettivi del piano
+    const aiGoals = (goal, activity) => applyGoals({
+        calcData: {
+            ...calcData,
+            laf: activity.laf,
+            kcalAdjustPct: goal.adj,
+            macroTargets: sumPct(calcData.macroTargets) === 100 ? calcData.macroTargets : { c: 50, p: 20, f: 30 },
+            distribution: sumDist(calcData.distribution) === 100 ? calcData.distribution : MEAL_PRESETS[5],
+            guided: { ...(calcData.guided || {}), activity: activity.id, goal: goal.id },
+        },
+        setCalcData,
+        setTargets,
+        setDietDays,
+    });
 
     const st = visitaAttiva ? statusOf(visitaAttiva) : null;
     // transizione laterale tra i passi e avanzamento del lavoro
@@ -343,7 +358,7 @@ export const DietGuided = ({
                 />
             )}
             {helpOpen && <DietHelpModal patient={patient} calcData={calcData} targets={targets} dietDays={dietDays} foodDB={foodDB} db={db} onClose={() => setHelpOpen(false)} onApply={applyAiPlan} />}
-            {ai?.[0] && <DietHelpModal page patient={patient} calcData={calcData} targets={targets} dietDays={dietDays} foodDB={foodDB} db={db} onClose={() => ai[1](false)} onApply={applyAiPlan} />}
+            {ai?.[0] && <DietHelpModal page onGoals={aiGoals} patient={patient} calcData={calcData} targets={targets} dietDays={dietDays} foodDB={foodDB} db={db} onClose={() => ai[1](false)} onApply={applyAiPlan} />}
         </div>
     );
 };
