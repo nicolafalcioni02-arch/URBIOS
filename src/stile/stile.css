@@ -366,3 +366,16 @@ html[data-look="nuovo"] .pn-main .st-wrap h1, html[data-look="nuovo"] .pn-main .
 html[data-look="nuovo"] .pn-main .nv-home, html[data-look="nuovo"] .pn-main div:has(> div > .pn-box) { padding-left: 0; }
 html[data-look="nuovo"] .pn-main div:has(> .pn-box) { margin-left: 0; max-width: none; padding-left: 0; }
 html[data-look="nuovo"] .pn-main .pn-box { padding-left: 20px; padding-right: 20px; }
+/* elenco pazienti: a tutta larghezza, righe basse, senza riquadri con le iniziali */
+html[data-look="nuovo"] div:has(> .home-list) { max-width: none; padding: 16px 32px 32px; }
+html[data-look="nuovo"] .home-list { gap: 0; }
+html[data-look="nuovo"] .home-list .patient-row { min-height: 0; padding: 8px 12px; border: solid var(--line); border-width: 0 0 1px; }
+html[data-look="nuovo"] .home-list .patient-avatar { display: none; }
+/* Agenda e Contabilità: a tutta larghezza, i numeri in riga invece che in riquadri grandi */
+html[data-look="nuovo"] .ag-wrap, html[data-look="nuovo"] div[class*="max-w-[1320px]"] { max-width: none; padding-left: 32px; padding-right: 32px; }
+html[data-look="nuovo"] .ag-stats { display: block; }
+html[data-look="nuovo"] .ag-stats > div { display: flex; justify-content: space-between; align-items: baseline; background: none; border: solid var(--line); border-width: 0 0 1px; padding: 4px 0; }
+html[data-look="nuovo"] .ag-stats > div > :first-child { order: 2; font-size: 14px; }
+html[data-look="nuovo"] .ag-side * { background-image: none !important; }
+html[data-look="nuovo"] div[class*="max-w-[1320px]"] .grid:has(> .panel):not([class*="260px"]) .panel { padding: 10px 12px; }
+html[data-look="nuovo"] div[class*="max-w-[1320px]"] .panel :is(.text-2xl, [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[26px]"]) { font-size: 16px; }
