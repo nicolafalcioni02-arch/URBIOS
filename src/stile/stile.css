@@ -347,3 +347,22 @@ html[data-look="nuovo"] .pn-main > div:first-child > * { padding-top: 4px; paddi
 }
 html[data-look="nuovo"] .pn-main .dg-body .gs-grid .dg-card { padding-left: 26px; }
 @media (min-width: 1000px) { html[data-look="nuovo"] .pn-main .nv-box { max-height: calc(100vh - 300px); min-height: 260px; } }
+/* carattere: un solo tipo, da stampato clinico (le icone e il Centro stampa restano come sono) */
+html[data-look="nuovo"]:not([data-area="lab"]) body :not(i, svg, svg *, [class*="ph-"], .pc-overlay, .pc-overlay *) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif !important; letter-spacing: 0 !important; }
+html[data-look="nuovo"]:not([data-area="lab"]) body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+/* colori: niente sfumature, gli stati scelti sono neri come gli altri pulsanti */
+html[data-look="nuovo"] .pn-main *, html[data-look="nuovo"] .pn-main *::before, html[data-look="nuovo"] .pn-main *::after { background-image: none !important; text-shadow: none !important; }
+html[data-look="nuovo"] :is(.pn-main, .dg-overlay, .sheet-back) .dg-mini[style*="background"] { background: var(--ink) !important; border-color: var(--ink) !important; color: #fff !important; }
+/* scelta del tipo di visita: due riquadri uguali, bianchi */
+html[data-look="nuovo"] .pn-main .st-path { background: #fff !important; color: var(--ink) !important; border: 1px solid var(--line); box-shadow: none !important; }
+html[data-look="nuovo"] .pn-main .st-path.is-hero { border: 2px solid var(--ink); }
+html[data-look="nuovo"] .pn-main .st-path * { color: var(--ink) !important; }
+html[data-look="nuovo"] .pn-main .st-path :is(.st-ico, .st-note, .st-chips > span, .st-go) { background: #fff !important; border: 1px solid var(--line); }
+/* margini: stessa distanza dal bordo in tutte le pagine, contenuto allineato a sinistra */
+html[data-look="nuovo"] .pn-main :is(.st-wrap, .dg-body .max-w-3xl, .dg-menu.is-table, .visit-wizard, .hs-root, .nv-page, .dg-root) { margin-left: 0 !important; margin-right: 0 !important; }
+html[data-look="nuovo"] .pn-main :is(.st-wrap, .hs-root, .nv-page, .dg-body, .visit-wizard) { padding-left: 20px !important; padding-right: 20px !important; }
+html[data-look="nuovo"] .pn-main .st-wrap { max-width: none; padding-top: 14px; }
+html[data-look="nuovo"] .pn-main .st-wrap h1, html[data-look="nuovo"] .pn-main .st-head * { font-size: 20px; text-align: left; }
+html[data-look="nuovo"] .pn-main .nv-home, html[data-look="nuovo"] .pn-main div:has(> div > .pn-box) { padding-left: 0; }
+html[data-look="nuovo"] .pn-main div:has(> .pn-box) { margin-left: 0; max-width: none; padding-left: 0; }
+html[data-look="nuovo"] .pn-main .pn-box { padding-left: 20px; padding-right: 20px; }
