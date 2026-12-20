@@ -74,6 +74,7 @@ export const DeliverStep = ({ db, patient, targets, dietDays, visitaAttiva, onUp
                 )}
             </section>
 
+            {document.documentElement.dataset.look !== 'nuovo' && (
             <section className="dg-card">
                 <p className="dg-q">Integratori</p>
                 {supplements.length === 0 && <p className="text-[14px] text-[color:var(--muted)] mb-1">Nessun integratore. Aggiungine uno se serve.</p>}
@@ -99,6 +100,7 @@ export const DeliverStep = ({ db, patient, targets, dietDays, visitaAttiva, onUp
                 </button>
                 {supplements.length > 0 && <p className="dg-hint mt-2">Se i suggerimenti sono generati da un’AI, valuta tu l’opportunità clinica prima della consegna.</p>}
             </section>
+            )}
             {advice.length > 0 && (
                 <section className="dg-card">
                     <p className="dg-q">Consigli per il paziente</p>
