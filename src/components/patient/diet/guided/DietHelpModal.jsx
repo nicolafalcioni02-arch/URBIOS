@@ -185,11 +185,12 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
                         </div>
                         {problem.fillsPlan && (
                             <div className="nv-aichips is-small">
-                                <span>Giorni</span>
-                                {[1, 3, 5, 7].map((n) => <button key={n} type="button" className={days === n ? 'on' : ''} onClick={() => { setDays(n); restart(); }}>{n}</button>)}
-                                {dietDays.length > 0 && [['append', 'da aggiungere'], ['replace', 'al posto di quelli di ora']].map(([id, label]) => (
-                                    <button key={id} type="button" className={mode === id ? 'on' : ''} onClick={() => setMode(id)}>{label}</button>
-                                ))}
+                                <div className="seg-nv"><span>Giorni</span>{[1, 3, 5, 7].map((n) => <button key={n} type="button" className={days === n ? 'on' : ''} onClick={() => { setDays(n); restart(); }}>{n}</button>)}</div>
+                                {dietDays.length > 0 && (
+                                    <div className="seg-nv">{[['append', 'Aggiungi giorni'], ['replace', 'Sostituisci']].map(([id, label]) => (
+                                        <button key={id} type="button" className={mode === id ? 'on' : ''} onClick={() => setMode(id)}>{label}</button>
+                                    ))}</div>
+                                )}
                             </div>
                         )}
                         {manual && <textarea autoFocus aria-label="Risposta dell'AI" rows={6} placeholder="Incolla qui la risposta" value={pasted} onChange={(e) => { setPasted(e.target.value); setResult(null); }} />}

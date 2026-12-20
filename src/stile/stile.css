@@ -1314,3 +1314,23 @@ html[data-look="nuovo"] .nv-aiback .nv-aiask { flex: 0 1 auto; gap: 16px; }
 html[data-look="nuovo"] .nv-aiback .nv-aiask h3 { font-size: 26px; }
 html[data-look="nuovo"] .pn-main div.nv-aiback { backdrop-filter: blur(5px) !important; -webkit-backdrop-filter: blur(5px) !important; }
 html[data-look="nuovo"] .nv-aiback .nv-aipage:not(.is-wide) { width: min(820px, 100%); }
+/* riquadro AI: un solo margine a sinistra e a destra, righe piene, niente elementi sparsi */
+html[data-look="nuovo"] .nv-aiback .nv-aipage:not(.is-wide) { width: min(760px, 100%); padding: 0; gap: 0; }
+html[data-look="nuovo"] .nv-aiback .nv-aipage > header { padding: 16px 32px; border-bottom: 1px solid var(--ink); }
+html[data-look="nuovo"] .nv-aiback .nv-aipage.is-wide { padding: 0; gap: 0; }
+html[data-look="nuovo"] .nv-aiback .nv-aipage.is-wide > :is(.nv-aicheck, footer) { padding: 16px 32px; }
+html[data-look="nuovo"] .nv-aiback .nv-aiask { width: 100%; align-items: stretch; text-align: left; gap: 16px; padding: 28px 32px; box-sizing: border-box; }
+html[data-look="nuovo"] .nv-aiback .nv-aiask > * { flex: none; }
+html[data-look="nuovo"] .nv-aiback .nv-aichips:not(.is-small) { display: grid; grid-template-columns: repeat(5, auto); gap: 0; border: 1px solid var(--line); }
+html[data-look="nuovo"] .nv-aiback .nv-aichips:not(.is-small) button { height: 46px; padding: 0 8px; border: 0; border-left: 1px solid var(--line); font-size: 15px; line-height: 1.15; }
+html[data-look="nuovo"] .nv-aiback .nv-aichips:not(.is-small) button:first-child { border-left: 0; }
+html[data-look="nuovo"] .nv-aiback .nv-aichips.is-small { justify-content: space-between; }
+html[data-look="nuovo"] .nv-aiback .seg-nv { display: flex; align-items: center; border: 1px solid var(--line); }
+html[data-look="nuovo"] .nv-aiback .seg-nv span { padding: 0 14px; font-size: 14px; color: var(--muted); }
+html[data-look="nuovo"] .nv-aiback .seg-nv button { border: 0; border-left: 1px solid var(--line); min-width: 46px; }
+html[data-look="nuovo"] .nv-aiback .seg-nv button:first-child { border-left: 0; }
+html[data-look="nuovo"] .nv-aiback .nv-aibig { width: 100%; margin: 6px 0 0; height: 60px; }
+html[data-look="nuovo"] .nv-aiback .nv-aihelp { justify-content: center; text-align: center; font-size: 14px; }
+/* la voce AI resta sempre visibile in fondo alla barra del paziente */
+html[data-look="nuovo"] .pn .pn-item.nv-ainav { position: sticky; bottom: -18px; margin-top: 12px; padding-top: 14px; padding-bottom: 16px; border-top: 1px solid currentColor; background: var(--c); }
+html[data-look="nuovo"] .pn .pn-item.nv-ainav.on { background: #fff; color: #111820; }
