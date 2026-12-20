@@ -1166,91 +1166,36 @@ html[data-look="nuovo"] .nv-warnlist { max-height: 210px; overflow-y: auto; bord
 html[data-look="nuovo"] .nv-warnlist > div { display: flex; gap: 8px; align-items: baseline; padding: 7px 10px; }
 html[data-look="nuovo"] .nv-warnlist > div + div { border-top: 1px solid var(--line); }
 html[data-look="nuovo"] .nv-warnlist small { display: block; font-size: 11.5px; color: var(--muted); }
-/* mostra al paziente: schermo intero, senza scorrimento */
-.nv-show { position: fixed; inset: 0; z-index: 30000; display: grid; grid-template-columns: minmax(240px, 24vw) 1fr; grid-template-rows: auto minmax(0, 1fr); background: #fff; color: var(--ink); }
-.nv-show header { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; padding: 18px 28px; border-bottom: 2px solid var(--ink); }
-.nv-show h2 { flex: 1; min-width: 0; font-size: clamp(20px, 2.4vw, 32px); font-weight: 700; }
-.nv-show header button { height: 40px; padding: 0 16px; border: 1px solid var(--ink); font-size: 14px; }
-.nv-show header button + button { margin-left: -1px; }
-.nv-show header button.on { background: var(--ink); color: #fff; }
-.nv-show nav { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
-.nv-show nav button { flex: 1 1 0; min-height: 0; max-height: 130px; overflow: hidden; display: grid; grid-template-columns: 1fr auto; align-content: center; align-items: baseline; column-gap: 12px; padding: 4px 20px; text-align: left; border-bottom: 1px solid var(--line); }
+
+/* mostra al paziente: schermo intero, scritte grandi, margine unico di 32px, senza scorrimento */
+.nv-show { --m: 32px; position: fixed; inset: 0; z-index: 30000; display: grid; grid-template-columns: minmax(300px, 26vw) 1fr; grid-template-rows: 88px minmax(0, 1fr); background: #fff; color: var(--ink); }
+.nv-show header { grid-column: 1 / -1; display: flex; align-items: center; gap: 28px; padding: 0 var(--m); border-bottom: 1px solid var(--line); }
+.nv-show h2 { flex: 1; min-width: 0; font-size: 30px; font-weight: 700; }
+.nv-show header button { font-size: 18px; text-decoration: underline; text-underline-offset: 5px; }
+.nv-show nav { display: flex; flex-direction: column; min-height: 0; padding: 16px 0; border-right: 1px solid var(--line); }
+.nv-show nav button { flex: 1 1 0; min-height: 0; max-height: 56px; display: grid; grid-template-columns: minmax(0, 1fr) auto 34px; align-items: center; column-gap: 8px; padding: 0 var(--m); text-align: left; white-space: nowrap; }
+.nv-show nav button.start { border-top: 1px solid var(--line); }
 .nv-show nav button.on { background: color-mix(in srgb, var(--c, #bde1f8) 60%, #fff); }
-.nv-show nav span { font-size: 16px; font-weight: 700; }
-.nv-show nav b { grid-row: span 2; font-size: clamp(22px, 2.6vw, 36px); font-weight: 700; white-space: nowrap; }
-.nv-show nav small { font-size: 14px; font-weight: 400; }
-.nv-show nav em { font-size: 13px; font-style: normal; color: var(--muted); }
-.nv-show main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 24px 32px; }
-.nv-show main p b { display: block; font-size: clamp(22px, 3vw, 40px); font-weight: 700; }
-.nv-show main p span { font-size: 16px; color: var(--muted); }
-.nv-show svg { flex: 1; min-height: 0; width: 100%; }
-.nv-show polyline { fill: none; stroke: var(--ink); stroke-width: 3; }
-.nv-show circle { fill: #fff; stroke: var(--ink); stroke-width: 3; }
-.nv-show circle.last { fill: var(--ink); }
-.nv-show .axis { stroke: var(--line); }
-.nv-show text { text-anchor: middle; font-size: 13px; fill: var(--muted); }
-.nv-show text.value { font-size: 18px; font-weight: 700; fill: var(--ink); }
-.nv-show nav { overflow-y: auto; }
-.nv-show nav button { flex: 0 0 62px; max-height: none; }
-.nv-show nav span { font-size: 15px; }
-.nv-show nav b { font-size: 24px; }
-.nv-show header button.close { margin-left: 8px; }
-/* tutte sullo stesso grafico, una corsia per misura */
+.nv-show nav span { font-size: clamp(16px, 2.2vh, 20px); overflow: hidden; text-overflow: ellipsis; }
+.nv-show nav b { font-size: clamp(18px, 2.8vh, 26px); font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.nv-show nav small { font-size: 15px; }
+.nv-show main { display: flex; flex-direction: column; gap: 24px; min-width: 0; min-height: 0; padding: var(--m); }
 .nv-show main.all { grid-column: 1 / -1; }
-.nv-show svg.all .lane { cursor: pointer; }
-.nv-show svg.all rect { fill: transparent; }
-.nv-show svg.all line { stroke: var(--line); stroke-dasharray: 3 3; }
-.nv-show svg.all polyline { stroke: var(--ink); stroke-width: 2.5; }
-.nv-show svg.all circle { fill: var(--ink); stroke: none; }
-.nv-show svg.all text { text-anchor: start; font-size: 14px; fill: var(--ink); }
-.nv-show svg.all text.date { text-anchor: middle; font-size: 13px; fill: var(--muted); }
-.nv-show svg.all .sel rect { fill: color-mix(in srgb, var(--c, #bde1f8) 55%, #fff); }
-.nv-show svg.all .sel text { font-weight: 700; }
-.nv-show .groups { display: flex; }
-.nv-show .groups button { height: 36px; padding: 0 14px; border: 1px solid var(--ink); font-size: 14px; }
-.nv-show .groups button + button { margin-left: -1px; }
-.nv-show .groups button.on { background: var(--ink); color: #fff; }
-.nv-show header button.close { margin-left: 0; }
-.nv-show header > button + button { margin-left: 0; }
-.nv-show main { padding: 20px 28px; }
-.nv-show main.all .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
-.nv-show main.all .head p { flex: 1; min-width: 320px; }
-.nv-show .plot { flex: 1; min-height: 0; position: relative; border-top: 2px solid var(--ink); }
-.nv-show .plot svg.all { position: absolute; inset: 0; width: 100%; height: 100%; }
-.nv-show svg.all text.val { text-anchor: end; }
-.nv-show nav button { padding-left: 28px; }
-.nv-show header { padding-left: 28px; padding-right: 28px; }
-/* si guarda da lontano: scritte grandi, niente grigi chiari */
-.nv-show h2 { font-size: clamp(24px, 2.8vw, 40px); }
-.nv-show header button, .nv-show .groups button { height: 46px; padding: 0 18px; font-size: 18px; }
-.nv-show main h3, .nv-show main p b { font-size: clamp(30px, 3.8vw, 54px); }
-.nv-show main p span { font-size: 19px; color: var(--ink); }
-.nv-show nav button { flex-basis: 84px; }
-.nv-show nav span { font-size: 20px; }
-.nv-show nav b { font-size: 32px; }
-.nv-show nav small { font-size: 18px; }
-.nv-show nav em { font-size: 16px; color: var(--ink); }
-.nv-show text { font-size: 20px; fill: var(--ink); }
-.nv-show text.value { font-size: 28px; }
-.nv-show svg.all text { font-size: 19px; }
-.nv-show svg.all text.val { font-size: 20px; font-weight: 700; }
-.nv-show svg.all text.date { font-size: 17px; fill: var(--ink); }
-/* minimo indispensabile: niente riquadri né righe superflue */
-.nv-show header { border-bottom: 1px solid var(--line); }
-.nv-show header button, .nv-show .groups button { border: 0; }
-.nv-show nav { border-right: 0; }
-.nv-show nav button { border-bottom: 0; flex-basis: 56px; align-content: center; }
-.nv-show nav b { grid-row: auto; }
-.nv-show main.all .head { justify-content: space-between; align-items: center; }
-.nv-show main.all .head p { min-width: 0; }
-.nv-show .plot { border-top: 0; margin-top: 8px; }
-/* poche righe grandi */
-.nv-show header button.on { background: none; color: var(--ink); }
-.nv-show header button { text-decoration: underline; text-underline-offset: 4px; }
-.nv-show nav button { flex-basis: 88px; max-height: 110px; }
-.nv-show nav span { font-size: 22px; }
-.nv-show nav b { font-size: 36px; }
-.nv-show svg.all polyline { stroke-width: 3.5; }
-.nv-show svg.all circle { r: 6px; }
-.nv-show svg.all text { font-size: 22px; }
-.nv-show svg.all text.val { font-size: 28px; }
+.nv-show h3 { font-size: clamp(30px, 3.4vw, 48px); line-height: 1.1; font-weight: 700; }
+.nv-show .plot { flex: 1; min-height: 0; position: relative; }
+.nv-show .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.nv-show polyline { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.nv-show circle { fill: #fff; stroke: var(--ink); stroke-width: 3; }
+.nv-show circle.last, .nv-show .lane circle { fill: var(--ink); }
+.nv-show text { font-size: 20px; fill: var(--ink); text-anchor: start; }
+.nv-show text.end { text-anchor: end; }
+.nv-show text.value { font-size: 34px; font-weight: 700; }
+.nv-show text.date { font-size: 18px; }
+.nv-show .lane { cursor: pointer; }
+.nv-show .lane rect { fill: transparent; }
+.nv-show .lane.sel rect { fill: color-mix(in srgb, var(--c, #bde1f8) 55%, #fff); }
+.nv-show .lane polyline { stroke-width: 2.5; }
+.nv-show .lane circle { stroke: none; }
+.nv-show .lane text { font-size: 18px; }
+.nv-show .lane text.val { font-weight: 700; font-variant-numeric: tabular-nums; }
+.nv-show .lane.sel text { font-weight: 700; }

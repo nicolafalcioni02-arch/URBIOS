@@ -19,8 +19,6 @@ const METRICS = [
 // Valori indicativi, da correggere secondo il proprio metodo. Le pliche valgono tutte 1 mm, le altre circonferenze 1 cm.
 const NOISE = { peso: 0.5, bmi: 0.2, grassop: 1, grasso: 0.7, magra: 0.7, collo: 0.5, braccio: 0.5, polpaccio: 0.5 };
 const noiseOf = (id) => NOISE[id] || 1;
-// quelle che si guardano col paziente; le altre stanno dietro "Tutte le misure"
-const MAIN = ['peso', 'grasso', 'magra', 'vita', 'fianchi'];
 const fmt = (n) => n.toLocaleString('it-IT', { maximumFractionDigits: 1 });
 const day = (d, long) => new Date(d).toLocaleDateString('it-IT', { day: 'numeric', month: long ? 'long' : 'short', year: 'numeric' });
 const diff = (now, then, unit) => {
@@ -29,85 +27,89 @@ const diff = (now, then, unit) => {
 };
 
 // tutte le misure sullo stesso grafico: unità diverse, quindi si confronta la variazione % dalla partenza
-// un grafico solo, una corsia per misura: le linee non si toccano mai e le date sono in comune.
-// Ogni corsia ha la sua scala: si confronta la forma dell'andamento, i numeri a destra dicono quanto.
-const AllChart = ({ series, pick, onPick }) => {
-    // disegnato alla misura vera del riquadro: niente margini casuali né scritte scalate
+// i grafici sono disegnati alla misura vera del riquadro: riempiono lo spazio e le scritte restano della loro grandezza
+const useSize = () => {
     const box = useRef(null);
-    const [[W, H], setSize] = useState([1000, 560]);
+    const [size, setSize] = useState([1000, 600]);
     useEffect(() => {
         const watch = new ResizeObserver(([e]) => e.contentRect.width && setSize([e.contentRect.width, e.contentRect.height]));
         watch.observe(box.current);
         return () => watch.disconnect();
     }, []);
+    return [box, ...size];
+};
+const dateLabels = (first, last, x1, x2, y) => (
+    <>
+        <text className="date" x={x1} y={y}>{day(first)}</text>
+        {last !== first && <text className="date end" x={x2} y={y}>{day(last)}</text>}
+    </>
+);
+
+// un grafico solo, una corsia per misura: le linee non si toccano mai e le date sono in comune.
+// Ogni corsia ha la sua scala: si confronta la forma dell'andamento, i numeri a destra dicono quanto.
+const AllChart = ({ series, pick, onPick }) => {
+    const [box, W, H] = useSize();
     const LEFT = 240;
-    const RIGHT = W - 150;
+    const RIGHT = W - 140;
     const dates = [...new Set(series.flatMap((m) => m.points.map((p) => p.date)))].sort((a, b) => new Date(a) - new Date(b));
-    const lines = series.map((m) => ({ ...m, rel: m.points.map((p) => ({ date: p.date, v: (p.v - m.points[0].v) / noiseOf(m.id) })) }));
-    const lane = Math.min(130, (H - 30) / lines.length);
+    const lane = (H - 36) / series.length;
     const x = (d) => (dates.length === 1 ? LEFT : LEFT + (dates.indexOf(d) * (RIGHT - LEFT)) / (dates.length - 1));
-    const real = (l) => {
-        const d = Math.round((l.points.at(-1).v - l.points[0].v) * 10) / 10;
-        return `${d > 0 ? '+' : ''}${fmt(d)}${l.unit ? ` ${l.unit}` : ''}`;
+    const real = (m) => {
+        const d = Math.round((m.points.at(-1).v - m.points[0].v) * 10) / 10;
+        return `${d > 0 ? '+' : ''}${fmt(d)}${m.unit ? ` ${m.unit}` : ''}`;
     };
     return (
         <div className="plot" ref={box}>
-        <svg className="all" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Variazione di tutte le misure">
-            {lines.map((l, i) => {
-                const mid = i * lane + lane / 2;
-                // ogni linea riempie la sua corsia; sotto 3 errori di misura resta schiacciata, così il rumore non sembra un andamento
-                const vs = l.rel.map((p) => p.v);
-                const min = Math.min(...vs);
-                const max = Math.max(...vs);
-                const y = (v) => mid - ((v - (min + max) / 2) / Math.max(max - min, 3)) * lane * 0.74;
-                return (
-                    <g key={l.id} className={`lane ${l.id === pick ? 'sel' : ''}`} onClick={() => onPick(l.id)}>
-                        <rect x="0" y={i * lane} width={W} height={lane} />
-                        <text x="12" y={mid + 5}>{l.label}</text>
-                        <polyline points={l.rel.map((p) => `${x(p.date)},${y(p.v)}`).join(' ')} />
-                        <circle cx={x(l.rel.at(-1).date)} cy={y(l.rel.at(-1).v)} r="4" />
-                        <text x={W - 12} y={mid + 5} className="val">{real(l)}</text>
-                    </g>
-                );
-            })}
-            {dates.map((d, i) => (i === 0 || i === dates.length - 1) && <text key={d} className="date" x={x(d)} y={lines.length * lane + 22} style={{ textAnchor: i === 0 ? 'start' : 'end' }}>{day(d)}</text>)}
-        </svg>
+            <svg className="all" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Variazione di tutte le misure">
+                {series.map((m, i) => {
+                    // sotto 3 errori di misura la linea resta schiacciata, così il rumore non sembra un andamento
+                    const vs = m.points.map((p) => (p.v - m.points[0].v) / noiseOf(m.id));
+                    const min = Math.min(...vs);
+                    const max = Math.max(...vs);
+                    const mid = i * lane + lane / 2;
+                    const y = (v) => mid - ((v - (min + max) / 2) / Math.max(max - min, 3)) * lane * 0.6;
+                    return (
+                        <g key={m.id} className={`lane ${m.id === pick ? 'sel' : ''}`} onClick={() => onPick(m.id)}>
+                            <rect x="-12" y={i * lane} width={W + 24} height={lane} />
+                            <text x="0" y={mid + 6}>{m.label}</text>
+                            <polyline points={m.points.map((p, k) => `${x(p.date)},${y(vs[k])}`).join(' ')} />
+                            <circle cx={x(m.points.at(-1).date)} cy={y(vs.at(-1))} r="4" />
+                            <text x={W} y={mid + 6} className="val end">{real(m)}</text>
+                        </g>
+                    );
+                })}
+                {dateLabels(dates[0], dates.at(-1), LEFT, RIGHT, H - 8)}
+            </svg>
         </div>
     );
 };
 
 const Chart = ({ points, unit }) => {
-    const W = 800;
-    const H = 380;
+    const [box, W, H] = useSize();
     const values = points.map((p) => p.v);
-    const pad = (Math.max(...values) - Math.min(...values)) * 0.25 || 2;
-    const min = Math.min(...values) - pad;
-    const max = Math.max(...values) + pad;
-    const x = (i) => (points.length === 1 ? W / 2 : 60 + (i * (W - 120)) / (points.length - 1));
-    const y = (v) => 40 + ((max - v) / (max - min)) * (H - 100);
-    const labelled = (i) => i === 0 || i === points.length - 1;
+    const min = Math.min(...values);
+    const range = Math.max(...values) - min;
+    const x = (i) => (points.length === 1 ? W / 2 : 10 + (i * (W - 20)) / (points.length - 1));
+    const y = (v) => (range ? 60 + (1 - (v - min) / range) * (H - 140) : H / 2);
+    const first = points[0];
+    const last = points.at(-1);
     return (
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={points.map((p) => `${day(p.date)}: ${fmt(p.v)} ${unit}`).join('; ')}>
-            <polyline points={points.map((p, i) => `${x(i)},${y(p.v)}`).join(' ')} />
-            {points.map((p, i) => (
-                <g key={i}>
-                    {labelled(i) && <circle cx={x(i)} cy={y(p.v)} r="9" className={i ? 'last' : ''} />}
-                    {labelled(i) && (
-                        <>
-                            <text x={x(i)} y={y(p.v) - 18} className="value">{fmt(p.v)}</text>
-                            <text x={x(i)} y={H - 24}>{day(p.date)}</text>
-                        </>
-                    )}
-                </g>
-            ))}
-        </svg>
+        <div className="plot" ref={box}>
+            <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={points.map((p) => `${day(p.date)}: ${fmt(p.v)} ${unit}`).join('; ')}>
+                <polyline points={points.map((p, i) => `${x(i)},${y(p.v)}`).join(' ')} />
+                {points.length > 1 && <circle cx={x(0)} cy={y(first.v)} r="8" />}
+                <circle cx={x(points.length - 1)} cy={y(last.v)} r="8" className="last" />
+                {points.length > 1 && <text x="0" y={y(first.v) - 22} className="value">{fmt(first.v)}</text>}
+                <text x={W} y={y(last.v) - 22} className="value end">{fmt(last.v)}</text>
+                {dateLabels(first.date, last.date, 0, W, H - 8)}
+            </svg>
+        </div>
     );
 };
 
 export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
     const [sel, setSel] = useState('');
-    const [all, setAll] = useState(false); // tutte le misure in una schermata
-    const [full, setFull] = useState(false);
+    const [all, setAll] = useState(false); // tutte le misure in un grafico
 
     const rows = [...visits]
         .sort((a, b) => new Date(a.data) - new Date(b.data))
@@ -115,14 +117,13 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
             const c = visitCtx(v);
             return { ...c, date: v.data, comp: getComposition(c.visitData, v.dettagli?.report, c.sesso, c.eta) };
         });
-    const every = METRICS.map(([id, label, unit, read]) => ({ id, label, unit, points: rows.map((r) => ({ date: r.date, v: read(r) })).filter((p) => p.v > 0) })).filter((m) => m.points.length);
-    const main = every.filter((m) => MAIN.includes(m.id));
-    const metrics = full || !main.length ? every : main;
+    const metrics = METRICS.map(([id, label, unit, read]) => ({ id, label, unit, points: rows.map((r) => ({ date: r.date, v: read(r) })).filter((p) => p.v > 0) })).filter((m) => m.points.length);
     const metric = metrics.find((m) => m.id === sel) || metrics[0];
-    // la misura scelta con le frecce resta visibile anche quando l'elenco è lungo
-    useEffect(() => {
-        document.querySelector('.nv-show nav button.on')?.scrollIntoView({ block: 'nearest' });
-    }, [sel]);
+    const now = (m) => m.points.at(-1);
+    const change = (m) => (m.points.length > 1 ? diff(now(m).v, m.points[0].v, m.unit) : 'prima misura');
+    // una riga più marcata dove si passa da composizione a circonferenze e a pliche
+    const starts = [CIRC_SITES, PLI_SITES].map((sites) => metrics.find((m) => sites.some((x) => x.id === m.id))?.id);
+
     // frecce per passare da una misura all'altra, Esc per chiudere
     useEffect(() => {
         const key = (e) => {
@@ -135,49 +136,37 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
         window.addEventListener('keydown', key);
         return () => window.removeEventListener('keydown', key);
     });
-    const base = (m) => m.points[0];
-    const now = (m) => m.points[m.points.length - 1];
-    const change = (m) => (m.points.length > 1 ? diff(now(m).v, base(m).v, m.unit) : 'prima misura');
 
     return createPortal(
         <div className="nv-show" role="dialog" aria-modal="true" aria-label={`Progressi di ${patient.nome}`}>
             <header>
-                <h2>{patient.nome}</h2>
-                {every.length > main.length && <button type="button" onClick={() => setFull(!full)}>{full ? 'Solo le principali' : 'Tutte le misure'}</button>}
-                <button type="button" className={all ? 'on' : ''} aria-pressed={all} onClick={() => setAll(!all)}>{all ? 'Una alla volta' : 'Confronta'}</button>
-                <button type="button" className="close" onClick={onClose}>Chiudi</button>
+                <h2>{patient.nome} {patient.cognome}</h2>
+                {metric && <button type="button" onClick={() => setAll(!all)}>{all ? 'Una alla volta' : 'Confronta'}</button>}
+                <button type="button" onClick={onClose}>Chiudi</button>
             </header>
-            {metric && all ? (
+            {!metric ? (
+                <main><h3>Ancora nessuna misura da mostrare.</h3></main>
+            ) : all ? (
                 <main className="all">
-                    <div className="head">
-                    <p>
-                        <b>{metric.label}: {change(metric)}</b>
-                    </p>
-                    </div>
-                    <AllChart
-                        series={metrics}
-                        pick={metric.id} onPick={setSel}
-                    />
+                    <h3>{metric.label}: {change(metric)}</h3>
+                    <AllChart series={metrics} pick={metric.id} onPick={setSel} />
                 </main>
-            ) : metric ? (
+            ) : (
                 <>
                     <nav>
                         {metrics.map((m) => (
-                            <button key={m.id} type="button" className={m.id === metric.id ? 'on' : ''} aria-pressed={m.id === metric.id} onClick={() => setSel(m.id)}>
+                            <button key={m.id} type="button" className={`${m.id === metric.id ? 'on' : ''} ${starts.includes(m.id) ? 'start' : ''}`} aria-pressed={m.id === metric.id} onClick={() => setSel(m.id)}>
                                 <span>{m.label}</span>
-                                <b>{fmt(now(m).v)} <small>{m.unit}</small></b>
+                                <b>{fmt(now(m).v)}</b>
+                                <small>{m.unit}</small>
                             </button>
                         ))}
                     </nav>
                     <main>
-                        <p>
-                            <b>{metric.label}: {change(metric)}</b>
-                        </p>
-                        <Chart points={metric.points} unit={metric.unit} />
+                        <h3>{metric.label}: {change(metric)}</h3>
+                        <Chart key={metric.id} points={metric.points} unit={metric.unit} />
                     </main>
                 </>
-            ) : (
-                <main><p><b>Ancora nessuna misura da mostrare.</b></p></main>
             )}
         </div>,
         document.body
