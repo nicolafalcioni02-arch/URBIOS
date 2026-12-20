@@ -1555,3 +1555,20 @@ html[data-look="nuovo"] .nv-chip > b { font-size: 11px; line-height: 1.15; margi
 html[data-look="nuovo"] .nv-chip > small { font-size: 9.5px; margin: 2px 2px 0; color: #6b7280; text-transform: uppercase; }
 html[data-look="nuovo"] .nv-chip:hover, html[data-look="nuovo"] .nv-chip:focus-visible { z-index: 20 !important; transform: translateY(-20px) rotate(0) scale(1.14); }
 html[data-look="nuovo"] .nv-chip.on { z-index: 19 !important; transform: translateY(-14px) rotate(0) scale(1.06); border: 2px solid #111820; }
+/* Chef: ricette in elenco a tabella, niente schede grandi */
+html[data-look="nuovo"] .ch-wrap:has(.ch-hero) { max-width: none; margin: 0; padding: 12px 20px 40px; }
+html[data-look="nuovo"] .ch-wrap:has(.ch-hero) > .ch-top { display: none; }
+html[data-look="nuovo"] .ch-wrap .ch-hero { margin-bottom: 10px; padding-bottom: 8px; }
+html[data-look="nuovo"] .ch-wrap .ch-hero h1 { font-size: 26px; }
+html[data-look="nuovo"] .ch-wrap .ch-hero p { display: none; }
+html[data-look="nuovo"] .ch-wrap .ch-tools { margin-bottom: 8px; }
+html[data-look="nuovo"] .ch-wrap .ch-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px; border-top: 2px solid var(--ink); }
+@media (min-width: 1100px) { html[data-look="nuovo"] .ch-wrap .ch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+html[data-look="nuovo"] .ch-wrap .ch-grid .ch-card { min-height: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; transform: none !important; }
+html[data-look="nuovo"] .ch-wrap .ch-grid .ch-card:hover { background: var(--soft); }
+html[data-look="nuovo"] .ch-wrap .ch-grid .ch-card > :not(.ch-body) { display: none; }
+html[data-look="nuovo"] .ch-wrap .ch-grid .ch-body { display: grid; grid-template-columns: minmax(0, 1fr) 90px 150px; align-items: center; gap: 10px; min-height: 0; padding: 0 6px; height: 36px; }
+html[data-look="nuovo"] .ch-wrap .ch-grid .ch-body > * { margin: 0; padding: 0; min-height: 0; }
+html[data-look="nuovo"] .ch-wrap .ch-grid .ch-body h3 { order: -1; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-look="nuovo"] .ch-wrap .ch-grid .ch-cat { font-size: 11px; position: static; background: none; border: 0; }
+html[data-look="nuovo"] .ch-wrap .ch-grid .ch-meta { justify-content: flex-end; flex-wrap: nowrap; font-size: 12.5px; }

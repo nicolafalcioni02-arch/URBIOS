@@ -1,3 +1,4 @@
+import { AiWarning } from '../ai/AiWarning';
 import React, { useMemo, useState } from 'react';
 import { SubMenu } from '../stile/AppNav';
 import { UrbiosLogo } from '../brand/UrbiosLogo';
@@ -25,6 +26,7 @@ export const Chef = ({ db, onUpdateDb, onBack, initialMenuId = null }) => (
 const ChefInner = ({ db, onUpdateDb, onBack, initialMenuId }) => {
     const printCenter = usePrintCenter();
     const [aiOpen, setAiOpen] = useState(false);
+    const [aiAsk, setAiAsk] = useState(false); // avviso sui dati sanitari
     const [tab, setTab] = useState(initialMenuId ? 'menu' : 'ricette');
     const [q, setQ] = useState('');
     const [cat, setCat] = useState('');
@@ -100,7 +102,7 @@ const ChefInner = ({ db, onUpdateDb, onBack, initialMenuId }) => {
                             <button className="vw-next" style={{ height: 48 }} onClick={newMenuHere}><i className="ph-bold ph-plus"></i><span>Nuovo menù</span></button>
                         ) : (
                             <>
-                                <button className="vw-chip" style={{ height: 48 }} onClick={() => setAiOpen(true)}><i className="ph ph-magic-wand"></i>URBIOS AI</button>
+                                <button className="vw-chip" style={{ height: 48 }} onClick={() => setAiAsk(true)}><i className="ph ph-magic-wand"></i>URBIOS AI</button>
                                 {recipes.length > 0 && <button className="vw-chip" style={{ height: 48, width: 48, padding: 0, justifyContent: 'center' }} onClick={() => printCenter.open([{ type: 'ricettario', ids: list.map((r) => r.id) }])} title="Stampa il ricettario" aria-label="Stampa il ricettario"><i className="ph ph-printer"></i></button>}
                                 <button className="vw-next" style={{ height: 48 }} onClick={() => setForm(emptyForm())}><i className="ph-bold ph-plus"></i><span>Nuova ricetta</span></button>
                             </>
@@ -157,6 +159,7 @@ const ChefInner = ({ db, onUpdateDb, onBack, initialMenuId }) => {
             <style>{guidedCss + chefStyles}</style>
             <div className="ch-wrap">{body}</div>
             {submenu}
+            {aiAsk && <AiWarning onClose={() => setAiAsk(false)} onAccept={() => { setAiAsk(false); setAiOpen(true); }} />}
             {aiOpen && <AiRecipe db={db} foods={foods} onClose={() => setAiOpen(false)} onForm={(f) => { setAiOpen(false); setOpenId(null); setForm(f); }} />}
         </div>
     );
