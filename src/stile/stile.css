@@ -1226,3 +1226,8 @@ html[data-look="nuovo"] .nv-show text.value { font-weight: 600; }
 html[data-look="nuovo"] .nv-show text.date { fill: var(--muted); }
 html[data-look="nuovo"] .nv-show .lane rect { rx: 10px; }
 html[data-look="nuovo"] .nv-show .lane.sel rect { fill: #f0f0f3; }
+html[data-look="nuovo"] body > div.nv-show { background: #f5f5f7 !important; }
+html[data-look="nuovo"] body > .nv-show :is(nav, main) { background: #fff !important; border-radius: 22px !important; }
+html[data-look="nuovo"] body > .nv-show header { background: transparent !important; }
+html[data-look="nuovo"] body > .nv-show nav button { border-radius: 10px !important; }
+html[data-look="nuovo"] body > .nv-show .seg-apple, html[data-look="nuovo"] body > .nv-show header button { border-radius: 999px !important; }
