@@ -18,8 +18,8 @@ export const SaveTab = () => {
             ) : (
                 <>
                     <Group title="Ogni quanto salvare" icon="save">
-                        <Segmented options={[['0', 'Mai'], ['10', '10 minuti'], ['30', '30 minuti'], ['60', '1 ora']]} value={auto} onChange={scegli} />
-                        <p className="st-hint" style={{ marginTop: 12 }}>{auto === '0' ? 'Salvi tu, quando vuoi. Ogni 20 minuti ti ricordiamo di farlo.' : `Ogni ${auto === '60' ? 'ora' : auto + ' minuti'}, se ci sono modifiche, il file si scarica da solo.`}</p>
+                        <Segmented options={[['0', 'Mai'], ['-1', 'A ogni modifica'], ['10', '10 minuti'], ['30', '30 minuti'], ['60', '1 ora']]} value={auto} onChange={scegli} />
+                        <p className="st-hint" style={{ marginTop: 12 }}>{auto === '0' ? 'Salvi tu, quando vuoi. Ogni 20 minuti ti ricordiamo di farlo.' : auto === '-1' ? 'Pochi secondi dopo ogni modifica il file si scarica da solo. Con questo browser significa un file nuovo ogni volta: tantissimi file in Download.' : `Ogni ${auto === '60' ? 'ora' : auto + ' minuti'}, se ci sono modifiche, il file si scarica da solo.`}</p>
                     </Group>
                     <section className="panel" style={{ marginTop: 14, padding: '22px 24px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
                         <div style={{ flex: '1 1 280px', minWidth: 0 }}>

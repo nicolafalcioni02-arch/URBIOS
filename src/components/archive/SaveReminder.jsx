@@ -6,7 +6,7 @@ const OGNI_MINUTI = 20;
 
 // Solo per chi salva a mano (senza cartella: Safari, Firefox). Ogni tanto, se ci sono modifiche non salvate, ricorda di salvare.
 export const SaveReminder = () => {
-    const { dirty, ephemeral, folderActive, saveFile } = useArchive();
+    const { dirty, ephemeral, folderActive, saveFile, db } = useArchive();
     const [visibile, setVisibile] = useState(false);
     const [auto, setAuto] = useState(getAutoMinutes());
     useEffect(() => {
@@ -20,7 +20,7 @@ export const SaveReminder = () => {
 
     // salvataggio automatico scelto nelle Impostazioni: scarica il file da solo
     useEffect(() => {
-        if (!serve || !auto) return undefined;
+        if (!serve || auto <= 0) return undefined;
         const t = setInterval(() => { salvaRef.current().catch(() => {}); }, auto * 60 * 1000);
         return () => clearInterval(t);
     }, [serve, auto]);
@@ -30,6 +30,13 @@ export const SaveReminder = () => {
         const t = setInterval(() => setVisibile(true), OGNI_MINUTI * 60 * 1000);
         return () => clearInterval(t);
     }, [serve, auto]);
+
+    // "a ogni modifica" (auto = -1): si salva 5 secondi dopo l'ultima modifica, per non scaricare un file a ogni tasto
+    useEffect(() => {
+        if (!serve || auto >= 0) return undefined;
+        const t = setTimeout(() => { salvaRef.current().catch(() => {}); }, 5000);
+        return () => clearTimeout(t);
+    }, [serve, auto, db]);
 
     if (!serve || auto || !visibile) return null;
     const salva = async () => {
