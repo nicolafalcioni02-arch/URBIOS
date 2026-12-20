@@ -245,7 +245,7 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
                 <button className="dg-sm" onClick={onTools.exercises}><i className="ph ph-list-magnifying-glass"></i> Esercizi</button>
             </div>
             {nuovo && muscles && (
-                <MusclePanel weeks={weeks} analysisCtx={analysisCtx} exerciseDB={exerciseDB} sex={sex} dayTitle={titleOf(d)} present={rows.map((r) => r.name)} onAdd={(name) => onAddExercise(d, name)} />
+                <MusclePanel weeks={weeks} wi={weeks.indexOf(curWeek)} onWi={(i) => setWeekId(weeks[i].id)} analysisCtx={analysisCtx} exerciseDB={exerciseDB} sex={sex} dayTitle={titleOf(d)} present={rows.map((r) => r.name)} onAdd={(name) => onAddExercise(d, name)} />
             )}
             {nuovo && ask === 'ex' && (
                 <ExercisePicker exerciseDB={exerciseDB} dayTitle={titleOf(d)} present={rows.map((r) => r.name)} onAdd={(n) => onAddExercise(d, n)} onClose={() => setAsk(null)} />

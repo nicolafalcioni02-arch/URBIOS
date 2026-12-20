@@ -188,8 +188,7 @@ const Figure = ({ sex, values, selected, onPick }) => {
     );
 };
 
-export const MusclePanel = ({ weeks, analysisCtx, exerciseDB, sex, dayTitle, present, onAdd }) => {
-    const [wi, setWi] = useState(0);
+export const MusclePanel = ({ weeks, analysisCtx, exerciseDB, sex, dayTitle, present, onAdd, wi = 0, onWi }) => {
     const [sel, setSel] = useState('');
     const week = weeks[Math.min(wi, weeks.length - 1)];
     const muscles = useMemo(() => (week ? analyzeWeek(week, analysisCtx || {}).muscles : {}), [week, analysisCtx]);
@@ -200,7 +199,7 @@ export const MusclePanel = ({ weeks, analysisCtx, exerciseDB, sex, dayTitle, pre
 
     return (
         <aside className="nv-muscle" aria-label="Muscoli allenati">
-            <select value={wi} onChange={(e) => setWi(Number(e.target.value))} aria-label="Settimana mostrata">
+            <select value={wi} onChange={(e) => onWi(Number(e.target.value))} aria-label="Settimana mostrata">
                 {weeks.map((w, i) => (
                     <option key={w.id} value={i}>{w.title || `Settimana ${i + 1}`}</option>
                 ))}
