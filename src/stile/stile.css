@@ -530,3 +530,6 @@ html[data-look="nuovo"] .pn-main .dg-body .gs-days .gm-meal .gm-name { height: 2
     html[data-look="nuovo"] .pn-main .dg-menu.is-table > .dg-sticky { grid-area: 3 / 2 / auto / auto !important; align-self: start; padding: 0; }
     html[data-look="nuovo"] .pn-main .dg-menu.is-table > .dg-sticky > * { margin-top: 0; }
 }
+/* widget: dentro il paziente solo a destra (a sinistra c'è il menu) */
+html[data-look="nuovo"] body .wd-dock.patient .wd-rail.wd-left { display: none !important; }
+html[data-look="nuovo"] body .pn-main .wd-padded { padding-left: 0 !important; }
