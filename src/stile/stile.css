@@ -1220,3 +1220,18 @@ html[data-look="nuovo"] .nv-warnlist small { display: block; font-size: 11.5px; 
 .nv-show svg.all text.val { text-anchor: end; }
 .nv-show nav button { padding-left: 28px; }
 .nv-show header { padding-left: 28px; padding-right: 28px; }
+/* si guarda da lontano: scritte grandi, niente grigi chiari */
+.nv-show h2 { font-size: clamp(24px, 2.8vw, 40px); }
+.nv-show header button, .nv-show .groups button { height: 46px; padding: 0 18px; font-size: 18px; }
+.nv-show main h3, .nv-show main p b { font-size: clamp(30px, 3.8vw, 54px); }
+.nv-show main p span { font-size: 19px; color: var(--ink); }
+.nv-show nav button { flex-basis: 84px; }
+.nv-show nav span { font-size: 20px; }
+.nv-show nav b { font-size: 32px; }
+.nv-show nav small { font-size: 18px; }
+.nv-show nav em { font-size: 16px; color: var(--ink); }
+.nv-show text { font-size: 20px; fill: var(--ink); }
+.nv-show text.value { font-size: 28px; }
+.nv-show svg.all text { font-size: 19px; }
+.nv-show svg.all text.val { font-size: 20px; font-weight: 700; }
+.nv-show svg.all text.date { font-size: 17px; fill: var(--ink); }

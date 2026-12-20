@@ -44,8 +44,8 @@ const AllChart = ({ series, pick, onPick }) => {
         watch.observe(box.current);
         return () => watch.disconnect();
     }, []);
-    const LEFT = 210;
-    const RIGHT = W - 130;
+    const LEFT = 240;
+    const RIGHT = W - 150;
     const dates = [...new Set(series.flatMap((m) => m.points.map((p) => p.date)))].sort((a, b) => new Date(a) - new Date(b));
     const lines = series.map((m) => ({ ...m, rel: m.points.map((p) => ({ date: p.date, v: (p.v - m.points[0].v) / noiseOf(m.id) })) }));
     const lane = Math.min(90, (H - 30) / lines.length);
