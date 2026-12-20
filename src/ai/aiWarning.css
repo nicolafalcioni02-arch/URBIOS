@@ -15,7 +15,10 @@ html .av.av .av-si { width: 100%; height: 54px; min-height: 54px; margin: 0; bor
 html .av.av .av-no { align-self: center; border: 0; background: none; height: auto; padding: 0; font-size: 15px; color: #55555b; cursor: pointer; }
 html .av.av .av-nota { margin: 0; text-align: center; font-size: 12px; line-height: 1.4; color: #6b6b72; }
 html .av.av .nv-aiwit { padding-top: 10px; border-top: 1px solid #e8e8ed; font-style: italic; }
-/* vetro smerigliato come prima, ma abbastanza pieno da leggersi */
+/* nell'aspetto Vetro: lo stesso vetro di "Vecchie misure" (importVisits.css); altrove resta un foglio quasi pieno */
 html body .nv-aiback .nv-aipage[role="alertdialog"] { background: rgba(255, 255, 255, .86) !important; -webkit-backdrop-filter: blur(30px) saturate(1.6) !important; backdrop-filter: blur(30px) saturate(1.6) !important; }
+html[data-look='vetro'] body .nv-aiback:has(.av) { background: rgba(40, 40, 90, .12) !important; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+html[data-look='vetro'] body .nv-aiback .nv-aipage[role="alertdialog"] { background: rgba(255, 255, 255, .76) !important; border: 1px solid rgba(255, 255, 255, .9); border-radius: 30px !important; box-shadow: 0 30px 80px -30px rgba(40, 40, 110, .4); -webkit-backdrop-filter: blur(30px) saturate(1.8) !important; backdrop-filter: blur(30px) saturate(1.8) !important; }
+html[data-look='vetro'] body .av .av-fare { background: rgba(255, 255, 255, .75); }
 .av .av-perche span, .av .av-fare p { font-size: 14.5px; }
 html .av.av .av-nota { font-size: 12.5px; }
