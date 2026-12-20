@@ -1355,3 +1355,5 @@ html[data-look="nuovo"] .nv-aisteps { display: flex; gap: 12px; }
 html[data-look="nuovo"] .nv-aiback .nv-aisteps .nv-aibig { flex: 1; min-width: 0; height: 84px; margin: 0; font-size: 24px; display: flex; align-items: center; justify-content: center; gap: 14px; }
 html[data-look="nuovo"] .nv-aisteps b { font-size: 16px; width: 30px; height: 30px; display: grid; place-items: center; border: 2px solid currentColor; }
 html[data-look="nuovo"] .nv-aiback .nv-aihelp { font-size: 16px; }
+/* Nuovo: in "Che visita è?" niente doppioni di Dieta, Allenamento e AI, stanno già nella barra */
+html[data-look="nuovo"] .pn-main .st-wrap :is(.st-plans, button.st-plan) { display: none; }
