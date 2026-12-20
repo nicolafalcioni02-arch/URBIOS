@@ -10,7 +10,6 @@ const TEAM = [
     ['Dott. Lorenzo Frattini', 'Science Team'],
     ['Dott. Riccardo Giardini', 'Science Team'],
     ['Dott.ssa Silvia Planchenstainer', 'Science Team'],
-    ['Dott. Elia Falcioni', 'External Consultant'],
 ];
 const initials = (n) => n.replace(/^Dott\.(ssa)?\s/, '').split(' ').map((w) => w[0]).join('');
 
