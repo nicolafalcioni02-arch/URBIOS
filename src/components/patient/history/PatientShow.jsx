@@ -33,45 +33,40 @@ const diff = (now, then, unit) => {
 };
 
 // tutte le misure sullo stesso grafico: unità diverse, quindi si confronta la variazione % dalla partenza
+// un grafico solo, una corsia per misura: le linee non si toccano mai e le date sono in comune.
+// L'inclinazione è confrontabile tra corsie (stessa scala, in "errori di misura").
 const AllChart = ({ series, pick, onPick }) => {
     const W = 1000;
     const H = 560;
-    const RIGHT = 700;
+    const LEFT = 220;
+    const RIGHT = 860;
     const dates = [...new Set(series.flatMap((m) => m.points.map((p) => p.date)))].sort((a, b) => new Date(a) - new Date(b));
     const lines = series.map((m) => ({ ...m, rel: m.points.map((p) => ({ date: p.date, v: (p.v - m.points[0].v) / noiseOf(m.id) })) }));
-    const top = Math.max(2, ...lines.flatMap((l) => l.rel.map((p) => Math.abs(p.v)))) * 1.15;
-    const x = (d) => (dates.length === 1 ? 110 : 110 + (dates.indexOf(d) * (RIGHT - 110)) / (dates.length - 1));
-    const y = (v) => 20 + ((top - v) / (2 * top)) * (H - 70);
-    // le scritte a destra non si sovrappongono: in ordine di altezza, distanziate di almeno 24
-    let prev = -Infinity;
-    const labels = [...lines].sort((a, b) => b.rel.at(-1).v - a.rel.at(-1).v).map((l) => {
-        prev = Math.max(y(l.rel.at(-1).v), prev + 24);
-        return { l, at: prev };
-    });
-    const over = Math.max(0, prev - (H - 40));
+    const top = Math.max(1, ...lines.flatMap((l) => l.rel.map((p) => Math.abs(p.v))));
+    const lane = Math.min(90, (H - 40) / lines.length);
+    const x = (d) => (dates.length === 1 ? LEFT : LEFT + (dates.indexOf(d) * (RIGHT - LEFT)) / (dates.length - 1));
     const real = (l) => {
         const d = Math.round((l.points.at(-1).v - l.points[0].v) * 10) / 10;
         return `${d > 0 ? '+' : ''}${fmt(d)}${l.unit ? ` ${l.unit}` : ''}`;
     };
     const every = Math.ceil(dates.length / 6);
-    const ordered = [...lines].sort((a) => (a.id === pick ? 1 : -1));
     return (
         <svg className="all" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Variazione di tutte le misure">
-            <rect x="110" width={RIGHT - 110} y={y(1)} height={y(-1) - y(1)} />
-            <line x1="110" x2={RIGHT} y1={y(0)} y2={y(0)} className="zero" />
-            <text x="50" y={y(0) + 4}>invariato</text>
-            <text x="50" y={24}>aumentato</text>
-            <text x="50" y={H - 52}>diminuito</text>
-            {dates.map((d, i) => i % every === 0 && <text key={d} x={x(d)} y={H - 14}>{day(d)}</text>)}
-            {ordered.map((l) => (
-                <polyline key={l.id} className={l.id === pick ? 'sel' : ''} points={l.rel.map((p) => `${x(p.date)},${y(p.v)}`).join(' ')} onClick={() => onPick(l.id)} />
-            ))}
-            {labels.map(({ l, at }) => (
-                <g key={l.id} className={`label ${l.id === pick ? 'sel' : ''}`} onClick={() => onPick(l.id)}>
-                    <line x1={x(l.rel.at(-1).date)} y1={y(l.rel.at(-1).v)} x2={RIGHT + 30} y2={at - over} />
-                    <text x={RIGHT + 36} y={at - over + 5}>{l.label} {real(l)}</text>
-                </g>
-            ))}
+            {lines.map((l, i) => {
+                const mid = i * lane + lane / 2;
+                const y = (v) => mid - (v / top) * lane * 0.4;
+                return (
+                    <g key={l.id} className={`lane ${l.id === pick ? 'sel' : ''}`} onClick={() => onPick(l.id)}>
+                        <rect x="0" y={i * lane} width={W} height={lane} />
+                        <line x1={LEFT} x2={RIGHT} y1={mid} y2={mid} />
+                        <text x="8" y={mid + 5}>{l.label}</text>
+                        <polyline points={l.rel.map((p) => `${x(p.date)},${y(p.v)}`).join(' ')} />
+                        {l.rel.map((p) => <circle key={p.date} cx={x(p.date)} cy={y(p.v)} r="3" />)}
+                        <text x={RIGHT + 16} y={mid + 5}>{real(l)}</text>
+                    </g>
+                );
+            })}
+            {dates.map((d, i) => i % every === 0 && <text key={d} className="date" x={x(d)} y={H - 10}>{day(d)}</text>)}
         </svg>
     );
 };
@@ -158,7 +153,7 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
                 <main className="all">
                     <p>
                         <b>{metric.label}: {change(metric)}</b>
-                        <span>Più una linea si allontana dal centro, più il cambiamento è netto. Dentro la fascia azzurra può dipendere dalla misura.</span>
+                        <span>Ogni riga è una misura: la linea sale se è aumentata e scende se è diminuita. Più è inclinata, più il cambiamento è netto.</span>
                     </p>
                     <div className="groups" role="group" aria-label="Quali misure">
                         {GROUPS.filter(([, , has]) => metrics.some((m) => has(m.id))).map(([id, label]) => (

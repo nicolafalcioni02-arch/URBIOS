@@ -1195,17 +1195,17 @@ html[data-look="nuovo"] .nv-warnlist small { display: block; font-size: 11.5px; 
 .nv-show nav span { font-size: 15px; }
 .nv-show nav b { font-size: 24px; }
 .nv-show header button.close { margin-left: 8px; }
-/* tutte sullo stesso grafico: grigie, quella scelta nera */
+/* tutte sullo stesso grafico, una corsia per misura */
 .nv-show main.all { grid-column: 1 / -1; }
-.nv-show svg.all polyline { stroke: #b8bec5; stroke-width: 2; cursor: pointer; }
-.nv-show svg.all polyline.sel { stroke: var(--ink); stroke-width: 4.5; }
-.nv-show svg.all .zero { stroke: var(--ink); stroke-dasharray: 4 4; }
-.nv-show svg.all .label { cursor: pointer; }
-.nv-show svg.all .label line { stroke: var(--line); }
-.nv-show svg.all .label text { text-anchor: start; font-size: 14px; fill: var(--muted); }
-.nv-show svg.all .label.sel line { stroke: var(--ink); }
-.nv-show svg.all .label.sel text { font-weight: 700; font-size: 16px; fill: var(--ink); }
-.nv-show svg.all rect { fill: color-mix(in srgb, var(--c, #bde1f8) 45%, #fff); }
+.nv-show svg.all .lane { cursor: pointer; }
+.nv-show svg.all rect { fill: transparent; }
+.nv-show svg.all line { stroke: var(--line); stroke-dasharray: 3 3; }
+.nv-show svg.all polyline { stroke: var(--ink); stroke-width: 2.5; }
+.nv-show svg.all circle { fill: var(--ink); stroke: none; }
+.nv-show svg.all text { text-anchor: start; font-size: 14px; fill: var(--ink); }
+.nv-show svg.all text.date { text-anchor: middle; font-size: 13px; fill: var(--muted); }
+.nv-show svg.all .sel rect { fill: color-mix(in srgb, var(--c, #bde1f8) 55%, #fff); }
+.nv-show svg.all .sel text { font-weight: 700; }
 .nv-show .groups { display: flex; }
 .nv-show .groups button { height: 36px; padding: 0 14px; border: 1px solid var(--ink); font-size: 14px; }
 .nv-show .groups button + button { margin-left: -1px; }
