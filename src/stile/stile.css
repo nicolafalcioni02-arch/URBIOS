@@ -609,7 +609,7 @@ html[data-look="nuovo"] .nv-micro-info { border: 1px solid var(--ink); padding: 
 }
 /* colonna di destra alta quanto la tabella: con le note aperte si accorcia l'elenco, non scorre la pagina */
 @media (min-width: 1100px) {
-    html[data-look="nuovo"] .pn-main .dg-menu.is-table > .dg-sticky { display: flex; flex-direction: column; max-height: calc(100vh - 260px); overflow: hidden; }
+    html[data-look="nuovo"] .pn-main .dg-menu.is-table > .dg-sticky { display: flex; flex-direction: column; height: calc(100vh - 260px); overflow: hidden; }
     html[data-look="nuovo"] .pn-main .dg-menu.is-table > .dg-sticky > .nv-tot { flex: none; }
     html[data-look="nuovo"] .pn-main .dg-menu.is-table > .dg-sticky > .nv-micro { flex: 1 1 0; min-height: 0; max-height: none; }
 }
