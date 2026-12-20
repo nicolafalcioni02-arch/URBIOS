@@ -277,7 +277,7 @@ export const ProgramStep = ({ planName, onPlanName, weeks, setWeeks, ops, exerci
             </div>
 
             {weekPanel && <WeekPanel weeks={weeks} setWeeks={setWeeks} weekId={weekPanel} ops={ops} onClose={() => setWeekPanel(null)} />}
-            {cell && <CellPanel weeks={weeks} setWeeks={setWeeks} dayIndex={cell.dayIndex} exKey={cell.exKey} startWeekId={cell.weekId} massimali={massimali} ops={ops} onClose={() => setCell(null)} />}
+            {cell && <CellPanel exerciseDB={exerciseDB} weeks={weeks} setWeeks={setWeeks} dayIndex={cell.dayIndex} exKey={cell.exKey} startWeekId={cell.weekId} massimali={massimali} ops={ops} onClose={() => setCell(null)} />}
 
             {sheet && (() => {
                 const wIdx = weeks.indexOf(week);
