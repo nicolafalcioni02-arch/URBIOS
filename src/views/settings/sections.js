@@ -26,7 +26,7 @@ export const GROUPS = [
     {
         label: 'App',
         items: [
-            { id: 'aspetto', label: 'Aspetto', sub: 'Colore', icon: 'palette', Component: LookTab },
+            { id: 'aspetto', label: 'Aspetto', sub: 'Classico o Vetro', icon: 'palette', Component: LookTab },
             { id: 'formule', label: 'Formule', sub: 'Equazioni per i calcoli', icon: 'function', Component: FormulasTab },
         ],
     },
