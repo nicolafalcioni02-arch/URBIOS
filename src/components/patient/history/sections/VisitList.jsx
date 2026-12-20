@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
+import { NavSlot } from '../../../../stile/PatientNav';
 import ReactDOM from 'react-dom';
 import { InvoiceIcon } from '../../../../invoices/InvoiceIcon';
 import { fmtKg, fmtDelta } from './historyFormat';
@@ -18,6 +19,7 @@ const doneIn = (visit, patient, hasDiet) => {
 export const VisitList = ({ patient, filteredVisits, events = [], recipes = {}, onPrintMenu, onOpenChef, onInvoice, onPrintInvoice, getDietBadge, getWeightDelta, handleDelete, onOpenDiet, setSearchTerm, setSelectedVisit, sortedVisits }) => {
     const [menuView, setMenuView] = useState(null); // menù-evento di cui si legge la carta
     const [noteVisit, setNoteVisit] = useState(null); // visita di cui si legge la nota
+    const nuovo = !!useContext(NavSlot);
     const stop = (fn) => (e) => {
         e.stopPropagation();
         fn(e);
@@ -25,6 +27,117 @@ export const VisitList = ({ patient, filteredVisits, events = [], recipes = {}, 
     // i menù associati al paziente stanno nello storico come eventi speciali, ordinati per data insieme alle visite
     const created = (m) => (/\d{10,}/.test(m.id) ? new Date(Number(String(m.id).match(/\d{10,}/)[0])).toISOString().slice(0, 10) : '1970-01-01');
     const rows = [...filteredVisits, ...events.map((m) => ({ ev: m, id: m.id, data: m.event?.date || created(m) }))].sort((a, b) => new Date(b.data) - new Date(a.data));
+    const dialogs = (
+        <>
+            {menuView &&
+                ReactDOM.createPortal(
+                    <div className="sheet-back" onClick={() => setMenuView(null)}>
+                        <div className="sheet" style={{ background: "color-mix(in srgb, var(--paper) 94%, #fff)" }} onClick={(e) => e.stopPropagation()}>
+                            <div className="flex justify-between items-start gap-4">
+                                <div>
+                                    <h3 className="text-[19px] font-semibold tracking-[-0.01em] text-[color:var(--ink)]">{menuView.title}</h3>
+                                    <p className="text-[13px] text-[color:var(--muted)] mt-0.5">{[menuView.event?.kind, menuView.event?.name, menuView.event?.location].filter(Boolean).join(' · ') || 'Evento speciale'}</p>
+                                </div>
+                                <button onClick={() => setMenuView(null)} className="hs-icon" aria-label="Chiudi"><i className="ph ph-x"></i></button>
+                            </div>
+                            <div className="mt-4 max-h-[60vh] overflow-y-auto grid gap-4">
+                                {(menuView.sections || []).map((sec) => (
+                                    <div key={sec.id}>
+                                        <p className="text-[11px] font-semibold tracking-[.16em] uppercase text-[color:var(--muted)]">{sec.name}</p>
+                                        {(sec.dishes || []).map((d, i) => <p key={i} className="text-[15px] text-[color:var(--ink)] mt-1">{recipes[d.rid ?? d] || '—'}</p>)}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>,
+                    document.body
+                )}
+            {noteVisit &&
+                ReactDOM.createPortal(
+                    <div className="sheet-back" onClick={() => setNoteVisit(null)}>
+                        <div className="sheet" onClick={(e) => e.stopPropagation()}>
+                            <div className="flex justify-between items-start gap-4">
+                                <div>
+                                    <h3 className="text-[19px] font-semibold tracking-[-0.01em] text-[color:var(--ink)]">Nota della visita</h3>
+                                    <p className="text-[13px] text-[color:var(--muted)] mt-0.5">{new Date(noteVisit.data).toLocaleDateString('it-IT', { dateStyle: 'long' })}</p>
+                                </div>
+                                <button onClick={() => setNoteVisit(null)} className="hs-icon" aria-label="Chiudi">
+                                    <i className="ph ph-x"></i>
+                                </button>
+                            </div>
+                            <p className="mt-4 text-[15px] text-[color:var(--ink)] whitespace-pre-wrap leading-relaxed max-h-[60vh] overflow-y-auto">{noteVisit.note}</p>
+                        </div>
+                    </div>,
+                    document.body
+                )}
+        </>
+    );
+    const day = (d) => new Date(d).toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' });
+    const icon = (label, cls, onClick) => <button title={label} aria-label={label} onClick={stop(onClick)} className="nv-ico"><i className={`ph ${cls}`}></i></button>;
+    const invoiceButtons = (inv, onNew) => onInvoice && (
+        <>
+            {inv && onPrintInvoice && <button className="nv-link" onClick={stop(() => onPrintInvoice(inv))}>Ristampa</button>}
+            <button className="nv-link" onClick={stop(() => onNew(inv))}>{inv ? `Fattura ${inv.prefisso || ''}${inv.numero}/${inv.anno}` : 'Fattura'}</button>
+        </>
+    );
+    const firstVisit = [...sortedVisits].reverse().find((v) => !v.note?.includes('Solo Dieta'));
+
+    if (nuovo) return (
+        <div className="nv-box">
+            <table className="nv-table nv-history">
+                <thead>
+                    <tr><th>Data</th><th>Tipo</th><th>Peso kg</th><th>Variazione</th><th>Piano alimentare</th><th>Fattura</th><th aria-label="Azioni"></th></tr>
+                </thead>
+                <tbody>
+                    {rows.map((visit, index) => {
+                        if (visit.ev) {
+                            const m = visit.ev;
+                            return (
+                                <tr key={m.id}>
+                                    <td>{day(visit.data)}</td>
+                                    <td><b>Menù</b><small>{m.title}</small></td>
+                                    <td></td><td></td><td></td>
+                                    <td>{invoiceButtons((patient.fatture || []).find((f) => f.menuId === m.id), (inv) => onInvoice(null, inv, m))}</td>
+                                    <td>
+                                        {icon('Vedi il menù', 'ph-eye', () => setMenuView(m))}
+                                        {onPrintMenu && icon('Stampa il menù', 'ph-printer', () => onPrintMenu(m))}
+                                        {onOpenChef && icon('Apri in Chef', 'ph-chef-hat', () => onOpenChef(m.id))}
+                                    </td>
+                                </tr>
+                            );
+                        }
+                        const onlyPlan = visit.note?.includes('Solo Dieta');
+                        const hasDiet = (visit.dettagli?.diet_plan_data || []).some?.((d) => (d.meals || []).some((m) => (m.items || []).length > 0));
+                        const badge = hasDiet || visit.dietStatus === 'todo' ? getDietBadge(visit.dietStatus) : { label: 'Nessun piano' };
+                        const delta = getWeightDelta(visit, index, sortedVisits);
+                        const first = !onlyPlan && firstVisit && firstVisit.id === visit.id;
+                        const open = () => (onlyPlan ? onOpenDiet && onOpenDiet(visit) : setSelectedVisit(visit));
+                        return (
+                            <tr key={visit.id} className="nv-row" tabIndex={0} onClick={open} onKeyDown={(e) => e.key === 'Enter' && e.target === e.currentTarget && open()}>
+                                <td><b>{day(visit.data)}</b></td>
+                                <td>
+                                    {onlyPlan ? 'Solo piano' : first ? 'Prima visita' : 'Controllo'}
+                                    <small>{onlyPlan ? String(visit.dettagli?.diet_meta?.name || '').trim() : doneIn(visit, patient, hasDiet).join(', ')}</small>
+                                </td>
+                                <td>{onlyPlan ? '' : fmtKg(visit.peso)}</td>
+                                <td style={{ color: delta < 0 ? 'var(--ok)' : delta > 0 ? 'var(--bad)' : undefined }}>{delta === null ? '' : fmtDelta(delta)}</td>
+                                <td>{badge.label}</td>
+                                <td>{invoiceButtons((patient.fatture || []).find((f) => String(f.visitaId) === String(visit.id)), (inv) => onInvoice(visit, inv, null, onlyPlan ? 'dieta' : first ? 'prima' : 'controllo'))}</td>
+                                <td>
+                                    {visit.note && !onlyPlan && icon('Leggi la nota', 'ph-note', () => setNoteVisit(visit))}
+                                    {!onlyPlan && icon('Piano dieta', 'ph-leaf', () => onOpenDiet && onOpenDiet(visit))}
+                                    <button title="Elimina visita" aria-label="Elimina visita" onClick={stop((e) => handleDelete(e, visit))} className="nv-ico"><i className="ph ph-trash"></i></button>
+                                </td>
+                            </tr>
+                        );
+                    })}
+                </tbody>
+            </table>
+            {filteredVisits.length === 0 && <p className="nv-empty">Nessuna visita in questa data. <button className="nv-link" onClick={() => setSearchTerm('')}>Mostra tutte</button></p>}
+            {dialogs}
+        </div>
+    );
+
     return (
         <div className="hs-list stagger">
             {rows.map((visit, index) => {
@@ -225,47 +338,7 @@ export const VisitList = ({ patient, filteredVisits, events = [], recipes = {}, 
                     </button>
                 </div>
             )}
-            {menuView &&
-                ReactDOM.createPortal(
-                    <div className="sheet-back" onClick={() => setMenuView(null)}>
-                        <div className="sheet" style={{ background: "color-mix(in srgb, var(--paper) 94%, #fff)" }} onClick={(e) => e.stopPropagation()}>
-                            <div className="flex justify-between items-start gap-4">
-                                <div>
-                                    <h3 className="text-[19px] font-semibold tracking-[-0.01em] text-[color:var(--ink)]">{menuView.title}</h3>
-                                    <p className="text-[13px] text-[color:var(--muted)] mt-0.5">{[menuView.event?.kind, menuView.event?.name, menuView.event?.location].filter(Boolean).join(' · ') || 'Evento speciale'}</p>
-                                </div>
-                                <button onClick={() => setMenuView(null)} className="hs-icon" aria-label="Chiudi"><i className="ph ph-x"></i></button>
-                            </div>
-                            <div className="mt-4 max-h-[60vh] overflow-y-auto grid gap-4">
-                                {(menuView.sections || []).map((sec) => (
-                                    <div key={sec.id}>
-                                        <p className="text-[11px] font-semibold tracking-[.16em] uppercase text-[color:var(--muted)]">{sec.name}</p>
-                                        {(sec.dishes || []).map((d, i) => <p key={i} className="text-[15px] text-[color:var(--ink)] mt-1">{recipes[d.rid ?? d] || '—'}</p>)}
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>,
-                    document.body
-                )}
-            {noteVisit &&
-                ReactDOM.createPortal(
-                    <div className="sheet-back" onClick={() => setNoteVisit(null)}>
-                        <div className="sheet" onClick={(e) => e.stopPropagation()}>
-                            <div className="flex justify-between items-start gap-4">
-                                <div>
-                                    <h3 className="text-[19px] font-semibold tracking-[-0.01em] text-[color:var(--ink)]">Nota della visita</h3>
-                                    <p className="text-[13px] text-[color:var(--muted)] mt-0.5">{new Date(noteVisit.data).toLocaleDateString('it-IT', { dateStyle: 'long' })}</p>
-                                </div>
-                                <button onClick={() => setNoteVisit(null)} className="hs-icon" aria-label="Chiudi">
-                                    <i className="ph ph-x"></i>
-                                </button>
-                            </div>
-                            <p className="mt-4 text-[15px] text-[color:var(--ink)] whitespace-pre-wrap leading-relaxed max-h-[60vh] overflow-y-auto">{noteVisit.note}</p>
-                        </div>
-                    </div>,
-                    document.body
-                )}
+            {dialogs}
         </div>
     );
 };

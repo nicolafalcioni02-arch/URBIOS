@@ -184,3 +184,26 @@ html[data-look="nuovo"] .an-hero::before, html[data-look="nuovo"] .an-hero::afte
 html[data-look="nuovo"] .an-fields, html[data-look="nuovo"] .pn-main .grid:has(> div > .fld-label) { grid-template-columns: minmax(0, 1fr) !important; row-gap: 0; }
 html[data-look="nuovo"] .pn-main .grid:has(> div > .fld-label) > * { grid-column: 1 / -1 !important; }
 html[data-look="nuovo"] .an-hero { background-image: none !important; border: 0 !important; }
+/* storico a tabella */
+html[data-look="nuovo"] .nv-history :is(th, td) { text-align: left; vertical-align: middle; white-space: normal; padding: 12px 8px; }
+html[data-look="nuovo"] .nv-history :is(th, td):is(:nth-child(3), :nth-child(4)) { text-align: right; }
+html[data-look="nuovo"] .nv-history td:last-child { text-align: right; white-space: nowrap; }
+html[data-look="nuovo"] .nv-history small { display: block; font-size: 12px; }
+html[data-look="nuovo"] .nv-row { cursor: pointer; }
+html[data-look="nuovo"] .nv-row:hover td { background: var(--soft); }
+html[data-look="nuovo"] .nv-ico { padding: 4px 6px; font-size: 17px; }
+html[data-look="nuovo"] .nv-link { text-decoration: underline; text-underline-offset: 3px; margin-right: 10px; font-size: 13px; }
+html[data-look="nuovo"] .nv-empty { padding: 24px 0; text-align: center; }
+/* anagrafica */
+html[data-look="nuovo"] .nv-record { max-width: 980px; margin: 0 auto; }
+html[data-look="nuovo"] .nv-record > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; margin-bottom: 14px; }
+html[data-look="nuovo"] .nv-record > header h2 { font-size: 24px; font-weight: 700; }
+html[data-look="nuovo"] .nv-record > header p { color: var(--muted); font-size: 14px; }
+html[data-look="nuovo"] .nv-cols { display: grid; gap: 14px; align-items: start; }
+@media (min-width: 1000px) { html[data-look="nuovo"] .nv-cols { grid-template-columns: minmax(0, 1fr) 320px; } }
+html[data-look="nuovo"] .nv-sheet { background: #fff; padding: 14px 18px 8px; margin-bottom: 14px; }
+html[data-look="nuovo"] .nv-sheet h3 { font-weight: 700; padding-bottom: 8px; border-bottom: 1px solid var(--ink); }
+html[data-look="nuovo"] .pn-main .nv-sheet .fld { border-color: transparent; background: transparent; }
+html[data-look="nuovo"] .pn-main .nv-sheet .fld:is(:hover, :focus) { border-color: var(--ink); }
+html[data-look="nuovo"] .nv-record aside .panel { padding: 14px 16px; }
+html[data-look="nuovo"] .nv-record aside .vd-h-ico { display: none; }

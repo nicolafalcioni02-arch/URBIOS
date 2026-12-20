@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useContext } from 'react';
+import { NavSlot } from '../../stile/PatientNav';
 import { InputGroup } from '../ui/InputGroup';
 import { DocumentsPanel } from './info/DocumentsPanel';
 import { docsSummary, fmtDate } from './info/documentsLogic';
@@ -36,6 +37,7 @@ const Group = ({ title, children }) => (
 
 // Scheda paziente: in alto chi è il paziente, poi i documenti da firmare e i dati fissi (l'anamnesi è il primo passo di Nuova visita)
 export const ClinicalFolder = ({ patient, updatePatientInfo, professionalData }) => {
+    const nuovo = !!useContext(NavSlot);
     const age = ageOf(patient.dataNascita);
     const visite = [...(patient.visite || [])].sort((a, b) => new Date(b.data) - new Date(a.data));
     const { firmati, totale } = docsSummary(patient);
@@ -46,6 +48,85 @@ export const ClinicalFolder = ({ patient, updatePatientInfo, professionalData })
         patient.email && { icon: 'ph-envelope-simple', text: patient.email },
         (patient.citta || patient.luogoNascita) && { icon: 'ph-map-pin', text: patient.citta || patient.luogoNascita },
     ].filter(Boolean);
+
+    const identity = (
+        <>
+                        <InputGroup label="Nome" value={patient.nome} name="nome" onChange={updatePatientInfo} />
+                        <InputGroup label="Cognome" value={patient.cognome} name="cognome" onChange={updatePatientInfo} />
+                        <InputGroup label="Sesso biologico" options={['M', 'F']} value={patient.sesso || 'M'} name="sesso" onChange={updatePatientInfo} />
+                        <InputGroup label="Data di nascita" type="date" value={patient.dataNascita} name="dataNascita" onChange={updatePatientInfo} />
+                        <InputGroup label="Comune di nascita" placeholder="Comune" value={patient.luogoNascita} name="luogoNascita" onChange={updatePatientInfo} />
+                        <InputGroup label="Provincia" placeholder="MI" maxLength={2} inputClass="uppercase" value={patient.provinciaNascita} name="provinciaNascita" onChange={(k, v) => updatePatientInfo(k, String(v || '').toUpperCase().replace(/[^A-Z]/g, ''))} />
+                        <InputGroup label="Codice fiscale" placeholder="16 caratteri" inputClass="!text-[12.5px] !tracking-[-0.02em] !px-2.5 uppercase" value={patient.cf} name="cf" onChange={updatePatientInfo} />
+                        <InputGroup
+                            label="Stato civile"
+                            options={['Celibe/Nubile', 'Coniugato/a', 'Divorziato/a', 'Vedovo/a']}
+                            value={patient.statoCivile}
+                            name="statoCivile"
+                            onChange={updatePatientInfo}
+                        />
+                        <div className="an-span-all">
+                            <InputGroup label="Professione" placeholder="Es. Impiegato" grow value={patient.professione} name="professione" onChange={updatePatientInfo} />
+                        </div>
+        </>
+    );
+    const contacts = (
+        <>
+                        <InputGroup label="Cellulare" type="tel" placeholder="+39..." value={patient.cellulare} name="cellulare" onChange={updatePatientInfo} />
+                        <div className="an-span2">
+                            <InputGroup label="Email" type="email" value={patient.email} name="email" onChange={updatePatientInfo} />
+                        </div>
+                        <InputGroup label="CAP" placeholder="00000" value={patient.cap} name="cap" onChange={updatePatientInfo} />
+                        <div className="an-span2">
+                            <InputGroup label="Indirizzo" placeholder="Via..." grow value={patient.indirizzo} name="indirizzo" onChange={updatePatientInfo} />
+                        </div>
+                        <div className="an-span2">
+                            <InputGroup label="Città" placeholder="Milano" grow value={patient.citta} name="citta" onChange={updatePatientInfo} />
+                        </div>
+        </>
+    );
+    const statusBox = (
+                    <section className="panel an-status">
+                        <h4 className="vd-h">
+                            <span className="vd-h-ico">
+                                <i className="ph ph-flag"></i>
+                            </span>
+                            Stato del paziente
+                        </h4>
+                        <div className="an-stseg" role="radiogroup" aria-label="Stato del paziente">
+                            {STATUSES.map((st) => {
+                                const on = (patient.status || 'Attivo') === st.id;
+                                return (
+                                    <button key={st.id} role="radio" aria-checked={on} className={on ? 'on' : ''} style={{ '--tone': st.tone }} onClick={() => updatePatientInfo('status', st.id)}>
+                                        <i className="an-stdot"></i>
+                                        {st.id}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        <p className="an-st-hint">{(STATUSES.find((st) => st.id === (patient.status || 'Attivo')) || STATUSES[0]).hint}</p>
+                    </section>
+    );
+
+    if (nuovo) return (
+        <div className="nv-record pb-32">
+            <header>
+                <h2>{patient.nome} {patient.cognome}</h2>
+                <p>{[age !== null && `${age} anni`, patient.sesso === 'F' ? 'Donna' : 'Uomo'].filter(Boolean).join(', ')}</p>
+                <p>{visite[0] ? `Visite: ${visite.length}, ultima il ${fmtDate(visite[0].data)}` : 'Nessuna visita'}</p>
+            </header>
+            <div className="nv-cols">
+                <div>
+                    <section className="nv-sheet"><h3>Identità</h3>{identity}</section>
+                    <section className="nv-sheet"><h3>Recapiti</h3>{contacts}</section>
+                </div>
+                <aside>
+                    {statusBox}
+                    <DocumentsPanel patient={patient} professionalData={professionalData} updatePatientInfo={updatePatientInfo} />
+                </aside>
+            </div>
+        </div>
+    );
 
     return (
         <div className="anag-grid an-root fade-enter pb-32">
@@ -101,26 +182,7 @@ export const ClinicalFolder = ({ patient, updatePatientInfo, professionalData })
                 <div className="an-left">
                     <DocumentsPanel patient={patient} professionalData={professionalData} updatePatientInfo={updatePatientInfo} />
 
-                    <section className="panel an-status">
-                        <h4 className="vd-h">
-                            <span className="vd-h-ico">
-                                <i className="ph ph-flag"></i>
-                            </span>
-                            Stato del paziente
-                        </h4>
-                        <div className="an-stseg" role="radiogroup" aria-label="Stato del paziente">
-                            {STATUSES.map((st) => {
-                                const on = (patient.status || 'Attivo') === st.id;
-                                return (
-                                    <button key={st.id} role="radio" aria-checked={on} className={on ? 'on' : ''} style={{ '--tone': st.tone }} onClick={() => updatePatientInfo('status', st.id)}>
-                                        <i className="an-stdot"></i>
-                                        {st.id}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                        <p className="an-st-hint">{(STATUSES.find((st) => st.id === (patient.status || 'Attivo')) || STATUSES[0]).hint}</p>
-                    </section>
+                    {statusBox}
                 </div>
 
                 <section className="panel an-data">
@@ -130,38 +192,8 @@ export const ClinicalFolder = ({ patient, updatePatientInfo, professionalData })
                         </span>
                         Dati anagrafici
                     </h4>
-                    <Group title="Identità">
-                        <InputGroup label="Nome" value={patient.nome} name="nome" onChange={updatePatientInfo} />
-                        <InputGroup label="Cognome" value={patient.cognome} name="cognome" onChange={updatePatientInfo} />
-                        <InputGroup label="Sesso biologico" options={['M', 'F']} value={patient.sesso || 'M'} name="sesso" onChange={updatePatientInfo} />
-                        <InputGroup label="Data di nascita" type="date" value={patient.dataNascita} name="dataNascita" onChange={updatePatientInfo} />
-                        <InputGroup label="Comune di nascita" placeholder="Comune" value={patient.luogoNascita} name="luogoNascita" onChange={updatePatientInfo} />
-                        <InputGroup label="Provincia" placeholder="MI" maxLength={2} inputClass="uppercase" value={patient.provinciaNascita} name="provinciaNascita" onChange={(k, v) => updatePatientInfo(k, String(v || '').toUpperCase().replace(/[^A-Z]/g, ''))} />
-                        <InputGroup label="Codice fiscale" placeholder="16 caratteri" inputClass="!text-[12.5px] !tracking-[-0.02em] !px-2.5 uppercase" value={patient.cf} name="cf" onChange={updatePatientInfo} />
-                        <InputGroup
-                            label="Stato civile"
-                            options={['Celibe/Nubile', 'Coniugato/a', 'Divorziato/a', 'Vedovo/a']}
-                            value={patient.statoCivile}
-                            name="statoCivile"
-                            onChange={updatePatientInfo}
-                        />
-                        <div className="an-span-all">
-                            <InputGroup label="Professione" placeholder="Es. Impiegato" grow value={patient.professione} name="professione" onChange={updatePatientInfo} />
-                        </div>
-                    </Group>
-                    <Group title="Recapiti">
-                        <InputGroup label="Cellulare" type="tel" placeholder="+39..." value={patient.cellulare} name="cellulare" onChange={updatePatientInfo} />
-                        <div className="an-span2">
-                            <InputGroup label="Email" type="email" value={patient.email} name="email" onChange={updatePatientInfo} />
-                        </div>
-                        <InputGroup label="CAP" placeholder="00000" value={patient.cap} name="cap" onChange={updatePatientInfo} />
-                        <div className="an-span2">
-                            <InputGroup label="Indirizzo" placeholder="Via..." grow value={patient.indirizzo} name="indirizzo" onChange={updatePatientInfo} />
-                        </div>
-                        <div className="an-span2">
-                            <InputGroup label="Città" placeholder="Milano" grow value={patient.citta} name="citta" onChange={updatePatientInfo} />
-                        </div>
-                    </Group>
+                    <Group title="Identità">{identity}</Group>
+                    <Group title="Recapiti">{contacts}</Group>
                 </section>
             </div>
         </div>
