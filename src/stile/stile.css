@@ -575,3 +575,12 @@ html[data-look="nuovo"] .fp-subs .fp-cmp .fp-bars i.alt { background: var(--c, #
 html[data-look="nuovo"] .fp-subs .fp-cmp .fp-bars em { display: none; }
 html[data-look="nuovo"] .fp-subs .nv-cmp thead th:nth-child(2)::before, html[data-look="nuovo"] .fp-subs .nv-cmp thead th:nth-child(3)::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 5px; background: var(--ink); }
 html[data-look="nuovo"] .fp-subs .nv-cmp thead th:nth-child(3)::before { background: var(--c, #8ecdf0); }
+/* istogramma dentro il riquadro: tabella e colonne più basse */
+html[data-look="nuovo"] .fp.fp-subs { height: min(580px, 92vh); }
+html[data-look="nuovo"] .fp-subs .fp-compare { min-height: 0; overflow: hidden; padding-bottom: 8px; display: flex; flex-direction: column; }
+html[data-look="nuovo"] .fp-subs .nv-cmp { margin-top: 8px; flex: none; }
+html[data-look="nuovo"] .fp-subs .nv-cmp :is(th, td) { padding: 3px 8px; }
+html[data-look="nuovo"] .fp-subs .fp-cmp { flex: 1 1 0; min-height: 0; margin-top: 8px; grid-template-rows: minmax(0, 1fr); }
+html[data-look="nuovo"] .fp-subs .fp-cmp > div { min-height: 0; justify-content: flex-end; }
+html[data-look="nuovo"] .fp-subs .fp-cmp .fp-bars { flex: 1 1 0; height: auto; min-height: 0; max-height: 70px; }
+html[data-look="nuovo"] .fp-subs .fp-cmp p { flex: none; line-height: 14px; }
