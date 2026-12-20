@@ -1,0 +1,12 @@
+/* Chef, "ricetta con URBIOS AI": solo aspetto Vetro, stessa mano dell'avviso sulle AI esterne */
+.ar-poi { display: none; }
+html[data-look='vetro'] .dg-modal.ar { height: auto !important; max-height: 92vh; max-width: 560px !important; border-radius: 34px !important; background: rgba(255, 255, 255, .86) !important; -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6); }
+html[data-look='vetro'] .ar > div:first-child { border: 0; padding-bottom: 4px; }
+html[data-look='vetro'] .ar > div:first-child > div { visibility: hidden; }
+html[data-look='vetro'] .ar h2 { text-align: center; font-size: 25px; font-weight: 700; letter-spacing: -.03em !important; }
+html[data-look='vetro'] .ar .fld-label { font-size: 15px; font-weight: 600; color: #1d1d1f; text-transform: none; letter-spacing: 0; }
+html[data-look='vetro'] .ar .fld { border: 0 !important; border-radius: 16px !important; background: rgba(120, 120, 135, .1) !important; box-shadow: none; font-size: 16px; }
+html[data-look='vetro'] .ar-chiedi .ai-tools { display: none; }
+html[data-look='vetro'] .ar .vw-next { width: 100%; justify-content: center; min-height: 54px; border-radius: 999px; background: #1d1d1f !important; color: #fff; font-size: 17px; }
+html[data-look='vetro'] .ar-chiedi .ar-poi { display: block; margin: -4px 0 0; text-align: center; font-size: 13.5px; color: #55555b; }
+html[data-look='vetro'] .ar-chiedi input[type='checkbox'] { accent-color: #1d1d1f; width: 17px; height: 17px; }

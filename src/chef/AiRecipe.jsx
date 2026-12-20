@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { AiBox } from '../ai/AiBox';
 import { AiTextTools } from '../ai/AiTextTools';
+import './aiRecipe.css';
 import { buildIndex, foodValues } from '../ai/foodMatcher';
 import { newRequestId } from '../ai/promptBuilder';
 import { parseAiResponse } from '../ai/responseParser';
@@ -67,7 +68,7 @@ export const AiRecipe = ({ db, foods, onForm, onClose }) => {
 
     return (
         <div className="dg-overlay" style={{ zIndex: 9999 }} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-            <div className="dg-modal" style={{ maxWidth: 640 }}>
+            <div className={`dg-modal ar ${step === 'ask' ? 'ar-chiedi' : ''}`} style={{ maxWidth: 640 }}>
                 <div className="flex items-center gap-3 px-5 sm:px-7 pt-5 pb-4 border-b border-[color:var(--line)] flex-none">
                     <div className="w-9 h-9 rounded-full grid place-items-center" style={{ background: 'var(--soft)' }}><i className="ph ph-magic-wand text-lg"></i></div>
                     <h2 className="flex-1 text-[18px] font-semibold">Crea la ricetta con URBIOS AI</h2>
@@ -81,6 +82,7 @@ export const AiRecipe = ({ db, foods, onForm, onClose }) => {
                             <div><label className="fld-label">Richieste (opzionale)</label><AiTextTools value={a.notes} onChange={(v) => setA({ ...a, notes: v })} getEl={() => document.getElementById('ch-ai-notes')} /><textarea id="ch-ai-notes" className="fld" rows={3} style={{ height: 'auto', paddingTop: 10 }} placeholder="Senza glutine, ricca di proteine, pronta in 20 minuti…" value={a.notes} onChange={(e) => setA({ ...a, notes: e.target.value })} /></div>
                             <label className="flex items-center gap-2 text-[13.5px] text-[color:var(--muted)]"><input type="checkbox" checked={a.includeFoodList} onChange={(e) => setA({ ...a, includeFoodList: e.target.checked })} />Includi l'elenco alimenti di URBIOS (ingredienti riconosciuti meglio)</label>
                             <button className="vw-next" onClick={async () => { setCopied(await copy(prompt)); setStep('paste'); }}><i className="ph ph-clipboard-text"></i><span>Copia il prompt</span></button>
+                            <p className="ar-poi">Poi incollalo nella tua AI e torna qui con la risposta.</p>
                         </>
                     ) : (
                         <>
