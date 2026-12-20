@@ -5,7 +5,8 @@ import { bookEntryFrom, schedaFromBook, schedaTitle } from './trainingGuidedLogi
 import { Info } from '../tools/ui';
 import { BOOK_SEED, BOOK_EXTRAS } from '../logic/bookSeed';
 
-// Aspetto Nuovo: libro delle schede. A sinistra le schede salvate, a destra cosa prendere: tutta, o una sola seduta.
+// Aspetto Nuovo: libro delle schede. Si sceglie la categoria, poi la scheda, poi cosa farne.
+const KINDS = [['programmi', 'Programmi', 'Più settimane, pronti da usare'], ['sedute', 'Sedute singole', 'Un solo allenamento'], ['sport', 'Sport', 'Preparazione in palestra'], ['casi', 'Casi particolari', 'Dolori, patologie, gravidanza']];
 const isEmptyDay = (weeks, k) => weeks.every((w) => !(w.days[k]?.exercises || []).some((e) => e.name));
 
 export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loadScheda, onClose }) => {
@@ -13,6 +14,7 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
     const [id, setId] = useState(null);
     const [name, setName] = useState(header.titolo || '');
     const [done, setDone] = useState('');
+    const [saving, setSaving] = useState(false);
     const [sure, setSure] = useState('');
 
     const [kind, setKind] = useState('programmi');
@@ -48,85 +50,122 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
     };
     const confirmThen = (key, run) => () => (sure === key ? run() : setSure(key));
 
+    const pick = (e) => {
+        setId(e.id);
+        setSure('');
+        setDone('');
+    };
+    const single = entry?.single;
+    const facts = entry ? (single ? [`${entry.weeks[0].days[0].exercises.length} esercizi`] : [`${entry.weeks.length} settimane`, `${entry.weeks[0].days.length} sedute a settimana`]) : [];
+    if (entry?.livello) facts.push(`Livello ${entry.livello}`);
+    const alerts = entry?.alerts || {};
+    const who = patient?.nome || 'il paziente';
+
     return createPortal(
         <div className="t-modal-overlay" style={{ display: 'flex', zIndex: 25000 }} onClick={onClose}>
             <div className="t-modal-card nv-pr nv-book" onClick={(e) => e.stopPropagation()}>
                 <header className="nv-an-head">
                     <div>
                         <h2>
-                            Libro delle schede <Info label="Cos’è" text="Le schede che salvi qui si possono riusare con qualsiasi paziente. Nome e massimali del paziente non vengono salvati." />
+                            Libro delle schede <Info label="Cos’è" text="Allenamenti pronti da riusare con qualsiasi persona. Quelli che salvi tu non contengono nome né massimali." />
                         </h2>
-                        <p>Prendi una scheda intera o una sola seduta.</p>
+                        <p>Scegli cosa cerchi, apri una voce e aggiungila.</p>
                     </div>
                     <button type="button" className="t-icon-btn" onClick={onClose} aria-label="Chiudi">
                         <i className="ph-bold ph-x"></i>
                     </button>
                 </header>
 
-                <div className="nv-pr-row">
-                    <b>Salva quella aperta</b>
-                    <div>
-                        {hasPlan ? (
-                            <>
-                                <input className="wide" value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome, es. Full body principianti" aria-label="Nome della scheda nel libro" />
-                                <button type="button" disabled={!name.trim()} onClick={save}>Salva nel libro</button>
-                            </>
-                        ) : (
-                            <span>La scheda è ancora vuota.</span>
-                        )}
-                    </div>
+                <div className="nv-book-kinds" role="tablist" aria-label="Categoria">
+                    {KINDS.map(([k, l, help]) => (
+                        <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? 'on' : ''} onClick={() => { setKind(k); setId(null); setQ(''); setSure(''); setDone(''); }}>
+                            <b>{l}</b>
+                            <span>{help}</span>
+                        </button>
+                    ))}
                 </div>
 
                 <div className="nv-book-body">
-                            <aside>
-                                <div className="nv-book-kind">
-                                    {[['programmi', 'Schede'], ['sedute', 'Sedute'], ['sport', 'Sport'], ['casi', 'Casi']].map(([k, l]) => (
-                                        <button key={k} type="button" className={kind === k ? 'on' : ''} aria-pressed={kind === k} onClick={() => { setKind(k); setId(null); setSure(''); }}>{l}</button>
-                                    ))}
+                    <aside>
+                        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca per nome" aria-label="Cerca nel libro" />
+                        <div>
+                            {list.map((e) => (
+                                <button key={e.id} type="button" className={entry?.id === e.id ? 'on' : ''} onClick={() => pick(e)}>
+                                    {e.name}
+                                    {!e.seed && <small>salvata da te</small>}
+                                </button>
+                            ))}
+                            {!list.length && <p className="nv-tool-note">Niente con questo nome.</p>}
+                        </div>
+                    </aside>
+
+                    {entry && (
+                        <section key={entry.id}>
+                            <h3>{entry.name}</h3>
+                            <p className="nv-book-facts">{facts.map((f) => <span key={f}>{f}</span>)}</p>
+                            {(alerts['Da evitare'] || alerts['Fermarsi se']) && (
+                                <div className="nv-book-alerts">
+                                    {['Da evitare', 'Fermarsi se'].map((k) => alerts[k] && <div key={k}><b>{k}</b>{alerts[k]}</div>)}
                                 </div>
-                                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca" aria-label="Cerca nel libro" />
-                                {list.map((e) => (
-                                    <button key={e.id} type="button" className={entry?.id === e.id ? 'on' : ''} onClick={() => { setId(e.id); setSure(''); setDone(''); }}>
-                                        {e.name}
-                                        <small>{e.single ? `${e.weeks[0].days[0].exercises.length} esercizi` : `${e.weeks.length} sett., ${e.weeks[0]?.days.length || 0} sedute`}{e.seed ? '' : ', salvata da te'}</small>
-                                    </button>
-                                ))}
-                            </aside>
-                            {entry && (
-                                <section>
-                                    {entry.group === 'casi' && <p className="nv-book-warn">Modello prudente, non una terapia: usalo solo con idoneità o parere medico.</p>}
-                                    {Object.entries(entry.alerts || {}).map(([k, v]) => <p key={k} className="nv-book-note"><b>{k}:</b> {v}</p>)}
-                                    {entry.note && <p className="nv-book-note"><b>Settimane:</b> {entry.note}</p>}
-                                    <table className="nv-an-table">
-                                        <thead>
-                                            <tr><th>Seduta</th><th>Esercizi</th><th></th></tr>
-                                        </thead>
-                                        <tbody>
-                                            {entry.weeks[0].days.map((d, k) => {
-                                                const names = d.exercises.filter((x) => x.name).map((x) => x.name);
-                                                return (
-                                                    <tr key={d.id}>
-                                                        <td>{d.title || `Seduta ${k + 1}`}</td>
-                                                        <td>{names.join(', ') || 'Vuota'}</td>
-                                                        <td><button type="button" disabled={!names.length} onClick={() => addSession(k)}>Aggiungi questa seduta</button></td>
-                                                    </tr>
-                                                );
-                                            })}
-                                        </tbody>
-                                    </table>
-                                    <div className="nv-book-actions">
-                                        {!entry.seed && <button type="button" className="link" onClick={confirmThen('del', () => { setBook((prev) => prev.filter((x) => x.id !== entry.id)); setSure(''); })}>
-                                            {sure === 'del' ? 'Confermi? La togli dal libro' : 'Elimina dal libro'}
-                                        </button>}
-                                        <button type="button" onClick={() => { setWeeks((w) => [...w, ...cloneWeeks(entry.weeks)]); onClose(); }}>Aggiungi le sue settimane</button>
-                                        <button type="button" className="dark" onClick={confirmThen('use', () => { loadScheda(schedaFromBook(entry, patient)); onClose(); })}>
-                                            {sure === 'use' ? 'Confermi?' : 'Usa tutta come nuova scheda'}
-                                        </button>
-                                    </div>
-                                </section>
                             )}
+                            <div className="nv-book-days">
+                                {entry.weeks[0].days.map((d, k) => {
+                                    const exs = d.exercises.filter((x) => x.name);
+                                    return (
+                                        <article key={d.id}>
+                                            <header>
+                                                <b>{d.title || `Seduta ${k + 1}`}</b>
+                                                {!single && <button type="button" disabled={!exs.length} onClick={() => addSession(k)}>Aggiungi solo questa</button>}
+                                            </header>
+                                            <ul>
+                                                {exs.map((x) => (
+                                                    <li key={x.id}><span>{x.name}</span><em>{x.sets.length} × {x.sets[0]?.reps || '?'}</em></li>
+                                                ))}
+                                                {!exs.length && <li>Vuota</li>}
+                                            </ul>
+                                        </article>
+                                    );
+                                })}
+                            </div>
+                            {(alerts['Prima di iniziare'] || alerts['Previene'] || entry.note) && (
+                                <details>
+                                    <summary>Altre informazioni</summary>
+                                    {['Prima di iniziare', 'Previene', 'Riferimenti'].map((k) => alerts[k] && <p key={k}><b>{k}:</b> {alerts[k]}</p>)}
+                                    {entry.note && <p><b>Settimane:</b> {entry.note}</p>}
+                                </details>
+                            )}
+                        </section>
+                    )}
                 </div>
-                {done && <p className="nv-tool-note" role="status">{done}</p>}
+
+                <footer className="nv-book-foot">
+                    {saving ? (
+                        <span>
+                            <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome, es. Full body principianti" aria-label="Nome della scheda nel libro" />
+                            <button type="button" disabled={!name.trim()} onClick={() => { save(); setSaving(false); setKind('programmi'); }}>Salva</button>
+                            <button type="button" onClick={() => setSaving(false)}>Annulla</button>
+                        </span>
+                    ) : (
+                        <span>
+                            {done ? <em role="status">{done}</em> : hasPlan && <button type="button" onClick={() => setSaving(true)}>Salva nel libro la scheda aperta</button>}
+                        </span>
+                    )}
+                    {entry && !entry.seed && (
+                        <button type="button" className="link" onClick={confirmThen('del', () => { setBook((prev) => prev.filter((x) => x.id !== entry.id)); setSure(''); })}>
+                            {sure === 'del' ? 'Confermi? La togli dal libro' : 'Elimina dal libro'}
+                        </button>
+                    )}
+                    {entry && (single ? (
+                        <button type="button" className="dark" onClick={() => addSession(0)}>Aggiungi alla scheda aperta</button>
+                    ) : (
+                        <>
+                            <button type="button" onClick={() => { setWeeks((w) => [...w, ...cloneWeeks(entry.weeks)]); onClose(); }}>Aggiungi in coda alla scheda aperta</button>
+                            <button type="button" className="dark" onClick={confirmThen('use', () => { loadScheda(schedaFromBook(entry, patient)); onClose(); })}>
+                                {sure === 'use' ? 'Confermi?' : `Crea una nuova scheda per ${who}`}
+                            </button>
+                        </>
+                    ))}
+                </footer>
             </div>
         </div>,
         document.body
