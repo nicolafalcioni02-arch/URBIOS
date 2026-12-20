@@ -1,5 +1,5 @@
 import { NavSlot } from '../../../../stile/PatientNav';
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 
 // Riepilogo del giorno a grafici (computer): anello delle calorie, anelli dei nutrienti e colonne dei pasti.
 // Verde = in linea con l'obiettivo (±8%), rosso = oltre, scuro = ancora sotto.
@@ -25,9 +25,14 @@ const Ring = ({ value, target, size, stroke, children }) => {
 
 export const DayCharts = ({ tot, tdee, gT, meals, children }) => {
     const left = Math.round(tdee - tot.kcal);
+    const [info, setInfo] = useState(false);
     if (useContext(NavSlot)) return (
         <div className="nv-tot">
-            <h3>Totale del giorno</h3>
+            <h3>
+                Totale del giorno
+                <button className="nv-i" aria-expanded={info} aria-label="Su quali alimenti è calcolato il totale" onClick={() => setInfo(!info)}>i</button>
+            </h3>
+            {info && <p className="nv-micro-info">Calcolato solo sugli alimenti principali del menù, micronutrienti compresi. Le sostituzioni non si sommano e possono avere valori diversi.</p>}
             {[['Energia kcal', tot.kcal, tdee], ['Proteine g', tot.p, gT.p], ['Carboidrati g', tot.c, gT.c], ['Grassi g', tot.f, gT.f]].map(([label, v, t]) => (
                 <div key={label}>
                     <p><span>{label}</span><b style={t && v > t * 1.08 ? { color: 'var(--bad)' } : undefined}>{Math.round(v)}{t ? ` / ${Math.round(t)}` : ''}</b></p>
