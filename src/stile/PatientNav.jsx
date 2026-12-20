@@ -15,6 +15,8 @@ const ITEMS = [
 
 // Nuovo: la freccia di un piano aperto da "Dieta"/"Allenamento" torna alla loro pagina iniziale
 export const PlanHome = createContext(null);
+// un passo del piano può dire alla freccia di tornare al passo prima (ref con la funzione)
+export const StepBack = createContext(null);
 
 export const PatientNav = ({ patient, active, onBack, onPick, setSlot, bare }) => (
     <nav className="pn">

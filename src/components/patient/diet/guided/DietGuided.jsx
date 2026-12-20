@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { SuppCtx } from '../../../../stile/MicroPanel';
-import { NavSlot } from '../../../../stile/PatientNav';
+import { NavSlot, StepBack } from '../../../../stile/PatientNav';
 import { GoalsStep } from './GoalsStep';
 import { MenuStep } from './MenuStep';
 import { DeliverStep } from './DeliverStep';
@@ -117,6 +117,14 @@ export const DietGuided = ({
         }
         setStep(configured ? id : 'goals');
     };
+
+    // dalla Consegna la freccia in alto torna al Menù
+    const stepBack = useContext(StepBack);
+    useEffect(() => {
+        if (!stepBack) return;
+        stepBack.current = step === 'deliver' ? () => setStep('menu') : null;
+        return () => { stepBack.current = null; };
+    }, [step, stepBack]);
 
     // nessun piano: se ne crea uno INDIPENDENTE (non legato a una visita), con la data scelta o senza data
     const createPlan = () => {
