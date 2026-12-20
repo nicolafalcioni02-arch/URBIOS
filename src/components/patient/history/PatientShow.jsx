@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { UrbiosLogo } from '../../../brand/UrbiosLogo';
 import { CIRC_SITES, PLI_SITES } from '../../../views/analisi/sections/measureSites';
@@ -32,7 +32,10 @@ const diff = (now, then, unit) => {
 const useSize = () => {
     const box = useRef(null);
     const [size, setSize] = useState([1000, 600]);
-    useEffect(() => {
+    // misura subito, prima di dipingere: altrimenti a ogni cambio si vede un fotogramma alla grandezza sbagliata
+    useLayoutEffect(() => {
+        const el = box.current;
+        if (el.offsetWidth) setSize([el.offsetWidth, el.offsetHeight]);
         const watch = new ResizeObserver(([e]) => e.contentRect.width && setSize([e.contentRect.width, e.contentRect.height]));
         watch.observe(box.current);
         return () => watch.disconnect();
@@ -197,7 +200,7 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
                     </nav>
                     <main>
                         <h3>{metric.label}: {change(metric)}</h3>
-                        <Chart key={metric.id} points={metric.points} unit={metric.unit} />
+                        <Chart points={metric.points} unit={metric.unit} />
                     </main>
                 </>
             )}
