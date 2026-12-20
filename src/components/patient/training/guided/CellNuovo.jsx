@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { genId } from '../logic/trainingModel';
 import { Info } from '../tools/ui';
 
-// Aspetto Nuovo: un esercizio, una riga per settimana. Si scrive una volta: le serie sono uguali e le settimane dopo seguono.
+// Aspetto Nuovo: un esercizio in due passi. 1) si compila la prima settimana; 2) si sceglie come si compilano le altre.
 const FIELDS = [['reps', 'Ripetizioni'], ['load', 'Kg'], ['rpe', 'Sforzo (RPE)'], ['rec', 'Recupero']];
 const SETFIELDS = [...FIELDS, ['pct', '% massimale'], ['tempo', 'Tempo'], ['note', 'Nota']];
 
@@ -28,9 +28,9 @@ export const CellNuovo = ({ weeks, setWeeks, dayIndex, exKey, massimali, onClose
     const [snapshot] = useState(weeks);
     const [key, setKey] = useState(exKey);
     const [draft, setDraft] = useState(null);
-    const [follow, setFollow] = useState(true);
     const [open, setOpen] = useState(null); // settimana con le serie una per una
-    const [plusKg, setPlusKg] = useState('');
+    const [mode, setMode] = useState(null); // come si compilano le settimane dopo la prima
+    const [plusKg, setPlusKg] = useState('2,5');
     const [plusReps, setPlusReps] = useState('');
 
     const find = (w) => w.days[dayIndex]?.exercises.find((e) => norm(e.name) === key);
@@ -45,35 +45,56 @@ export const CellNuovo = ({ weeks, setWeeks, dayIndex, exKey, massimali, onClose
                 when(w, wi) ? { ...w, days: w.days.map((d, i) => (i === dayIndex ? { ...d, exercises: d.exercises.map((e) => (norm(e.name) === key ? change(e, w, wi) : e)) } : d)) } : w
             )
         );
-    // la settimana toccata e, se "follow", quelle dopo (lo scarico resta com'è)
-    const from = (i) => (w, wi) => wi === i || (follow && wi > i && w.kind !== 'deload');
 
-    const setAll = (i, field, value) => update(from(i), (e) => ({ ...e, sets: e.sets.map((s) => (isWork(s) ? { ...s, [field]: value } : s)) }));
-    const setCount = (i, n) => n >= 1 && n <= 12 && update(from(i), (e) => ({ ...e, sets: resize(e.sets, n) }));
-    const setOne = (i, id, field, value) => update((w, wi) => wi === i, (e) => ({ ...e, sets: e.sets.map((s) => (s.id === id ? { ...s, [field]: value } : s)) }));
+    // le settimane dopo la prima, ricavate dalla prima (lo scarico resta com'è)
+    const sameSets = (a, b) => JSON.stringify(a.map(({ id, ...x }) => x)) === JSON.stringify(b.map(({ id, ...x }) => x));
+    const firstSets = find(weeks[0])?.sets || [];
+    const others = weeks.filter((w, i) => i > 0 && w.kind !== 'deload');
+    // all'apertura: se sono già diverse dalla prima non si toccano
+    const current = mode || (others.every((w) => !find(w) || sameSets(find(w).sets, firstSets)) ? 'uguali' : 'mano');
 
-    const grow = () => {
-        const kg = num(plusKg) || 0;
-        const reps = num(plusReps) || 0;
-        const first = find(weeks[0])?.sets || [];
-        const base = first.filter(isWork);
-        let step = 0;
-        const steps = weeks.map((w) => (w.kind === 'deload' ? null : step++));
-        update((w, wi) => wi > 0 && steps[wi] !== null, (e, w, wi) => {
-            let k = 0;
-            return {
-                ...e,
-                sets: e.sets.map((s) => {
-                    if (!isWork(s)) return s;
-                    const b = base[Math.min(k++, base.length - 1)];
-                    if (!b) return s;
-                    const out = { ...s };
-                    if (kg && num(b.load) !== null) out.load = txt(num(b.load) + kg * steps[wi]);
-                    if (reps && /^\d+$/.test(String(b.reps).trim())) out.reps = String(Number(b.reps) + reps * steps[wi]);
-                    return out;
-                }),
-            };
+    const derive = (base, m, kg, reps, step) =>
+        base.map((s) => {
+            const out = { ...s, id: genId() };
+            if (m !== 'aumentano' || !isWork(s)) return out;
+            if (num(kg) && num(s.load) !== null) out.load = txt(num(s.load) + num(kg) * step);
+            if (num(reps) && /^\d+$/.test(String(s.reps).trim())) out.reps = String(Number(s.reps) + num(reps) * step);
+            return out;
         });
+    // scrive la prima settimana (con "change") e, se non si compila a mano, rifà le altre
+    const write = (change, m = current, kg = plusKg, reps = plusReps) =>
+        setWeeks((prev) => {
+            const first = prev[0].days[dayIndex]?.exercises.find((e) => norm(e.name) === key);
+            const base = change(first ? first.sets : []);
+            let step = 0;
+            return prev.map((w, wi) => {
+                if (w.kind === 'deload' && wi > 0) return w;
+                const k = step++;
+                if (wi > 0 && m === 'mano') return w;
+                return { ...w, days: w.days.map((d, i) => (i === dayIndex ? { ...d, exercises: d.exercises.map((e) => (norm(e.name) === key ? { ...e, sets: wi === 0 ? base : derive(base, m, kg, reps, k) } : e)) } : d)) };
+            });
+        });
+
+    const setFirst = (field, value) => write((sets) => sets.map((s) => (isWork(s) ? { ...s, [field]: value } : s)));
+    const setFirstCount = (n) => n >= 1 && n <= 12 && write((sets) => resize(sets, n));
+    const chooseMode = (m, kg = plusKg, reps = plusReps) => {
+        setMode(m);
+        setPlusKg(kg);
+        setPlusReps(reps);
+        write((sets) => sets, m, kg, reps);
+    };
+
+    // correzioni a una sola settimana (tabella sotto)
+    const only = (i, change) => {
+        if (i > 0) setMode('mano');
+        update((w, wi) => wi === i, change);
+    };
+    const setAll = (i, field, value) => (i === 0 ? setFirst(field, value) : only(i, (e) => ({ ...e, sets: e.sets.map((s) => (isWork(s) ? { ...s, [field]: value } : s)) })));
+    const setCount = (i, n) => (i === 0 ? setFirstCount(n) : n >= 1 && n <= 12 && only(i, (e) => ({ ...e, sets: resize(e.sets, n) })));
+    const setOne = (i, id, field, value) => {
+        const change = (sets) => sets.map((s) => (s.id === id ? { ...s, [field]: value } : s));
+        if (i === 0) write(change);
+        else only(i, (e) => ({ ...e, sets: change(e.sets) }));
     };
 
     const addWeek = (i) =>
@@ -100,7 +121,16 @@ export const CellNuovo = ({ weeks, setWeeks, dayIndex, exKey, massimali, onClose
         onClose();
     };
 
-    const noBase = !(find(weeks[0])?.sets || []).some((s) => isWork(s) && (num(s.load) !== null || /^\d+$/.test(String(s.reps).trim())));
+    const noLoad = current === 'aumentano' && num(plusKg) && !firstSets.some((s) => isWork(s) && num(s.load) !== null);
+    const firstWork = firstSets.filter(isWork);
+    const sameField = (work, f) => work.every((s) => (s[f] || '') === (work[0]?.[f] || ''));
+    const counter = (n, onSet, label) => (
+        <span className="nv-step">
+            <button type="button" onClick={() => onSet(n - 1)} aria-label={`Una serie in meno, ${label}`}>−</button>
+            <b>{n}</b>
+            <button type="button" onClick={() => onSet(n + 1)} aria-label={`Una serie in più, ${label}`}>+</button>
+        </span>
+    );
 
     return createPortal(
         <div className="t-modal-overlay" style={{ display: 'flex', zIndex: 25000 }} onClick={onClose}>
@@ -124,22 +154,34 @@ export const CellNuovo = ({ weeks, setWeeks, dayIndex, exKey, massimali, onClose
                     </button>
                 </header>
 
-                <div className="nv-ex-bar">
-                    <label>
-                        <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} /> Le settimane dopo seguono
-                    </label>
-                    <Info label="Cos’è" text="Se è attivo, quello che scrivi in una settimana viene copiato in quelle successive. La settimana di scarico non cambia." />
-                    <span className="sep"></span>
-                    <b>Aumenta ogni settimana</b>
-                    <label>
-                        <input inputMode="decimal" value={plusKg} onChange={(e) => setPlusKg(e.target.value)} placeholder="0" aria-label="Chili in più ogni settimana" /> kg
-                    </label>
-                    <label>
-                        <input inputMode="numeric" value={plusReps} onChange={(e) => setPlusReps(e.target.value)} placeholder="0" aria-label="Ripetizioni in più ogni settimana" /> ripetizioni
-                    </label>
-                    <button type="button" disabled={noBase || (!num(plusKg) && !num(plusReps))} onClick={grow}>Applica</button>
-                    <Info label="Cos’è" text="Parte da quello che c’è nella prima settimana e aggiunge ogni volta la stessa quantità. Per i chili serve il carico scritto nella prima settimana." />
+                <div className="nv-pr-row">
+                    <b>1. Prima settimana</b>
+                    <div>
+                        <span className="nv-ex-f">Serie {counter(firstWork.length, setFirstCount, 'prima settimana')}</span>
+                        {FIELDS.map(([f, l]) => (
+                            <label key={f} className="nv-ex-f">
+                                {l}
+                                <input value={sameField(firstWork, f) ? firstWork[0]?.[f] ?? '' : ''} placeholder={sameField(firstWork, f) ? '' : 'diverse'} aria-label={`${l}, prima settimana`} onChange={(e) => setFirst(f, e.target.value)} />
+                            </label>
+                        ))}
+                    </div>
                 </div>
+                <div className="nv-pr-row">
+                    <b>2. Le altre</b>
+                    <div>
+                        {[['uguali', 'Uguali alla prima'], ['aumentano', 'Aumentano ogni settimana'], ['mano', 'Le scrivo io']].map(([id, l]) => (
+                            <button key={id} type="button" className={current === id ? 'on' : ''} aria-pressed={current === id} onClick={() => chooseMode(id)}>{l}</button>
+                        ))}
+                        {current === 'aumentano' && (
+                            <>
+                                <label>di <input inputMode="decimal" value={plusKg} onChange={(e) => chooseMode('aumentano', e.target.value, plusReps)} placeholder="0" aria-label="Chili in più ogni settimana" /> kg</label>
+                                <label>e <input inputMode="numeric" value={plusReps} onChange={(e) => chooseMode('aumentano', plusKg, e.target.value)} placeholder="0" aria-label="Ripetizioni in più ogni settimana" /> ripetizioni</label>
+                            </>
+                        )}
+                        {noLoad ? <span className="nv-pr-note">Scrivi i kg della prima settimana.</span> : null}
+                    </div>
+                </div>
+                <p className="nv-tool-note">Ecco tutte le settimane: si compilano da sole, ma puoi correggere una casella.</p>
 
                 <div className="nv-tool-body">
                     <table className="nv-an-table nv-ex-table">
@@ -170,11 +212,7 @@ export const CellNuovo = ({ weeks, setWeeks, dayIndex, exKey, massimali, onClose
                                         <tr>
                                             <th scope="row">{label}</th>
                                             <td>
-                                                <span className="nv-step">
-                                                    <button type="button" onClick={() => setCount(i, work.length - 1)} aria-label={`Una serie in meno, ${label}`}>−</button>
-                                                    <b>{work.length}</b>
-                                                    <button type="button" onClick={() => setCount(i, work.length + 1)} aria-label={`Una serie in più, ${label}`}>+</button>
-                                                </span>
+                                                {counter(work.length, (n) => setCount(i, n), label)}
                                             </td>
                                             {FIELDS.map(([f, l]) => {
                                                 const same = work.every((s) => (s[f] || '') === (work[0]?.[f] || ''));
