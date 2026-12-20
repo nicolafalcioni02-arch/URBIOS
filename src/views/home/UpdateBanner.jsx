@@ -62,6 +62,24 @@ const ART = {
             <circle cx="98" cy="54" r="4" fill="currentColor" />
         </Art>
     ),
+    help: (
+        <Art>
+            <path d="M20 12h120v58H64L40 90V70H20z" />
+            <path d="M68 32c0-10 24-10 24 2 0 8-12 8-12 18M80 60v1" />
+        </Art>
+    ),
+    install: (
+        <Art>
+            <path d="M80 8v52m-20-18 20 20 20-20M24 66v20h112V66" />
+        </Art>
+    ),
+    phone: (
+        <Art>
+            <rect x="52" y="6" width="56" height="88" rx="12" />
+            <path d="M72 14h16M70 82h20" />
+            <path d="M16 70h22M16 60h14M122 40h22M130 50h14" />
+        </Art>
+    ),
     food: (
         <Art>
             <circle cx="88" cy="52" r="38" />
@@ -81,6 +99,9 @@ const CARDS = [
     ['#111820', '#fff', '', 'food', 'Studio e cucina', 'E pure il resto', ['Ricette in elenco', 'Cestino diete', 'PDF fatture']],
     ['#00F0D0', '#032A26', 'w2', 'save', 'Salvataggio', 'Non perdi più il lavoro', ['Salvataggio automatico', 'Promemoria ogni 20 minuti', 'File con data e ora', 'Impostazioni, Salvataggio']],
     ['#8ECDF2', '#08263A', '', 'door', 'Ingresso', 'Ti riconosce', ['Ciao col tuo nome', 'Si ricorda l’area', 'Vai al sito dal menù']],
+    ['#2323FF', '#fff', '', 'help', 'Aiuto sul sito', 'Chiedilo alla tua AI', ['Guida passo per passo', 'Cambio computer', 'Testo da copiare']],
+    ['#39FF14', '#0B2A05', '', 'install', 'Installazione', 'URBIOS come un programma', ['Installa sul computer', 'Chrome, Edge, Safari', 'Pagina Installa']],
+    ['#FF2DAA', '#fff', '', 'phone', 'App paziente', 'Da computer, dentro un iPhone', ['Prova con dati finti', 'Anche per usarla davvero', 'Torna al sito']],
     ['#8A2BE2', '#fff', 'w3', 'before', 'Già arrivate prima', 'Salute femminile e terapie', ['Salute femminile dopo l’anamnesi', 'Il controllo parte dall’anamnesi', '«Salva visita» torna alla scelta', 'La dieta usa l’ultima visita', 'La situazione guida riferimenti, AI ed esami', 'Ciclo e valori nel tempo', 'Integratori e farmaci con dose e date', 'Circonferenze sempre visibili']],
 ];
 
