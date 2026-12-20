@@ -1536,3 +1536,7 @@ html[data-look="nuovo"] .pn-main .visit-wizard .nv-biva textarea { width: 100%; 
 @media (min-width: 1200px) {
     html[data-look="nuovo"] .pn-main .visit-wizard .nv-biva .panel textarea { height: max(84px, calc(min(100vh - 320px, 560px) - 421px)) !important; resize: none; }
 }
+/* Esami: il gruppo aperto va in cima, largo tutta la pagina, con i valori affiancati */
+html[data-look="nuovo"] .pn-main .visit-wizard .panel:has(> button[aria-expanded="true"]) { grid-column: 1 / -1; order: -1; }
+html[data-look="nuovo"] .pn-main .visit-wizard .panel > button[aria-expanded="true"] + div .space-y-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+html[data-look="nuovo"] .pn-main .visit-wizard .panel > button[aria-expanded="true"] + div .space-y-3 > * { margin: 0 !important; }
