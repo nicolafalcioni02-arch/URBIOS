@@ -2,12 +2,15 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { summarizeSets } from '../logic/trainingModel';
 import { FullGrid } from './FullGrid';
+import { MusclePanel } from './MusclePanel';
 
 // Vista a griglia: gli esercizi di una seduta (A, B, C…) in righe, le settimane in colonne.
 // Serve a leggere la progressione (serie, carico, RPE) a colpo d'occhio; un tocco su una cella apre quella settimana per modificarla.
 const norm = (s) => String(s || '').trim().toLowerCase();
 
-export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, onWeek, onSuperset, onAddDay, onTools, setWeeks }) => {
+export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, onWeek, onSuperset, onAddDay, onTools, setWeeks, analysisCtx, exerciseDB, sex }) => {
+    const [muscles, setMuscles] = useState(() => localStorage.getItem('urbios_nv_muscoli') !== '0');
+    const toggleMuscles = () => setMuscles((v) => { localStorage.setItem('urbios_nv_muscoli', v ? '0' : '1'); return !v; });
     const nuovo = document.documentElement.dataset.look === 'nuovo';
     const [ask, setAsk] = useState(null); // 'ex' | 'day': pannello per il nome
     const [name, setName] = useState('');
@@ -57,7 +60,7 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
     };
 
     return (
-        <div className={nuovo ? 'dg-in' : 'max-w-3xl mx-auto dg-in'}>
+        <div className={nuovo ? `dg-in ${muscles ? 'nv-withmuscle' : ''}` : 'max-w-3xl mx-auto dg-in'}>
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 t-bleed t-fade">
                 {Array.from({ length: maxDays }, (_, i) => (
                     <button key={i} className={`dg-chip row ${i === d ? 'on' : ''}`} onClick={() => onDay(i)}>
@@ -67,6 +70,11 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
                 <button className="dg-chip row t-chip-add" onClick={() => { setName(''); setAsk('day'); }}>
                     <i className="ph ph-plus"></i> Seduta
                 </button>
+                {nuovo && (
+                    <button className={`dg-chip row nv-muscle-tab ${muscles ? 'on' : ''}`} aria-pressed={muscles} onClick={toggleMuscles}>
+                        Muscoli
+                    </button>
+                )}
             </div>
             {rows.length === 0 ? (
                 <p className="dg-sub mt-4">Questa seduta non ha ancora esercizi con un nome.</p>
@@ -172,6 +180,9 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
                 <button className="dg-sm" onClick={onTools.massimali}><i className="ph ph-calculator"></i> Massimali</button>
                 <button className="dg-sm" onClick={onTools.exercises}><i className="ph ph-list-magnifying-glass"></i> Esercizi</button>
             </div>
+            {nuovo && muscles && (
+                <MusclePanel weeks={weeks} analysisCtx={analysisCtx} exerciseDB={exerciseDB} sex={sex} dayTitle={titleOf(d)} onAdd={(name) => onAddExercise(d, name)} />
+            )}
             {ask && createPortal(
                 <div className="sheet-back" onClick={() => setAsk(null)}>
                     <form
