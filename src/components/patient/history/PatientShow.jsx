@@ -90,12 +90,12 @@ const Chart = ({ points, unit }) => {
     const values = points.map((p) => p.v);
     const min = Math.min(...values);
     const range = Math.max(...values) - min;
-    const x = (i) => (points.length === 1 ? W / 2 : 10 + (i * (W - 20)) / (points.length - 1));
-    const y = (v) => (range ? 110 + (1 - (v - min) / range) * (H - 260) : H / 2);
+    // ai due lati c'è una colonna per i numeri grandi: la linea non ci passa mai sopra
+    const side = 210;
+    const x = (i) => (points.length === 1 ? W / 2 : side + (i * (W - 2 * side)) / (points.length - 1));
+    const y = (v) => (range ? 60 + (1 - (v - min) / range) * (H - 140) : H / 2);
     const first = points[0];
     const last = points.at(-1);
-    // il numero va dal lato opposto a quello da cui arriva la linea, così non le finisce sopra
-    const off = (p, near) => (near && y(near.v) < y(p.v) ? y(p.v) + 90 : y(p.v) - 26);
     return (
         <div className="plot" ref={box}>
             <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={points.map((p) => `${day(p.date)}: ${fmt(p.v)} ${unit}`).join('; ')}>
@@ -114,9 +114,9 @@ const Chart = ({ points, unit }) => {
                 })}
                 {points.length > 1 && <circle cx={x(0)} cy={y(first.v)} r="8" />}
                 <circle cx={x(points.length - 1)} cy={y(last.v)} r="8" className="last" />
-                {points.length > 1 && <text x="0" y={off(first, points[1])} className="value">{fmt(first.v)}</text>}
-                <text x={W} y={off(last, points.at(-2))} className="value end">{fmt(last.v)}</text>
-                {dateLabels(first.date, last.date, 0, W, H - 8)}
+                {points.length > 1 && <text x={x(0) - 24} y={y(first.v) + 30} className="value end">{fmt(first.v)}</text>}
+                <text x={x(points.length - 1) + 24} y={y(last.v) + (points.length > 1 ? 30 : -26)} className="value">{fmt(last.v)}</text>
+                {dateLabels(first.date, last.date, x(0), x(points.length - 1), H - 8)}
             </svg>
         </div>
     );
