@@ -1,5 +1,6 @@
 // Agenda completa: giorno / settimana / mese, mini calendario, prossimi appuntamenti, export .ics.
 // Gli orari di disponibilità, le durate e i luoghi arrivano dalle impostazioni del professionista (quelle del contratto).
+import { SubMenu } from '../../stile/AppNav';
 import React, { useMemo, useState } from 'react';
 import { useAgenda } from '../../components/agenda/useAgenda';
 import { addDays, apptTitle, buildIcs, dateKey, defaultDur, endOf, fmtTime, fromKey, isActive, mondayOf, newApptId, sameDay, startOf, timelineBounds, tipoOf, placeColor, placeMark, isOnline, ONLINE_COLOR } from '../../components/agenda/agendaLogic';
@@ -133,6 +134,7 @@ export const AgendaView = ({ db, onUpdateDb, initial, onBack, onOpenPatient, onO
                 )}
                 <h1 className="ag-title">Agenda</h1>
                 <span style={{ flex: 1 }} />
+                <SubMenu items={[['giorno', 'Giorno'], ['settimana', 'Settimana'], ['mese', 'Mese']]} value={view} onPick={setView} />
                 <div className="ag-views" role="tablist">
                     {['giorno', 'settimana', 'mese'].map((v) => (
                         <button key={v} className={view === v ? 'on' : ''} onClick={() => setView(v)} role="tab">

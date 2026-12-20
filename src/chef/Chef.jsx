@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { SubMenu } from '../stile/AppNav';
 import { UrbiosLogo } from '../brand/UrbiosLogo';
 import { chefStyles } from './chefStyles';
 import { CATEGORIES, buildRecipe, emptyForm, formFrom, newMenu, recipesOf } from './chefLogic';
@@ -70,6 +71,8 @@ const ChefInner = ({ db, onUpdateDb, onBack, initialMenuId }) => {
         onUpdateDb((prev) => ({ ...prev, diet_meal_library: (prev.diet_meal_library || []).filter((x) => x.id !== openId) }));
         setOpenId(null);
     };
+
+    const submenu = <SubMenu items={[['ricette', 'Ricette'], ['menu', 'Menù']]} value={tab} onPick={(t) => { setForm(null); setOpenId(null); setTab(t); }} />;
 
     let body;
     if (form) body = <RecipeEditor initial={form} foods={foods} onSave={save} onCancel={() => setForm(null)} />;
@@ -153,6 +156,7 @@ const ChefInner = ({ db, onUpdateDb, onBack, initialMenuId }) => {
         <div className="h-full w-full overflow-y-auto bg-[var(--paper)]">
             <style>{guidedCss + chefStyles}</style>
             <div className="ch-wrap">{body}</div>
+            {submenu}
             {aiOpen && <AiRecipe db={db} foods={foods} onClose={() => setAiOpen(false)} onForm={(f) => { setAiOpen(false); setOpenId(null); setForm(f); }} />}
         </div>
     );

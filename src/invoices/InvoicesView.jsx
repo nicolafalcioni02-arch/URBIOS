@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { SubMenu } from '../stile/AppNav';
 import { useCompact } from '../hooks/useCompact';
 import { PrintCenterProvider, usePrintCenter } from '../components/reports/printCenter/PrintCenterProvider';
 import { professionalFor } from '../storage/example/example';
@@ -105,7 +106,8 @@ export const InvoicesView = ({ db, onUpdateDb, onBack, onOpenPatient }) => {
                     {!compact && <div className="order-2 xl:order-1 xl:min-h-0 xl:overflow-y-auto xl:pr-1" style={{ scrollbarWidth: 'thin' }}>{todo}</div>}
                     <div className="order-1 xl:order-2 min-w-0 flex flex-col xl:min-h-0">
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-3 shrink-0">
-                            <div className="seg" style={compact ? { overflowX: 'auto', maxWidth: '100%', flexWrap: 'nowrap', scrollbarWidth: 'none' } : undefined}>{tabs.map(([id, l]) => <button key={id} className={tab === id ? 'on' : ''} style={compact ? { whiteSpace: 'nowrap', minHeight: 40 } : undefined} onClick={() => setTab(id)}>{l}</button>)}</div>
+                            <SubMenu items={[['panoramica', 'Panoramica'], ['fatture', 'Fatture'], ['spese', 'Spese']]} value={tab} onPick={setTab} />
+                            <div className="seg nv-subsrc" style={compact ? { overflowX: 'auto', maxWidth: '100%', flexWrap: 'nowrap', scrollbarWidth: 'none' } : undefined}>{tabs.map(([id, l]) => <button key={id} className={tab === id ? 'on' : ''} style={compact ? { whiteSpace: 'nowrap', minHeight: 40 } : undefined} onClick={() => setTab(id)}>{l}</button>)}</div>
                             {showExport && !compact && <button className="vw-chip" onClick={exporter}><i className="ph ph-download-simple"></i><span>{exportLabel}</span></button>}
                         </div>
                         <div className="xl:flex-1 xl:min-h-0 xl:overflow-y-auto" style={{ scrollbarWidth: 'thin' }}>

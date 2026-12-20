@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { UrbiosLogo, UrbiosWordmark } from '../brand/UrbiosLogo';
+import { UrbiosLogo } from '../brand/UrbiosLogo';
+import { AppNav, SubSlot } from '../stile/AppNav';
 import { SettingsModal } from './settings/SettingsModal';
 import { PatientDetail } from './patientDetail/PatientDetail';
 import { StudentMode } from './StudentMode';
@@ -51,6 +52,13 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
     const [chef, setChef] = useState(false); // Chef URBIOS (src/chef/)
     const [invoices, setInvoices] = useState(false); // gestionale fatture (src/invoices/)
     const [research, setResearch] = useState(false); // unità Ricerca (src/research/)
+    const [noWidgets, setNoWidgets] = useState(() => localStorage.getItem('urbios_nowidgets') === '1'); // Nuovo: occhio nella barra
+    const toggleWidgets = () => {
+        localStorage.setItem('urbios_nowidgets', noWidgets ? '0' : '1');
+        setWidgetsEditing(false);
+        setNoWidgets(!noWidgets);
+    };
+    const [subSlot, setSubSlot] = useState(null); // Nuovo: sottomenu nella barra laterale
     const compact = useCompact(639); // telefono: cornice da app nativa
     const [form, setForm] = useState({ nome: '', cognome: '', sesso: 'M' });
     const { dirty, ephemeral, saveFile, openExitDialog } = useArchive();
@@ -212,14 +220,59 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
     if (studentMode) {
         return <StudentMode onExit={() => setStudentMode(false)} db={data} />;
     }
+    // --- Nuovo: la barra laterale resta in tutte le sezioni ---
+    const go = (open) => () => {
+        setSelectedPatientId(null); setAgenda(null); setInvoices(false); setResearch(false); setChef(false); setChefMenu(null);
+        if (open) open();
+    };
+    const appNav = (active) => {
+        const oggi = (data.agenda || []).filter((a) => isActive(a) && sameDay(startOf(a), new Date())).length;
+        return (
+            <AppNav
+                active={active}
+                setSlot={setSubSlot}
+                entries={[
+                    ['pazienti', 'Pazienti', go()],
+                    ['agenda', 'Agenda', go(() => setAgenda({ date: dateKey(new Date()) })), oggi ? `${oggi} oggi` : null],
+                    ['conti', 'Contabilità', go(() => setInvoices(true))],
+                    ['ricerca', 'Ricerca', go(() => setResearch(true)), 'anteprima'],
+                    ['chef', 'Chef', go(() => setChef(true))],
+                    ['student', 'Student', () => setStudentSoonOpen(true), 'presto'],
+                    ['pets', 'Pets', () => setPetsOpen(true), 'presto'],
+                ]}
+                footer={[
+                    ...(active === 'pazienti' ? [['widget', widgetsEditing ? 'Fine widget' : 'Widget', () => { if (noWidgets) toggleWidgets(); setWidgetsEditing((v) => !v); }, null,
+                        <button type="button" className="nv-eye" onClick={toggleWidgets} aria-pressed={noWidgets} aria-label={noWidgets ? 'Mostra i widget' : 'Nascondi i widget'} title={noWidgets ? 'Mostra i widget' : 'Nascondi i widget'}>
+                            <i className={`ph ${noWidgets ? 'ph-eye-slash' : 'ph-eye'}`} />
+                        </button>]] : []),
+                    ['impostazioni', 'Impostazioni', () => setShowSettings(true)],
+                    ...(onSwitchArea ? [['area', 'Cambia area', onSwitchArea]] : []),
+                    ['esci', 'Esci', openExitDialog],
+                ]}
+            >
+                <div className="nv-homenav-orb"><ArchiveStatusChip orb /></div>
+            </AppNav>
+        );
+    };
+    const shell = (active, view) => (data.aspetto !== 'nuovo' || compact ? view : (
+        <SubSlot.Provider value={subSlot}>
+            <div className="nv-app">
+                {appNav(active)}
+                <div className="nv-app-main">{view}</div>
+                {showSettings && active !== 'agenda' && <SettingsModal db={data} onUpdateDb={onUpdateDb} onClose={() => setShowSettings(false)} />}
+                {sheets}
+            </div>
+        </SubSlot.Provider>
+    ));
+
     if (chef) {
-        return <Chef db={data} onUpdateDb={onUpdateDb} initialMenuId={chefMenu} onBack={() => { setChef(false); setChefMenu(null); }} />;
+        return shell('chef', <Chef db={data} onUpdateDb={onUpdateDb} initialMenuId={chefMenu} onBack={() => { setChef(false); setChefMenu(null); }} />);
     }
     if (invoices) {
-        return <InvoicesView db={data} onUpdateDb={onUpdateDb} onBack={() => setInvoices(false)} onOpenPatient={(id) => { setInvoices(false); setSelectedPatientId(id); }} />;
+        return shell('conti', <InvoicesView db={data} onUpdateDb={onUpdateDb} onBack={() => setInvoices(false)} onOpenPatient={(id) => { setInvoices(false); setSelectedPatientId(id); }} />);
     }
     if (research) {
-        return <Research db={data} onBack={() => setResearch(false)} />;
+        return shell('ricerca', <Research db={data} onBack={() => setResearch(false)} />);
     }
 
     const agendaView = agenda && (
@@ -251,7 +304,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
             </>
         );
     }
-    if (agenda && !compact) return agendaView;
+    if (agenda && !compact) return shell('agenda', agendaView);
 
     // --- SCHERMATA PRINCIPALE ---
     const q = query.trim().toLowerCase();
@@ -306,27 +359,8 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
     }
 
     return (
-        <div className={`h-full w-full bg-[var(--paper)] overflow-y-auto font-sans ${data.aspetto === 'nuovo' ? 'nv-home' : ''}`}>
-            {/* Nuovo: la stessa barra laterale delle pagine del paziente, al posto delle icone in alto */}
-            {data.aspetto === 'nuovo' && (
-                <nav className="pn nv-homenav">
-                    <div className="pn-logo"><UrbiosWordmark /></div>
-                    <button className="pn-item on" aria-current="page">Pazienti</button>
-                    <button className="pn-item" onClick={() => setAgenda({ date: dateKey(new Date()) })}>Agenda{todayAppts ? <small>{todayAppts} oggi</small> : null}</button>
-                    <button className="pn-item" onClick={() => setInvoices(true)}>Contabilità</button>
-                    <button className="pn-item" onClick={() => setResearch(true)}>Ricerca<small>anteprima</small></button>
-                    <button className="pn-item" onClick={() => setChef(true)}>Chef</button>
-                    <button className="pn-item" onClick={() => setStudentSoonOpen(true)}>Student<small>presto</small></button>
-                    <button className="pn-item" onClick={() => setPetsOpen(true)}>Pets<small>presto</small></button>
-                    <div className="nv-homenav-end">
-                        <button className="pn-item max-[1359px]:!hidden" onClick={() => setWidgetsEditing((v) => !v)}>{widgetsEditing ? 'Fine widget' : 'Widget'}</button>
-                        <button className="pn-item" onClick={() => setShowSettings(true)}>Impostazioni</button>
-                        {onSwitchArea && <button className="pn-item" onClick={onSwitchArea}>Cambia area</button>}
-                        <button className="pn-item" onClick={openExitDialog}>Esci</button>
-                        <div className="nv-homenav-orb"><ArchiveStatusChip orb /></div>
-                    </div>
-                </nav>
-            )}
+        <div className={`h-full w-full bg-[var(--paper)] overflow-y-auto font-sans ${data.aspetto === 'nuovo' ? `nv-home ${noWidgets ? 'nv-nowidgets' : ''}` : ''}`}>
+            {data.aspetto === 'nuovo' && appNav('pazienti')}
             {showSettings && <SettingsModal db={data} onUpdateDb={onUpdateDb} onClose={() => setShowSettings(false)} />}
 
             {/* Scrivania laterale: solo desktop largo (il componente si nasconde da solo su schermi più piccoli) */}

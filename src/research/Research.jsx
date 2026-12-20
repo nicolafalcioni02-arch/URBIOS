@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { SubMenu } from '../stile/AppNav';
 import { buildDataset, LEVELS } from './logic/dataset';
 import { isExample } from '../storage/example/example';
 import { researchStyles } from './styles/researchStyles';
@@ -65,6 +66,7 @@ export const Research = ({ db, onBack }) => {
                 </div>
                 {level === 'visite' && tab !== 'data' && <p className="rs-muted mt-2">Attenzione: con “Tutte le visite” lo stesso paziente compare più volte, quindi le osservazioni non sono indipendenti e i p-value dei test classici non sono affidabili.</p>}
 
+                <SubMenu items={TABS.map((t) => [t.id, t.label])} value={tab} onPick={setTab} />
                 <div className="rs-tabs" role="tablist">
                     {TABS.map((t) => (
                         <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
