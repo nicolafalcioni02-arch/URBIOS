@@ -87,6 +87,7 @@ export const DietGuided = ({
             ...prev,
             pazienti: prev.pazienti.map((p) => (p.id !== patient.id ? p : { ...p, visite: alone ? (p.visite || []).filter((x) => x.id !== v.id) : (p.visite || []).map((x) => (x.id === v.id ? clean(x) : x)) })),
         }));
+        if (v.id !== selectedVisitaId) return;
         if (toHome) toHome();
         else setSelectedVisitaId(listaVisite.find((x) => x.id !== v.id)?.id ?? null);
     };
