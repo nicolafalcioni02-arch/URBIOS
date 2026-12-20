@@ -1254,12 +1254,12 @@ html[data-look="nuovo"] .nv-homenav .pn-item { flex: none; display: flex; justif
 html[data-look="nuovo"] .nv-homenav small { font-size: 11px; opacity: .65; }
 html[data-look="nuovo"] .nv-homenav-end { margin-top: auto; display: flex; flex-direction: column; }
 html[data-look="nuovo"] .nv-homenav-orb { padding: 10px 20px 0; }
-/* home con barra: le colonne dei widget stanno nello spazio che resta, l'elenco si stringe e non finiscono mai sovrapposti */
+/* home con barra: niente widget a sinistra (restano salvati, si vedono negli altri aspetti); solo la colonna di destra, l'elenco prende il resto */
 @media (min-width: 1360px) and (hover: hover) {
-    html[data-look="nuovo"] .nv-home { --nvw: clamp(200px, calc((100vw - 1116px) / 2 - 20px), 330px); --nvc: min(896px, calc(100vw - 220px - 2 * var(--nvw) - 40px)); }
-    html[data-look="nuovo"] .nv-home > div.max-w-4xl { max-width: var(--nvc); }
+    html[data-look="nuovo"] .nv-home { --nvw: clamp(200px, 20vw, 330px); padding-right: calc(var(--nvw) + 24px); }
+    html[data-look="nuovo"] .nv-home > div.max-w-4xl { max-width: 1100px; }
     html[data-look="nuovo"] .nv-home .wd-dock:not(.patient) { --wd-w: var(--nvw); }
-    html[data-look="nuovo"] .nv-home .wd-dock:not(.patient) .wd-left { left: calc(220px + (100vw - 220px - var(--nvc)) / 4 - var(--nvw) / 2); }
-    html[data-look="nuovo"] .nv-home .wd-dock:not(.patient) .wd-right { right: calc((100vw - 220px - var(--nvc)) / 4 - var(--nvw) / 2); }
+    html[data-look="nuovo"] .nv-home .wd-dock:not(.patient) .wd-left { display: none; }
+    html[data-look="nuovo"] .nv-home .wd-dock:not(.patient) .wd-right { right: 12px; }
 }
 html .ex-badge { background: var(--soft); color: var(--muted); border-color: var(--line); }
