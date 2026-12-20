@@ -557,3 +557,5 @@ html[data-look="nuovo"] .fp-subs .nv-cmp :is(td, thead th) { text-align: right; 
 html[data-look="nuovo"] .fp-subs .fp-foot { align-items: center; margin-top: 8px; }
 html[data-look="nuovo"] .fp-subs .fp-foot .vw-next { height: 34px; min-height: 0; }
 html[data-look="nuovo"] .fp-subs :is(.fp-use, .fp-plus) { display: flex; align-items: center; justify-content: center; gap: 5px; text-align: center; white-space: nowrap; }
+html[data-look="nuovo"] .fp-subs .fp-use { flex-basis: 120px; }
+html[data-look="nuovo"] .fp-subs .fp-plus { flex-basis: 120px; }

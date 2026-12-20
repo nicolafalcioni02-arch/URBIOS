@@ -133,7 +133,7 @@ export const SubsModal = ({ item, day, meal, foodDB, index, update, onClose }) =
                                         <small>{SUB_MODES.find((m) => m.val === (s.mode || 'kcal'))?.label}</small>
                                     </div>
                                     <button type="button" className="fp-use" title="Metti questo nel piano al posto dell'originale" onClick={() => update((d) => swapSub(d, day.id, meal.id, item.id, s.id))}>
-                                        Usa nel piano
+                                        {document.documentElement.dataset.look === 'nuovo' ? 'Rendi principale' : 'Usa nel piano'}
                                     </button>
                                     <button type="button" className="fp-x" aria-label={`Togli ${s.name}`} onClick={() => ask(`Togliere ${s.name} dai sostituti?`).then((ok) => ok && update((d) => removeSub(d, day.id, meal.id, item.id, s.id)))}>
                                         <i className="ph ph-x"></i>
