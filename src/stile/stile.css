@@ -1470,3 +1470,8 @@ html[data-look="nuovo"] .nv-aiback .nv-aiform p.nv-aifile { display: flex; flex-
 html[data-look="nuovo"] .nv-aifile em { font-style: normal; color: #6e6e73; }
 html[data-look="nuovo"] .pn .pn-trash { flex: none; align-self: flex-end; position: relative; z-index: 1; width: 30px; height: 30px; margin: -36px 8px 6px 0; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--ink); opacity: 0.45; cursor: pointer; }
 html[data-look="nuovo"] .pn .pn-trash:hover { opacity: 1; color: #8a1c1c; }
+/* cestino a destra, sulla riga della data */
+html[data-look="nuovo"] .pn .pn-trash { display: flex; align-items: center; justify-content: center; margin: -36px 8px 6px auto; }
+/* tipo di dieta su una riga sola, riquadro più largo */
+html[data-look="nuovo"] .nv-aiback .nv-aipage:not(.is-wide) { width: min(760px, 96%); }
+html[data-look="nuovo"] .nv-aiback .nv-aiform div.nv-aikind { display: flex; flex-wrap: nowrap; border-radius: 999px !important; }
