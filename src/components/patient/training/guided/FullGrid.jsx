@@ -23,6 +23,7 @@ export const FullGrid = ({ weeks, d, rows, sigs, setWeeks, onWeek, onAddWeek, on
     const removeSet = (k) => patch(k, null, (e) => (e.sets.length > 1 ? { ...e, sets: e.sets.slice(0, -1) } : e));
 
     return (
+        <>
         <div className="nv-full">
             {/* ogni settimana ha la sua larghezza: oltre quattro si scorre di lato, coi nomi fermi */}
             <table style={{ minWidth: 170 + weeks.length * 232 }}>
@@ -90,7 +91,9 @@ export const FullGrid = ({ weeks, d, rows, sigs, setWeeks, onWeek, onAddWeek, on
                     );
                 })}
             </table>
-            <button type="button" className="nv-addweek" onClick={onAddWeek}>+ Settimana</button>
         </div>
+        {/* fuori dall’area che scorre: resta sempre in vista */}
+        <button type="button" className="nv-addweek" onClick={onAddWeek}>+ Settimana</button>
+        </>
     );
 };
