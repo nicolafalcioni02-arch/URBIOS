@@ -8,6 +8,7 @@ import { buildEncryptedText, buildPlainText, parseArchiveText, openEncrypted } f
 import { createEmptyDb, normalizeDb } from './schema';
 import { saveWorking, loadWorking, clearWorking } from './workingCopy';
 import { saveTextFile } from './fileIO';
+import { allow, folderSupported, pickFolder, readFolder, rememberFolder, savedFolder, writeFolder, writeText, MAIN } from './folder';
 import { hasLegacyData, readLegacyDb, wipeLegacy } from './legacy';
 import { freshExample, splitExample, stripExample, withExample } from './example/example';
 
@@ -46,6 +47,13 @@ export const ArchiveProvider = ({ children }) => {
     const [pendingRecoveryCode, setPendingRecoveryCode] = useState(null);
     const [exitDialogOpen, setExitDialogOpen] = useState(false);
     const [ready, setReady] = useState(false);
+    const [folderActive, setFolderActive] = useState(false); // salvataggio automatico nella cartella
+    const [folderProblem, setFolderProblem] = useState(null); // manca | cambiato | permesso | errore
+    const [folderWelcome, setFolderWelcome] = useState(false);
+    const [folderOffer, setFolderOffer] = useState(false); // aperto da un file sciolto: si propone la cartella
+    const [hasFolder, setHasFolder] = useState(false); // c'è una cartella ricordata
+    const folderRef = useRef(null); // { dir, mtime }
+    const chainRef = useRef(Promise.resolve()); // una scrittura alla volta
 
     const masterRef = useRef(null);
     const keyBlockRef = useRef(null);
@@ -104,6 +112,7 @@ export const ArchiveProvider = ({ children }) => {
                 /* IndexedDB non disponibile: si lavora senza copia di lavoro */
             }
             setLegacyFound(hasLegacyData());
+            if (folderSupported()) setHasFolder(!!(await savedFolder()));
             setReady(true);
         })();
     }, []);
@@ -113,6 +122,9 @@ export const ArchiveProvider = ({ children }) => {
         masterRef.current = master;
         keyBlockRef.current = keyBlock;
         handleRef.current = handle;
+        folderRef.current = null;
+        setFolderActive(false);
+        setFolderProblem(null);
         fileHashRef.current = fileHash;
         ephemeralRef.current = eph;
         fileNameRef.current = name;
@@ -137,7 +149,7 @@ export const ArchiveProvider = ({ children }) => {
         if (ephemeralRef.current) return;
         try {
             const text = encryptedRef.current ? await buildEncryptedText(d, masterRef.current, keyBlockRef.current) : buildPlainText(d);
-            await saveWorking({ text, fileHash: fileHashRef.current, currentHash: h, savedAt: Date.now(), fileName: fileNameRef.current, encrypted: encryptedRef.current });
+            await saveWorking({ text, fileHash: fileHashRef.current, currentHash: h, savedAt: Date.now(), fileName: fileNameRef.current, encrypted: encryptedRef.current, folder: !!folderRef.current, mtime: folderRef.current ? folderRef.current.mtime : null });
         } catch (e) {
             console.error('Copia di lavoro non salvata', e);
         }
@@ -175,9 +187,124 @@ export const ArchiveProvider = ({ children }) => {
         return () => window.removeEventListener('beforeunload', guard);
     }, [status, dirty, ephemeral]);
 
+    // ================= CARTELLA =================
+    const attachFolder = (dir, mtime) => {
+        folderRef.current = { dir, mtime };
+        fileNameRef.current = MAIN;
+        setFileName(MAIN);
+        setFolderActive(true);
+        setFolderProblem(null);
+        setFolderOffer(false);
+        setHasFolder(true);
+        rememberFolder(dir);
+    };
+
+    // Cartella per un archivio nuovo o già aperto: mai scrivere sopra un archivio che non è il nostro.
+    const pickEmptyFolder = async () => {
+        const dir = await pickFolder();
+        try {
+            await readFolder(dir);
+        } catch (e) {
+            if (e.code === 'VUOTA') return dir;
+            throw e;
+        }
+        throw Object.assign(new Error('ALTRO_ARCHIVIO'), { code: 'ALTRO_ARCHIVIO' });
+    };
+
+    // Legge dalla cartella ricordata (o da una scelta ora). Va chiamata subito dopo un clic.
+    const readFromFolder = async (choose) => {
+        let dir = choose ? null : await savedFolder();
+        if (dir) await allow(dir);
+        else dir = await pickFolder();
+        const info = await readFolder(dir);
+        rememberFolder(dir);
+        setHasFolder(true);
+        return info;
+    };
+
+    // Apre quanto letto; se l'archivio è danneggiato o manca, usa la riserva (e mette da parte quello rotto).
+    const openFromFolder = async (info, secret, which = 'pwd') => {
+        let backupUsed = false;
+        let res;
+        try {
+            if (info.testo == null) throw new Error('CORRUPTED');
+            res = await openFileText(info.testo, MAIN, secret, which);
+        } catch (e) {
+            if (!['CORRUPTED', 'NOT_URBIOS'].includes(e.message) || !info.riserva) throw e;
+            res = await openFileText(info.riserva, MAIN, secret, which);
+            backupUsed = true;
+        }
+        if (res.needsSecret) return res;
+        if (backupUsed) {
+            if (info.testo != null) await writeText(info.dir, 'URBIOS_danneggiato.json', info.testo);
+            fileHashRef.current = STALE;
+            alert('L’archivio era danneggiato o mancante: ho aperto la copia di riserva. Controlla che ci sia tutto.');
+        }
+        attachFolder(info.dir, info.mtime);
+        return res;
+    };
+
+    const writeToFolder = () => {
+        const job = chainRef.current.then(async () => {
+            const d = dbRef.current;
+            const f = folderRef.current;
+            if (!d || !f) return { ok: false };
+            try {
+                const text = encryptedRef.current ? await buildEncryptedText(d, masterRef.current, keyBlockRef.current) : buildPlainText(d, { pretty: true });
+                f.mtime = await writeFolder(f.dir, text, f.mtime);
+            } catch (e) {
+                console.error('Salvataggio nella cartella non riuscito', e);
+                setFolderProblem(e.code === 'MANCA' || e.name === 'NotFoundError' ? 'manca' : e.code === 'CAMBIATO' ? 'cambiato' : e.name === 'NotAllowedError' ? 'permesso' : 'errore');
+                return { ok: false };
+            }
+            fileHashRef.current = dbHash(d);
+            setLastSavedAt(Date.now());
+            setDirty(dbHash(dbRef.current) !== fileHashRef.current);
+            await persistNow(dbRef.current);
+            return { ok: true, name: MAIN, method: 'folder' };
+        });
+        chainRef.current = job.catch(() => {});
+        return job;
+    };
+
+    // salva da solo poco dopo ogni modifica
+    useEffect(() => {
+        if (status !== 'open' || !dirty || !folderActive || folderProblem) return undefined;
+        const t = setTimeout(writeToFolder, 1200);
+        return () => clearTimeout(t);
+    }, [db, dirty, status, folderActive, folderProblem]);
+
+    // il tasto dell'avviso (ha bisogno del clic)
+    const fixFolder = async () => {
+        const f = folderRef.current;
+        if (folderProblem === 'permesso') await allow(f.dir);
+        if (folderProblem === 'cambiato') {
+            const other = await readFolder(f.dir);
+            if (other.testo != null) await writeText(f.dir, `URBIOS_messo_da_parte_${Date.now()}.json`, other.testo);
+            f.mtime = null;
+        }
+        if (folderProblem === 'manca') {
+            const dir = await pickFolder();
+            let found = null;
+            try { found = await readFolder(dir); } catch (e) { if (e.code !== 'VUOTA') throw e; }
+            // stessa cartella spostata = stessa data del file; altrimenti è un altro archivio
+            if (found && found.mtime !== f.mtime) throw Object.assign(new Error('ALTRO_ARCHIVIO'), { code: 'ALTRO_ARCHIVIO' });
+            attachFolder(dir, found ? found.mtime : null);
+        }
+        setFolderProblem(null);
+        await writeToFolder();
+    };
+
+    const adoptFolder = async () => {
+        const dir = await pickEmptyFolder();
+        attachFolder(dir, null);
+        setFolderWelcome(true);
+        await writeToFolder();
+    };
+
     // ================= AZIONI =================
 
-    const createArchive = async ({ encrypt, password }) => {
+    const createArchive = async ({ encrypt, password, dir = null }) => {
         const d = createEmptyDb();
         if (encrypt) {
             if (!isCryptoAvailable()) throw new Error('NO_CRYPTO');
@@ -186,6 +313,10 @@ export const ArchiveProvider = ({ children }) => {
             setPendingRecoveryCode(v.recoveryCode);
         } else {
             activate({ db: d, enc: false, fileHash: STALE });
+        }
+        if (dir) {
+            attachFolder(dir, null);
+            setFolderWelcome(true);
         }
     };
 
@@ -217,6 +348,9 @@ export const ArchiveProvider = ({ children }) => {
     const resumeWorking = async (secret, which = 'pwd') => {
         const rec = await loadWorking();
         if (!rec) throw new Error('NO_WORKING');
+        // se si lavorava nella cartella, si chiede il permesso subito (serve il clic)
+        const dir = rec.folder && folderSupported() ? await savedFolder() : null;
+        const denied = dir ? await allow(dir).then(() => false, () => true) : false;
         const parsed = parseArchiveText(rec.text);
         let d, master = null, keyBlock = null;
         if (parsed.encrypted) {
@@ -229,6 +363,10 @@ export const ArchiveProvider = ({ children }) => {
             d = normalizeDb(parsed.data);
         }
         activate({ db: d, enc: parsed.encrypted, master, keyBlock, fileHash: rec.fileHash, name: rec.fileName || '' });
+        if (dir) {
+            attachFolder(dir, rec.mtime);
+            if (denied) setFolderProblem('permesso');
+        }
         return { ok: true };
     };
 
@@ -265,6 +403,7 @@ export const ArchiveProvider = ({ children }) => {
     const saveFile = async () => {
         const d = dbRef.current;
         if (!d) return { ok: false };
+        if (folderRef.current) return writeToFolder();
         const name = `URBIOS_${todayStamp()}${encryptedRef.current ? '_cifrato' : ''}.json`;
         const text = encryptedRef.current ? await buildEncryptedText(d, masterRef.current, keyBlockRef.current) : buildPlainText(d, { pretty: true });
         const res = await saveTextFile(text, { suggestedName: name, handle: handleRef.current });
@@ -302,6 +441,11 @@ export const ArchiveProvider = ({ children }) => {
         masterRef.current = null;
         keyBlockRef.current = null;
         handleRef.current = null;
+        folderRef.current = null;
+        setFolderActive(false);
+        setFolderProblem(null);
+        setFolderWelcome(false);
+        setFolderOffer(false);
         fileHashRef.current = null;
         setDbState(null);
         setEncrypted(false);
@@ -384,6 +528,21 @@ export const ArchiveProvider = ({ children }) => {
         importLegacy,
         enterDemo,
         saveFile,
+        folderSupported: folderSupported(),
+        hasFolder,
+        folderActive,
+        folderProblem,
+        folderWelcome,
+        folderOffer,
+        closeFolderWelcome: () => setFolderWelcome(false),
+        offerFolder: () => setFolderOffer(true),
+        dismissFolderOffer: () => setFolderOffer(false),
+        pickEmptyFolder,
+        readFromFolder,
+        openFromFolder,
+        attachFolder,
+        fixFolder,
+        adoptFolder,
         lock,
         logout,
         enableEncryption,

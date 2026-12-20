@@ -24,7 +24,7 @@ export const WelcomeView = ({ data, onComplete }) => {
                     <span className="text-xs font-bold tracking-[0.4em] uppercase text-gray-400">U R B I O S</span>
                 </div>
                 <div className="space-y-2">
-                    <p className="text-sm text-gray-500 font-medium tracking-wide">Bentornato</p>
+                    <p className="text-sm text-gray-500 font-medium tracking-wide">Ciao</p>
                     <h1 className="text-6xl md:text-5xl  font-bold text-gray-900 leading-none">
                         {nome}
                     </h1>

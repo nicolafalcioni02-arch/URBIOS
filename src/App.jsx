@@ -8,6 +8,7 @@ import { Lab } from './lab/Lab';
 import { ArchiveProvider, useArchive } from './storage/ArchiveProvider';
 import { RecoveryCodeModal } from './components/archive/RecoveryCodeModal';
 import { ExitDialog } from './components/archive/ExitDialog';
+import { FolderNotice } from './components/archive/FolderNotice';
 import { ArchiveStatusChip } from './components/archive/ArchiveStatusChip';
 import { useKeyboardInset } from './hooks/useKeyboardInset';
 import { useLook } from './looks/useLook';
@@ -58,6 +59,7 @@ const AppShell = () => {
         <>
             {content}
             {a.pendingRecoveryCode && <RecoveryCodeModal code={a.pendingRecoveryCode} onConfirm={a.acknowledgeRecoveryCode} />}
+            {a.status === 'open' && <FolderNotice />}
             {a.exitDialogOpen && a.status === 'open' && <ExitDialog />}
             {a.status === 'open' && welcomeDone && mode !== 'lab' && <ArchiveStatusChip />}
         </>

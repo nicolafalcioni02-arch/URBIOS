@@ -13,7 +13,11 @@ const errText = (e) =>
         TOO_NEW: 'Il file è stato creato con una versione più recente di URBIOS.',
         NO_CRYPTO: 'Questo browser non permette la cifratura (apri URBIOS da un browser aggiornato).',
         NOT_ENCRYPTED: "L'archivio non è cifrato: non serve il codice di recupero.",
-    }[e && e.message] || 'Errore imprevisto: ' + ((e && e.message) || e));
+        MANCA: 'Non trovo più la cartella URBIOS. Premi "Cerca un’altra cartella" e indica dov’è.',
+        VUOTA: 'In quella cartella non c’è un archivio URBIOS.',
+        ALTRO_ARCHIVIO: 'In quella cartella c’è già un archivio: torna indietro e apri quello.',
+        PERMESSO: 'Senza il tuo consenso non posso usare la cartella.',
+    }[e && (e.code && typeof e.code === 'string' ? e.code : e.message)] || 'Errore imprevisto: ' + ((e && e.message) || e));
 
 const Card = ({ children }) => <div className="start-card rise">{children}</div>;
 
@@ -100,7 +104,7 @@ export const StartScreen = () => {
         try {
             await fn();
         } catch (e) {
-            setError(errText(e));
+            if (!e || e.name !== 'AbortError') setError(errText(e)); // AbortError = finestra di scelta chiusa
         }
         setBusy(false);
     };
@@ -113,12 +117,23 @@ export const StartScreen = () => {
         run(async () => {
             const text = await readFileAsText(file);
             const res = await a.openFileText(text, file.name);
+            if (res.ok && a.folderSupported) a.offerFolder();
             if (res.needsSecret) {
                 setSource({ kind: 'file', text, name: file.name });
                 go('secret');
             }
         });
     };
+
+    const onFolder = (choose) =>
+        run(async () => {
+            const info = await a.readFromFolder(choose);
+            const res = await a.openFromFolder(info);
+            if (res.needsSecret) {
+                setSource({ kind: 'folder', info, name: 'La tua cartella URBIOS' });
+                go('secret');
+            }
+        });
 
     const onResume = () =>
         run(async () => {
@@ -134,21 +149,30 @@ export const StartScreen = () => {
             if (pwd.length < 8) return setError('La password deve avere almeno 8 caratteri.');
             if (pwd !== pwd2) return setError('Le due password non coincidono.');
         }
-        run(() => a.createArchive({ encrypt, password: pwd }));
+        run(async () => {
+            const dir = a.folderSupported ? await a.pickEmptyFolder() : null; // prima di tutto: serve il clic
+            await a.createArchive({ encrypt, password: pwd, dir });
+        });
     };
 
     const onSecret = () =>
         run(async () => {
             if (!secret) throw new Error('WRONG_SECRET');
-            if (source.kind === 'file') await a.openFileText(source.text, source.name, secret);
-            else await a.resumeWorking(secret);
+            if (source.kind === 'folder') await a.openFromFolder(source.info, secret);
+            else if (source.kind === 'file') {
+                await a.openFileText(source.text, source.name, secret);
+                if (a.folderSupported) a.offerFolder();
+            } else await a.resumeWorking(secret);
         });
 
     const onRecover = () => {
         if (pwd.length < 8) return setError('La nuova password deve avere almeno 8 caratteri.');
         if (pwd !== pwd2) return setError('Le due password non coincidono.');
         run(async () => {
-            if (source.kind === 'file') await a.recoverFromText(source.text, source.name, code, pwd);
+            if (source.kind === 'folder') {
+                await a.recoverFromText(source.info.testo || source.info.riserva, source.name, code, pwd);
+                a.attachFolder(source.info.dir, source.info.mtime);
+            } else if (source.kind === 'file') await a.recoverFromText(source.text, source.name, code, pwd);
             else await a.recoverWorking(code, pwd);
         });
     };
@@ -185,7 +209,7 @@ export const StartScreen = () => {
                     </button>
                 )}
                 <div className="st-due rise">
-                    {scelta(r ? '' : 'is-first', 'ph-folder-open', 'Apri il mio archivio', 'Ho già usato URBIOS', () => fileInput.current.click())}
+                    {scelta(r ? '' : 'is-first', 'ph-folder-open', 'Apri il mio archivio', 'Ho già usato URBIOS', () => (a.folderSupported ? onFolder(false) : fileInput.current.click()))}
                     {scelta('', 'ph-plus', 'Comincio da zero', 'È la prima volta', () => go('new'))}
                 </div>
                 <div className="st-altro">
@@ -202,12 +226,19 @@ export const StartScreen = () => {
                     {location.protocol.startsWith('http') && (
                         <a href={import.meta.env.DEV ? 'http://localhost:5300/' : '../'}>Vai al sito</a>
                     )}
+                    {a.folderSupported && a.hasFolder && <button type="button" onClick={() => onFolder(true)}>Cerca un’altra cartella</button>}
+                    {a.folderSupported && <button type="button" onClick={() => fileInput.current.click()}>Ho un file salvato altrove</button>}
                     {a.legacyFound && (
                         <button type="button" onClick={() => run(a.importLegacy)} disabled={busy}>
                             <i className="ph ph-clock-counter-clockwise" aria-hidden="true"></i> Recupera i dati della versione precedente
                         </button>
                     )}
                 </div>
+                {!a.folderSupported && window.innerWidth > 700 && (
+                    <p className="st-aiuto">
+                        <a href="https://www.google.com/chrome/" target="_blank" rel="noopener noreferrer" className="underline font-bold">Installa Chrome, è gratis e funziona alla grande!</a> Con Chrome URBIOS salva l’archivio da solo.
+                    </p>
+                )}
                 {help && <p className="st-aiuto">{howTo()}</p>}
                 <Err />
             </div>
@@ -216,7 +247,11 @@ export const StartScreen = () => {
         body = (
             <Card>
                 <h3 className="text-lg font-bold mb-1">Nuovo archivio</h3>
-                <p className="text-xs text-gray-500 mb-4">I dati restano solo su questo dispositivo, dentro un file che gestisci tu.</p>
+                <p className="text-xs text-gray-500 mb-4">
+                    {a.folderSupported
+                        ? 'Ti chiederò dove tenere la cartella URBIOS (va bene Documenti). Poi salva da solo, con una copia di riserva. I file non escono dal tuo computer.'
+                        : 'I dati restano solo su questo dispositivo, dentro un file che gestisci tu.'}
+                </p>
                 <label className={`flex items-start gap-3 p-3 rounded-xl border mb-4 ${a.cryptoAvailable ? 'cursor-pointer' : 'opacity-50'} ${encrypt ? 'border-black bg-gray-50' : 'border-gray-200'}`}>
                     <input type="checkbox" className="mt-1" checked={encrypt && a.cryptoAvailable} disabled={!a.cryptoAvailable} onChange={(e) => setEncrypt(e.target.checked)} />
                     <span className="text-sm">
@@ -233,7 +268,7 @@ export const StartScreen = () => {
                 {!encrypt && <p className="text-xs text-gray-900 bg-yellow-50 border border-yellow-200 rounded-xl p-3 mb-3">Senza password chiunque abbia il file può leggerlo. Potrai attivare la cifratura più tardi dalle Impostazioni.</p>}
                 <Err />
                 <Btn onClick={onCreate} disabled={busy}>
-                    {busy ? 'Creazione…' : 'Crea archivio'}
+                    {busy ? 'Creazione…' : a.folderSupported ? 'Scegli la cartella e crea' : 'Crea archivio'}
                 </Btn>
                 <button onClick={() => go('home')} className="w-full text-xs text-gray-500 mt-3">
                     ← Indietro

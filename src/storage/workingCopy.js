@@ -30,6 +30,6 @@ const run = async (mode, fn) => {
 };
 
 // record: { text, fileHash, savedAt, fileName, encrypted }
-export const saveWorking = (record) => run('readwrite', (s) => s.put(record, KEY));
-export const loadWorking = () => run('readonly', (s) => s.get(KEY)).then((r) => r || null);
+export const saveWorking = (record, key = KEY) => run('readwrite', (s) => s.put(record, key));
+export const loadWorking = (key = KEY) => run('readonly', (s) => s.get(key)).then((r) => r || null);
 export const clearWorking = () => run('readwrite', (s) => s.delete(KEY));
