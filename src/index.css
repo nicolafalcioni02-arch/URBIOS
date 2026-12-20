@@ -1272,4 +1272,4 @@ html[data-look] body .dg-overlay .dg-modal { background: #fff !important; }
 /* giallo: niente ocra o ambra in nessun aspetto. Il limone è un segno, il testo resta nero */
 :is(.dg-warn, .an-warn, .st-note.is-warn, .sp-chip.is-wait, [style*="color: var(--warn)"], [class*="text-[color:var(--warn)]"]) { color: var(--ink) !important; border-left: 4px solid var(--warn) !important; padding-left: 8px !important; }
 :is(.hs-icon.is-note, .vd-lab-note, .t-grid thead th em, .ch-qe-note i, .sr-notes-list, .st-note-ico) { color: var(--ink) !important; }
-html[data-area="lab"] { --warn: #B7791F; }
+:is(.m-pill.warn, .wh-state.warn, .lab-pill.warn, .lab-imp-st.aggiornato, .sp-chip.is-wait) { color: var(--ink) !important; }

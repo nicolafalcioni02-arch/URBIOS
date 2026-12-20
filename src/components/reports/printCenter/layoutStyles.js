@@ -121,7 +121,7 @@ ${fonts('planner', "'Karla', system-ui, sans-serif", "'Caveat', cursive")}
 
 // ---------- Energia: sfumatura rosa-arancio, curve, maiuscole pesanti, pillole ----------
 const energia = `
-.pc-l-energia { --a2: #FFB23E; --grad: linear-gradient(115deg, var(--accent), var(--a2)); }
+.pc-l-energia { --a2: #FFE600; --grad: linear-gradient(115deg, var(--accent), var(--a2)); }
 ${fonts('energia', "'Montserrat', system-ui, sans-serif", "'Montserrat', system-ui, sans-serif")}
 .pc-l-energia .pc-deco::before { content: ''; left: -20%; right: -20%; top: -6mm; height: calc(var(--m-t) + 1mm); background: var(--grad); border-radius: 0 0 50% 50% / 0 0 100% 100%; }
 .pc-l-energia .pc-deco::after { content: ''; left: -3mm; top: 38%; width: 7mm; height: 64mm; border-radius: 4mm; background: linear-gradient(180deg, var(--accent), var(--a2)); }
@@ -157,14 +157,14 @@ ${fonts('energia', "'Montserrat', system-ui, sans-serif", "'Montserrat', system-
 // ---------- Geometrico: carta avorio, triangoli e blocchi in tre tinte piatte, corsivo nerissimo ----------
 const CUT = 'clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3.5mm), calc(100% - 3.5mm) 100%, 0 100%);';
 const geometrico = `
-.pc-l-geometrico { --a2: #E5407A; --a3: #F2B632; --ink-g: #1d1a24; }
+.pc-l-geometrico { --a2: #E5407A; --a3: #FFE600; --ink-g: #1d1a24; }
 .pc-sheet.pc-l-geometrico { background: #FBF7F0; }
 ${fonts('geometrico', "'Archivo', system-ui, sans-serif", "'Archivo', system-ui, sans-serif")}
 .pc-l-geometrico .pc-deco::before { content: ''; inset: 0; background:
-    ${tri('#F2B632', 'tr')} top right / 40mm 21mm no-repeat,
+    ${tri('#FFE600', 'tr')} top right / 40mm 21mm no-repeat,
     ${tri('#E5407A', 'tr')} top right / 17mm 40mm no-repeat,
     var(--art-geo-tri) bottom left / 50mm 15mm no-repeat,
-    ${tri('#F2B632', 'bl')} bottom left / 15mm 34mm no-repeat; }
+    ${tri('#FFE600', 'bl')} bottom left / 15mm 34mm no-repeat; }
 .pc-l-geometrico .pc-deco::after { content: ''; right: 0; top: 46%; width: 4mm; height: 40mm; background: var(--a2); }
 .pc-l-geometrico .pc-deco > i:first-child { display: block; right: 0; top: calc(46% + 40mm); width: 4mm; height: 22mm; background: var(--accent); }
 .pc-l-geometrico .d-title, .pc-l-geometrico .d-studio, .pc-l-geometrico .d-day-title, .pc-l-geometrico .pc-cover-title, .pc-l-geometrico .d-kpi b { font-style: italic; font-weight: 900; text-transform: uppercase; letter-spacing: -.01em; }
@@ -193,7 +193,7 @@ ${fonts('geometrico', "'Archivo', system-ui, sans-serif", "'Archivo', system-ui,
 .pc-l-geometrico .pc-head { border-bottom: .5mm solid var(--ink-g); } .pc-l-geometrico .pc-head .acc { color: var(--a2); font-style: italic; font-weight: 900; }
 .pc-l-geometrico .pc-foot { border-top: .5mm solid var(--ink-g); }
 .pc-l-geometrico .pc-cover::before { content: ''; inset: 0; background:
-    ${tri('#F2B632', 'tr')} top right / 120mm 86mm no-repeat,
+    ${tri('#FFE600', 'tr')} top right / 120mm 86mm no-repeat,
     ${tri('#E5407A', 'tr')} top right / 54mm 150mm no-repeat,
     var(--art-geo-tri) bottom left / 170mm 80mm no-repeat; }
 .pc-l-geometrico .pc-cover-title { font-size: 50pt; color: var(--ink-g); text-shadow: 1mm 1mm 0 var(--a3); }
@@ -408,8 +408,8 @@ const previews = `
 .pv-elegante .t { border-radius: 0; height: 3px; } .pv-elegante .pg { box-shadow: 0 2px 6px rgba(0,0,0,.1), inset 0 0 0 2px #fff, inset 0 0 0 3px color-mix(in srgb, var(--c) 40%, #fff); }
 .pv-giocoso .pg { background: #FFFCF6; } .pv-giocoso .t { height: 9px; width: 30px; border-radius: 4px 2px 5px 2px; } .pv-giocoso .d1 { left: -6px; top: 26px; width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #d9e3ee; } .pv-giocoso .d2 { left: 5px; top: 22px; width: 18px; height: 5px; border-radius: 3px; background: #6E9A2C; }
 .pv-planner .pg { background: color-mix(in srgb, var(--c) 30%, #F2F5F0); } .pv-planner .d1 { inset: 4px; background: #fff; border-radius: 3px; } .pv-planner .t { background: none; height: 6px; border-bottom: 1px dotted var(--c); border-radius: 0; z-index: 1; left: 8px; } .pv-planner .l { z-index: 1; left: 8px; right: 8px !important; background: color-mix(in srgb, var(--c) 30%, #fff); }
-.pv-energia .d1 { left: -10px; right: -10px; top: -4px; height: 10px; border-radius: 0 0 50% 50%; background: linear-gradient(115deg, var(--c), #FFB23E); } .pv-energia .t { top: 12px; background: linear-gradient(115deg, var(--c), #FFB23E); height: 5px; border-radius: 3px; } .pv-energia .d2 { right: -8px; bottom: -8px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #FFD596; }
-.pv-geometrico .pg { background: #FBF7F0; } .pv-geometrico .d1 { right: 0; top: 0; width: 18px; height: 12px; background: linear-gradient(to bottom left, #F2B632 50%, transparent 51%); } .pv-geometrico .d2 { left: 0; bottom: 0; width: 22px; height: 9px; background: linear-gradient(to top right, var(--c) 50%, transparent 51%); } .pv-geometrico .t { background: #E5407A; border-radius: 0; transform: skewX(-12deg); }
+.pv-energia .d1 { left: -10px; right: -10px; top: -4px; height: 10px; border-radius: 0 0 50% 50%; background: linear-gradient(115deg, var(--c), #FFE600); } .pv-energia .t { top: 12px; background: linear-gradient(115deg, var(--c), #FFE600); height: 5px; border-radius: 3px; } .pv-energia .d2 { right: -8px; bottom: -8px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #FFD596; }
+.pv-geometrico .pg { background: #FBF7F0; } .pv-geometrico .d1 { right: 0; top: 0; width: 18px; height: 12px; background: linear-gradient(to bottom left, #FFE600 50%, transparent 51%); } .pv-geometrico .d2 { left: 0; bottom: 0; width: 22px; height: 9px; background: linear-gradient(to top right, var(--c) 50%, transparent 51%); } .pv-geometrico .t { background: #E5407A; border-radius: 0; transform: skewX(-12deg); }
 .pv-naturale .d1 { left: 0; right: 0; top: 0; height: 7px; background: var(--c); border-radius: 0 0 60% 40% / 0 0 100% 70%; } .pv-naturale .d2 { left: 0; right: 0; bottom: 0; height: 6px; background: color-mix(in srgb, var(--c) 45%, #fff); border-radius: 50% 60% 0 0 / 100% 80% 0 0; } .pv-naturale .t { top: 11px; width: 16px; }
 .pv-editoriale .pg { background: color-mix(in srgb, var(--c) 20%, #F6F4EF); } .pv-editoriale .t { background: none; height: 9px; width: 28px; border-radius: 0; border-bottom: 1px solid color-mix(in srgb, var(--c) 40%, #12141a); } .pv-editoriale .d1 { right: -12px; bottom: -12px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(0,0,0,.18); }
 .pv-istituzionale .d1 { left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); } .pv-istituzionale .d2 { left: 7px; right: 4px; top: 5px; height: 9px; background: var(--c); } .pv-istituzionale .t { opacity: 0; } .pv-istituzionale .l { left: 8px; }

@@ -5,7 +5,7 @@
 export const CHART_TYPES = [['bar', 'Istogramma'], ['line', 'Linee'], ['pie', 'Torta'], ['scatter', 'Curva / regressione']];
 export const NORMS = [['', 'Nessuna'], ['blank', 'Sottrai il bianco (prima riga)'], ['ctrl', 'Dividi per il controllo (prima riga)'], ['pct', '% del massimo'], ['z', 'Punteggio z']];
 export const emptyChart = () => ({ type: 'bar', title: '', xLabel: '', yLabel: '', cats: ['A', 'B', 'C'], series: [{ name: 'Serie 1', vals: ['', '', ''] }] });
-const TONES = ['#2F54EB', '#121317', '#6E6D69', '#1F8A5B', '#B7791F', '#C2413A'];
+const TONES = ['#2F54EB', '#121317', '#6E6D69', '#1F8A5B', '#FFE600', '#C2413A'];
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const num = (v) => { const t = String(v ?? '').trim().replace(',', '.'); if (t === '') return NaN; const x = Number(t); return Number.isFinite(x) ? x : NaN; };
 const fmt = (v) => (Number.isFinite(v) ? String(+v.toPrecision(4)) : '–');
@@ -208,7 +208,7 @@ export const defaultProc = () => ({ l: 0, t: 0, r: 0, b: 0, rot: 0, deg: 0, gray
 export const gelStyle = (g) => ({ title: '#121317', lanes: '#121317', ladder: '#121317', marks: '#121317', size: 11.5, size2: 11, ...(g.style || {}) });
 export const emptyGel = () => ({ img: '', src: '', w: 0, h: 0, title: '', lanes: ['M', '1', '2', '3'], x0: 8, x1: 92, laneDx: [], tilt: 0, angle: 45, ladder: [], marks: [], cuts: [], hide: {}, gap: 8, proc: defaultProc(), style: {} });
 export const hasGel = (g) => Boolean(g && g.img);
-export const GEL_TINTS = [['', 'Nessuna'], ['#2F54EB', 'Blu'], ['#1F8A5B', 'Verde'], ['#C2413A', 'Rosso'], ['#B7791F', 'Ambra']];
+export const GEL_TINTS = [['', 'Nessuna'], ['#2F54EB', 'Blu'], ['#1F8A5B', 'Verde'], ['#C2413A', 'Rosso'], ['#FFE600', 'Ambra']];
 export const LADDERS = [
     ['Proteine (kDa)', ['180', '130', '100', '70', '55', '40', '35', '25', '15', '10'].map((t) => `${t} kDa`)],
     ['DNA (bp)', ['10000', '5000', '3000', '2000', '1500', '1000', '750', '500', '250'].map((t) => `${t} bp`)],

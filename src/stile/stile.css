@@ -17,7 +17,7 @@ html[data-look="nuovo"]:not([data-area="lab"]) {
 /* il Centro stampa tiene i valori di prima */
 html[data-look="nuovo"]:not([data-area="lab"]) .pc-overlay {
     --ink: #121317; --paper: #F6F5F2; --soft: #EFEEEA; --line: #E6E4DE; --muted: #6E6D69;
-    --accent: #2F54EB; --ok: #1F8A5B; --warn: #B7791F; --bad: #C2413A;
+    --accent: #2F54EB; --ok: #1F8A5B; --warn: #FFE600; --bad: #C2413A;
 }
 
 /* forme: tutto squadrato, niente ombre, vetro o aloni */

@@ -4,7 +4,7 @@ import { Icon } from '../ui/icons';
 // Appunti a mano: scrivi o disegna con il dito (o la Apple Pencil), anche sopra una foto.
 // Strumenti: penna, evidenziatore, gomma, forme (linea, freccia, rettangolo, ellisse), testo, forbici (ritaglia / taglia via un'area).
 // Si salva come immagine (`img`, si stampa) + `tratti` (i segni, per riprenderli e correggerli) + `orig` (la foto sotto).
-const INK = [['#121317', 'Nero'], ['#1F4FD8', 'Blu'], ['#D4281F', 'Rosso'], ['#1E8E3E', 'Verde'], ['#E8710A', 'Arancio'], ['#7B3FD1', 'Viola'], ['#F2C200', 'Giallo'], ['#E5539B', 'Rosa']];
+const INK = [['#121317', 'Nero'], ['#1F4FD8', 'Blu'], ['#D4281F', 'Rosso'], ['#1E8E3E', 'Verde'], ['#E8710A', 'Arancio'], ['#7B3FD1', 'Viola'], ['#FFE600', 'Giallo'], ['#E5539B', 'Rosa']];
 const SIZES = [['Sottile', 3], ['Medio', 7], ['Grosso', 15]];
 const SHAPES = [['line', 'Linea'], ['arrow', 'Freccia'], ['rect', 'Rettangolo'], ['ell', 'Ellisse']];
 const TEXT_PX = [32, 56, 96];
@@ -69,7 +69,7 @@ export const Sketch = ({ initial, onSave, onDelete, onClose }) => {
     const [snaps, setSnaps] = useState([]);
     const [redos, setRedos] = useState([]);
     const [penColor, setPenColor] = useState(INK[0][0]);
-    const [hlColor, setHlColor] = useState('#F2C200');
+    const [hlColor, setHlColor] = useState('#FFE600');
     const [size, setSize] = useState(1);
     const [tool, setTool] = useState('pen'); // pen | hl | erase | shape | text | cut
     const [shape, setShape] = useState('rect');

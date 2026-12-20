@@ -4,7 +4,7 @@ import { Sketch } from './Sketch';
 import { downloadDocx } from '../docx';
 
 const PADS = { s: 28, n: 56, w: 84 };
-const COLORS = [['Automatico', ''], ['Rosso', '#C0392B'], ['Arancione', '#D9730D'], ['Verde', '#217346'], ['Blu', '#2A5DB0'], ['Grigio', '#7A7D85']];
+const COLORS = [['Automatico', ''], ['Rosso', '#C0392B'], ['Arancione', '#FFE600'], ['Verde', '#217346'], ['Blu', '#2A5DB0'], ['Grigio', '#7A7D85']];
 const MARKS = [['Nessuno', ''], ['Giallo', '#FFF2A8'], ['Verde', '#C9EBD3'], ['Azzurro', '#CFE3FA'], ['Rosa', '#F8D7E0']];
 const escH = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 

@@ -51,7 +51,7 @@ export const GIOCOSO_PLATES = svg(
         `<circle cx='203' cy='201.96' r='1.85' fill='#E5533D'/>` +
         `<circle cx='207' cy='178.2' r='3.05' fill='${mix('#6E9A2C', 0.75)}'/>` +
         plateRings(214, 190.08, 10, 15.05) +
-        `<circle cx='4' cy='92.07' r='3.45' fill='#F2C94C'/>` +
+        `<circle cx='4' cy='92.07' r='3.45' fill='#FFE600'/>` +
         plateRings(-3, 100.98, 9, 13.55),
 );
 

@@ -324,7 +324,7 @@ export const mobileStyles = `
 
 /* condizioni dei materiali: ghiaccio (blu), pericolo (giallo) */
 .m-row.cond-ice,.mep-item.cond-ice{background:#CFE2FF!important;border-color:#8FB3EA}
-.m-row.cond-hazard,.mep-item.cond-hazard{background:#FFE27A!important;border-color:#D9B81F}
+.m-row.cond-hazard,.mep-item.cond-hazard{background:#FFE27A!important;border-color:#FFE600}
 .m-cond{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.7);color:#121317}
 .mep-room h5{margin:20px 2px 0;font-size:15px;font-weight:700}.mep-legend{margin:14px 2px 0;font-size:13px;color:#5C5C64}
 .m-cond-i{min-height:0;position:relative;align-self:center;flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1.5px solid #5C5C64;color:#121317;margin-left:-6px}
@@ -382,7 +382,7 @@ export const mobileStyles = `
 .pg-x{position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.92);border:1.5px solid #7C7C86;color:#121317}
 .pg-add{display:flex;gap:8px;margin-top:6px}.pg-add button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:52px;border-radius:14px;background:#fff;border:1.5px dashed #5C5C64;font-size:14.5px;font-weight:600;color:#121317}
 .sk-colors{display:flex;gap:10px;overflow-x:auto;padding:4px 2px;-webkit-overflow-scrolling:touch}.sk-colors .sk-c{flex:none}
-.sk-custom{position:relative;display:block;overflow:hidden;background:conic-gradient(#D4281F,#F2C200,#1E8E3E,#1F4FD8,#7B3FD1,#D4281F)}.sk-custom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.sk-custom{position:relative;display:block;overflow:hidden;background:conic-gradient(#D4281F,#FFE600,#1E8E3E,#1F4FD8,#7B3FD1,#D4281F)}.sk-custom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .pg-dl{right:52px}
 .pg-draw{position:absolute;left:8px;bottom:8px;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;background:rgba(255,255,255,.94);border:1.5px solid #7C7C86;font-size:13px;font-weight:600;color:#121317}.pg-img{position:relative}
 .sk-toolrow .sk-t{flex:none}.sk-hint{font-size:14px;color:#5C5C64;padding:12px 4px}

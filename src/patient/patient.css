@@ -1,7 +1,7 @@
 /* App paziente: stesso linguaggio visivo di URBIOS (carta, inchiostro, un accento), niente font esterni. */
 :root {
     --ink: #FFFFFF; --paper: #0B0C0E; --surface: #16181D; --soft: #1C1E24; --line: rgba(255,255,255,.08); --muted: #8E929E;
-    --accent: #D8FD38; --lav: #BDB2FF; --ok: #7BD389; --warn: #F2B84B; --bad: #FF7A72; --lime: #D8FD38;
+    --accent: #D8FD38; --lav: #BDB2FF; --ok: #7BD389; --warn: #FFE600; --bad: #FF7A72; --lime: #D8FD38;
 }
 * { box-sizing: border-box; }
 html { font-size: 16px; }
@@ -673,7 +673,7 @@ html:has(.pt-main.is-fit), body:has(.pt-main.is-fit) { overflow: hidden; height:
 .pg-lt .pg-big em.is-dn, .pg-lt .pg-big em.is-up { color: #0B0C0E; }
 .pg-lt .pg-line { stroke: #0B0C0E; }
 .pg-lt .pg-dot { fill: #F4F5F8; stroke: #0B0C0E; } .pg-lt .pg-dot.is-on { fill: #B4E600; stroke: #0B0C0E; }
-.pg-lt .pg-bar u { background: #DADDE5; } .pg-lt .pg-bar.is-today u { background: #B4E600; } .pg-lt .pg-bar u.is-over { background: #F2B84B; }
+.pg-lt .pg-bar u { background: #DADDE5; } .pg-lt .pg-bar.is-today u { background: #B4E600; } .pg-lt .pg-bar u.is-over { background: #FFE600; }
 .pg-lt .pg-goal { border-top-color: rgba(11,12,14,.3); }
 .pg-lt .pg-grid i { border-color: #DADDE5; } .pg-lt .pg-grid i.is-on { background: #B4E600; border-color: #B4E600; } .pg-lt .pg-grid i.is-today:not(.is-on) { border-color: #0B0C0E; }
 
@@ -1564,7 +1564,7 @@ button.pt-shop-t { width: calc(100% - 8px); border: 0; background: transparent; 
 .pt-lg-l b { display: grid; place-items: center; width: 30px; height: 30px; font-size: 14px; font-weight: 800; color: #fff; opacity: .9; }
 .pt-lg-l b:first-child { border-radius: 999px 0 0 999px; } .pt-lg-l b:last-child { border-radius: 0 999px 999px 0; }
 .pt-lg-l b.is-on { width: 46px; height: 46px; margin: 0 -2px; border-radius: 999px; font-size: 26px; opacity: 1; box-shadow: 0 0 0 3px #fff; position: relative; z-index: 1; }
-.pt-lg-a { background: #038141; } .pt-lg-b { background: #85BB2F; } .pt-lg-c { background: #FECB02; color: #fff; } .pt-lg-d { background: #EE8100; } .pt-lg-e { background: #E63E11; }
+.pt-lg-a { background: #038141; } .pt-lg-b { background: #85BB2F; } .pt-lg-c { background: #FFE600; color: #fff; } .pt-lg-d { background: #FFE600; } .pt-lg-e { background: #E63E11; }
 .pt-lg-gs .pt-lg-l { border-color: #1E7A46; } .pt-lg-ff .pt-lg-l { border-color: #1E7A46; }
 .pt-lg > span { font-size: 15px; font-weight: 700; color: var(--u-ink); }
 .pt-pf-e { display: flex; flex-direction: column; padding: 6px 18px; border-radius: 24px; background: #fff; box-shadow: 0 3px 14px rgba(11,12,14,.05); }

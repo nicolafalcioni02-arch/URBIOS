@@ -4,8 +4,8 @@
 // inset: millimetri in più sui margini, per lasciare spazio a cornici e decorazioni del layout
 // fonts: caratteri da caricare prima di impaginare (le misure dipendono da loro)
 export const LAYOUTS = [
-    { id: 'elegante', label: 'Elegante', desc: 'Serif e doppi filetti', accent: '#8A5A2B', fonts: ['600 1em "Playfair Display"'] },
-    { id: 'giocoso', label: 'Giocoso', desc: 'Blocchi colorati, scritto a mano', accent: '#E8902E', inset: { t: 2, s: 3, b: 2 }, fonts: ['700 1em Gaegu', '400 1em Nunito', '700 1em Nunito'] },
+    { id: 'elegante', label: 'Elegante', desc: 'Serif e doppi filetti', accent: '#111820', fonts: ['600 1em "Playfair Display"'] },
+    { id: 'giocoso', label: 'Giocoso', desc: 'Blocchi colorati, scritto a mano', accent: '#FFE600', inset: { t: 2, s: 3, b: 2 }, fonts: ['700 1em Gaegu', '400 1em Nunito', '700 1em Nunito'] },
     { id: 'planner', label: 'Planner', desc: 'Foglio su fondo illustrato', accent: '#3E6B55', inset: { t: 9, s: 9, b: 9 }, fonts: ['600 1em Caveat', '400 1em Karla', '700 1em Karla'] },
     { id: 'energia', label: 'Energia', desc: 'Sfumature e curve, molto deciso', accent: '#EC3F6B', inset: { t: 6 }, fonts: ['900 1em Montserrat', '500 1em Montserrat', '700 1em Montserrat'] },
     { id: 'geometrico', label: 'Geometrico', desc: 'Triangoli e tinte piatte', accent: '#13A89E', inset: { t: 3, b: 3 }, fonts: ['italic 900 1em Archivo', '400 1em Archivo', '700 1em Archivo'] },
@@ -15,10 +15,10 @@ export const LAYOUTS = [
     { id: 'pastello', label: 'Pastello', desc: 'Colori tenui e disegni a tratto', accent: '#8A6FD1', inset: { t: 3, s: 2, b: 3 }, fonts: ['500 1em Quicksand', '700 1em Quicksand'] },
     { id: 'fresco', label: 'Fresco', desc: 'Aloni di luce, linee pulite', accent: '#59B82C', fonts: ['400 1em Manrope', '700 1em Manrope', '800 1em Manrope'] },
 ];
-export const ACCENTS = ['#1B1B1F', '#2F54EB', '#0F766E', '#1F8A5B', '#8A5A2B', '#B4536A', '#6D28D9', '#C2410C'];
+export const ACCENTS = ['#1B1B1F', '#2F54EB', '#0F766E', '#1F8A5B', '#111820', '#B4536A', '#6D28D9', '#C2410C'];
 export const layoutById = (id) => LAYOUTS.find((l) => l.id === id) || LAYOUTS[0];
 
-export const DEFAULT_THEME = { layout: 'elegante', accent: '#8A5A2B', margins: 'normali', scale: 1, header: 'auto', footer: true, numbers: true };
+export const DEFAULT_THEME = { layout: 'elegante', accent: '#111820', margins: 'normali', scale: 1, header: 'auto', footer: true, numbers: true };
 
 // margini in mm (alto, lati, basso)
 export const MARGINS = {

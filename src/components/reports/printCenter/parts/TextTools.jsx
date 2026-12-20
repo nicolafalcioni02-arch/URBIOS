@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 
 const TABLE_HTML = `<table class="d-table" style="width:100%"><thead><tr><th>Voce</th><th>Dettaglio</th><th>Note</th></tr></thead><tbody>${'<tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>'.repeat(3)}</tbody></table><p><br></p>`;
-const COLORS = ['#1B1B1F', '#C2413A', '#1F8A5B', '#2F54EB', '#B7791F', '#6D28D9'];
+const COLORS = ['#1B1B1F', '#C2413A', '#1F8A5B', '#2F54EB', '#FFE600', '#6D28D9'];
 
 // Barra di scrittura: agisce sul foglio in cui si trova il cursore. I pulsanti non tolgono il cursore dal testo.
 export const TextTools = ({ active }) => {
