@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
+import { NavSlot } from '../../../../stile/PatientNav';
 import { createPortal } from 'react-dom';
 import { DayEditor } from './DayEditor';
 import { ToolFan } from '../../shared/GuidedParts';
@@ -78,6 +79,7 @@ export const ProgramStep = ({ weeks, setWeeks, ops, exerciseDB, suggestions, mas
     const [weekPanel, setWeekPanel] = useState(null); // id della settimana aperta dalla griglia
     const [cell, setCell] = useState(null); // casella della griglia aperta: { weekId, dayIndex, exKey }
     const compact = useCompact(639);
+    const onlyGrid = !!useContext(NavSlot) && !compact; // in Nuovo la scheda è solo a griglia
     // foglio di azioni aperto su telefono; il token tiene separati un foglio e quello che lo sostituisce (es. la conferma)
     const [sheet, setSheet] = useState(null); // { kind: 'week' | 'day' | 'delWeek' | 'delDay', token }
     const openSheet = (kind) => setSheet({ kind, token: Date.now() + Math.random() });
@@ -116,7 +118,7 @@ export const ProgramStep = ({ weeks, setWeeks, ops, exerciseDB, suggestions, mas
         <div className="max-w-3xl mx-auto dg-in">
             {/* strumenti del passo */}
             <div className="t-viewrow">
-                <div className="t-mode" role="tablist" aria-label="Vista">
+                <div className="t-mode" role="tablist" aria-label="Vista" hidden={onlyGrid} style={onlyGrid ? { display: 'none' } : undefined}>
                 <button role="tab" aria-selected={mode === 'list'} className={mode === 'list' ? 'on' : ''} onClick={() => setMode('list')}>
                     <i className="ph ph-list"></i> Lista
                 </button>
@@ -131,7 +133,7 @@ export const ProgramStep = ({ weeks, setWeeks, ops, exerciseDB, suggestions, mas
                     { label: 'Analisi', icon: 'ph-chart-bar', onClick: onAnalysis },
                 ]} />}
             </div>
-            {mode === 'grid' ? (
+            {onlyGrid || mode === 'grid' ? (
                 <GridView weeks={weeks} di={di} onDay={setDi} onOpen={(weekId, dayIndex, exKey) => setCell({ weekId, dayIndex, exKey })}
                     onWeek={setWeekPanel}
                     onTools={{ progression: onProgression, analysis: onAnalysis, massimali: onTools, exercises: onExercises }}
