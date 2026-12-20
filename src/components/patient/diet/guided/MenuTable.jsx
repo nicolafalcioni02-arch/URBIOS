@@ -8,6 +8,23 @@ import { ask } from '../../../ui/ask';
 const of = (item, key) => ((parseFloat(item[key]) || 0) * (parseFloat(item.weight) || 0)) / 100;
 const KEYS = ['c', 'p', 'f'];
 
+// Si scrive quanto se ne vuole di un nutriente e i grammi si ricalcolano (si applica uscendo dalla casella o con Invio)
+const Target = ({ item, k, label, onGrams }) => {
+    const per100 = parseFloat(item[k]) || 0;
+    const value = Math.round(of(item, k));
+    if (!per100) return value;
+    return (
+        <input key={value} inputMode="decimal" defaultValue={value} aria-label={`${label} di ${item.name}`} title="Scrivi il valore che vuoi: ricalcolo i grammi"
+            onFocus={(e) => e.target.select()}
+            onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); if (e.key === 'Escape') { e.target.value = value; e.target.blur(); } }}
+            onBlur={(e) => {
+                const n = parseFloat(e.target.value.replace(',', '.'));
+                if (n >= 0 && n !== value) onGrams(Math.round((n * 100) / per100));
+                else e.target.value = value;
+            }} />
+    );
+};
+
 export const MenuTable = ({ day, update, budgetFor, onMealMenu, onRecipe, onSearch, setOpenSubs, single }) => {
     const [toDelete, setToDelete] = useState(null);
     const [openAlt, setOpenAlt] = useState(null); // nella vista Nuovo le alternative compaiono solo al clic
@@ -45,7 +62,9 @@ export const MenuTable = ({ day, update, budgetFor, onMealMenu, onRecipe, onSear
                                             </button>
                                         </td>
                                         <td><input inputMode="decimal" value={it.weight} onChange={(e) => update((d) => setGrams(d, day.id, meal.id, it.id, e.target.value))} aria-label={`Grammi di ${it.name}`} /></td>
-                                        <td>{num(of(it, 'p'))}</td><td>{num(of(it, 'c'))}</td><td>{num(of(it, 'f'))}</td><td>{num(of(it, 'kcal'))}</td>
+                                        {[['p', 'Proteine'], ['c', 'Carboidrati'], ['f', 'Grassi'], ['kcal', 'Calorie']].map(([k, label]) => (
+                                            <td key={k}><Target item={it} k={k} label={label} onGrams={(g) => update((d) => setGrams(d, day.id, meal.id, it.id, g))} /></td>
+                                        ))}
                                         <td>
                                             {toDelete === it.id ? (
                                                 <button className="mt-yes" autoFocus onBlur={() => setToDelete(null)} onClick={() => update((d) => removeItem(d, day.id, meal.id, it.id))}>Elimina?</button>
