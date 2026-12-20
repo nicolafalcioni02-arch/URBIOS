@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom';
 import { useArchive } from '../../storage/ArchiveProvider';
 
 const PROBLEMI = {
-    manca: ['Non trovo più la tua cartella', 'La cartella URBIOS è stata spostata, rinominata o cancellata. Finché non la ritrovo non sto salvando. Non chiudere questa finestra.', 'Scegli la cartella'],
+    manca: ['Non trovo più la tua cartella', 'La cartella Archivio URBIOS è stata spostata, rinominata o cancellata. Finché non la ritrovo non sto salvando. Non chiudere questa finestra.', 'Scegli la cartella'],
     cambiato: ['L’archivio nella cartella è cambiato', 'Qualcuno o qualcosa ha modificato il file. Per non perderlo mi sono fermato. Se tieni quello che hai aperto, l’altro viene messo da parte nella cartella.', 'Tieni quello che ho aperto'],
     permesso: ['Serve il tuo consenso per salvare', 'Il browser chiede conferma prima di scrivere nella cartella. Premi il tasto e scegli "Consenti".', 'Consenti il salvataggio'],
     errore: ['Salvataggio non riuscito', 'Non riesco a scrivere nella cartella. Controlla che ci sia spazio sul computer e riprova.', 'Riprova'],
@@ -52,7 +52,7 @@ export const FolderNotice = () => {
     if (a.folderWelcome) {
         return (
             <Velo titolo="Ora dimenticati dell’archivio">
-                <p>Ci pensa URBIOS: salva da solo nella cartella <b>URBIOS</b> e tiene anche una copia di riserva.</p>
+                <p>Ci pensa URBIOS: salva da solo nella cartella <b>Archivio URBIOS</b> e tiene anche una copia di riserva.</p>
                 <ul>
                     <li><b>I file non escono dal tuo computer.</b> {a.encrypted ? 'Con la password nessun altro può leggerli.' : 'Attiva la password nelle Impostazioni perché nessun altro possa leggerli.'}</li>
                     <li><b>Non toccare quella cartella.</b> Non rinominare, spostare o cancellare. Non diamo assistenza: se non sei pratico, lasciala stare.</li>
@@ -71,5 +71,5 @@ export const FolderNotice = () => {
             </Velo>
         );
     }
-    return striscia ? ReactDOM.createPortal(<div className="fn-striscia">Il tuo archivio resta su questo computer. Non toccare la cartella URBIOS.</div>, document.body) : null;
+    return striscia ? ReactDOM.createPortal(<div className="fn-striscia">Il tuo archivio resta su questo computer. Non toccare la cartella Archivio URBIOS.</div>, document.body) : null;
 };

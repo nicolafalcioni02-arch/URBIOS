@@ -13,7 +13,7 @@ const errText = (e) =>
         TOO_NEW: 'Il file è stato creato con una versione più recente di URBIOS.',
         NO_CRYPTO: 'Questo browser non permette la cifratura (apri URBIOS da un browser aggiornato).',
         NOT_ENCRYPTED: "L'archivio non è cifrato: non serve il codice di recupero.",
-        MANCA: 'Non trovo più la cartella URBIOS. Premi "Cerca un’altra cartella" e indica dov’è.',
+        MANCA: 'Non trovo più la cartella Archivio URBIOS. Premi "Cerca un’altra cartella" e indica dov’è.',
         VUOTA: 'In quella cartella non c’è un archivio URBIOS.',
         ALTRO_ARCHIVIO: 'In quella cartella c’è già un archivio: torna indietro e apri quello.',
         PERMESSO: 'Senza il tuo consenso non posso usare la cartella.',
@@ -249,7 +249,7 @@ export const StartScreen = () => {
                 <h3 className="text-lg font-bold mb-1">Nuovo archivio</h3>
                 <p className="text-xs text-gray-500 mb-4">
                     {a.folderSupported
-                        ? 'Ti chiederò dove tenere la cartella URBIOS (va bene Documenti). Poi salva da solo, con una copia di riserva. I file non escono dal tuo computer.'
+                        ? 'Ti chiederò dove tenere la cartella Archivio URBIOS (va bene Documenti). Poi salva da solo, con una copia di riserva. I file non escono dal tuo computer.'
                         : 'I dati restano solo su questo dispositivo, dentro un file che gestisci tu.'}
                 </p>
                 <label className={`flex items-start gap-3 p-3 rounded-xl border mb-4 ${a.cryptoAvailable ? 'cursor-pointer' : 'opacity-50'} ${encrypt ? 'border-black bg-gray-50' : 'border-gray-200'}`}>

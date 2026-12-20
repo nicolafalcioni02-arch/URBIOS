@@ -49,12 +49,12 @@ const exists = async (dir) => {
     }
 };
 
-// Va chiamata subito dopo un clic. Se si sceglie una cartella qualsiasi (es. Documenti), dentro si crea "URBIOS".
+// Va chiamata subito dopo un clic. Se si sceglie una cartella qualsiasi (es. Documenti), dentro si crea "Archivio URBIOS".
 export const pickFolder = async () => {
     const dir = await window.showDirectoryPicker({ mode: 'readwrite', id: 'urbios' });
     await allow(dir);
-    if (dir.name === 'URBIOS' || (await getFile(dir, MAIN)) || (await getFile(dir, BACKUP))) return dir;
-    return dir.getDirectoryHandle('URBIOS', { create: true });
+    if (dir.name === 'Archivio URBIOS' || (await getFile(dir, MAIN)) || (await getFile(dir, BACKUP))) return dir;
+    return dir.getDirectoryHandle('Archivio URBIOS', { create: true });
 };
 
 export const readFolder = async (dir) => {

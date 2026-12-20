@@ -24,7 +24,7 @@ e non devono restare su un computer che non è più il proprio.
 | `cryptoVault.js` | cifratura, chiavi, codice di recupero (solo WebCrypto) |
 | `archiveFile.js` | formato del file (chiaro / cifrato / vecchio JSON) |
 | `workingCopy.js` | copia di lavoro nel browser (IndexedDB) |
-| `folder.js` | Chrome/Edge: cartella URBIOS scelta dall'utente, `URBIOS_archivio.json` + `URBIOS_riserva.json`, salvataggio automatico; si ferma se il file manca o è cambiato. Gli avvisi sono in `components/archive/FolderNotice.jsx` |
+| `folder.js` | Chrome/Edge: cartella «Archivio URBIOS» nel posto scelto dall'utente, `URBIOS_archivio.json` + `URBIOS_riserva.json`, salvataggio automatico; si ferma se il file manca o è cambiato. Gli avvisi sono in `components/archive/FolderNotice.jsx` |
 | `fileIO.js` | salvataggio su file / download, lettura file |
 | `legacy.js` | recupero dei dati lasciati in `localStorage` dalle versioni precedenti |
 | `ArchiveProvider.jsx` | stato dell'archivio: crea, apri, salva, blocca, esci, sicurezza (`useArchive()`) |
