@@ -6,7 +6,6 @@ import { Info } from '../tools/ui';
 import { BOOK_SEED, BOOK_EXTRAS } from '../logic/bookSeed';
 
 // Aspetto Nuovo: libro delle schede. Si sceglie la categoria, poi la scheda, poi cosa farne.
-const KINDS = [['programmi', 'Programmi', 'Più settimane, pronti da usare'], ['sedute', 'Sedute singole', 'Un solo allenamento'], ['sport', 'Sport', 'Preparazione in palestra'], ['casi', 'Casi particolari', 'Dolori, patologie, gravidanza']];
 const isEmptyDay = (weeks, k) => weeks.every((w) => !(w.days[k]?.exercises || []).some((e) => e.name));
 
 export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loadScheda, onClose }) => {
@@ -17,11 +16,11 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
     const [saving, setSaving] = useState(false);
     const [sure, setSure] = useState('');
 
-    const [kind, setKind] = useState('programmi');
-    // quelle salvate da chi usa il programma vengono prima; quelle di serie non si eliminano
-    const all = [...book, ...BOOK_SEED, ...BOOK_EXTRAS];
-    const groupOf = (e) => e.group || (e.single ? 'sedute' : 'programmi');
-    const list = all.filter((e) => groupOf(e) === kind && e.name.toLowerCase().includes(q.trim().toLowerCase()));
+    // un elenco solo: prima le schede salvate da chi usa il programma, poi quelle pronte
+    const hit = (e) => e.name.toLowerCase().includes(q.trim().toLowerCase());
+    const mine = book.filter(hit);
+    const ready = [...BOOK_SEED, ...BOOK_EXTRAS].filter(hit);
+    const list = [...mine, ...ready];
     const entry = list.find((e) => e.id === id) || list[0];
     const hasPlan = !isBlankPlan(weeks);
 
@@ -30,7 +29,7 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
         const next = bookEntryFrom({ id: existing?.id, name: name.trim() || schedaTitle(header), note: existing?.note || '', header, weeks });
         setBook((prev) => (existing ? prev.map((e) => (e.id === existing.id ? next : e)) : [next, ...prev]));
         setId(next.id);
-        setDone(`“${next.name}” salvata nel libro.`);
+        setDone(`“${next.name}” salvata in “Le mie schede”.`);
     };
     // la seduta entra al posto della prima vuota, altrimenti in coda; settimana per settimana
     const addSession = (k) => {
@@ -55,6 +54,11 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
         setSure('');
         setDone('');
     };
+    const item = (e) => (
+        <button key={e.id} type="button" className={entry?.id === e.id ? 'on' : ''} onClick={() => pick(e)}>
+            {e.name}
+        </button>
+    );
     const single = entry?.single;
     const facts = entry ? (single ? [`${entry.weeks[0].days[0].exercises.length} esercizi`] : [`${entry.weeks.length} settimane`, `${entry.weeks[0].days.length} sedute a settimana`]) : [];
     if (entry?.livello) facts.push(`Livello ${entry.livello}`);
@@ -69,32 +73,30 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
                         <h2>
                             Libro delle schede <Info label="Cos’è" text="Allenamenti pronti da riusare con qualsiasi persona. Quelli che salvi tu non contengono nome né massimali." />
                         </h2>
-                        <p>Scegli cosa cerchi, apri una voce e aggiungila.</p>
+                        <p>A sinistra scegli una scheda, in basso decidi cosa farne.</p>
                     </div>
                     <button type="button" className="t-icon-btn" onClick={onClose} aria-label="Chiudi">
                         <i className="ph-bold ph-x"></i>
                     </button>
                 </header>
 
-                <div className="nv-book-kinds" role="tablist" aria-label="Categoria">
-                    {KINDS.map(([k, l, help]) => (
-                        <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? 'on' : ''} onClick={() => { setKind(k); setId(null); setQ(''); setSure(''); setDone(''); }}>
-                            <b>{l}</b>
-                            <span>{help}</span>
-                        </button>
-                    ))}
-                </div>
-
                 <div className="nv-book-body">
                     <aside>
                         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca per nome" aria-label="Cerca nel libro" />
                         <div>
-                            {list.map((e) => (
-                                <button key={e.id} type="button" className={entry?.id === e.id ? 'on' : ''} onClick={() => pick(e)}>
-                                    {e.name}
-                                    {!e.seed && <small>salvata da te</small>}
-                                </button>
+                            <h4>Le mie schede</h4>
+                            {hasPlan && (saving ? (
+                                <form onSubmit={(e) => { e.preventDefault(); if (!name.trim()) return; save(); setSaving(false); setQ(''); }}>
+                                    <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome della scheda" aria-label="Nome della scheda nel libro" />
+                                    <button type="submit" disabled={!name.trim()}>Salva</button>
+                                </form>
+                            ) : (
+                                <button type="button" className="add" onClick={() => setSaving(true)}>+ Salva qui la scheda aperta</button>
                             ))}
+                            {mine.map(item)}
+                            {!mine.length && !q && <p className="nv-tool-note">Ancora nessuna. Quelle che salvi compaiono qui.</p>}
+                            <h4>Schede pronte</h4>
+                            {ready.map(item)}
                             {!list.length && <p className="nv-tool-note">Niente con questo nome.</p>}
                         </div>
                     </aside>
@@ -139,17 +141,7 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
                 </div>
 
                 <footer className="nv-book-foot">
-                    {saving ? (
-                        <span>
-                            <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome, es. Full body principianti" aria-label="Nome della scheda nel libro" />
-                            <button type="button" disabled={!name.trim()} onClick={() => { save(); setSaving(false); setKind('programmi'); }}>Salva</button>
-                            <button type="button" onClick={() => setSaving(false)}>Annulla</button>
-                        </span>
-                    ) : (
-                        <span>
-                            {done ? <em role="status">{done}</em> : hasPlan && <button type="button" onClick={() => setSaving(true)}>Salva nel libro la scheda aperta</button>}
-                        </span>
-                    )}
+                    <span>{done && <em role="status">{done}</em>}</span>
                     {entry && !entry.seed && (
                         <button type="button" className="link" onClick={confirmThen('del', () => { setBook((prev) => prev.filter((x) => x.id !== entry.id)); setSure(''); })}>
                             {sure === 'del' ? 'Confermi? La togli dal libro' : 'Elimina dal libro'}
