@@ -190,7 +190,7 @@ export const GoalsStep = ({ patient, calcData, setCalcData, setTargets, dietDays
                                                         {idx === 0 && <span className="ml-2 text-[12px] font-medium text-[color:var(--muted)]">ultima</span>}
                                                     </span>
                                                     <span className="block text-[13.5px] text-[color:var(--muted)] mt-0.5">
-                                                        {[d.weight && `${d.weight} kg`, d.height && `${d.height} cm`, d.waist && `vita ${d.waist}`, d.hip && `fianchi ${d.hip}`].filter(Boolean).join(' · ')}
+                                                        {[d.weight && `${d.weight} kg`, d.height && `${d.height} cm`, d.waist && `vita ${d.waist}`, d.hip && `fianchi ${d.hip}`].filter(Boolean).join(document.documentElement.dataset.look === 'nuovo' ? ', ' : ' · ')}
                                                     </span>
                                                 </span>
                                                 {on && <i className="ph-bold ph-check flex-none"></i>}
