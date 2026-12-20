@@ -1046,3 +1046,4 @@ html[data-look="nuovo"] .nv-full.nv-week-table table :is(th, td) { min-width: 0 
 html[data-look="nuovo"] .nv-week-help button.link { border: 0; background: none; padding: 0; color: var(--muted); text-decoration: underline; margin-left: 4px; }
 html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid-actions { gap: 6px; }
 html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid-actions > .dg-sm { padding: 0 10px; font-size: 12.5px; }
+html[data-look="nuovo"] .nv-week-bar > div { scrollbar-width: none; }
