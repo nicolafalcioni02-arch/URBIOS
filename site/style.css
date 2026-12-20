@@ -397,3 +397,5 @@ nav .who-link{margin-left:auto}
 .half .art-phones img:first-child{translate:8px 16px;rotate:-6deg}.half .art-phones img:last-child{translate:-8px 0;rotate:6deg}
 .half .art-win img,.sport .art-win img{position:static;translate:none;width:min(88%,50vh);height:auto;max-width:none;max-height:none;margin-top:8px}
 @media (max-width:860px){.show:not(.sec){padding-bottom:56px}.show:not(.sec)>.win{margin:0 6%}.show:not(.sec) .phone{width:84px}.half .art-phones img{width:130px}.half .art-win img,.sport .art-win img{width:88%}}
+
+@media (max-width:1200px){nav{flex-wrap:wrap;border-radius:28px}nav .seg{order:3;width:100%;flex-wrap:wrap;justify-content:center}}
