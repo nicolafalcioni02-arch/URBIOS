@@ -103,7 +103,7 @@ export const StepTitle = ({ id, dir, title, hint }) => (
 // (PlansWorkspace), finisce lì accanto a Indietro, Dieta/Training e Fine.
 export const BarSlot = createContext(null);
 
-export const GuidedBar = ({ steps = [], current, onGo, onMore, onAi, groups, extra }) => {
+export const GuidedBar = ({ steps = [], current, onGo, onMore, groups, extra }) => {
     const slot = useContext(BarSlot);
     const navSlot = useContext(NavSlot); // aspetto Nuovo: i passi stanno anche nel menu a sinistra
     const next = steps[steps.findIndex((x) => x.id === current) + 1];
@@ -149,7 +149,6 @@ export const GuidedBar = ({ steps = [], current, onGo, onMore, onAi, groups, ext
                     <span>Avanti</span> <i className="ph ph-arrow-right"></i>
                 </button>
             )}
-            {navSlot && onAi && <button onClick={onAi} className="nv-aibtn flex-none">URBIOS AI</button>}
             <button onClick={onMore} className="vw-chip !px-0 w-10 !h-10 justify-center flex-none" aria-label="Altro: Aiuto AI, strumenti, piano" title="Aiuto AI, strumenti, piano">
                 <i className="ph ph-dots-three-outline"></i>
             </button>

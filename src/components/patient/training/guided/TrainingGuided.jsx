@@ -1,6 +1,7 @@
 import { NavSlot, StepBack } from '../../../../stile/PatientNav';
 import { getSchede } from '../logic/trainingModel';
 import React, { useContext, useEffect, useRef, useState } from 'react';
+import { AiPage } from '../../../../ai/aiPage';
 import { stepDir, GuidedBar } from '../../shared/GuidedParts';
 import { guidedCss } from '../../shared/guidedStyles';
 import { statusById } from '../../shared/planCommon';
@@ -62,6 +63,7 @@ export const TrainingGuided = ({
     const [bookOpen, setBookOpen] = useState(false);
     const [measuresOpen, setMeasuresOpen] = useState(false);
     const [helpOpen, setHelpOpen] = useState(false);
+    const ai = useContext(AiPage); // Nuovo: il riquadro si apre dalla barra
     const compact = useCompact(639);
     const [menuOpen, setMenuOpen] = useState(false);
 
@@ -119,7 +121,7 @@ export const TrainingGuided = ({
         <div className="dg-root">
             <style>{guidedCss}</style>
 
-            <GuidedBar current={step} onGo={setStep} steps={STEPS} groups={schede?.some((g) => g.on) ? schede : undefined} onMore={() => setMenuOpen(true)} onAi={() => setHelpOpen(true)} />
+            <GuidedBar current={step} onGo={setStep} steps={STEPS} groups={schede?.some((g) => g.on) ? schede : undefined} onMore={() => setMenuOpen(true)} />
 
             <div className="dg-body" data-step={step}>
                 <div key={step} className={dir}>
@@ -156,7 +158,7 @@ export const TrainingGuided = ({
                     onClose={() => setMenuOpen(false)}
                     groups={[
                         [{ label: 'Nome, data, stato e altre schede', icon: 'ph-pencil-simple', onClick: () => setPlanOpen(true) }],
-                        [{ label: 'Aiuto AI', icon: 'ph-sparkle', note: 'crea o rivedi la scheda', onClick: () => setHelpOpen(true) }],
+                        ai ? [] : [{ label: 'Aiuto AI', icon: 'ph-sparkle', note: 'crea o rivedi la scheda', onClick: () => setHelpOpen(true) }],
                         [
                             { label: 'Database esercizi', icon: 'ph-list-magnifying-glass', onClick: onExercises },
                             { label: 'Massimali e calcolatori', icon: 'ph-calculator', onClick: onTools },
@@ -176,6 +178,7 @@ export const TrainingGuided = ({
             {measuresOpen && <MeasuresModal patient={patient} onClose={() => setMeasuresOpen(false)} />}
             {bookOpen && <BookModal patient={patient} header={header} weeks={weeks} book={book} setBook={setBook} setWeeks={setWeeks} loadScheda={loadScheda} onClose={() => setBookOpen(false)} />}
             {helpOpen && <HelpModal patient={patient} db={db} header={header} weeks={weeks} massimali={massimali} profile={profile} exerciseDB={exerciseDB} onApply={applyAi} onClose={() => setHelpOpen(false)} />}
+            {ai?.[0] && <HelpModal page patient={patient} db={db} header={header} weeks={weeks} massimali={massimali} profile={profile} exerciseDB={exerciseDB} onApply={applyAi} onClose={() => ai[1](false)} />}
         </div>
     );
 };

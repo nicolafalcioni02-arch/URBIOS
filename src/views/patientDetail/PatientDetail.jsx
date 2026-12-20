@@ -249,7 +249,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                     patient={patient}
                     onBack={onBack}
                     setSlot={setNavSlot}
-                    onAi={() => ((view === 'diet' || (view === 'visit' && visitStart === 'dieta')) && !home && !summary ? setAiPage(true) : setAiGuide(true))}
+                    onAi={() => ((['diet', 'Allenamento'].includes(view) || (view === 'visit' && visitStart)) && !home && !summary ? setAiPage(true) : setAiGuide(true))}
                     aiOn={aiPage}
                     bare={summary || !!home}
                     active={summary ? 'summary' : home ? home : view === 'visit' && visitStart ? (visitStart === 'dieta' ? 'diet' : 'Allenamento') : view}
@@ -346,7 +346,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                     rows={[
                         ['Visita', 'Intervista e misure: l\'AI compila la scheda', 'Inizia', () => setAiOpen(true)],
                         ['Dieta', 'Apri un piano, poi Chiedi a URBIOS AI a sinistra', 'Vai alla dieta', () => fromMenu('diet')],
-                        ['Allenamento', 'Apri una scheda: tasto URBIOS AI in alto', 'Vai alle schede', () => fromMenu('Allenamento')],
+                        ['Allenamento', 'Apri una scheda, poi Chiedi a URBIOS AI a sinistra', 'Vai alle schede', () => fromMenu('Allenamento')],
                     ]}
                 />
             )}

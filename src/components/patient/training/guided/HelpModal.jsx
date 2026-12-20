@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { AiBox, AiSeg } from '../../../../ai/AiBox';
 import { buildPrompt, newRequestId, redactText } from '../../../../ai/promptBuilder';
 import { parseAiResponse } from '../../../../ai/responseParser';
 import { TrainingReview } from '../../../../ai/TrainingReview';
@@ -41,9 +42,9 @@ const copyText = async (text) => {
     }
 };
 
-export const HelpModal = ({ patient, db, header, weeks, massimali, profile, exerciseDB, onApply, onClose }) => {
+export const HelpModal = ({ patient, db, header, weeks, massimali, profile, exerciseDB, onApply, onClose, page = false }) => {
     const [step, setStep] = useState('problema');
-    const [kind, setKind] = useState(null);
+    const [kind, setKind] = useState(page ? 'build' : null);
     const [detail, setDetail] = useState('');
     const [nWeeks, setNWeeks] = useState(4);
     const [copied, setCopied] = useState(false);
@@ -98,8 +99,8 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
         if (ok) setTimeout(() => setCopied(false), 4000);
     };
 
-    const read = () => {
-        const r = parseAiResponse(pasted, { patient, visitDraft: {}, db, requestId, foodDB: [], exerciseDB });
+    const read = (t) => {
+        const r = parseAiResponse(typeof t === 'string' ? t : pasted, { patient, visitDraft: {}, db, requestId, foodDB: [], exerciseDB });
         if (r.ok && !r.training) {
             r.ok = false;
             r.fatal = 'La risposta non contiene la sezione "allenamento". Rigenera con il prompt di URBIOS.';
@@ -113,6 +114,23 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
         onApply({ scheda: built.scheda, mode });
         onClose();
     };
+
+    // Nuovo: lo stesso riquadro della Dieta
+    if (page) {
+        const checking = step === 'verifica' && result?.ok && result.training;
+        return (
+            <AiBox area="Allenamento" question={`Cosa faccio con la scheda di ${patient.nome}?`} placeholder="Es. 3 giorni a settimana, solo manubri, dolore alla spalla destra"
+                chips={[['build', 'Crea la scheda'], ['volume', 'Aggiusta il volume'], ['swap', 'Sostituisci un esercizio'], ['progress', 'Falla progredire'], ['other', 'Altra domanda']]}
+                kind={kind} onKind={(id) => { setKind(id); setResult(null); }} detail={detail} onDetail={(v) => { setDetail(v); setResult(null); }}
+                fillsPlan={problem.fillsPlan} optionsKey={nWeeks} options={<>
+                    <AiSeg label="Settimane" items={[1, 4, 6, 8].map((n) => [n, n])} value={nWeeks} onPick={setNWeeks} />
+                    <AiSeg items={[['new', 'Nuova scheda'], ['replace', 'Sostituisci']]} value={mode} onPick={setMode} />
+                </>}
+                prompt={prompt} copy={doCopy} pasted={pasted} onPasted={(v) => { setPasted(v); setResult(null); }} result={result} onRead={read}
+                review={checking ? <TrainingReview parsed={result.training} patient={patient} exerciseDB={exerciseDB} opts={opts} ctx={ctx} onPayload={setBuilt} /> : null}
+                onBack={() => setStep('problema')} canApply={!!built} onApply={apply} applyLabel={mode === 'replace' ? 'Sostituisci la scheda' : 'Crea la scheda'} onClose={onClose} />
+        );
+    }
 
     return (
         <div className="dg-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>

@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useMemo, useState } from 'react';
+import { AiBox, AiSeg } from '../../../../ai/AiBox';
 import { buildPrompt, newRequestId, redactText } from '../../../../ai/promptBuilder';
 import { parseAiResponse } from '../../../../ai/responseParser';
 import { DietReview } from '../../../../ai/DietReview';
@@ -43,8 +43,6 @@ const copyText = async (text) => {
 export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db, onClose, onApply, page = false }) => {
     const [step, setStep] = useState('problema');
     const [kind, setKind] = useState(page ? 'menu' : null);
-    const [sent, setSent] = useState(false); // pagina Nuovo: testo copiato, il tasto diventa "Incolla la risposta"
-    const [manual, setManual] = useState(false); // appunti non leggibili: si incolla a mano
     const [detail, setDetail] = useState('');
     const [days, setDays] = useState(3);
     const [copied, setCopied] = useState(false);
@@ -123,91 +121,20 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
         onClose();
     };
 
-    // Nuovo: un clic su un'altra voce della barra chiude la pagina
-    useEffect(() => {
-        if (!page) return undefined;
-        const leave = (e) => e.target.closest?.('.pn button:not(.nv-ainav)') && onClose();
-        const esc = (e) => e.key === 'Escape' && onClose();
-        document.addEventListener('click', leave, true);
-        window.addEventListener('keydown', esc);
-        return () => {
-            document.removeEventListener('click', leave, true);
-            window.removeEventListener('keydown', esc);
-        };
-    }, [page, onClose]);
-
-    const send = async () => {
-        setSent(true); // il tasto cambia subito: la copia può restare in attesa del permesso
-        await doCopy();
-    };
-    const paste = async () => {
-        try {
-            const t = await navigator.clipboard.readText();
-            setPasted(t);
-            if (!t.trim() || t === prompt) return setManual(true);
-            read(t);
-        } catch {
-            setManual(true);
-        }
-        return undefined;
-    };
-    const restart = () => { setSent(false); setManual(false); setResult(null); };
-
-    // Nuovo: una domanda al centro e un tasto solo, che dopo la copia diventa "Incolla la risposta"
+    // Nuovo: il riquadro condiviso sopra la schermata
     if (page) {
         const checking = step === 'verifica' && result?.ok && aligned;
-        return createPortal(
-            <div className="nv-aiback" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-            <div className={`nv-aipage ${checking ? 'is-wide' : ''}`} role="dialog" aria-label="URBIOS AI">
-                <header>
-                    <h2>URBIOS AI <span>Dieta</span></h2>
-                    <button type="button" className="nv-link" onClick={onClose}>Chiudi</button>
-                </header>
-                {checking ? (
-                    <>
-                        <div className="nv-aicheck">
-                            {result.notes.map((n, i) => <p key={i} className="nv-ainote">{n}</p>)}
-                            <DietReview parsed={aligned} foodDB={foodDB} ctx={ctx} onPayload={setBuilt} />
-                        </div>
-                        <footer>
-                            <button type="button" className="nv-link" onClick={() => { setStep('problema'); setManual(true); }}>Indietro</button>
-                            <button type="button" className="nv-new" disabled={!built} onClick={apply}>{mode === 'append' && dietDays.length ? 'Aggiungi al piano' : 'Applica il piano'}</button>
-                        </footer>
-                    </>
-                ) : (
-                    <div className="nv-aiask">
-                        <h3>Cosa faccio con la dieta di {patient.nome}?</h3>
-                        <textarea aria-label="La tua richiesta" rows={3} placeholder="Es. tre giorni di menù, senza pesce, pranzo in ufficio" value={detail} onChange={(e) => { setDetail(e.target.value); restart(); }} />
-                        <div className="nv-aichips">
-                            {[['menu', 'Crea il menù'], ['kcal', 'Aggiusta le kcal'], ['variety', 'Più varietà'], ['swap', 'Sostituisci un alimento'], ['other', 'Altra domanda']].map(([id, label]) => (
-                                <button key={id} type="button" className={kind === id ? 'on' : ''} aria-pressed={kind === id} onClick={() => { setKind(id); restart(); }}>{label}</button>
-                            ))}
-                        </div>
-                        {problem.fillsPlan && (
-                            <div className="nv-aichips is-small">
-                                <div className="seg-nv"><span>Giorni</span>{[1, 3, 5, 7].map((n) => <button key={n} type="button" className={days === n ? 'on' : ''} onClick={() => { setDays(n); restart(); }}>{n}</button>)}</div>
-                                {dietDays.length > 0 && (
-                                    <div className="seg-nv">{[['append', 'Aggiungi giorni'], ['replace', 'Sostituisci']].map(([id, label]) => (
-                                        <button key={id} type="button" className={mode === id ? 'on' : ''} onClick={() => setMode(id)}>{label}</button>
-                                    ))}</div>
-                                )}
-                            </div>
-                        )}
-                        {manual && <textarea autoFocus aria-label="Risposta dell'AI" rows={6} placeholder="Incolla qui la risposta" value={pasted} onChange={(e) => { setPasted(e.target.value); setResult(null); }} />}
-                        {result && !result.ok && <p className="nv-ainote" role="alert">{result.fatal}</p>}
-                        {!sent && <button type="button" className="nv-aibig" onClick={send}>Copia per l'AI</button>}
-                        {sent && problem.fillsPlan && <button type="button" className="nv-aibig is-second" disabled={manual && !pasted.trim()} onClick={manual ? () => read() : paste}>{manual ? 'Controlla la risposta' : 'Incolla la risposta'}</button>}
-                        <p className="nv-aihelp">
-                            {!sent ? 'Poi la incolli in ChatGPT, Claude o Gemini. Niente nomi o contatti del paziente.'
-                                : problem.fillsPlan ? 'Copiato. Incollalo nella tua AI, copia la sua risposta e torna qui.'
-                                    : 'Copiato. Incollalo nella tua AI: la risposta si legge lì.'}
-                            {sent && <button type="button" className="nv-link" onClick={send}>Copia di nuovo</button>}
-                        </p>
-                    </div>
-                )}
-            </div>
-            </div>,
-            document.querySelector('.pn-main') || document.body,
+        return (
+            <AiBox area="Dieta" question={`Cosa faccio con la dieta di ${patient.nome}?`} placeholder="Es. tre giorni di menù, senza pesce, pranzo in ufficio"
+                chips={[['menu', 'Crea il menù'], ['kcal', 'Aggiusta le kcal'], ['variety', 'Più varietà'], ['swap', 'Sostituisci un alimento'], ['other', 'Altra domanda']]}
+                kind={kind} onKind={(id) => { setKind(id); setResult(null); }} detail={detail} onDetail={(v) => { setDetail(v); setResult(null); }}
+                fillsPlan={problem.fillsPlan} optionsKey={days} options={<>
+                    <AiSeg label="Giorni" items={[1, 3, 5, 7].map((n) => [n, n])} value={days} onPick={setDays} />
+                    {dietDays.length > 0 && <AiSeg items={[['append', 'Aggiungi giorni'], ['replace', 'Sostituisci']]} value={mode} onPick={setMode} />}
+                </>}
+                prompt={prompt} copy={doCopy} pasted={pasted} onPasted={(v) => { setPasted(v); setResult(null); }} result={result} onRead={read}
+                review={checking ? <DietReview parsed={aligned} foodDB={foodDB} ctx={ctx} onPayload={setBuilt} /> : null}
+                onBack={() => setStep('problema')} canApply={!!built} onApply={apply} applyLabel={mode === 'append' && dietDays.length ? 'Aggiungi al piano' : 'Applica il piano'} onClose={onClose} />
         );
     }
 

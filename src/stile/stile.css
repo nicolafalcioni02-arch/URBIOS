@@ -1277,7 +1277,6 @@ html[data-look="nuovo"] .nv-pzhome.nv-nowidgets { padding-right: 0; }
 html[data-look="nuovo"] .nv-pzhome.nv-nowidgets > div.max-w-4xl { max-width: none; padding-right: 32px; padding-left: 32px; }
 html[data-look="nuovo"] .nv-pzhome.nv-nowidgets .wd-dock { display: none; }
 /* URBIOS AI: stesso tasto ovunque e finestra che spiega dove si usa */
-html[data-look="nuovo"] .nv-aibtn { height: 40px; padding: 0 16px; margin-right: 6px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font-weight: 700; font-size: 14px; white-space: nowrap; }
 html[data-look="nuovo"] .sheet.nv-ai { width: min(640px, 92vw); max-width: none; }
 html[data-look="nuovo"] .nv-ai header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 html[data-look="nuovo"] .nv-ai h2 { font-size: 22px; font-weight: 700; }
