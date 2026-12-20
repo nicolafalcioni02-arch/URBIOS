@@ -1,12 +1,16 @@
 // Colore scelto dall'utente (db.colore): menu del paziente, voci attive, barre.
 // Il testo sopra diventa bianco quando il colore è scuro.
+// Azzurro di serie, gli altri volutamente pazzi (niente giallo)
 export const COLORI = [
     { id: '#8ECDF2', name: 'Azzurro' },
-    { id: '#BDE3F8', name: 'Celeste' },
-    { id: '#B9D8C2', name: 'Salvia' },
-    { id: '#E6DCC8', name: 'Sabbia' },
-    { id: '#D9DEE3', name: 'Grigio' },
-    { id: '#2F4A5F', name: 'Ardesia' },
+    { id: '#FF2DAA', name: 'Fucsia fluo' },
+    { id: '#39FF14', name: 'Verde acido' },
+    { id: '#FF6A00', name: 'Arancio fluo' },
+    { id: '#00F0D0', name: 'Turchese laser' },
+    { id: '#8A2BE2', name: 'Viola elettrico' },
+    { id: '#2323FF', name: 'Blu elettrico' },
+    { id: '#FF9BD6', name: 'Chewing gum' },
+    { id: '#FF3B4E', name: 'Rosso fuoco' },
 ];
 
 export const coloreOf = (db) => (/^#[0-9a-f]{6}$/i.test(db?.colore) ? db.colore : COLORI[0].id);
