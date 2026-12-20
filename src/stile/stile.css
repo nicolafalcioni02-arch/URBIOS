@@ -1210,3 +1210,13 @@ html[data-look="nuovo"] .nv-warnlist small { display: block; font-size: 11.5px; 
 .nv-show .groups button { height: 36px; padding: 0 14px; border: 1px solid var(--ink); font-size: 14px; }
 .nv-show .groups button + button { margin-left: -1px; }
 .nv-show .groups button.on { background: var(--ink); color: #fff; }
+.nv-show header button.close { margin-left: 0; }
+.nv-show header > button + button { margin-left: 0; }
+.nv-show main { padding: 20px 28px; }
+.nv-show main.all .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.nv-show main.all .head p { flex: 1; min-width: 320px; }
+.nv-show .plot { flex: 1; min-height: 0; position: relative; border-top: 2px solid var(--ink); }
+.nv-show .plot svg.all { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nv-show svg.all text.val { text-anchor: end; }
+.nv-show nav button { padding-left: 28px; }
+.nv-show header { padding-left: 28px; padding-right: 28px; }

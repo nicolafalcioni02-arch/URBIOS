@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CIRC_SITES, PLI_SITES } from '../../../views/analisi/sections/measureSites';
 import { getComposition } from '../../../views/analisi/logic/composition';
@@ -36,13 +36,19 @@ const diff = (now, then, unit) => {
 // un grafico solo, una corsia per misura: le linee non si toccano mai e le date sono in comune.
 // Ogni corsia ha la sua scala: si confronta la forma dell'andamento, i numeri a destra dicono quanto.
 const AllChart = ({ series, pick, onPick }) => {
-    const W = 1000;
-    const H = 560;
-    const LEFT = 220;
-    const RIGHT = 860;
+    // disegnato alla misura vera del riquadro: niente margini casuali né scritte scalate
+    const box = useRef(null);
+    const [[W, H], setSize] = useState([1000, 560]);
+    useEffect(() => {
+        const watch = new ResizeObserver(([e]) => e.contentRect.width && setSize([e.contentRect.width, e.contentRect.height]));
+        watch.observe(box.current);
+        return () => watch.disconnect();
+    }, []);
+    const LEFT = 210;
+    const RIGHT = W - 130;
     const dates = [...new Set(series.flatMap((m) => m.points.map((p) => p.date)))].sort((a, b) => new Date(a) - new Date(b));
     const lines = series.map((m) => ({ ...m, rel: m.points.map((p) => ({ date: p.date, v: (p.v - m.points[0].v) / noiseOf(m.id) })) }));
-    const lane = Math.min(90, (H - 40) / lines.length);
+    const lane = Math.min(90, (H - 30) / lines.length);
     const x = (d) => (dates.length === 1 ? LEFT : LEFT + (dates.indexOf(d) * (RIGHT - LEFT)) / (dates.length - 1));
     const real = (l) => {
         const d = Math.round((l.points.at(-1).v - l.points[0].v) * 10) / 10;
@@ -50,6 +56,7 @@ const AllChart = ({ series, pick, onPick }) => {
     };
     const every = Math.ceil(dates.length / 6);
     return (
+        <div className="plot" ref={box}>
         <svg className="all" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Variazione di tutte le misure">
             {lines.map((l, i) => {
                 const mid = i * lane + lane / 2;
@@ -62,15 +69,16 @@ const AllChart = ({ series, pick, onPick }) => {
                     <g key={l.id} className={`lane ${l.id === pick ? 'sel' : ''}`} onClick={() => onPick(l.id)}>
                         <rect x="0" y={i * lane} width={W} height={lane} />
                         <line x1={LEFT} x2={RIGHT} y1={mid} y2={mid} />
-                        <text x="8" y={mid + 5}>{l.label}</text>
+                        <text x="12" y={mid + 5}>{l.label}</text>
                         <polyline points={l.rel.map((p) => `${x(p.date)},${y(p.v)}`).join(' ')} />
                         {l.rel.map((p) => <circle key={p.date} cx={x(p.date)} cy={y(p.v)} r="3" />)}
-                        <text x={RIGHT + 16} y={mid + 5}>{real(l)}</text>
+                        <text x={W - 12} y={mid + 5} className="val">{real(l)}</text>
                     </g>
                 );
             })}
-            {dates.map((d, i) => i % every === 0 && <text key={d} className="date" x={x(d)} y={H - 10}>{day(d)}</text>)}
+            {dates.map((d, i) => i % every === 0 && <text key={d} className="date" x={x(d)} y={H - 8} style={{ textAnchor: i === 0 ? 'start' : i === dates.length - 1 ? 'end' : 'middle' }}>{day(d)}</text>)}
         </svg>
+        </div>
     );
 };
 
@@ -154,14 +162,16 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
             </header>
             {metric && all ? (
                 <main className="all">
+                    <div className="head">
                     <p>
                         <b>{metric.label}: {change(metric)}</b>
                         <span>Ogni riga è una misura: la linea sale se è aumentata e scende se è diminuita. A destra c’è di quanto.</span>
                     </p>
-                    <div className="groups" role="group" aria-label="Quali misure">
+                        <div className="groups" role="group" aria-label="Quali misure">
                         {GROUPS.filter(([, , has]) => metrics.some((m) => has(m.id))).map(([id, label]) => (
                             <button key={id} type="button" className={group === id ? 'on' : ''} aria-pressed={group === id} onClick={() => setGroup(id)}>{label}</button>
                         ))}
+                    </div>
                     </div>
                     <AllChart
                         series={metrics.filter((m) => GROUPS.find(([id]) => id === group)[2](m.id)).map((m) => (since === 'first' ? m : { ...m, points: m.points.slice(-2) }))}
