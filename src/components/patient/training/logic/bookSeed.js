@@ -1,6 +1,6 @@
 // Schede di serie del libro: legge il testo di bookSeedText.js e applica le progressioni scritte in "SETTIMANE".
 import { genId, blankSet } from './trainingModel';
-import { BOOK_TEXT } from './bookSeedText';
+import { BOOK_TEXT, BOOK_EXTRA } from './bookSeedText';
 import { exerciseMuscles } from './analysis';
 
 const GOAL = { massa: 'ipertrofia', forza: 'forza', dimagrimento: 'dimagrimento', salute: 'salute' };
@@ -8,6 +8,12 @@ const LEVEL = { principiante: 'principiante', base: 'principiante', intermedio: 
 
 // muscolo principale degli esercizi che non sono nel catalogo, così contano nell'omino e nell'analisi
 const MUSCLES = [
+    [/sulle punte/i, 'Polpacci'],
+    [/curl nordico/i, 'Femorali'],
+    [/leg raise|quadricipite|leg extension|sit-to-stand|affondo|salti sul posto/i, 'Quadricipiti'],
+    [/y-t-w|aperture con|rotazione esterna/i, 'Spalle'],
+    [/scapol/i, 'Dorso'],
+    [/plank/i, 'Addome'],
     [/calf/i, 'Polpacci'],
     [/french press|tricipiti$|estensioni tricipiti|dip tra/i, 'Tricipiti'],
     [/curl femorali|good morning|superman/i, 'Femorali'],
@@ -25,16 +31,17 @@ const parseExercise = (line) => {
     const note = (line.match(/nota: (.*?)\.?$/) || [])[1] || '';
     const rec = (line.match(/recupero (\d+s)/) || [])[1] || '';
     const rpe = (line.match(/RPE ([\d-]+)/) || [])[1] || '';
-    let head = line.split(', recupero')[0];
+    let head = line.split(/, (?:recupero|RPE)/)[0];
     const ss = (head.match(/^([A-C])\d /) || [])[1] || '';
     if (ss) head = head.slice(3);
-    const m = head.match(/^(.*?) (\d+)x(\S+)( per (?:gamba|lato))?$/);
+    const m = head.match(/^(.*?) (\d+)x(\S+)(.*)$/);
     const cardio = !m && head.match(/^(.*?) (\d+) min$/);
     const name = m ? m[1] : cardio ? cardio[1] : head;
     const count = m ? Number(m[2]) : 1;
     const reps = m ? m[3] : cardio ? `${cardio[2]}'` : '';
+    const extra = m ? m[4].trim().replace(/\((\d+s)\)/, 'tenuta $1') : '';
     const sets = Array.from({ length: count }, () => ({ ...blankSet(), reps, rpe, rec }));
-    return { id: genId(), name, group: muscleOf(name), ss, note: [m && m[4] ? m[4].trim() : '', note].filter(Boolean).join(', '), sets };
+    return { id: genId(), name, group: muscleOf(name), ss, note: [extra, note].filter(Boolean).join(', '), sets };
 };
 
 const parseBlock = (block) => {
@@ -113,4 +120,78 @@ export const BOOK_SEED = BOOK_TEXT.split(/^NOME: /m)
             weeks = [week(p.days, 1), week(w2, 2), week(w3, 3), week(w4, 4, true)];
         }
         return { id: `seed-${i}`, seed: true, single: !rules, name: p.name, note: p.note, savedAt: '', tipo: p.tipo, livello: p.livello, obiettivo: p.obiettivo, extraMin: 10, weeks };
+    });
+
+// --- casi particolari e sport ---
+const after = (line) => line.slice(line.indexOf(':') + 1).trim();
+const parseExtra = (block) => {
+    const lines = block.split('\n').map((l) => l.trim().replace(/^---\s*/, '')).filter(Boolean);
+    const head = lines.shift();
+    const isCase = head.startsWith('CASO:');
+    const sport = !isCase && head.match(/^NOME: (.*?) SPORT: .*? PERIODO: (.*)$/);
+    const out = { name: isCase ? after(head) : sport[1], note: sport ? `Periodo: ${sport[2]}` : '', alerts: null, days: [] };
+    const alerts = {};
+    lines.forEach((line) => {
+        if (line.startsWith('Riferimenti:')) alerts.Riferimenti = after(line);
+        else if (line.startsWith('PRIMA DI INIZIARE:')) alerts['Prima di iniziare'] = after(line);
+        else if (line.startsWith('DA EVITARE:')) alerts['Da evitare'] = after(line);
+        else if (line.startsWith('FERMARSI SE:')) alerts['Fermarsi se'] = after(line);
+        else if (line.startsWith('PREVENZIONE:')) alerts['Previene'] = after(line);
+        else if (line.startsWith('SETTIMANE:')) out.note = [out.note, after(line)].filter(Boolean).join('. ');
+        else if (line.startsWith('SEDUTA ')) out.days.push({ title: line.split(' - ')[1] || `Seduta ${line.slice(7)}`, exercises: [] });
+        else out.days[out.days.length - 1].exercises.push(parseExercise(line));
+    });
+    out.alerts = alerts;
+    out.isCase = isCase;
+    return out;
+};
+
+const drop = (days, names) => days.forEach((d) => (d.exercises = d.exercises.filter((e) => !names.includes(e.name))));
+const plus = (names) => (d) => each(d, (e) => names.includes(e.name) && addSets(e, 1));
+const walk = (min) => (d) => each(d, (e) => e.name === 'Camminata' && setAll(e, { reps: `${min}'` }));
+// per ogni caso: cosa manca nelle settimane 1-2 e cosa cambia nelle 3-4, come scritto in "SETTIMANE"
+const CASES = {
+    'Lombalgia ricorrente': [[], plus(['Dead bug', 'Bird dog'])],
+    'Dolore cervicale': [[], plus(['Chin tuck in supino', 'Retrazione scapolare'])],
+    'Dolore alla spalla (subacromiale)': [['Rotazione esterna con elastico']],
+    'Artrosi del ginocchio': [[], (d) => each(d, (e) => e.name === 'Sit-to-stand' && (e.note += ', aumenta leggermente l’escursione'))],
+    'Dopo ricostruzione del crociato (solo dopo il via libera del fisioterapista)': [['Leg raise da supino', 'Ponte glutei', 'Leg press a basso carico']],
+    'Ipertensione controllata': [[], plus(['Sit-to-stand', 'Bird dog', 'Ponte glutei'])],
+    'Diabete tipo 2': [[], walk(17)],
+    Obesità: [[], walk(12)],
+    Osteoporosi: [['Esercizio di equilibrio: appoggio monopodalico']],
+    'Over 65': [[], plus(['Sit-to-stand', 'Ponte glutei'])],
+    'Gravidanza senza complicazioni': [['Esercizi di kegel', 'Mobilità delle spalle']],
+    'Dopo il parto': [['Ponte glutei', 'Mobilità delle spalle']],
+};
+const warning = (a) => ['Da evitare', 'Fermarsi se'].filter((k) => a[k]).map((k) => `${k}: ${a[k]}`).join('\n');
+
+export const BOOK_EXTRAS = BOOK_EXTRA.split(/^(?=CASO: |NOME: )/m)
+    .filter((b) => b.trim())
+    .map(parseExtra)
+    .map((p, i) => {
+        let weeks;
+        if (p.isCase) {
+            const [late = [], change] = CASES[p.name] || [];
+            p.days.forEach((d) => (d.note = warning(p.alerts)));
+            const early = copy(p.days);
+            drop(early, late);
+            const next = copy(p.days);
+            change?.(next);
+            weeks = [week(early, 1), week(copy(early), 2), week(next, 3), week(copy(next), 4)];
+        } else {
+            const w2 = copy(p.days);
+            firstTwo(w2);
+            const w3 = copy(w2);
+            each(w3, (e) => setAll(e, (s) => ({ reps: /^\d+$/.test(s.reps) ? String(Number(s.reps) + 1) : s.reps })));
+            const w4 = copy(p.days);
+            each(w4, (e) => {
+                addSets(e, 2 - e.sets.length);
+                setAll(e, { rpe: '6' });
+                moreRest(e, 30);
+            });
+            weeks = [week(p.days, 1), week(w2, 2), week(w3, 3), week(w4, 4, true)];
+        }
+        const days = (w) => ({ ...w, days: w.days.map((d, k) => ({ ...d, note: p.isCase ? warning(p.alerts) : '' })) });
+        return { id: `extra-${i}`, seed: true, group: p.isCase ? 'casi' : 'sport', name: p.name, note: p.note, alerts: p.alerts, savedAt: '', tipo: p.isCase ? 'salute' : 'forza', livello: p.isCase ? 'principiante' : 'intermedio', obiettivo: p.name, extraMin: 10, weeks: weeks.map(days) };
     });

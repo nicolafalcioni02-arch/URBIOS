@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ExercisePicker } from './ExercisePicker';
 import { genId } from '../logic/trainingModel';
+import { Info } from '../tools/ui';
 
 // Aspetto Nuovo: la scheda una settimana alla volta. Ogni riga è un esercizio; si può cambiare anche in una sola settimana.
 const FIELDS = [['reps', 'Ripetizioni'], ['load', 'Kg'], ['rpe', 'Sforzo (RPE)'], ['rec', 'Recupero']];
@@ -72,6 +73,9 @@ export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDeta
                         <button type="button" onClick={copyPrevious} onBlur={() => setSure(false)}>{sure ? 'Sovrascrivo?' : 'Copia la settimana prima'}</button>
                         <button type="button" onClick={onProgression}>Aumenta in automatico</button>
                     </>
+                )}
+                {week.days[d]?.note && (
+                    <span className="nv-warn">Avvertenze <Info label="Avvertenze di questa seduta" text={week.days[d].note} /></span>
                 )}
                 <button type="button" className="link" onClick={() => onDetail(week.id)}>Opzioni settimana</button>
             </div>

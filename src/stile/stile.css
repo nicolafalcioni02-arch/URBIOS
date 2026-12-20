@@ -1074,3 +1074,7 @@ html[data-look="nuovo"] .nv-book-kind { display: flex; flex: none; }
 html[data-look="nuovo"] .nv-pr.nv-book aside .nv-book-kind button { flex: 1; text-align: center; }
 html[data-look="nuovo"] .nv-book-note { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
 html[data-look="nuovo"] .nv-book table td { font-size: 12.5px; }
+html[data-look="nuovo"] .nv-book-note b { color: var(--ink); }
+html[data-look="nuovo"] .nv-book-warn { font-size: 13px; font-weight: 700; color: var(--bad); border: 1px solid var(--bad); padding: 6px 10px; margin-bottom: 8px; }
+html[data-look="nuovo"] .nv-week-help .nv-warn { flex: none; margin: 0; color: var(--bad); font-weight: 700; }
+html[data-look="nuovo"] .nv-pr.nv-book aside .nv-book-kind button { padding: 7px 4px; font-size: 12px; }
