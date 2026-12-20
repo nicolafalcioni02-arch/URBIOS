@@ -9,6 +9,7 @@ export const AiBox = ({ area, question, placeholder, chips, kind, onKind, detail
     const [sent, setSent] = useState(false); // testo copiato: il tasto diventa "Incolla la risposta"
     const [manual, setManual] = useState(false); // appunti non leggibili: si incolla a mano
     const [ai, setAi] = useState(() => localStorage.getItem('urbios_ai') || 'ChatGPT'); // l'AI usata l'ultima volta
+    const [help, setHelp] = useState(false); // il punto di domanda: cosa fa e cosa fare
     const restart = () => { setSent(false); setManual(false); };
     useEffect(restart, [kind, detail, optionsKey, ai]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -46,6 +47,7 @@ export const AiBox = ({ area, question, placeholder, chips, kind, onKind, detail
             <div className={`nv-aipage ${review ? 'is-wide' : ''}`} role="dialog" aria-label="URBIOS AI">
                 <header>
                     <h2>{review ? <>URBIOS AI <span>{area}</span></> : ''}</h2>
+                    {!review && <button type="button" className={`nv-link nv-aihelp ${help ? 'on' : ''}`} aria-label="Come funziona" aria-expanded={help} onClick={() => setHelp(!help)}>?</button>}
                     <button type="button" className="nv-link" aria-label="Chiudi" onClick={onClose}>{review ? 'Chiudi' : '✕'}</button>
                 </header>
                 {review ? (
@@ -59,6 +61,19 @@ export const AiBox = ({ area, question, placeholder, chips, kind, onKind, detail
                             <button type="button" className="nv-new" disabled={!canApply} onClick={onApply}>{applyLabel}</button>
                         </footer>
                     </>
+                ) : help ? (
+                    <div className="nv-aiask">
+                        <h3>Come funziona</h3>
+                        <p className="nv-aihint">{fillsPlan ? "URBIOS scrive la richiesta per l'AI con i dati che servono, senza nome e contatti. L'AI prepara la proposta, tu la controlli e solo dopo entra nella scheda." : "URBIOS scrive la richiesta per l'AI con i dati che servono, senza nome e contatti. La risposta la leggi nell'AI."}</p>
+                        <ol className="nv-aihow">
+                            <li>Scegli le risposte in questo riquadro.</li>
+                            <li>Premi <b>Chiedi a {ai}</b>: la richiesta viene copiata e si apre la chat.</li>
+                            <li>Lì premi <b>{/Mac/.test(navigator.platform) ? '⌘ V' : 'Ctrl V'}</b> per incollare, poi <b>Invio</b>.</li>
+                            {fillsPlan && <li>Copia la risposta, torna qui e premi <b>Incolla la risposta</b>.</li>}
+                            {fillsPlan && <li>Controlla la proposta e confermala.</li>}
+                        </ol>
+                        <button type="button" className="nv-aibig" onClick={() => setHelp(false)}>Ho capito</button>
+                    </div>
                 ) : cover || (
                     <div className="nv-aiask">
                         <h3>{question}</h3>
