@@ -240,7 +240,7 @@ export const StartScreen = () => {
                     {location.protocol.startsWith('http') && (
                         <>
                             <a href={import.meta.env.DEV ? 'http://localhost:5300/' : '../'}>Vai al sito</a>
-                            <a href={`${import.meta.env.DEV ? 'http://localhost:5300/' : '../'}cambio-computer.html`} target="_blank" rel="noopener">Ho cambiato computer</a>
+                            <a href={`${import.meta.env.DEV ? 'http://localhost:5300/' : '../'}aiuto.html`} target="_blank" rel="noopener">Serve una mano?</a>
                         </>
                     )}
                     {a.folderSupported && a.hasFolder && <button type="button" onClick={() => onFolder(true)}>Cerca un’altra cartella</button>}
