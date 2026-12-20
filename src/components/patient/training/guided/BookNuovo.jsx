@@ -53,8 +53,7 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
                 return { ...w, days };
             })
         );
-        setDone(`“${sessionName(k)}” messa in “${slots[at]?.title || 'una nuova seduta'}”, in tutte le settimane.`);
-        setPutting(null);
+        onClose();
     };
     const confirmThen = (key, run) => () => (sure === key ? run() : setSure(key));
 
