@@ -533,3 +533,11 @@ html[data-look="nuovo"] .pn-main .dg-body .gs-days .gm-meal .gm-name { height: 2
 /* widget: dentro il paziente solo a destra (a sinistra c'è il menu) */
 html[data-look="nuovo"] body .wd-dock.patient .wd-rail.wd-left { display: none !important; }
 html[data-look="nuovo"] body .pn-main .wd-padded { padding-left: 0 !important; }
+/* selettore dei widget: barra bassa a fondo pagina, che non copre il contenuto */
+html[data-look="nuovo"] .wd-tray { bottom: 0; top: auto; border: 1px solid var(--ink); border-radius: 0; box-shadow: none; background: #fff; padding: 6px; gap: 4px; flex-wrap: nowrap; }
+html[data-look="nuovo"] .wd-tray .wd-tray-hint { display: none; }
+html[data-look="nuovo"] .wd-tray .wd-tile { flex-direction: row; align-items: center; gap: 5px; width: auto; min-width: 0; height: 30px; min-height: 0; padding: 0 8px; border: 1px solid var(--line); border-radius: 0; font-size: 12px; white-space: nowrap; }
+html[data-look="nuovo"] .wd-tray .wd-tile > * { margin: 0; font-size: 12px; }
+html[data-look="nuovo"] .wd-tray .wd-tile i { font-size: 15px; }
+html[data-look="nuovo"] .wd-tray .wd-done { height: 30px; min-height: 0; padding: 0 14px; border-radius: 0; }
+html[data-look="nuovo"] body:has(.wd-dock.is-editing) .pn-main { padding-bottom: 54px; }
