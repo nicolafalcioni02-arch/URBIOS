@@ -1334,3 +1334,4 @@ html[data-look="nuovo"] .nv-aiback .nv-aihelp { justify-content: center; text-al
 /* la voce AI resta sempre visibile in fondo alla barra del paziente */
 html[data-look="nuovo"] .pn .pn-item.nv-ainav { position: sticky; bottom: -18px; margin-top: 12px; padding-top: 14px; padding-bottom: 16px; border-top: 1px solid currentColor; background: var(--c); }
 html[data-look="nuovo"] .pn .pn-item.nv-ainav.on { background: #fff; color: #111820; }
+html[data-look="nuovo"] .nv-aiback .nv-aichips:not(.is-small) { justify-content: stretch; grid-template-columns: repeat(5, minmax(0, auto)); }
