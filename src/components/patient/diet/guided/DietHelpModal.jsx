@@ -191,7 +191,7 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
                 kind={kind} onKind={(id) => { setKind(id); setResult(null); }} detail={detail} onDetail={(v) => { setDetail(v); setResult(null); }}
                 fillsPlan={problem.fillsPlan} optionsKey={days} options={<>
                     <AiSeg label="Giorni" items={[1, 3, 5, 7].map((n) => [n, n])} value={days} onPick={setDays} />
-                    {dietDays.length > 0 && <AiSeg items={[['append', 'Aggiungi giorni'], ['replace', 'Sostituisci']]} value={mode} onPick={setMode} />}
+                    {dietDays.some((d) => d.meals.some((m) => m.items.length)) && <AiSeg items={[['append', 'Aggiungi giorni'], ['replace', 'Sostituisci']]} value={mode} onPick={setMode} />}
                 </>}
                 prompt={prompt} copy={doCopy} pasted={pasted} onPasted={(v) => { setPasted(v); setResult(null); }} result={result} onRead={read}
                 review={checking ? <DietReview parsed={aligned} foodDB={foodDB} ctx={ctx} onPayload={setBuilt} /> : null}
