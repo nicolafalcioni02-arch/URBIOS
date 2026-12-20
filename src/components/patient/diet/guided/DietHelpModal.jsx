@@ -42,7 +42,9 @@ const copyText = async (text) => {
 
 export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db, onClose, onApply, page = false }) => {
     const [step, setStep] = useState('problema');
-    const [kind, setKind] = useState(null);
+    const [kind, setKind] = useState(page ? 'menu' : null);
+    const [sent, setSent] = useState(false); // pagina Nuovo: testo copiato, il tasto diventa "Incolla la risposta"
+    const [manual, setManual] = useState(false); // appunti non leggibili: si incolla a mano
     const [detail, setDetail] = useState('');
     const [days, setDays] = useState(3);
     const [copied, setCopied] = useState(false);
@@ -98,8 +100,8 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
         if (ok) setTimeout(() => setCopied(false), 4000);
     };
 
-    const read = () => {
-        const r = parseAiResponse(pasted, { patient, visitDraft: {}, db, requestId, foodDB, exerciseDB: [] });
+    const read = (t) => {
+        const r = parseAiResponse(typeof t === 'string' ? t : pasted, { patient, visitDraft: {}, db, requestId, foodDB, exerciseDB: [] });
         if (r.ok && r.diet) {
             // con un piano già impostato, pasti/LAF/macro del piano sono la fonte di verità
             if (configured) {
@@ -129,7 +131,24 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
         return () => document.removeEventListener('click', leave, true);
     }, [page, onClose]);
 
-    // Nuovo: tutto in una pagina, tre colonne numerate; la verifica prende il posto delle colonne
+    const send = async () => {
+        await doCopy();
+        setSent(true);
+    };
+    const paste = async () => {
+        try {
+            const t = await navigator.clipboard.readText();
+            setPasted(t);
+            if (!t.trim() || t === prompt) return setManual(true);
+            read(t);
+        } catch {
+            setManual(true);
+        }
+        return undefined;
+    };
+    const restart = () => { setSent(false); setManual(false); setResult(null); };
+
+    // Nuovo: una domanda al centro e un tasto solo, che dopo la copia diventa "Incolla la risposta"
     if (page) {
         const checking = step === 'verifica' && result?.ok && aligned;
         return createPortal(
@@ -145,56 +164,38 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
                             <DietReview parsed={aligned} foodDB={foodDB} ctx={ctx} onPayload={setBuilt} />
                         </div>
                         <footer>
-                            <button type="button" className="nv-link" onClick={() => setStep('problema')}>Indietro</button>
+                            <button type="button" className="nv-link" onClick={() => { setStep('problema'); setManual(true); }}>Indietro</button>
                             <button type="button" className="nv-new" disabled={!built} onClick={apply}>{mode === 'append' && dietDays.length ? 'Aggiungi al piano' : 'Applica il piano'}</button>
                         </footer>
                     </>
                 ) : (
-                    <div className="nv-aicols">
-                        <section>
-                            <h3><b>1</b>Cosa ti serve?</h3>
-                            <div className="nv-aichoices">
-                                {PROBLEMS.map((p) => (
-                                    <button key={p.id} type="button" className={kind === p.id ? 'on' : ''} aria-pressed={kind === p.id} onClick={() => { setKind(p.id); setResult(null); }}>{p.label}</button>
+                    <div className="nv-aiask">
+                        <h3>Cosa faccio con la dieta di {patient.nome}?</h3>
+                        <textarea aria-label="La tua richiesta" rows={3} placeholder="Es. tre giorni di menù, senza pesce, pranzo in ufficio" value={detail} onChange={(e) => { setDetail(e.target.value); restart(); }} />
+                        <div className="nv-aichips">
+                            {[['menu', 'Crea il menù'], ['kcal', 'Aggiusta le kcal'], ['variety', 'Più varietà'], ['swap', 'Sostituisci un alimento'], ['other', 'Altra domanda']].map(([id, label]) => (
+                                <button key={id} type="button" className={kind === id ? 'on' : ''} aria-pressed={kind === id} onClick={() => { setKind(id); restart(); }}>{label}</button>
+                            ))}
+                        </div>
+                        {problem.fillsPlan && (
+                            <div className="nv-aichips is-small">
+                                <span>Giorni</span>
+                                {[1, 3, 5, 7].map((n) => <button key={n} type="button" className={days === n ? 'on' : ''} onClick={() => { setDays(n); restart(); }}>{n}</button>)}
+                                {dietDays.length > 0 && [['append', 'da aggiungere'], ['replace', 'al posto di quelli di ora']].map(([id, label]) => (
+                                    <button key={id} type="button" className={mode === id ? 'on' : ''} onClick={() => setMode(id)}>{label}</button>
                                 ))}
                             </div>
-                            {problem?.fillsPlan && (
-                                <div className="nv-aidays">
-                                    <span>Giorni di menù</span>
-                                    {[1, 3, 5, 7].map((n) => <button key={n} type="button" className={days === n ? 'on' : ''} onClick={() => setDays(n)}>{n}</button>)}
-                                </div>
-                            )}
-                            <textarea aria-label="Dettagli" rows={3} placeholder="Dettagli, se vuoi. Es. non mangia pesce. Niente nomi o contatti." value={detail} onChange={(e) => setDetail(e.target.value)} />
-                        </section>
-                        <section className={problem ? '' : 'is-off'}>
-                            <h3><b>2</b>Copia il testo</h3>
-                            <p>Incollalo in ChatGPT, Claude o Gemini.</p>
-                            <button type="button" className="nv-aibig" disabled={!problem} onClick={doCopy}>{copied ? 'Copiato' : 'Copia il testo'}</button>
-                            {problem && (
-                                <details>
-                                    <summary>Vedi il testo</summary>
-                                    <pre>{prompt}</pre>
-                                </details>
-                            )}
-                        </section>
-                        <section className={problem ? '' : 'is-off'}>
-                            <h3><b>3</b>{problem && !problem.fillsPlan ? 'Leggi la risposta' : 'Incolla la risposta'}</h3>
-                            {problem && !problem.fillsPlan ? (
-                                <p>Per questa richiesta la risposta si legge nella tua AI: le modifiche le fai tu nel menù.</p>
-                            ) : (
-                                <>
-                                    <textarea className="is-grow" aria-label="Risposta dell'AI" disabled={!problem} placeholder="Incolla qui tutta la risposta" value={pasted} onChange={(e) => { setPasted(e.target.value); setResult(null); }} />
-                                    {dietDays.length > 0 && (
-                                        <div className="nv-aidays">
-                                            <button type="button" className={mode === 'append' ? 'on' : ''} onClick={() => setMode('append')}>Aggiungi giorni</button>
-                                            <button type="button" className={mode === 'replace' ? 'on' : ''} onClick={() => setMode('replace')}>Sostituisci</button>
-                                        </div>
-                                    )}
-                                    {result && !result.ok && <p className="nv-ainote" role="alert">{result.fatal}</p>}
-                                    <button type="button" className="nv-aibig" disabled={!problem || !pasted.trim()} onClick={read}>Controlla</button>
-                                </>
-                            )}
-                        </section>
+                        )}
+                        {manual && <textarea autoFocus aria-label="Risposta dell'AI" rows={6} placeholder="Incolla qui la risposta" value={pasted} onChange={(e) => { setPasted(e.target.value); setResult(null); }} />}
+                        {result && !result.ok && <p className="nv-ainote" role="alert">{result.fatal}</p>}
+                        {!sent && <button type="button" className="nv-aibig" onClick={send}>Copia per l'AI</button>}
+                        {sent && problem.fillsPlan && <button type="button" className="nv-aibig is-second" disabled={manual && !pasted.trim()} onClick={manual ? () => read() : paste}>{manual ? 'Controlla la risposta' : 'Incolla la risposta'}</button>}
+                        <p className="nv-aihelp">
+                            {!sent ? 'Poi la incolli in ChatGPT, Claude o Gemini. Niente nomi o contatti del paziente.'
+                                : problem.fillsPlan ? 'Copiato. Incollalo nella tua AI, copia la sua risposta e torna qui.'
+                                    : 'Copiato. Incollalo nella tua AI: la risposta si legge lì.'}
+                            {sent && <button type="button" className="nv-link" onClick={send}>Copia di nuovo</button>}
+                        </p>
                     </div>
                 )}
             </div>,
