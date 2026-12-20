@@ -118,13 +118,14 @@ export const DietGuided = ({
         setStep(configured ? id : 'goals');
     };
 
-    // dalla Consegna la freccia in alto torna al Menù
+    // la freccia in alto torna al passo prima: Consegna, Menù, Obiettivi (poi alla pagina della Dieta)
     const stepBack = useContext(StepBack);
     useEffect(() => {
         if (!stepBack) return;
-        stepBack.current = step === 'deliver' ? () => setStep('menu') : null;
+        const prev = { deliver: 'menu', menu: 'goals' }[step];
+        stepBack.current = prev ? () => go(prev) : null;
         return () => { stepBack.current = null; };
-    }, [step, stepBack]);
+    });
 
     // nessun piano: se ne crea uno INDIPENDENTE (non legato a una visita), con la data scelta o senza data
     const createPlan = () => {
