@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { ShaderCanvas } from '../components/visuals/ShaderCanvas';
 import { nomeProf } from '../logic/titolo';
 
-// Saluto dopo l'ingresso: la stessa sfera nitida e lo stesso fondo della prima schermata, col nome sotto.
 export const WelcomeView = ({ data, onComplete }) => {
     const nome = nomeProf(data?.utente);
     const [isExiting, setIsExiting] = useState(false);
@@ -10,19 +9,26 @@ export const WelcomeView = ({ data, onComplete }) => {
     useEffect(() => {
         const timer = setTimeout(() => {
             setIsExiting(true);
-            setTimeout(onComplete, 600);
-        }, 2200);
+            setTimeout(onComplete, 800);
+        }, 3000);
         return () => clearTimeout(timer);
     }, [onComplete]);
 
     return (
-        <div className={`start-wrap st-home ${isExiting ? 'fade-exit-active' : ''}`} style={{ justifyContent: 'center' }}>
-            <div className="st-testa welcome-reveal" style={{ marginTop: 0 }}>
-                <div className="st-sfera">
-                    <ShaderCanvas size={220} className="rounded-full" />
-                    <span style={{ fontSize: 60 }} aria-hidden="true">Ciao</span>
+        <div className={`fixed inset-0 z-50 flex items-center justify-center bg-[var(--paper)] overflow-hidden ${isExiting ? 'fade-exit-active' : ''}`}>
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-30 blur-2xl scale-[1.2] welcome-reveal">
+                <ShaderCanvas size={600} className="rounded-full" />
+            </div>
+            <div className="relative z-10 text-center flex flex-col items-center welcome-reveal space-y-8">
+                <div className="border-b border-gray-200 pb-2 mb-2">
+                    <span className="text-xs font-bold tracking-[0.4em] uppercase text-gray-400">U R B I O S</span>
                 </div>
-                <h1 style={{ margin: '28px 0 0', fontSize: 'clamp(30px, 4vw, 44px)' }}>{nome}</h1>
+                <div className="space-y-2">
+                    <p className="text-sm text-gray-500 font-medium tracking-wide">Ciao</p>
+                    <h1 className="text-6xl md:text-5xl  font-bold text-gray-900 leading-none">
+                        {nome}
+                    </h1>
+                </div>
             </div>
         </div>
     );
