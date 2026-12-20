@@ -767,3 +767,9 @@ html[data-look="nuovo"] .nv-legend i { display: inline-block; width: 10px; heigh
 html[data-look="nuovo"] .nv-muscle .nv-grid { width: 100%; border-collapse: collapse; }
 html[data-look="nuovo"] .nv-muscle .nv-grid :is(th, td) { border: 1px solid var(--line); padding: 3px 6px; text-align: left; }
 html[data-look="nuovo"] .nv-muscle .nv-grid :is(th, td):last-child { width: 44px; text-align: center; }
+html[data-look="nuovo"] .nv-withmuscle > .nv-addweek { justify-self: start; }
+@media (min-width: 1100px) {
+    html[data-look="nuovo"] .nv-withmuscle > .nv-muscle { max-height: calc(100vh - 300px); }
+    html[data-look="nuovo"] .nv-figure { height: clamp(200px, calc(100vh - 620px), 300px); }
+    html[data-look="nuovo"] .pn-main .dg-root:has(.nv-muscle) { padding-bottom: 0; }
+}
