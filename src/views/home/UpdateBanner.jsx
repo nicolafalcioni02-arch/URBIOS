@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 
-// Annuncio dell'ultimo aggiornamento in cima all'elenco pazienti. Per il prossimo: cambia `id` e le voci.
-const ID = '2026-12-nuovo-look';
+// Le novità in cima all'elenco pazienti, sempre visibili. Per il prossimo aggiornamento: cambia le voci.
 const RAINBOW = 'linear-gradient(100deg, #2323FF, #8A2BE2, #FF2DAA, #FF6A00)';
 
 // disegni a tratto, uno per tessera (seguono il colore del testo)
@@ -73,7 +72,7 @@ const CARDS = [
 const css = `
 .up-veil{position:fixed;inset:0;z-index:9990;background:rgba(12,13,20,.86);display:flex;align-items:center;justify-content:center;padding:16px;animation:up-fade .25s both}
 .up-box{width:min(1080px,100%);max-height:100%;overflow-y:auto;color:#fff;background:#0c0d14!important;border:0!important;padding:14px}
-.up-box h2,.up-box .underline{color:#fff!important}
+.up-box h2{color:#fff!important}
 .up-hero{position:relative;overflow:hidden;background:${RAINBOW};color:#fff}
 .up-big{position:absolute;right:-12px;top:-26px;font-size:130px;font-weight:800;letter-spacing:-.06em;opacity:.18;white-space:nowrap;pointer-events:none}
 .up-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -95,10 +94,8 @@ const css = `
 @media (prefers-reduced-motion:reduce){.up-veil,.up-card,.up-draw{animation:none}}
 `;
 
-export const UpdateBanner = ({ db, onUpdateDb }) => {
+export const UpdateBanner = () => {
     const [open, setOpen] = useState(false);
-    if (db.annuncioVisto === ID) return null;
-    const done = () => onUpdateDb((prev) => ({ ...prev, annuncioVisto: ID }));
     return (
         <>
             <style>{css}</style>
@@ -110,7 +107,6 @@ export const UpdateBanner = ({ db, onUpdateDb }) => {
                 </div>
                 <div className="relative flex gap-2">
                     <button type="button" onClick={() => setOpen(true)} className="px-4 py-2 text-[13px] font-bold" style={{ background: '#fff', color: '#111820' }}>Scopri le novità</button>
-                    <button type="button" onClick={done} className="px-3 py-2 text-[13px] font-semibold underline">Ho capito</button>
                 </div>
             </div>
             {open && createPortal(
@@ -118,10 +114,7 @@ export const UpdateBanner = ({ db, onUpdateDb }) => {
                     <div className="up-box" role="dialog" aria-label="Le novità di URBIOS">
                         <div className="flex items-end justify-between gap-3 mb-3">
                             <h2 className="text-[46px] font-extrabold tracking-[-.05em] leading-none">Le novità</h2>
-                            <div className="flex gap-3">
-                                <button type="button" onClick={() => setOpen(false)} className="px-2 py-2 text-[13px] underline">Rileggo dopo</button>
-                                <button type="button" onClick={done} className="px-5 py-2.5 text-[13.5px] font-bold" style={{ background: '#fff', color: '#111820' }}>Bello, ho capito</button>
-                            </div>
+                            <button type="button" onClick={() => setOpen(false)} className="px-5 py-2.5 text-[13.5px] font-bold" style={{ background: '#fff', color: '#111820' }}>Chiudi</button>
                         </div>
                         <div className="up-grid">
                             {CARDS.map(([bg, color, size, art, title, line, tags], n) => (
