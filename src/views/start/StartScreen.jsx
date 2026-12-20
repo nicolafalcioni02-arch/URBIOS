@@ -356,8 +356,10 @@ export const StartScreen = () => {
             <div className="start-wrap st-home">
                 <input type="file" ref={fileInput} onChange={onFile} accept=".json,application/json" className="hidden" />
                 <div className="st-testa">
-                    <ShaderCanvas size={92} className="rounded-full" />
-                    <h1 className="st-ciao">Ciao.</h1>
+                    <div className="st-sfera">
+                        <ShaderCanvas size={canvasSize} className="rounded-full" />
+                        <span style={{ fontSize: canvasSize * 0.27 }} aria-hidden="true">Ciao</span>
+                    </div>
                     <p>Il tuo archivio è qui, su questo computer.</p>
                 </div>
                 <div className="st-fine">
@@ -378,8 +380,10 @@ export const StartScreen = () => {
         return (
             <div className="start-wrap st-home">
                 <div className="st-testa">
-                    <ShaderCanvas size={92} className="rounded-full" />
-                    <h1 className="st-ciao">Ciao.</h1>
+                    <div className="st-sfera">
+                        <ShaderCanvas size={canvasSize} className="rounded-full" />
+                        <span style={{ fontSize: canvasSize * 0.27 }} aria-hidden="true">Ciao</span>
+                    </div>
                     <p>Da dove partiamo?</p>
                 </div>
                 {body}
