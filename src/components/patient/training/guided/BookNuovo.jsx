@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { cloneWeeks, isBlankPlan } from '../logic/trainingModel';
 import { bookEntryFrom, schedaFromBook, schedaTitle } from './trainingGuidedLogic';
 import { Info } from '../tools/ui';
+import { BOOK_SEED } from '../logic/bookSeed';
 
 // Aspetto Nuovo: libro delle schede. A sinistra le schede salvate, a destra cosa prendere: tutta, o una sola seduta.
 const isEmptyDay = (weeks, k) => weeks.every((w) => !(w.days[k]?.exercises || []).some((e) => e.name));
@@ -14,7 +15,10 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
     const [done, setDone] = useState('');
     const [sure, setSure] = useState('');
 
-    const list = book.filter((e) => e.name.toLowerCase().includes(q.trim().toLowerCase()));
+    const [kind, setKind] = useState('programmi');
+    // quelle salvate da chi usa il programma vengono prima; quelle di serie non si eliminano
+    const all = [...book, ...BOOK_SEED];
+    const list = all.filter((e) => (kind === 'sedute' ? e.single : !e.single) && e.name.toLowerCase().includes(q.trim().toLowerCase()));
     const entry = list.find((e) => e.id === id) || list[0];
     const hasPlan = !isBlankPlan(weeks);
 
@@ -73,19 +77,23 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
                 </div>
 
                 <div className="nv-book-body">
-                    {book.length ? (
-                        <>
                             <aside>
+                                <div className="nv-book-kind">
+                                    {[['programmi', 'Schede'], ['sedute', 'Sedute']].map(([k, l]) => (
+                                        <button key={k} type="button" className={kind === k ? 'on' : ''} aria-pressed={kind === k} onClick={() => { setKind(k); setId(null); setSure(''); }}>{l}</button>
+                                    ))}
+                                </div>
                                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca" aria-label="Cerca nel libro" />
                                 {list.map((e) => (
                                     <button key={e.id} type="button" className={entry?.id === e.id ? 'on' : ''} onClick={() => { setId(e.id); setSure(''); setDone(''); }}>
                                         {e.name}
-                                        <small>{e.weeks.length} sett., {e.weeks[0]?.days.length || 0} sedute</small>
+                                        <small>{e.single ? `${e.weeks[0].days[0].exercises.length} esercizi` : `${e.weeks.length} sett., ${e.weeks[0]?.days.length || 0} sedute`}{e.seed ? '' : ', salvata da te'}</small>
                                     </button>
                                 ))}
                             </aside>
                             {entry && (
                                 <section>
+                                    {entry.note && <p className="nv-book-note">{entry.note}</p>}
                                     <table className="nv-an-table">
                                         <thead>
                                             <tr><th>Seduta</th><th>Esercizi</th><th></th></tr>
@@ -104,9 +112,9 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
                                         </tbody>
                                     </table>
                                     <div className="nv-book-actions">
-                                        <button type="button" className="link" onClick={confirmThen('del', () => { setBook((prev) => prev.filter((x) => x.id !== entry.id)); setSure(''); })}>
+                                        {!entry.seed && <button type="button" className="link" onClick={confirmThen('del', () => { setBook((prev) => prev.filter((x) => x.id !== entry.id)); setSure(''); })}>
                                             {sure === 'del' ? 'Confermi? La togli dal libro' : 'Elimina dal libro'}
-                                        </button>
+                                        </button>}
                                         <button type="button" onClick={() => { setWeeks((w) => [...w, ...cloneWeeks(entry.weeks)]); onClose(); }}>Aggiungi le sue settimane</button>
                                         <button type="button" className="dark" onClick={confirmThen('use', () => { loadScheda(schedaFromBook(entry, patient)); onClose(); })}>
                                             {sure === 'use' ? 'Confermi?' : 'Usa tutta come nuova scheda'}
@@ -114,10 +122,6 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
                                     </div>
                                 </section>
                             )}
-                        </>
-                    ) : (
-                        <p className="nv-tool-note">Il libro è vuoto. Salva una scheda con il pulsante qui sopra: la ritrovi per tutti i pazienti.</p>
-                    )}
                 </div>
                 {done && <p className="nv-tool-note" role="status">{done}</p>}
             </div>

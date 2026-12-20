@@ -1070,3 +1070,7 @@ html[data-look="nuovo"] .nv-book aside small { display: block; font-size: 11.5px
 html[data-look="nuovo"] .nv-book table td:last-child { text-align: right; width: 200px; }
 html[data-look="nuovo"] .nv-book-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 html[data-look="nuovo"] .nv-pr.nv-book button.link { border: 0; background: none; margin-right: auto; padding: 0; color: var(--muted); text-decoration: underline; }
+html[data-look="nuovo"] .nv-book-kind { display: flex; flex: none; }
+html[data-look="nuovo"] .nv-pr.nv-book aside .nv-book-kind button { flex: 1; text-align: center; }
+html[data-look="nuovo"] .nv-book-note { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+html[data-look="nuovo"] .nv-book table td { font-size: 12.5px; }
