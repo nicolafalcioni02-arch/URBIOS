@@ -43,6 +43,13 @@ const ART = {
             <path d="M34 26v48M20 36v28M126 26v48M140 36v28" strokeWidth="9" />
         </Art>
     ),
+    before: (
+        <Art>
+            <circle cx="96" cy="52" r="36" />
+            <path d="M96 30v22l16 10" />
+            <path d="M60 52H24m0 0 12-12M24 52l12 12" />
+        </Art>
+    ),
     food: (
         <Art>
             <circle cx="88" cy="52" r="38" />
@@ -60,6 +67,7 @@ const CARDS = [
     ['#39FF14', '#0B2A05', 'w2', 'visit', 'La visita in ordine', 'Si scorre molto meno', ['Formule pliche nuove', 'BIVA affiancata', 'Esami a gruppi']],
     ['#FF6A00', '#2A1000', 'w2', 'gym', 'Allenamento', 'Il libro schede, rifatto', ['Una settimana alla volta', 'Riscaldamento', 'Avvertenze']],
     ['#111820', '#fff', '', 'food', 'Studio e cucina', 'E pure il resto', ['Ricette in elenco', 'Cestino diete', 'PDF fatture']],
+    ['#8A2BE2', '#fff', 'w3', 'before', 'Già arrivate prima', 'Salute femminile e terapie', ['Salute femminile dopo l’anamnesi', 'Il controllo parte dall’anamnesi', '«Salva visita» torna alla scelta', 'La dieta usa l’ultima visita', 'La situazione guida riferimenti, AI ed esami', 'Ciclo e valori nel tempo', 'Integratori e farmaci con dose e date', 'Circonferenze sempre visibili']],
 ];
 
 const css = `
@@ -71,6 +79,8 @@ const css = `
 .up-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .up-card{position:relative;overflow:hidden;min-height:218px;padding:18px 20px;display:flex;flex-direction:column;animation:up-in .5s cubic-bezier(.2,.9,.3,1.35) both;transition:transform .25s cubic-bezier(.2,.9,.3,1.5)}
 .up-card.w2{grid-column:span 2}
+.up-card.w3{grid-column:1/-1;min-height:150px}
+.w3 .up-art{width:130px;height:80px}
 .up-card:hover{transform:scale(1.025) rotate(-.6deg);z-index:2}
 .up-art{position:absolute;right:14px;top:14px;width:148px;height:92px;overflow:visible;transition:transform .35s cubic-bezier(.2,.9,.3,1.5)}
 .w2 .up-art{width:210px;height:130px;right:28px}
@@ -78,7 +88,7 @@ const css = `
 .up-draw{stroke-dasharray:240;animation:up-line 1.2s .4s ease-out both}
 .up-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .up-tags span{border:1.5px solid currentColor;padding:3px 9px;font-size:11.5px;font-weight:700}
-@media (max-width:760px){.up-grid{grid-template-columns:1fr}.up-card.w2{grid-column:auto}.up-art,.w2 .up-art{width:100px;height:62px;right:12px}}
+@media (max-width:760px){.up-grid{grid-template-columns:1fr}.up-card.w2,.up-card.w3{grid-column:auto}.up-art,.w2 .up-art{width:100px;height:62px;right:12px}}
 @keyframes up-fade{from{opacity:0}}
 @keyframes up-in{from{opacity:0;transform:translateY(30px) scale(.92)}}
 @keyframes up-line{from{stroke-dashoffset:240}}
