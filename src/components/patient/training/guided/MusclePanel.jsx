@@ -4,76 +4,33 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { buildHumanGeometry } from '../../../../views/analisi/sections/humanBody';
 import { EXERCISE_CATALOG } from '../data/exerciseCatalog';
 import { analyzeWeek, exerciseMuscles } from '../logic/analysis';
+import { rasterZones } from './muscleShapes';
 
 // Aspetto Nuovo: l'omino colorato dalle serie della settimana. Clic su un muscolo (sull'omino o in tabella) = esercizi che lo allenano.
 export const MUSCLE_NAMES = ['Petto', 'Dorso', 'Spalle', 'Trapezi', 'Bicipiti', 'Tricipiti', 'Avambracci', 'Addome', 'Lombari', 'Glutei', 'Quadricipiti', 'Femorali', 'Adduttori', 'Abduttori', 'Polpacci'];
-const EMPTY = '#e2e2e2';
+const EMPTY = '#c6ccd3'; // muscolo non allenato
+const SKIN = '#eeeeee';
+const MAX_X = 0.5;
 // più serie = più scuro (serie dirette più metà delle indirette, a settimana)
 const STEPS = [[0.1, '#b7def7'], [5, '#72b6e6'], [10, '#2f7fc1'], [15, '#0b3f6e']];
 const colorOf = (n) => STEPS.reduce((c, [min, col]) => (n >= min ? col : c), EMPTY);
-
-// Ventri muscolari: ovali da un capo all'altro del muscolo [x1, u1, x2, u2, mezza larghezza], con altezza = 1 e x = distanza dal centro.
-// F = solo davanti, B = solo dietro, T = da entrambi i lati.
-const SHAPES = [
-    ['Petto', 'F', 0.006, 0.742, 0.108, 0.754, 0.035],
-    ['Spalle', 'T', 0.108, 0.806, 0.162, 0.732, 0.031],
-    ['Bicipiti', 'F', 0.147, 0.734, 0.207, 0.66, 0.022],
-    ['Tricipiti', 'B', 0.142, 0.742, 0.214, 0.654, 0.025],
-    ['Avambracci', 'T', 0.208, 0.668, 0.288, 0.558, 0.022],
-    ['Addome', 'F', 0.022, 0.695, 0.022, 0.535, 0.028],
-    ['Addome', 'F', 0.06, 0.668, 0.048, 0.56, 0.018],
-    ['Trapezi', 'B', 0, 0.85, 0, 0.73, 0.03],
-    ['Trapezi', 'B', 0.006, 0.82, 0.092, 0.792, 0.022],
-    ['Dorso', 'B', 0.028, 0.652, 0.095, 0.762, 0.034],
-    ['Lombari', 'B', 0.022, 0.652, 0.022, 0.556, 0.022],
-    ['Glutei', 'B', 0.048, 0.542, 0.064, 0.444, 0.048],
-    ['Abduttori', 'T', 0.092, 0.548, 0.11, 0.458, 0.022],
-    ['Quadricipiti', 'F', 0.082, 0.468, 0.064, 0.284, 0.036],
-    ['Adduttori', 'T', 0.018, 0.462, 0.046, 0.352, 0.018],
-    ['Femorali', 'B', 0.068, 0.442, 0.074, 0.29, 0.033],
-    ['Polpacci', 'B', 0.09, 0.262, 0.104, 0.142, 0.03],
-];
-
-// Muscolo in un punto e quanto pieno è il colore (1 al centro, sfuma verso il bordo)
-const muscleAt = (x, u, front) => {
-    const ax = Math.abs(x);
-    let name = '';
-    let alpha = 0;
-    for (const [m, face, x1, u1, x2, u2, w] of SHAPES) {
-        if (face === (front ? 'B' : 'F')) continue;
-        const dx = x2 - x1;
-        const du = u2 - u1;
-        const half = Math.hypot(dx, du) / 2;
-        const px = ax - (x1 + x2) / 2;
-        const pu = u - (u1 + u2) / 2;
-        const along = (px * dx + pu * du) / (half * 2);
-        const across = (pu * dx - px * du) / (half * 2);
-        const d = Math.hypot(along / half, across / w);
-        const t = Math.min(1, Math.max(0, (1.22 - d) / 0.44));
-        const a = t * t * (3 - 2 * t);
-        if (a > alpha) {
-            alpha = a;
-            name = m;
-        }
-    }
-    return { name, alpha };
-};
 
 // Le zone si disegnano pixel per pixel (bordi lisci, non legati ai triangoli del modello):
 // una mappa |x| x altezza, davanti a destra e dietro a sinistra, letta dallo shader.
 const ZW = 512;
 const ZH = 1024;
 let zoneMap;
+// muscolo in un punto del corpo (per il clic)
+const muscleAt = (x, u, front) => {
+    const map = getZoneMap().image.data;
+    const i = Math.min(ZW - 1, Math.floor((Math.abs(x) / MAX_X) * ZW)) + (front ? ZW : 0);
+    const j = Math.max(0, Math.min(ZH - 1, Math.floor(u * ZH)));
+    return MUSCLE_NAMES[map[(j * ZW * 2 + i) * 4] - 1] || '';
+};
 const getZoneMap = () => {
     if (zoneMap) return zoneMap;
     const data = new Uint8Array(ZW * 2 * ZH * 4);
-    for (let j = 0; j < ZH; j++) {
-        for (let i = 0; i < ZW * 2; i++) {
-            const m = muscleAt((((i % ZW) + 0.5) / ZW) * 0.5, (j + 0.5) / ZH, i >= ZW);
-            data[(j * ZW * 2 + i) * 4] = MUSCLE_NAMES.indexOf(m.name) + 1;
-            data[(j * ZW * 2 + i) * 4 + 1] = Math.round(m.alpha * 255);
-        }
-    }
+    rasterZones(MUSCLE_NAMES, ZW, ZH, MAX_X).forEach((id, i) => (data[i * 4] = id));
     zoneMap = new THREE.DataTexture(data, ZW * 2, ZH);
     zoneMap.needsUpdate = true;
     return zoneMap;
@@ -116,8 +73,7 @@ uniform sampler2D zones;
 uniform vec3 pal[${MUSCLE_NAMES.length + 1}];
 vec3 zoneColor(vec3 p, float face) {
     float u = (min(abs(p.x), 0.499) * 2.0 + step(0.0, face)) * 0.5;
-    vec4 z = texture2D(zones, vec2(u, p.y));
-    return mix(pal[0], pal[int(z.r * 255.0 + 0.5)], z.g);
+    return pal[int(texture2D(zones, vec2(u, p.y)).r * 255.0 + 0.5)];
 }
 ` + sh.fragmentShader.replace(
             '#include <color_fragment>',
@@ -158,7 +114,7 @@ const Figure = ({ sex, values, selected, onPick }) => {
         camera.position.set(0, 0.9, 4.6);
         const { geo } = buildHumanGeometry({ sesso: sex, altezza: 175 });
         smoothSide(geo);
-        const uniforms = { zones: { value: getZoneMap() }, pal: { value: Array.from({ length: MUSCLE_NAMES.length + 1 }, () => new THREE.Color(EMPTY)) } };
+        const uniforms = { zones: { value: getZoneMap() }, pal: { value: Array.from({ length: MUSCLE_NAMES.length + 1 }, (_, i) => new THREE.Color(i ? EMPTY : SKIN)) } };
         const mesh = new THREE.Mesh(geo, zoneMaterial(uniforms));
         scene.add(mesh);
         scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9a9a, 2.4));
@@ -184,7 +140,7 @@ const Figure = ({ sex, values, selected, onPick }) => {
             ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
             const hit = ray.intersectObject(mesh)[0];
             const m = hit && muscleAt(hit.point.x / 1.75, hit.point.y / 1.75, geo.attributes.side.getX(hit.face.a) >= 0);
-            if (m && m.alpha > 0.25) pick.current(m.name);
+            if (m) pick.current(m);
         };
         renderer.domElement.addEventListener('pointerdown', onDown);
         renderer.domElement.addEventListener('pointerup', onUp);
