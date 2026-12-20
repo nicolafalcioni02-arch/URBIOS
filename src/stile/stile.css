@@ -96,3 +96,31 @@ html[data-look="nuovo"] .mt .mt-side small { color: var(--muted); }
 html[data-look="nuovo"] .mt .mt-side .mt-btn { color: var(--ink); }
 html[data-look="nuovo"] .mt .mt-side .mt-btn:hover { background: var(--soft); }
 html[data-look="nuovo"] .mt :is(tr, td, th):not(.mt-side) { background: #fff; }
+
+/* finestre: tutti i veli uguali, riquadro bianco con bordo nero (.fixed.inset-0 = finestre scritte con Tailwind) */
+html[data-look="nuovo"]:not([data-area="lab"]) :is(.ag-back, .vd-back, .fixed.inset-0[class*="bg-"]) {
+    background: rgba(255, 255, 255, .15) !important;
+    -webkit-backdrop-filter: blur(2px) !important;
+    backdrop-filter: blur(2px) !important;
+}
+html[data-look="nuovo"]:not([data-area="lab"]) :is(.ag-back, .vd-back, .fixed.inset-0[class*="bg-"]) > :not(button) { border: 3px solid #000 !important; }
+@media (max-width: 639px) {
+    html[data-look="nuovo"]:not([data-area="lab"]) .fixed.inset-0[class*="bg-"] > :not(button) { border-width: 0 !important; }
+}
+
+/* menu a tendina */
+html[data-look="nuovo"]:not([data-area="lab"]) [role="listbox"]:not(.pc-overlay *) { border: 2px solid #000 !important; padding: 0; background: #fff; }
+html[data-look="nuovo"]:not([data-area="lab"]) [role="listbox"]:not(.pc-overlay *) > [role="option"] { border-bottom: 1px solid var(--line); }
+html[data-look="nuovo"]:not([data-area="lab"]) [role="option"][aria-selected="true"]:not(.pc-overlay *) { font-weight: 700; }
+html[data-look="nuovo"]:not([data-area="lab"]) select:not(.pc-overlay *) {
+    -webkit-appearance: none; appearance: none; padding-right: 30px; background-color: #fff; border: 1px solid var(--line);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23111820' stroke-width='1.5'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center;
+}
+
+/* database e tabelle dentro le finestre: stessa forma */
+html[data-look="nuovo"]:not([data-area="lab"]) :is(.fixed.inset-0, [role="dialog"]):not(.pc-overlay, .pc-overlay *) table { border-collapse: collapse; }
+html[data-look="nuovo"]:not([data-area="lab"]) :is(.fixed.inset-0, [role="dialog"]):not(.pc-overlay, .pc-overlay *) th { background: #fff; color: var(--muted); font-weight: 500; text-transform: none; letter-spacing: 0; border-bottom: 1px solid var(--ink); }
+html[data-look="nuovo"]:not([data-area="lab"]) :is(.fixed.inset-0, [role="dialog"]):not(.pc-overlay, .pc-overlay *) td { border-bottom: 1px solid var(--line); }
+/* numeri e valori buoni in nero */
+html[data-look="nuovo"]:not([data-area="lab"]) :is(.fixed.inset-0, [role="dialog"]):not(.pc-overlay, .pc-overlay *) :is(td, td *):is([class*="text-green"], [class*="text-emerald"], [class*="text-blue"]) { color: var(--ink); }
