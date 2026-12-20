@@ -49,7 +49,7 @@ const FORMULAS = [
     ['schofield_wh_30_59', 'Schofield con altezza 30-59 anni'],
 ];
 
-export const GoalsStep = ({ patient, calcData, setCalcData, setTargets, dietDays = [], setDietDays, targets, onLaf }) => {
+export const GoalsStep = ({ patient, calcData, setCalcData, setTargets, dietDays = [], setDietDays, targets, onLaf, pickVisit, onVisitPicker }) => {
     // precompila i campi vuoti con ciò che URBIOS già sa (anagrafica e ultima visita)
     useEffect(() => {
         const known = dietContext(patient, {}).calc;
@@ -137,6 +137,12 @@ export const GoalsStep = ({ patient, calcData, setCalcData, setTargets, dietDays
     const visite = visiteConMisure(patient?.visite);
     const agganciata = visite.find((v) => v.id === calcData.dataVisitId);
     const [scegli, setScegli] = useState(false);
+    // aperto dal riquadro in alto
+    useEffect(() => {
+        if (!pickVisit) return;
+        setScegli(true);
+        onVisitPicker();
+    }, [pickVisit]); // eslint-disable-line react-hooks/exhaustive-deps
 
     return (
         <div className="max-w-3xl mx-auto dg-in gs-grid">

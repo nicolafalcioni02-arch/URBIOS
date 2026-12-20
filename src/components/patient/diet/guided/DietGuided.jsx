@@ -9,7 +9,7 @@ import { RecipeModal } from './RecipeModal';
 import { PlanLinkModal } from './PlanLinkModal';
 import { DietBookModal } from './DietBookModal';
 import { MeasuresModal } from '../../MeasuresModal';
-import { addItems, applyGoals, goalsReady, makeIndependentVisit, planDateInfo, planLabel, planName, planSummaryOf, statusOf, todayIso, isIndependent, patchVisit } from './guidedLogic';
+import { addItems, applyGoals, goalsReady, makeIndependentVisit, planDateInfo, planLabel, planName, planSummaryOf, statusOf, todayIso, patchVisit, visiteConMisure } from './guidedLogic';
 import { guidedCss } from './guidedStyles';
 import { stepDir, GuidedBar } from '../../shared/GuidedParts';
 import { createPortal } from 'react-dom';
@@ -28,26 +28,15 @@ const STEPS = [
 ];
 const ORDER = ['goals', 'menu', 'deliver'];
 
-// Riquadro accanto a "Dieta": la visita del piano. Per un piano indipendente è solo un riferimento, il piano non si sposta.
-const VisitBox = ({ patient, visit, onUpdateDb }) => {
-    const day = (v) => new Date(v.data).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
-    if (!isIndependent(visit)) return <span className="nv-visit">Visita del {day(visit)}</span>;
-    const visits = (patient.visite || []).filter((v) => !isIndependent(v)).sort((a, b) => String(b.data).localeCompare(String(a.data)));
+// Riquadro accanto a "Dieta": la stessa visita da cui gli Obiettivi prendono i dati; cliccando si cambia lì.
+const VisitBox = ({ patient, visitId, onPick }) => {
+    const visits = visiteConMisure(patient.visite);
+    if (!visits.length) return null;
+    const v = visits.find((x) => x.id === visitId);
     return (
-        <select
-            className="nv-visit"
-            aria-label="Visita associata"
-            value={visit.dettagli?.diet_meta?.visitId ?? ''}
-            onChange={(e) => {
-                const visitId = visits.find((v) => String(v.id) === e.target.value)?.id;
-                patchVisit(onUpdateDb, patient.id, visit.id, (v) => ({ ...v, dettagli: { ...v.dettagli, diet_meta: { ...(v.dettagli.diet_meta || {}), visitId } } }));
-            }}
-        >
-            <option value="">Nessuna visita</option>
-            {visits.map((v) => (
-                <option key={v.id} value={v.id}>Visita del {day(v)}</option>
-            ))}
-        </select>
+        <button className="nv-visit" title="Scegli la visita da cui prendere i dati" onClick={onPick}>
+            {v ? `Visita del ${new Date(v.data).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' })}` : 'Scegli la visita'}
+        </button>
     );
 };
 
@@ -97,6 +86,7 @@ export const DietGuided = ({
     const [helpOpen, setHelpOpen] = useState(false);
     const [recipeFor, setRecipeFor] = useState(null); // { dayId, mealId }
     const [planOpen, setPlanOpen] = useState(false);
+    const [pickVisit, setPickVisit] = useState(false);
     const [bookOpen, setBookOpen] = useState(false);
     const [measuresOpen, setMeasuresOpen] = useState(false);
     const compact = useCompact(639);
@@ -194,7 +184,7 @@ export const DietGuided = ({
                 current={step}
                 onGo={go}
                 groups={diete}
-                extra={nuovo && visitaAttiva ? <VisitBox patient={patient} visit={visitaAttiva} onUpdateDb={onUpdateDb} /> : null}
+                extra={nuovo && visitaAttiva ? <VisitBox patient={patient} visitId={calcData.dataVisitId} onPick={() => { go('goals'); setPickVisit(true); }} /> : null}
                 onMore={() => setMenuOpen(true)}
                 steps={visitaAttiva ? STEPS.map((s) => ({ ...s, locked: s.id !== 'goals' && !configured && !ready })) : []}
             />
@@ -235,6 +225,8 @@ export const DietGuided = ({
                                 setDietDays={setDietDays}
                                 targets={targets}
                                 onLaf={onLaf}
+                                pickVisit={pickVisit}
+                                onVisitPicker={() => setPickVisit(false)}
                             />
                         )}
                         {step === 'menu' && configured && (
