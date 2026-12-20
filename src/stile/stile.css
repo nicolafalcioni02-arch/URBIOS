@@ -1456,3 +1456,10 @@ html[data-look="nuovo"] .nv-aiback .nv-aimore .nv-aiwho { display: flex; align-s
 html[data-look="nuovo"] .nv-aiback .nv-aimore .nv-aiwho button { flex: 1; }
 html[data-look="nuovo"] .nv-aiback .nv-aiform div button { padding: 0 2px; overflow: hidden; }
 html[data-look="nuovo"] .nv-aiback .nv-aiform div button { flex: 1 1 auto; overflow: visible; font-size: 12.5px; padding: 0 4px; }
+/* URBIOS AI: angoli pieni, a pillola, ovunque nel riquadro */
+html[data-look="nuovo"] .nv-aiback :is(.nv-aiform div, .nv-aimore .nv-aichips:not(.is-small), .nv-aimore .seg-nv, .nv-aitalk, .nv-aibig, .nv-new, input, .nv-aiint-chips button, header .nv-link),
+html[data-look="nuovo"] .nv-aiback :is(.nv-aiform div, .nv-aimore .nv-aichips, .nv-aimore .seg-nv) button { border-radius: 999px !important; }
+html[data-look="nuovo"] .nv-aiback :is(textarea, .nv-aiqlist) { border-radius: 24px !important; }
+html[data-look="nuovo"] .nv-aiback .nv-aiqlist button { border-radius: 999px !important; }
+html[data-look="nuovo"] .nv-aiback .nv-aipage, html[data-look="nuovo"] .sheet.nv-ai { border-radius: 34px !important; }
+html[data-look="nuovo"] .sheet.nv-ai .nv-aimenu button { border-radius: 999px !important; text-align: center; }
