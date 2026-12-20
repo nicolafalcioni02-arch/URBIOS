@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
+import Installa from './ui/Installa.jsx';
 import './patient.css';
 
 // Da computer (mouse e finestra larga) l'app sta dentro un iPhone: un iframe di sé stessa, largo come il telefono,
@@ -22,7 +23,7 @@ function inTelefono() {
 if (window.top !== window) document.documentElement.classList.add('pt-nel-tel');
 
 if (daComputer) inTelefono();
-else ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+else ReactDOM.createRoot(document.getElementById('root')).render(<><App /><Installa /></>);
 
 // Shell in cache per usare l'app senza rete (solo nella versione pubblicata).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
