@@ -112,7 +112,6 @@ export const ClinicalFolder = ({ patient, updatePatientInfo, professionalData })
         <div className="nv-page pb-32">
             <header>
                 <h2>Cartella di {patient.nome} {patient.cognome}</h2>
-                <p>{[age !== null && `${age} anni`, patient.sesso === 'F' ? 'donna' : 'uomo', visite[0] ? `ultima visita il ${fmtDate(visite[0].data)}` : 'nessuna visita'].filter(Boolean).join(', ')}</p>
                 <label>
                     Stato
                     <select value={patient.status || 'Attivo'} onChange={(e) => updatePatientInfo('status', e.target.value)}>
