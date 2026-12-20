@@ -788,3 +788,23 @@ html[data-look="nuovo"] :is(.nv-planname, .nv-rename) { flex: none; border: 1px 
 html[data-look="nuovo"] .nv-rename { width: 140px; border-color: var(--ink); }
 html[data-look="nuovo"] .nv-planname { margin-left: auto; width: 220px; }
 html[data-look="nuovo"] .nv-planname ~ .nv-muscle-tab { margin-left: 0; }
+/* scelta esercizio: filtri e anteprime */
+html[data-look="nuovo"] body .sheet.nv-picker { width: min(1080px, 94vw); max-width: none; height: min(720px, 90vh); max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
+html[data-look="nuovo"] .nv-picker > * { flex: none; }
+html[data-look="nuovo"] .nv-filters { display: grid; grid-template-columns: 2fr repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+html[data-look="nuovo"] .nv-filters > * { min-width: 0; height: 34px; border: 1px solid var(--line); border-radius: 0; background: #fff; padding: 0 8px; font-size: 13px; }
+html[data-look="nuovo"] .nv-filters > .on { border-color: var(--ink); font-weight: 600; }
+html[data-look="nuovo"] .nv-picker > .nv-cards { flex: 1 1 0; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; align-content: start; }
+html[data-look="nuovo"] .nv-cards button { display: flex; flex-direction: column; width: 100%; height: 100%; border: 1px solid var(--line); text-align: left; padding: 0 0 6px; }
+html[data-look="nuovo"] .nv-cards button:hover:not(:disabled) { border-color: var(--ink); }
+html[data-look="nuovo"] .nv-cards button:disabled { opacity: .5; }
+html[data-look="nuovo"] .nv-cards :is(b, small, .nv-add) { padding: 0 8px; }
+html[data-look="nuovo"] .nv-cards b { font-size: 13px; }
+html[data-look="nuovo"] .nv-cards small { color: var(--muted); font-size: 12px; }
+html[data-look="nuovo"] .nv-cards .nv-add { margin-top: auto; padding-top: 4px; font-size: 12px; font-weight: 600; }
+html[data-look="nuovo"] .nv-thumb { display: grid; grid-template-columns: 1fr 1fr; height: 92px; border-bottom: 1px solid var(--line); margin-bottom: 6px; background: #fff; overflow: hidden; }
+html[data-look="nuovo"] .nv-thumb img { width: 100%; height: 92px; object-fit: cover; }
+html[data-look="nuovo"] .nv-thumb img:only-child, html[data-look="nuovo"] .nv-thumb em { grid-column: 1 / -1; }
+html[data-look="nuovo"] .nv-thumb img:only-child { object-fit: contain; }
+html[data-look="nuovo"] .nv-thumb em { align-self: center; justify-self: center; font-style: normal; color: var(--muted); font-size: 12px; }
+html[data-look="nuovo"] .nv-custom { margin-top: 8px; height: 34px; border: 1px solid var(--ink); }

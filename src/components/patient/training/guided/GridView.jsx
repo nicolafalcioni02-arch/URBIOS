@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { summarizeSets } from '../logic/trainingModel';
 import { FullGrid } from './FullGrid';
 import { MusclePanel } from './MusclePanel';
+import { ExercisePicker } from './ExercisePicker';
 
 // Vista a griglia: gli esercizi di una seduta (A, B, C…) in righe, le settimane in colonne.
 // Serve a leggere la progressione (serie, carico, RPE) a colpo d'occhio; un tocco su una cella apre quella settimana per modificarla.
@@ -209,9 +210,12 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
                 <button className="dg-sm" onClick={onTools.exercises}><i className="ph ph-list-magnifying-glass"></i> Esercizi</button>
             </div>
             {nuovo && muscles && (
-                <MusclePanel weeks={weeks} analysisCtx={analysisCtx} exerciseDB={exerciseDB} sex={sex} dayTitle={titleOf(d)} onAdd={(name) => onAddExercise(d, name)} />
+                <MusclePanel weeks={weeks} analysisCtx={analysisCtx} exerciseDB={exerciseDB} sex={sex} dayTitle={titleOf(d)} present={rows.map((r) => r.name)} onAdd={(name) => onAddExercise(d, name)} />
             )}
-            {ask && createPortal(
+            {nuovo && ask === 'ex' && (
+                <ExercisePicker exerciseDB={exerciseDB} dayTitle={titleOf(d)} present={rows.map((r) => r.name)} onAdd={(n) => onAddExercise(d, n)} onClose={() => setAsk(null)} />
+            )}
+            {ask && !(nuovo && ask === 'ex') && createPortal(
                 <div className="sheet-back" onClick={() => setAsk(null)}>
                     <form
                         className="sheet t-cellsheet"

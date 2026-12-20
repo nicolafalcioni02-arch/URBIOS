@@ -1,14 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { buildHumanGeometry } from '../../../../views/analisi/sections/humanBody';
-import { EXERCISE_CATALOG } from '../data/exerciseCatalog';
-import { analyzeWeek, exerciseMuscles } from '../logic/analysis';
-import { rasterZones } from './muscleShapes';
+import { analyzeWeek } from '../logic/analysis';
+import { MUSCLE_NAMES, rasterZones } from './muscleShapes';
+import { ExercisePicker } from './ExercisePicker';
 
 // Aspetto Nuovo: l'omino colorato dalle serie della settimana. Clic su un muscolo (sull'omino o in tabella) = esercizi che lo allenano.
-export const MUSCLE_NAMES = ['Petto', 'Dorso', 'Spalle', 'Trapezi', 'Bicipiti', 'Tricipiti', 'Avambracci', 'Addome', 'Lombari', 'Glutei', 'Quadricipiti', 'Femorali', 'Adduttori', 'Abduttori', 'Polpacci'];
 const EMPTY = '#c6ccd3'; // muscolo non allenato
 const SKIN = '#eeeeee';
 const MAX_X = 0.5;
@@ -190,22 +188,12 @@ const Figure = ({ sex, values, selected, onPick }) => {
     );
 };
 
-export const MusclePanel = ({ weeks, analysisCtx, exerciseDB, sex, dayTitle, onAdd }) => {
+export const MusclePanel = ({ weeks, analysisCtx, exerciseDB, sex, dayTitle, present, onAdd }) => {
     const [wi, setWi] = useState(0);
     const [sel, setSel] = useState('');
     const week = weeks[Math.min(wi, weeks.length - 1)];
     const muscles = useMemo(() => (week ? analyzeWeek(week, analysisCtx || {}).muscles : {}), [week, analysisCtx]);
     const values = Object.fromEntries(Object.entries(muscles).map(([m, v]) => [m, v.weighted]));
-    const exercises = useMemo(() => {
-        const seen = new Set();
-        return [...(Array.isArray(exerciseDB) ? exerciseDB : []), ...EXERCISE_CATALOG].filter((e) => {
-            const k = String(e.name || '').trim().toLowerCase();
-            if (!k || seen.has(k)) return false;
-            seen.add(k);
-            return true;
-        });
-    }, [exerciseDB]);
-    const found = sel ? exercises.filter((e) => exerciseMuscles(e).p.includes(sel)).sort((a, b) => a.name.localeCompare(b.name)) : [];
     const f = (x) => (x ? String(Math.round(x * 10) / 10).replace('.', ',') : '');
     const toggle = (m) => setSel((c) => (c === m ? '' : m));
     const trained = MUSCLE_NAMES.filter((m) => values[m] > 0);
@@ -238,31 +226,7 @@ export const MusclePanel = ({ weeks, analysisCtx, exerciseDB, sex, dayTitle, onA
             ) : (
                 <p className="nv-legend">Nessun muscolo allenato in questa settimana.</p>
             )}
-            {sel && createPortal(
-                <div className="sheet-back" onClick={() => setSel('')}>
-                    <div className="sheet t-cellsheet" role="dialog" aria-label={`Esercizi: ${sel}`} onClick={(e) => e.stopPropagation()}>
-                        <div className="t-cell-head">
-                            <div className="min-w-0">
-                                <p>Esercizi: {sel}</p>
-                                <span>Si aggiungono a {dayTitle} in tutte le settimane</span>
-                            </div>
-                            <button type="button" className="dg-ghost" onClick={() => setSel('')} aria-label="Chiudi">
-                                <i className="ph-bold ph-x"></i>
-                            </button>
-                        </div>
-                        <ul className="nv-suggest">
-                            {found.map((e) => (
-                                <li key={e.name}>
-                                    <span>{e.name}</span>
-                                    <button type="button" aria-label={`Aggiungi ${e.name} a ${dayTitle}`} onClick={() => onAdd(e.name)}>+</button>
-                                </li>
-                            ))}
-                            {!found.length && <li><span>Nessun esercizio nel database.</span></li>}
-                        </ul>
-                    </div>
-                </div>,
-                document.body
-            )}
+            {sel && <ExercisePicker exerciseDB={exerciseDB} muscle={sel} dayTitle={dayTitle} present={present} onAdd={onAdd} onClose={() => setSel('')} />}
         </aside>
     );
 };

@@ -10,6 +10,8 @@ const belly = (from, to, w) => {
         arm(to - l * 0.15, -w * 0.6), arm(from + l * 0.55, -w), arm(from + l * 0.25, -w * 0.85)];
 };
 
+export const MUSCLE_NAMES = ['Petto', 'Dorso', 'Spalle', 'Trapezi', 'Bicipiti', 'Tricipiti', 'Avambracci', 'Addome', 'Lombari', 'Glutei', 'Quadricipiti', 'Femorali', 'Adduttori', 'Abduttori', 'Polpacci'];
+
 export const SHAPES = [
     ['Spalle', 'T', [[0.094, 0.812], [0.126, 0.81], [0.156, 0.787], [0.172, 0.752], [0.17, 0.722], [0.147, 0.738], [0.122, 0.758], [0.108, 0.788]]],
     ['Bicipiti', 'F', belly(0.052, 0.148, 0.022)],
