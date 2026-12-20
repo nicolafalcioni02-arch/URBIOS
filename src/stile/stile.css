@@ -276,3 +276,17 @@ html[data-look="nuovo"] .nv-table .nv-meal .mt-btn { display: inline-flex; }
     html[data-look="nuovo"] .pn-main .dg-body[data-step="deliver"] > div > div { max-width: 1000px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
     html[data-look="nuovo"] .pn-main .dg-body[data-step="deliver"] > div > div > * { margin: 0 !important; min-width: 0; }
 }
+/* finestra larga da browser: si usa tutta la larghezza, così si scorre meno */
+@media (min-width: 1400px) {
+    html[data-look="nuovo"] .pn-main .dg-body .max-w-3xl:has(> .dg-card), html[data-look="nuovo"] .pn-main .dg-body[data-step="deliver"] > div > div { max-width: 1320px; }
+    html[data-look="nuovo"] .pn-main .gs-col .dg-oneline:has(> button:nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)) 44px; }
+    html[data-look="nuovo"] .pn-main .gs-col .grid:has(> div > .fld-label) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    html[data-look="nuovo"] .pn-main .gs-col .grid > div:has(> .fld-label) { grid-template-columns: auto minmax(0, 1fr); }
+    html[data-look="nuovo"] .pn-main .dg-menu.is-table { max-width: 1320px; grid-template-columns: minmax(0, 1fr) 280px; }
+}
+html[data-look="nuovo"] .pn-main .ph-head, html[data-look="nuovo"] .pn-main .ph-head > * { min-height: 0; padding-top: 4px; padding-bottom: 4px; }
+/* tutta la larghezza: il posto ai lati si riserva solo se ci sono davvero dei widget */
+html[data-look="nuovo"] body:not(:has(.wd-dock.patient .wd-rail:not(.empty), .wd-dock.patient.is-editing)) .pn-main .wd-padded { padding-left: 0 !important; padding-right: 0 !important; }
+html[data-look="nuovo"] .pn-main .wd-padded:not(:has(.dg-root)) { min-width: 0; }
+html[data-look="nuovo"] .pn-main :is(.dg-root, .dg-body .max-w-3xl, .dg-menu.is-table, .dg-body[data-step="deliver"] > div > div, .visit-wizard, .hs-root, .nv-page, .nv-summary, .max-w-5xl, .max-w-4xl) { max-width: none !important; }
+html[data-look="nuovo"] .pn-main :is(.hs-root, .nv-page, .dg-body, .visit-wizard) { padding-left: 20px; padding-right: 20px; }
