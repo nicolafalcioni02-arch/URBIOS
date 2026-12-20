@@ -125,37 +125,25 @@ function buildBody(m, opts, geoRes) {
             if (!shown(cm)) return;
             if (def.id === 'braccio') {
                 if (!sites.arm) return;
-                // braccio destro del soggetto (lato -x): anello perpendicolare all'asse del braccio
-                const c = new THREE.Vector3(-sites.arm.c[0], sites.arm.c[1], sites.arm.c[2]);
-                const axis = new THREE.Vector3(-sites.arm.dir[0], sites.arm.dir[1], 0).normalize();
+                const center = new THREE.Vector3(...sites.arm.c);
+                const rad = Math.max(...sites.arm.ring.map((p) => p.distanceTo(center)));
+                const axis = new THREE.Vector3().crossVectors(sites.arm.ring[0].clone().sub(center), sites.arm.ring[24].clone().sub(center)).normalize();
                 const u = new THREE.Vector3(0, 0, 1);
                 const v = new THREE.Vector3().crossVectors(axis, u).normalize();
-                const rad = ((cm > 0 ? cm : 30) / 100 / TWO_PI) * 1.1;
-                const pts = [];
-                for (let i = 0; i < 64; i++) {
-                    const a = (i / 64) * TWO_PI;
-                    pts.push(c.clone().addScaledVector(u, Math.cos(a) * rad).addScaledVector(v, Math.sin(a) * rad));
-                }
-                addRing(def, cm, pts, { center: c, u, v, rad });
+                addRing(def, cm, sites.arm.ring, { center, u, v, rad });
                 return;
             }
             const s = sites[def.id];
             if (!s) return;
-            const pts = [];
-            const a = s.a * 1.03;
-            const b = s.b * 1.03;
-            for (let i = 0; i < 96; i++) {
-                const t = (i / 96) * TWO_PI;
-                pts.push(new THREE.Vector3(s.cx + Math.cos(t) * a, s.y, s.cz + Math.sin(t) * b));
-            }
-            addRing(def, cm, pts, { center: new THREE.Vector3(s.cx, s.y, s.cz), a, b });
+            addRing(def, cm, s.ring, { center: new THREE.Vector3(s.cx, s.y, s.cz), a: s.a * 1.015, b: s.b * 1.015 });
         });
     }
 
     // ---- pliche: sfere sulla pelle, più grandi quanto più è spessa la plica ----
     if (showPliche) {
         const ray = new THREE.Raycaster();
-        const armR = sites.arm ? new THREE.Vector3(-sites.arm.c[0], sites.arm.c[1], sites.arm.c[2]) : null;
+        const armR = sites.arm ? new THREE.Vector3(...sites.arm.c) : null;
+        mat.side = THREE.DoubleSide; // il raggio parte da dentro il corpo
         bodyMesh.updateMatrixWorld();
         PLI_SITES.forEach((def) => {
             const mm = Number(m.pl?.[def.key]) || 0;
@@ -169,8 +157,7 @@ function buildBody(m, opts, geoRes) {
                 if (e) target = new THREE.Vector3(e.cx + (p.fx || 0) * e.a, e.y, e.cz + (p.fz || 0) * e.b);
             }
             if (!target) return;
-            const origin = target.clone().addScaledVector(dir, p.type === 'leg' && dir.x > 0 ? 0.12 : 0.8);
-            ray.set(origin, dir.clone().negate());
+            ray.set(target, dir); // dall'interno verso fuori: il primo incontro è la pelle di quella parte, mai un braccio davanti
             const hit = ray.intersectObject(bodyMesh, false)[0];
             if (!hit) return;
             const active = activeId === def.id;
@@ -188,6 +175,7 @@ function buildBody(m, opts, geoRes) {
             }
             if (mm > 0 || active || interactive) anchors.push({ id: def.id, kind: 'pli', point: sph.position.clone(), normal: dir, name: def.label, value: mm > 0 ? `${(Math.round(mm * 10) / 10).toLocaleString('it-IT')} mm` : '', color, active, filled: mm > 0 });
         });
+        mat.side = THREE.FrontSide;
     }
     g.userData = { pick };
     return { group: g, anchors };

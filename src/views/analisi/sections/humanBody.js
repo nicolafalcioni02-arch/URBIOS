@@ -106,6 +106,55 @@ const smooth = (a, b, x) => {
     return t * t * (3 - 2 * t);
 };
 
+// sezione della mesh con un piano (punto o, normale n): un elemento per ogni giro chiuso, con il suo centro
+const section = (P, idx, o, n) => {
+    const dist = (i) => (P[i * 3] - o[0]) * n[0] + (P[i * 3 + 1] - o[1]) * n[1] + (P[i * 3 + 2] - o[2]) * n[2];
+    const parent = new Map();
+    const point = new Map();
+    const find = (k) => { while (parent.get(k) !== k) { parent.set(k, parent.get(parent.get(k))); k = parent.get(k); } return k; };
+    const cut = (i, j, di, dj) => {
+        const k = i < j ? `${i}_${j}` : `${j}_${i}`;
+        if (!point.has(k)) {
+            const t = di / (di - dj);
+            point.set(k, [0, 1, 2].map((c) => P[i * 3 + c] + (P[j * 3 + c] - P[i * 3 + c]) * t));
+            parent.set(k, k);
+        }
+        return k;
+    };
+    for (let f = 0; f < idx.length; f += 3) {
+        const v = [idx[f], idx[f + 1], idx[f + 2]];
+        const d = v.map(dist);
+        const keys = [];
+        for (let e = 0; e < 3; e++) {
+            const g = (e + 1) % 3;
+            if (d[e] < 0 !== d[g] < 0) keys.push(cut(v[e], v[g], d[e], d[g]));
+        }
+        if (keys.length === 2) parent.set(find(keys[0]), find(keys[1]));
+    }
+    const groups = new Map();
+    point.forEach((p, k) => { const r = find(k); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(p); });
+    return [...groups.values()].filter((pts) => pts.length > 7).map((pts) => ({ pts, c: [0, 1, 2].map((i) => pts.reduce((t, p) => t + p[i], 0) / pts.length) }));
+};
+
+// il metro a nastro: inviluppo convesso del giro (salta gli incavi, come quello vero), ripreso in 96 punti regolari
+const tape = (pts, eu, ev) => {
+    const dot = (p, e) => p[0] * e[0] + p[1] * e[1] + p[2] * e[2];
+    const q = pts.map((p) => ({ a: dot(p, eu), b: dot(p, ev), p })).sort((m, n) => m.a - n.a || m.b - n.b);
+    const cross = (o, m, n) => (m.a - o.a) * (n.b - o.b) - (m.b - o.b) * (n.a - o.a);
+    const half = (list) => {
+        const h = [];
+        list.forEach((x) => { while (h.length > 1 && cross(h[h.length - 2], h[h.length - 1], x) <= 0) h.pop(); h.push(x); });
+        h.pop();
+        return h;
+    };
+    const hull = [...half(q), ...half([...q].reverse())].map((x) => new THREE.Vector3(...x.p));
+    const mid = hull.reduce((t, p) => t.add(p), new THREE.Vector3()).divideScalar(hull.length);
+    hull.forEach((p) => p.sub(mid).multiplyScalar(1.015).add(mid)); // appena fuori dalla pelle
+    const path = new THREE.CurvePath();
+    hull.forEach((p, i) => path.add(new THREE.LineCurve3(p, hull[(i + 1) % hull.length])));
+    return path.getSpacedPoints(96).slice(0, 96);
+};
+
 // m = { sesso, altezza(cm), peso(kg), collo, torace, vita, fianchi, braccio, coscia, polpaccio (cm) }
 export const buildHumanGeometry = (m) => {
     init(m.sesso === 'F' ? 'F' : 'M');
@@ -133,7 +182,6 @@ export const buildHumanGeometry = (m) => {
     const src = base.P;
     const out = new Float32Array(src.length);
     const armPts = [];
-    const bins = Array.from({ length: LEVELS + 1 }, () => ({ L: [], R: [], C: [] }));
     const sh = { x: 2.9 / 16.66, y: (4.33 + 8.1676) / 16.66 }; // spalla (u = (y+8.1676)/16.66)
     const hand = { x: 4.7 / 16.66, y: (1.8 + 8.1676) / 16.66 };
     const rShoulder = interp(torsoKeys, 0.75);
@@ -166,7 +214,7 @@ export const buildHumanGeometry = (m) => {
             out[i] = sgn * (isArm * nx + (1 - isArm) * Math.abs(tx));
             out[i + 1] = isArm * ny + (1 - isArm) * u;
             out[i + 2] = isArm * az + (1 - isArm) * tz;
-            if (sgn > 0 && isArm > 0.99 && along > 0.06 && along < 0.09) armPts.push([out[i], out[i + 1], out[i + 2]]);
+            if (sgn > 0 && isArm > 0.99 && along > 0.025 && along < 0.055) armPts.push([out[i], out[i + 1], out[i + 2]]);
             continue;
         }
 
@@ -179,7 +227,6 @@ export const buildHumanGeometry = (m) => {
             const cz = s ? s.cz : 0;
             x = cx + (x - cx) * r;
             z = cz + (z - cz) * r;
-            if (u < CROTCH_U - 0.03) bins[Math.round(u * LEVELS)][sgn < 0 ? 'L' : 'R'].push([x, z]);
         } else if (u < 0.9) {
             // tronco
             const c = at(u, 'C');
@@ -187,49 +234,48 @@ export const buildHumanGeometry = (m) => {
             const rT = u < 0.86 ? interp(torsoKeys, u) : 1 + (rNeck - 1) * (1 - smooth(0.86, 0.9, u)); // sopra il collo la testa resta com'è
             x = x * rT;
             z = cz + (z - cz) * rT;
-            bins[Math.round(u * LEVELS)].C.push([x, z]);
         }
         out[i] = x;
         out[i + 1] = u;
         out[i + 2] = z;
     }
 
-    // punti di misura: ellisse che segue la superficie deformata (coordinate già in metri)
-    const ell = (pts, u) => {
-        if (pts.length < 3) return null;
-        let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-        pts.forEach(([x, z]) => {
-            x0 = Math.min(x0, x); x1 = Math.max(x1, x);
-            z0 = Math.min(z0, z); z1 = Math.max(z1, z);
-        });
-        return { y: u * H, cx: ((x0 + x1) / 2) * H, cz: ((z0 + z1) / 2) * H, a: ((x1 - x0) / 2) * H, b: ((z1 - z0) / 2) * H };
-    };
-    const near = (u, key) => {
-        const k0 = Math.round(u * LEVELS);
-        for (let d = 0; d < 6; d++) {
-            for (const k of [k0 + d, k0 - d]) {
-                const e = bins[k] && ell(bins[k][key], k / LEVELS);
-                if (e) return e;
-            }
-        }
-        return null;
-    };
-    const sites = {
-        collo: near(0.855, 'C'),
-        torace: near(0.7, 'C'),
-        vita: near(0.6, 'C'),
-        fianchi: near(0.5, 'C'),
-        coscia: near(0.38, 'L'),
-        polpaccio: near(0.2, 'L'),
-        at: near,
-        // braccio: anello perpendicolare all'asse della spalla (a metà del braccio superiore)
-        arm: armPts.length
-            ? { c: armPts.reduce((a, p) => [a[0] + p[0] / armPts.length, a[1] + p[1] / armPts.length, a[2] + p[2] / armPts.length], [0, 0, 0]).map((v) => v * H), dir: [dir.x, dir.y] }
-            : null,
-    };
-
     // scala all'altezza reale
     for (let i = 0; i < out.length; i++) out[i] *= H;
+
+    // punti di misura: si taglia la pelle vera con un piano e si prende il giro giusto (tronco, gamba destra, braccio destro)
+    const armC = armPts.length ? armPts.reduce((acc, p) => [acc[0] + p[0] / armPts.length, acc[1] + p[1] / armPts.length, acc[2] + p[2] / armPts.length], [0, 0, 0]).map((v) => v * H) : null;
+    const box = (u, key) => {
+        const loops = section(out, base.idx, [0, u * H, 0], [0, 1, 0]);
+        // tronco: il giro attorno all'asse del corpo; gamba destra del paziente: quello più vicino all'asse tra i giri a x < 0
+        const l = loops.filter((q) => key === 'C' || q.c[0] < -0.01).sort((p, q) => Math.abs(p.c[0]) - Math.abs(q.c[0]))[0];
+        if (!l) return null;
+        const xs = l.pts.map((p) => p[0]);
+        const zs = l.pts.map((p) => p[2]);
+        const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+        return { y: u * H, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, a: (x1 - x0) / 2, b: (z1 - z0) / 2, ring: tape(l.pts, [1, 0, 0], [0, 0, 1]) };
+    };
+    let armSite = null;
+    if (armC) {
+        // braccio destro (lato -x): taglio perpendicolare all'asse del braccio
+        const c = [-armC[0], armC[1], armC[2]];
+        const n = new THREE.Vector3(-dir.x, dir.y, 0).normalize();
+        const d2 = (q) => (q.c[0] - c[0]) ** 2 + (q.c[1] - c[1]) ** 2 + (q.c[2] - c[2]) ** 2;
+        const l = section(out, base.idx, c, n.toArray()).sort((p, q) => d2(p) - d2(q))[0];
+        const v = new THREE.Vector3().crossVectors(n, new THREE.Vector3(0, 0, 1)).normalize();
+        if (l) armSite = { c: l.c, ring: tape(l.pts, [0, 0, 1], v.toArray()) };
+    }
+    const sites = {
+        collo: box(0.855, 'C'),
+        torace: box(0.72, 'C'),
+        vita: box(0.615, 'C'),
+        fianchi: box(0.505, 'C'),
+        coscia: box(0.41, 'L'),
+        polpaccio: box(0.2, 'L'),
+        at: box,
+        arm: armSite,
+    };
+
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(out, 3));
     geo.setIndex(new THREE.BufferAttribute(base.idx, 1));
