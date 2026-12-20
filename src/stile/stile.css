@@ -305,3 +305,20 @@ html[data-look="nuovo"] .pn-main .visit-wizard .panel .grid > div:nth-child(n):h
 html[data-look="nuovo"] .pn-main .visit-wizard .vw-steps { margin-bottom: 4px; }
 html[data-look="nuovo"] .pn-main .visit-wizard h2 { font-size: 20px; margin-top: 0; }
 html[data-look="nuovo"] .pn-main .dg-body .grid.sm\:grid-cols-\[1fr_130px_130px\] { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) !important; gap: 12px; }
+/* tutte le schermate bianche: i riquadri si distinguono dal bordo sottile */
+html[data-look="nuovo"]:not([data-area="lab"]) { --paper: #FFFFFF; }
+html[data-look="nuovo"]:not([data-area="lab"]) :is(body, .pn-main) { background: #fff; }
+html[data-look="nuovo"] .pn-main :is(.panel, .dg-card, .nv-box, .nv-tot, .vs-card) { border: 1px solid var(--line); }
+/* scheda: campi della seduta in riga e blocchi stretti */
+html[data-look="nuovo"] .pn-main .dg-body .grid.sm\:grid-cols-\[1fr_130px_130px\] > * { grid-column: auto !important; }
+html[data-look="nuovo"] .pn-main .t-day-sec { padding: 8px 10px; }
+html[data-look="nuovo"] .pn-main .t-day-sec .mt-4 { margin-top: 6px; }
+/* la colonna widget di sinistra, se vuota, non deve coprire il menu */
+html[data-look="nuovo"] body:not(:has(.wd-dock.is-editing)) .wd-dock.patient .wd-rail.wd-left.empty { display: none; }
+/* scheda: settimane e sedute su una riga, serie basse */
+html[data-look="nuovo"] .pn-main .dg-body .max-w-3xl:has(> .t-day-sec) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+html[data-look="nuovo"] .pn-main .dg-body .max-w-3xl:has(> .t-day-sec) > * { margin: 0; }
+html[data-look="nuovo"] .pn-main .dg-body .max-w-3xl:has(> .t-day-sec) > :is(.t-viewrow, .t-day-sec, .dg-foot) { flex: 0 0 100%; }
+html[data-look="nuovo"] .pn-main .t-day-sec :is(input, textarea, .fld) { min-height: 28px; height: 28px; padding-top: 1px; padding-bottom: 1px; }
+html[data-look="nuovo"] .pn-main .t-day-sec :is(th, td) { padding-top: 2px; padding-bottom: 2px; }
+html[data-look="nuovo"] .pn-main .dg-foot { padding-top: 6px; padding-bottom: 6px; min-height: 0; }
