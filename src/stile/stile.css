@@ -617,3 +617,10 @@ html[data-look="nuovo"] .nv-micro .nv-supp th:nth-child(2) { width: 90px; }
 html[data-look="nuovo"] .nv-micro .nv-supp th:nth-child(3) { width: 30px; }
 html[data-look="nuovo"] .nv-micro .nv-supp td:first-child { text-align: left; }
 html[data-look="nuovo"] .nv-micro .nv-supp :is(.nv-link, .nv-add) { text-align: left; }
+/* integratori: sempre visibili tra i totali e i micronutrienti */
+html[data-look="nuovo"] .nv-suppbox { flex: none; margin-top: 8px; max-height: 180px; overflow: auto; scrollbar-width: none; }
+html[data-look="nuovo"] .nv-suppbox .nv-grid { width: 100%; table-layout: fixed; font-size: 12px; }
+html[data-look="nuovo"] .nv-suppbox :is(th, td) { padding: 3px 6px; }
+html[data-look="nuovo"] .nv-suppbox th:nth-child(2) { width: 105px; }
+html[data-look="nuovo"] .nv-suppbox th:nth-child(3) { width: 30px; }
+html[data-look="nuovo"] .nv-suppbox .nv-add { width: 100%; text-align: center; font-weight: 600; color: var(--ink); }

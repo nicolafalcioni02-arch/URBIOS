@@ -224,7 +224,7 @@ export const AddMealSheet = ({ library, day, tdee, gT, onAdd, onClose }) => {
 };
 
 // Integratore: nome, dose, quando e perché (solo il nome è obbligatorio).
-export const SupplementSheet = ({ initial, onSubmit, onClose }) => {
+export const SupplementSheet = ({ initial, onSubmit, onClose, meals }) => {
     const [f, setF] = useState({ name: initial?.name || '', dose: initial?.dose || '', when: initial?.when || '', why: initial?.why || '' });
     const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
     return createPortal(
@@ -249,7 +249,16 @@ export const SupplementSheet = ({ initial, onSubmit, onClose }) => {
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                         <label className="fld-label">Quando</label>
-                        <input className="fld" value={f.when} onChange={set('when')} placeholder="Es. A colazione" />
+                        {meals ? (
+                            // dal Menù: solo rispetto al pasto
+                            <div role="group" aria-label="Quando" style={{ display: 'flex', gap: 6 }}>
+                                {['Prima di mangiare', 'Dopo mangiato'].map((x) => (
+                                    <button key={x} type="button" className={`dg-mini ${f.when === x ? 'on' : ''}`} aria-pressed={f.when === x} style={{ flex: 1 }} onClick={() => setF({ ...f, when: f.when === x ? '' : x })}>{x}</button>
+                                ))}
+                            </div>
+                        ) : (
+                            <input className="fld" value={f.when} onChange={set('when')} placeholder="Es. A colazione" />
+                        )}
                     </div>
                 </div>
                 <label className="fld-label" style={{ marginTop: 10 }}>Perché (facoltativo)</label>

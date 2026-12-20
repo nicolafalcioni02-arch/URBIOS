@@ -20,12 +20,12 @@ const Supplements = () => {
     return (
         <>
             <table className="nv-grid nv-supp">
-                <thead><tr><th>Integratori</th><th>Dose</th><th aria-label="Azioni"></th></tr></thead>
+                <thead><tr><th>Integratori</th><th>Dose e momento</th><th aria-label="Azioni"></th></tr></thead>
                 <tbody>
                     {list.map((s, i) => (
                         <tr key={s.id || `${s.name}-${i}`}>
                             <td><button className="nv-link" onClick={() => setEdit(i)} title={[s.when, s.why].filter(Boolean).join(', ') || 'Modifica'}>{s.name}</button></td>
-                            <td>{s.dose}</td>
+                            <td>{[s.dose, s.when].filter(Boolean).join(', ')}</td>
                             <td><button aria-label={`Elimina ${s.name}`} onClick={() => ask(`Togliere ${s.name} dal piano?`).then((ok) => ok && save(list.filter((_, j) => j !== i)))}><i className="ph ph-x"></i></button></td>
                         </tr>
                     ))}
@@ -34,6 +34,7 @@ const Supplements = () => {
             </table>
             {edit !== null && (
                 <SupplementSheet
+                    meals
                     initial={edit >= 0 ? list[edit] : null}
                     onSubmit={(val) => save(edit >= 0 ? list.map((x, j) => (j === edit ? { ...x, ...val } : x)) : [...list, { id: 'sup-' + Date.now(), ...val }])}
                     onClose={() => setEdit(null)}
@@ -53,10 +54,12 @@ export const MicroPanel = ({ day, calcData, targets, foodDB }) => {
         profile: { sex: calcData?.sex, age: calcData?.age, weight: calcData?.weight, menopause: inMenopausa(ctx.patient) },
         mode: { gravidanza: 'pregnant', allattamento: 'lactating' }[situazione(ctx.patient)] || 'standard',
     }), [ctx, day, calcData, targets, foodDB]);
-    if (!a?.ready) return <div className="nv-micro"><Supplements /></div>;
+    // gli integratori stanno fuori dall'elenco che scorre: il tasto si vede sempre
+    if (!a?.ready) return <div className="nv-suppbox"><Supplements /></div>;
     return (
+        <>
+        <div className="nv-suppbox"><Supplements /></div>
         <div className="nv-micro">
-            <Supplements />
             {info && (
                 <p className="nv-micro-info">
                     Riferimento per {a.reference.replace(' · ', ', valori ')}.<br />
@@ -93,5 +96,6 @@ export const MicroPanel = ({ day, calcData, targets, foodDB }) => {
                 </table>
             ))}
         </div>
+        </>
     );
 };
