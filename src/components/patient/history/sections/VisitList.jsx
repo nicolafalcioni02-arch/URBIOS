@@ -76,8 +76,8 @@ export const VisitList = ({ patient, filteredVisits, events = [], recipes = {}, 
     const icon = (label, text, onClick) => <button title={label} aria-label={label} onClick={stop(onClick)} className="nv-link">{text}</button>;
     const invoiceButtons = (inv, onNew) => onInvoice && (
         <>
-            {inv && onPrintInvoice && <button className="nv-link" onClick={stop(() => onPrintInvoice(inv))}>Ristampa</button>}
-            <button className="nv-link" onClick={stop(() => onNew(inv))}>{inv ? `Fattura ${inv.prefisso || ''}${inv.numero}/${inv.anno}` : 'Fattura'}</button>
+            {inv && onPrintInvoice && icon('Apri il PDF della fattura', `PDF ${inv.prefisso || ''}${inv.numero}/${inv.anno}`, () => onPrintInvoice(inv))}
+            {inv ? icon('Modifica la fattura o lo stato del pagamento', 'Modifica', () => onNew(inv)) : icon('Crea la fattura', 'Crea fattura', () => onNew(inv))}
         </>
     );
     const firstVisit = [...sortedVisits].reverse().find((v) => !v.note?.includes('Solo Dieta'));
