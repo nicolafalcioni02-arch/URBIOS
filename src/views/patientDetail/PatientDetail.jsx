@@ -245,6 +245,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                     patient={patient}
                     onBack={onBack}
                     setSlot={setNavSlot}
+                    bare={summary || !!home}
                     active={summary ? 'summary' : home ? home : view === 'visit' && visitStart ? (visitStart === 'dieta' ? 'diet' : 'Allenamento') : view}
                     onPick={(id) => {
                         if (id === 'summary') { setHome(null); return setSummary(true); }

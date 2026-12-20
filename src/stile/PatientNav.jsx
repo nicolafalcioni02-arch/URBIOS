@@ -10,7 +10,7 @@ const ITEMS = [
     ['visit', 'Visita'], ['diet', 'Dieta'], ['Allenamento', 'Allenamento'],
 ];
 
-export const PatientNav = ({ patient, active, onBack, onPick, setSlot }) => (
+export const PatientNav = ({ patient, active, onBack, onPick, setSlot, bare }) => (
     <nav className="pn">
         <div className="pn-logo"><UrbiosWordmark /></div>
         <button className="pn-item" onClick={onBack}>‹ Pazienti</button>
@@ -19,7 +19,7 @@ export const PatientNav = ({ patient, active, onBack, onPick, setSlot }) => (
             <React.Fragment key={id}>
                 <button className={`pn-item ${active === id ? 'on' : ''}`} onClick={() => onPick(id)}>{label}</button>
                 {/* fasi, diete o passi della voce aperta */}
-                {active === id && ['visit', 'diet', 'Allenamento'].includes(id) && <div ref={setSlot} />}
+                {active === id && !bare && ['visit', 'diet', 'Allenamento'].includes(id) && <div ref={setSlot} />}
             </React.Fragment>
         ))}
     </nav>
