@@ -584,3 +584,5 @@ html[data-look="nuovo"] .fp-subs .fp-cmp { flex: 1 1 0; min-height: 0; margin-to
 html[data-look="nuovo"] .fp-subs .fp-cmp > div { min-height: 0; justify-content: flex-end; }
 html[data-look="nuovo"] .fp-subs .fp-cmp .fp-bars { flex: 1 1 0; height: auto; min-height: 0; max-height: 70px; }
 html[data-look="nuovo"] .fp-subs .fp-cmp p { flex: none; line-height: 14px; }
+/* istogramma subito sotto la tabella */
+html[data-look="nuovo"] .fp-subs .fp-cmp { flex: 0 0 auto; height: 92px; margin-top: 8px; }
