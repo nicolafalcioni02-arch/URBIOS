@@ -11,6 +11,7 @@ import { MobileTabBar } from '../../components/mobile/MobileChrome';
 import { hasDraftData } from '../newVisit/layout/VisitLog';
 import { docsSummary } from '../../components/patient/info/documentsLogic';
 import { PatientNav, PatientSummary, NavSlot } from '../../stile/PatientNav';
+import { DietHome, TrainingHome } from '../../stile/PlanHome';
 import { lookOf } from '../../looks/looks';
 
 export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = false, onOpenAgenda, onOpenChef }) => {
@@ -204,7 +205,14 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
         });
     }, [visitDraft]); // eslint-disable-line react-hooks/exhaustive-deps
 
+    // nell'aspetto Nuovo "Dieta" e "Allenamento" partono dalla loro pagina iniziale
+    const [home, setHome] = useState(null);
+    const fromMenu = (id) => {
+        if (id === 'diet' || id === 'Allenamento') { setSummary(false); return setHome(id); }
+        return goTab(id);
+    };
     const goTab = (id, visitId = null) => {
+        setHome(null);
         setSummary(false);
         const plan = id === 'diet' ? 'dieta' : id === 'Allenamento' ? 'training' : null;
         if (plan && patient?.visite?.length) {
@@ -237,12 +245,12 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                     patient={patient}
                     onBack={onBack}
                     setSlot={setNavSlot}
-                    active={summary ? 'summary' : view === 'visit' && visitStart ? (visitStart === 'dieta' ? 'diet' : 'Allenamento') : view}
+                    active={summary ? 'summary' : home ? home : view === 'visit' && visitStart ? (visitStart === 'dieta' ? 'diet' : 'Allenamento') : view}
                     onPick={(id) => {
-                        if (id === 'summary') return setSummary(true);
+                        if (id === 'summary') { setHome(null); return setSummary(true); }
                         // "Visita" dopo Dieta o Allenamento riparte dalla scelta del tipo
                         if (id === 'visit' && visitStart) { setVisitStart(null); setVisitStartId(null); setVisitKey((k) => k + 1); }
-                        return goTab(id);
+                        return fromMenu(id);
                     }}
                 />
             )}
@@ -266,9 +274,16 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
             {canWidgets && <WidgetDock db={db} onUpdateDb={onUpdateDb} mode="patient" top={headTop} hidden={widgetsHidden} editing={widgetsEditing} onEditingChange={setWidgetsEditing} onOpenAgenda={onOpenAgenda} />}
 
             {nuovo && summary && (
-                <div className="flex-1 overflow-y-auto p-6"><PatientSummary patient={patient} onPick={goTab} /></div>
+                <div className="flex-1 overflow-y-auto p-6"><PatientSummary patient={patient} onPick={fromMenu} /></div>
             )}
-            <div className={nuovo && summary ? 'hidden' : 'contents'}>
+            {nuovo && home && !summary && (
+                <div className="flex-1 overflow-y-auto p-6 nv-home">
+                    {home === 'diet'
+                        ? <DietHome patient={patient} onUpdateDb={onUpdateDb} onOpen={(visitId) => goTab('diet', visitId)} />
+                        : <TrainingHome patient={patient} onUpdateDb={onUpdateDb} onOpen={() => goTab('Allenamento')} />}
+                </div>
+            )}
+            <div className={nuovo && (summary || home) ? 'hidden' : 'contents'}>
             <PatientTabContent
                 configA={configA}
                 configB={configB}

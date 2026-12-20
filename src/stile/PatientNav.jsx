@@ -5,10 +5,9 @@ import { UrbiosWordmark } from '../brand/UrbiosLogo';
 // Nuova visita mette qui le sue fasi (null = non siamo nell'aspetto Nuovo)
 export const NavSlot = createContext(null);
 
-const ITEMS = [
-    ['summary', 'Riepilogo'], ['info', 'Anagrafica'], ['history', 'Storico'],
-    ['visit', 'Visita'], ['diet', 'Dieta'], ['Allenamento', 'Allenamento'],
-];
+const ITEMS = [['summary', 'Riepilogo'], ['info', 'Anagrafica'], ['history', 'Storico'], ['visit', 'Visita']];
+// i due piani stanno sotto Visita
+const PLANS = [['diet', 'Dieta'], ['Allenamento', 'Allenamento']];
 
 export const PatientNav = ({ patient, active, onBack, onPick, setSlot }) => (
     <nav className="pn">
@@ -16,10 +15,15 @@ export const PatientNav = ({ patient, active, onBack, onPick, setSlot }) => (
         <button className="pn-item" onClick={onBack}>‹ Pazienti</button>
         <div className="pn-who">{patient.nome} {patient.cognome}</div>
         {ITEMS.map(([id, label]) => (
+            <button key={id} className={`pn-item ${active === id ? 'on' : ''}`} onClick={() => onPick(id)}>{label}</button>
+        ))}
+        {/* fasi della visita aperta */}
+        {active === 'visit' && <div className="pn-phases" ref={setSlot} />}
+        {PLANS.map(([id, label], i) => (
             <React.Fragment key={id}>
-                <button className={`pn-item ${active === id ? 'on' : ''}`} onClick={() => onPick(id)}>{label}</button>
-                {/* fasi o passi della voce aperta */}
-                {active === id && ['visit', 'diet', 'Allenamento'].includes(id) && <div ref={setSlot} />}
+                <button className={`pn-sub pn-plan ${active === id ? 'on' : ''} ${i === PLANS.length - 1 ? 'last' : ''}`} onClick={() => onPick(id)}>{label}</button>
+                {/* diete e passi del piano aperto */}
+                {active === id && <div className="pn-deep" ref={setSlot} />}
             </React.Fragment>
         ))}
     </nav>
