@@ -144,13 +144,13 @@ export const StartScreen = () => {
             }
         });
 
-    const onCreate = () => {
+    const onCreate = (senzaCartella) => {
         if (encrypt) {
             if (pwd.length < 8) return setError('La password deve avere almeno 8 caratteri.');
             if (pwd !== pwd2) return setError('Le due password non coincidono.');
         }
         run(async () => {
-            const dir = a.folderSupported ? await a.pickEmptyFolder() : null; // prima di tutto: serve il clic
+            const dir = a.folderSupported && senzaCartella !== true ? await a.pickEmptyFolder() : null; // prima di tutto: serve il clic
             await a.createArchive({ encrypt, password: pwd, dir });
         });
     };
@@ -267,9 +267,14 @@ export const StartScreen = () => {
                 )}
                 {!encrypt && <p className="text-xs text-gray-900 border-2 border-black rounded-xl p-3 mb-3">Senza password chiunque abbia il file può leggerlo. Potrai attivare la cifratura più tardi dalle Impostazioni.</p>}
                 <Err />
-                <Btn onClick={onCreate} disabled={busy}>
+                <Btn onClick={() => onCreate()} disabled={busy}>
                     {busy ? 'Creazione…' : a.folderSupported ? 'Scegli la cartella e crea' : 'Crea archivio'}
                 </Btn>
+                {a.folderSupported && (
+                    <button type="button" onClick={() => onCreate(true)} disabled={busy} className="w-full text-xs text-gray-600 underline mt-3">
+                        Chrome non accetta la cartella? Crea senza, e salvi tu
+                    </button>
+                )}
                 <button onClick={() => go('home')} className="w-full text-xs text-gray-500 mt-3">
                     ← Indietro
                 </button>
