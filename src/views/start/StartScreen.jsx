@@ -197,12 +197,12 @@ export const StartScreen = () => {
     let body;
     if (mode === 'home') {
         const r = a.resumeInfo;
-        const scelta = (cls, icon, titolo, testo, onClick) => (
-            <button type="button" className={`st-scelta ${cls}`} onClick={onClick} disabled={busy}>
+        const scelta = (icon, titolo, testo, onClick, cls = '') => (
+            <button type="button" className={`st-carta ${cls}`} onClick={onClick} disabled={busy}>
                 <i className={`ph ${icon}`} aria-hidden="true"></i>
-                <span className="min-w-0">
+                <span>
                     <b>{titolo}</b>
-                    <span className="st-testo">{testo}</span>
+                    <small>{testo}</small>
                 </span>
             </button>
         );
@@ -223,15 +223,11 @@ export const StartScreen = () => {
                     </button>
                 )}
                 <div className="st-due rise">
-                    {scelta(r ? '' : 'is-first', 'ph-folder-open', 'Apri il mio archivio', 'Ho già usato URBIOS', () => (a.folderSupported ? onFolder(false) : fileInput.current.click()))}
-                    {scelta('', 'ph-plus', 'Comincio da zero', r || a.hasFolder ? 'Un archivio nuovo' : 'È la prima volta', () => go('new'))}
+                    {scelta('ph-folder-open', 'Apri il mio archivio', 'Ho già usato URBIOS', () => (a.folderSupported ? onFolder(false) : fileInput.current.click()))}
+                    {scelta('ph-plus-circle', 'Comincio da zero', r || a.hasFolder ? 'Un archivio nuovo' : 'È la prima volta', () => go('new'))}
+                    {ALLOW_DEMO_ENTRY && scelta('ph-play-circle', 'Guardo la demo', 'Pazienti finti', a.enterDemo)}
                 </div>
                 <div className="st-altro">
-                    {ALLOW_DEMO_ENTRY && (
-                        <button type="button" onClick={a.enterDemo}>
-                            Entra in modalità demo
-                        </button>
-                    )}
                     {canInstall() && (
                         <button type="button" onClick={async () => { if (!(await install())) setHelp(true); }}>
                             Installa sul computer
@@ -360,16 +356,14 @@ export const StartScreen = () => {
             <div className="start-wrap st-home">
                 <input type="file" ref={fileInput} onChange={onFile} accept=".json,application/json" className="hidden" />
                 <div className="st-testa">
-                    <div className="st-sfera">
-                        <ShaderCanvas size={canvasSize} className="rounded-full" />
-                        <span style={{ fontSize: canvasSize * 0.27 }} aria-hidden="true">Ciao</span>
-                    </div>
+                    <ShaderCanvas size={92} className="rounded-full" />
+                    <h1 className="st-ciao">Ciao.</h1>
+                    <p>Il tuo archivio è qui, su questo computer.</p>
                 </div>
                 <div className="st-fine">
                     <button type="button" className="st-crea st-entra" onClick={() => (inSospeso ? onResume() : onFolder(false))} disabled={busy} autoFocus>
                         {busy ? 'Apro…' : 'Entra'} <i className="ph ph-arrow-right" aria-hidden="true"></i>
                     </button>
-                    <p className="st-nota">Il tuo archivio è pronto, su questo computer</p>
                     <Err />
                     <div className="st-altro">
                         {error && <button type="button" onClick={() => onFolder(true)}>Cerca la cartella</button>}
@@ -384,11 +378,9 @@ export const StartScreen = () => {
         return (
             <div className="start-wrap st-home">
                 <div className="st-testa">
-                    <div className="st-sfera">
-                        <ShaderCanvas size={canvasSize} className="rounded-full" />
-                        <span style={{ fontSize: canvasSize * 0.27 }} aria-hidden="true">Ciao</span>
-                    </div>
-                    <h1>Da dove partiamo?</h1>
+                    <ShaderCanvas size={92} className="rounded-full" />
+                    <h1 className="st-ciao">Ciao.</h1>
+                    <p>Da dove partiamo?</p>
                 </div>
                 {body}
                 <p className="start-foot">I dati restano solo su questo dispositivo</p>
