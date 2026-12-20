@@ -1382,3 +1382,6 @@ html body .start-wrap.start-wrap { background:
 .wv-marchio { font-size: 12px; font-weight: 700; letter-spacing: .4em; color: var(--muted); }
 .wv-ciao { margin: 34px 0 6px; font-size: 18px; color: var(--muted); }
 .wv-nome { margin: 0; font-size: clamp(44px, 8vw, 88px); font-weight: 800; letter-spacing: -.04em; line-height: 1; color: var(--ink); }
+/* il saluto è identico in tutti gli aspetti: "Il solito gestionale" (squadrato, titoli piccoli) non lo tocca */
+html[data-look="nuovo"]:not([data-area="lab"]) .wv-sfera canvas { border-radius: 50% !important; }
+html[data-look="nuovo"]:not([data-area="lab"]) .wv .wv-nome { font-size: clamp(44px, 8vw, 88px) !important; letter-spacing: -.04em !important; line-height: 1 !important; }
