@@ -1366,3 +1366,12 @@ html body .start-wrap.start-wrap { background:
 .st-carta small { display: block; margin-top: 4px; font-size: 14.5px; color: #6E6E73; }
 .st-home .st-entra { margin-top: 0; background: #1D1D1F; }
 @media (max-width: 700px) { .st-carta { flex-direction: row; align-items: center; justify-content: flex-start; gap: 16px; min-height: 0; } }
+
+/* saluto d'ingresso: sfera sfocata sotto, nome grande. Classi proprie, così nessun aspetto aggiunge bordi o riquadri */
+.wv { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--paper); border: 0; outline: 0; }
+.wv-sfera { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: .3; filter: blur(40px); transform: scale(1.2); border-radius: 0; }
+.wv-sfera canvas { border-radius: 50%; }
+.wv-testo { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; border: 0; outline: 0; background: none; box-shadow: none; }
+.wv-marchio { font-size: 12px; font-weight: 700; letter-spacing: .4em; color: var(--muted); }
+.wv-ciao { margin: 34px 0 6px; font-size: 18px; color: var(--muted); }
+.wv-nome { margin: 0; font-size: clamp(44px, 8vw, 88px); font-weight: 800; letter-spacing: -.04em; line-height: 1; color: var(--ink); }
