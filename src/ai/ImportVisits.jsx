@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AiBox } from './AiBox';
+import { redactText } from './promptBuilder';
 import { FIELDS, buildImportPrompt, parseImport } from './oldMeasures';
 
 const day = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('it-IT');
@@ -12,7 +13,7 @@ export const ImportVisits = ({ patient, onUpdateDb, onClose, onDone }) => {
     const [pasted, setPasted] = useState('');
     const [result, setResult] = useState(null);
     const [off, setOff] = useState([]); // date tolte a mano
-    const prompt = buildImportPrompt(detail);
+    const prompt = buildImportPrompt(redactText(detail, patient)); // niente nome e contatti nella richiesta
 
     const read = (t) => { setOff([]); setResult(parseImport(t, (patient.visite || []).map((v) => v.data))); };
     const chosen = result?.ok ? result.visits.filter((v) => !v.exists && !off.includes(v.data)) : [];
@@ -48,11 +49,11 @@ export const ImportVisits = ({ patient, onUpdateDb, onClose, onDone }) => {
     const applyLabel = chosen.length === 1 ? 'Aggiungi 1 visita' : `Aggiungi ${chosen.length} visite`;
 
     if (document.documentElement.dataset.look !== 'nuovo') {
-        return <ImportSheet {...{ patient, copy, table, result, pasted, applyLabel, onClose }} onPasted={(v) => { setPasted(v); setResult(null); }} onRead={() => read(pasted)} canApply={chosen.length > 0} onApply={apply} />;
+        return <ImportSheet {...{ detail, setDetail, patient, copy, table, result, pasted, applyLabel, onClose }} onPasted={(v) => { setPasted(v); setResult(null); }} onRead={() => read(pasted)} canApply={chosen.length > 0} onApply={apply} />;
     }
 
     return (
-        <AiBox area="Vecchie misure" question={`Vecchie misure di ${patient.nome}`} placeholder=""
+        <AiBox area="Vecchie misure" question={`Vecchie misure di ${patient.nome}`} placeholder="Vuoi dire qualcosa all’AI? Es. il peso è nella seconda colonna"
             chips={[]} kind="import" onKind={() => {}} detail={detail} onDetail={setDetail} fillsPlan options={<span>In ChatGPT allega anche i tuoi file, senza nomi.</span>}
             prompt={prompt} copy={copy} pasted={pasted} onPasted={(v) => { setPasted(v); setResult(null); }} result={result} onRead={read}
             review={table}
@@ -64,7 +65,7 @@ const AI = [['ChatGPT', 'https://chatgpt.com/'], ['Claude', 'https://claude.ai/n
 const chip = 'vw-chip text-[13px] font-medium text-[color:var(--ink)]';
 const main = 'rounded-full px-5 py-3 text-[14px] font-semibold text-white bg-[color:var(--ink)] disabled:opacity-30';
 
-const ImportSheet = ({ patient, copy, table, result, pasted, onPasted, onRead, canApply, onApply, applyLabel, onClose }) => createPortal(
+const ImportSheet = ({ detail, setDetail, patient, copy, table, result, pasted, onPasted, onRead, canApply, onApply, applyLabel, onClose }) => createPortal(
     <div className="fixed inset-0 z-[9000] flex items-center justify-center p-4 bg-black/30" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
         <div className={`w-full max-h-full overflow-auto rounded-2xl bg-white p-6 ${table ? 'max-w-4xl' : 'max-w-lg'}`} role="dialog" aria-label="Importa vecchie misure">
             <div className="flex items-center justify-between gap-3 mb-3">
@@ -83,6 +84,10 @@ const ImportSheet = ({ patient, copy, table, result, pasted, onPasted, onRead, c
             ) : (
                 <div className="flex flex-col gap-3">
                     <p className="text-[14px] text-[color:var(--muted)]">Scegli l’AI: la richiesta si copia negli appunti. Incollala lì, allega i tuoi file senza nomi e invia. Poi copia la risposta e incollala qui sotto.</p>
+                    <label className="block">
+                        <span className="fld-label">Vuoi dire qualcosa all’AI? (facoltativo)</span>
+                        <textarea className="fld" rows={2} style={{ height: 'auto', paddingTop: 10 }} placeholder="Es. il peso è nella seconda colonna, le date sono giorno/mese" value={detail} onChange={(e) => setDetail(e.target.value)} />
+                    </label>
                     <div className="flex flex-wrap gap-2">
                         {AI.map(([name, url]) => <button key={name} type="button" className={chip} onClick={() => { copy(); window.open(url, '_blank', 'noopener'); }}>Chiedi a {name}</button>)}
                     </div>
