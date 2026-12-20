@@ -52,7 +52,7 @@ const Bodies = ({ before, after }) => {
         const light = new THREE.DirectionalLight(0xffffff, 1);
         light.position.set(1.5, 2, 3);
         scene.add(light);
-        const meshes = [[before, '#d5d9de', -0.45], [after, '#8ecbf2', 0.45]].map(([m, color, x]) => {
+        const meshes = [[before, '#d5d9de', -0.62], [after, '#8ecbf2', 0.62]].map(([m, color, x]) => {
             const mesh = new THREE.Mesh(buildHumanGeometry(m).geo, new THREE.MeshStandardMaterial({ color, roughness: 0.75 }));
             mesh.position.x = x;
             scene.add(mesh);
@@ -68,7 +68,7 @@ const Bodies = ({ before, after }) => {
             renderer.setSize(w, h, false);
             camera.aspect = w / h;
             // nei riquadri stretti ci si allontana, così i due corpi ci stanno sempre
-            camera.position.z = Math.max(4.6, 4.3 / camera.aspect);
+            camera.position.z = Math.max(4.6, 5.7 / camera.aspect);
             camera.updateProjectionMatrix();
             draw();
         };
