@@ -955,3 +955,5 @@ html[data-look="nuovo"] .nv-pr-ex span { line-height: 1.3; }
 html[data-look="nuovo"] .nv-pr-table .nv-pr-ex small { margin: 0; font-size: 11.5px; }
 html[data-look="nuovo"] .nv-pr-foot { border-top: 1px solid var(--line); padding-top: 12px; }
 html[data-look="nuovo"] .nv-pr-foot button { min-width: 110px; }
+html[data-look="nuovo"] .t-modal-card.nv-pr .nv-pr-ex, html[data-look="nuovo"] .t-modal-card.nv-pr .nv-pr-ex span { color: var(--ink) !important; font-weight: 600; }
+html[data-look="nuovo"] .t-modal-card.nv-pr .nv-pr-ex small { font-weight: 400; }
