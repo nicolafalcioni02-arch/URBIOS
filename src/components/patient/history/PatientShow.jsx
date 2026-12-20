@@ -13,7 +13,7 @@ const METRICS = [
     ['grassop', 'Massa grassa %', '%', (c) => c.comp.fm],
     ['grasso', 'Massa grassa', 'kg', (c) => c.comp.fmKg],
     ['magra', 'Massa magra', 'kg', (c) => c.comp.ffmKg],
-    ...[...CIRC_SITES, ...PLI_SITES].map((m) => [m.id, m.id.startsWith('pl_') ? `Plica ${m.label.toLowerCase()}` : m.label.replace(' (min)', '').replace(' (max)', '').replace(' (dx)', ''), m.unit, (c) => num(c.visitData[m.key])]),
+    ...[...CIRC_SITES, ...PLI_SITES].map((m) => [m.id, m.id.startsWith('pl_') ? `Plica ${m.label.toLowerCase()}` : m.label.replace(' (min)', '').replace(' (max)', '').replace(' (dx)', ''), m.unit, (c) => num(c.visitData[m.key] ?? c.visitData[m.key.replace(/_dx$/, '')])]),
 ];
 // Normalizzazione per "Tutte insieme": ogni variazione è divisa per la soglia sotto la quale può essere solo errore di misura.
 // Valori indicativi, da correggere secondo il proprio metodo. Le pliche valgono tutte 1 mm, le altre circonferenze 1 cm.
