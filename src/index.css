@@ -1294,3 +1294,12 @@ html[data-look] body .dg-overlay .dg-modal { background: #fff !important; }
 .st-altro button:hover { color: var(--ink); }
 .st-aiuto { margin: 12px auto 0; max-width: 480px; text-align: center; font-size: 15px; line-height: 1.45; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .st-sfera { animation: none; } }
+/* proposta di installazione alla prima apertura */
+.st-home .st-velo { position: fixed; inset: 0; z-index: 9999; max-width: none; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(18, 19, 23, .5); }
+.st-proposta { width: min(430px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 30px; border-radius: 30px; background: #fff; color: var(--ink); box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .5); }
+.st-proposta img { border-radius: 20px; }
+.st-proposta h2 { margin: 18px 0 8px; font-size: 24px; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; }
+.st-proposta p { font-size: 15px; line-height: 1.45; color: var(--muted); }
+.st-proposta .st-aiuto { color: var(--ink); }
+.st-si { width: 100%; min-height: 52px; margin-top: 20px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 700; }
+.st-no { margin-top: 10px; padding: 8px; font-size: 14px; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }

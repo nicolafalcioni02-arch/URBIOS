@@ -42,6 +42,14 @@ export const StartScreen = () => {
 
     const [help, setHelp] = useState(window.location.hash === '#installa'); // si arriva qui dalla pagina "Installa" del sito
 
+    // alla prima apertura si propone subito l'installazione; una volta risposto non torna più
+    const [proponi, setProponi] = useState(() => canInstall() && !localStorage.getItem('urbios_installa_visto'));
+    const chiudiProposta = () => {
+        localStorage.setItem('urbios_installa_visto', '1');
+        setProponi(false);
+        setHelp(false);
+    };
+
     // form
     const [encrypt, setEncrypt] = useState(true);
     const [pwd, setPwd] = useState('');
@@ -283,6 +291,20 @@ export const StartScreen = () => {
                 </div>
                 {body}
                 <p className="start-foot">I dati restano solo su questo dispositivo</p>
+                {proponi && a.status !== 'locked' && (
+                    <div className="st-velo">
+                        <div className="st-proposta rise" role="dialog" aria-modal="true" aria-labelledby="st-proposta-t">
+                            <img src="./icon-192.png" alt="" width="84" height="84" />
+                            <h2 id="st-proposta-t">Metti URBIOS sul tuo computer</h2>
+                            <p>Avrai la sua icona e si aprirà come un programma. Ci vogliono due clic.</p>
+                            {help && <p className="st-aiuto">{howTo()}</p>}
+                            <button type="button" className="st-si" onClick={async () => { if (help) chiudiProposta(); else if (await install()) chiudiProposta(); else setHelp(true); }}>
+                                {help ? 'Ho capito' : 'Installa'}
+                            </button>
+                            <button type="button" className="st-no" onClick={chiudiProposta}>Continua nel browser</button>
+                        </div>
+                    </div>
+                )}
             </div>
         );
     }
