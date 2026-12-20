@@ -4,6 +4,7 @@ import App from './App.jsx';
 import './index.css'; // Importiamo Tailwind e stili custom
 import './looks/vetro.css'; // aspetto "Vetro": attivo solo con <html data-look="vetro">
 import './looks/vetro-liquid.css'; // controlli Liquid Glass dell'aspetto "Vetro"
+import './stile/stile.css'; // aspetto "Nuovo": attivo solo con <html data-look="nuovo">
 
 ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>

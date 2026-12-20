@@ -11,6 +11,7 @@ import { ExitDialog } from './components/archive/ExitDialog';
 import { ArchiveStatusChip } from './components/archive/ArchiveStatusChip';
 import { useKeyboardInset } from './hooks/useKeyboardInset';
 import { useLook } from './looks/useLook';
+import { applyColore, coloreOf } from './stile/colore';
 
 // Il database NON è più salvato in chiaro nel browser: vive in memoria e nel file archivio dell'utente
 // (vedi src/storage/). Qui si decide solo quale schermata mostrare.
@@ -18,9 +19,17 @@ const AppShell = () => {
     const a = useArchive();
     useKeyboardInset();
     useLook(a.db, a.status === 'open');
+    const colore = coloreOf(a.status === 'open' ? a.db : null);
+    useEffect(() => { applyColore(colore); }, [colore]);
     const [welcomeDone, setWelcomeDone] = useState(false);
     const [mode, setMode] = useState(null); // null = scelta area | 'lab' | 'sport'
     const finishWelcome = useCallback(() => setWelcomeDone(true), []);
+
+    // il Laboratorio resta fuori dall'aspetto Nuovo
+    useEffect(() => {
+        if (mode === 'lab') document.documentElement.dataset.area = 'lab';
+        else delete document.documentElement.dataset.area;
+    }, [mode]);
 
     useEffect(() => {
         if (a.status !== 'open') { setWelcomeDone(false); setMode(null); }

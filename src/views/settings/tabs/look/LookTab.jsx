@@ -1,5 +1,6 @@
 import React from 'react';
 import { LOOKS, lookOf } from '../../../../looks/looks';
+import { COLORI, coloreOf } from '../../../../stile/colore';
 import { Page } from '../../ui/kit';
 import { Icon } from '../../ui/icons';
 
@@ -36,7 +37,7 @@ export const LookTab = ({ db, onUpdateDb }) => {
 
     return (
         <Page title="Aspetto" intro="Cambia solo l'aspetto delle schermate: dati, funzioni e stampe restano gli stessi. La scelta si salva nel file archivio.">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {LOOKS.map((look) => {
                     const on = look.id === current;
                     return (
@@ -63,6 +64,20 @@ export const LookTab = ({ db, onUpdateDb }) => {
                     );
                 })}
             </div>
+            {current === 'nuovo' && (
+                <div className="flex flex-wrap items-end gap-3 mt-6">
+                    {COLORI.map((c) => (
+                        <button key={c.id} type="button" onClick={() => onUpdateDb((prev) => ({ ...prev, colore: c.id }))} aria-pressed={c.id === coloreOf(db)} className="text-[12px] text-[color:var(--ink)]">
+                            <span className="block w-16 h-12 mb-1" style={{ background: c.id, border: c.id === coloreOf(db) ? '3px solid #000' : '1px solid var(--line)' }} />
+                            {c.name}
+                        </button>
+                    ))}
+                    <label className="text-[12px] text-[color:var(--ink)]">
+                        <input type="color" value={coloreOf(db)} onChange={(e) => onUpdateDb((prev) => ({ ...prev, colore: e.target.value }))} className="block w-16 h-12 mb-1 cursor-pointer" />
+                        Altro
+                    </label>
+                </div>
+            )}
         </Page>
     );
 };

@@ -1,0 +1,53 @@
+/* Aspetto "Nuovo": terza scelta, attiva solo con <html data-look="nuovo">. Classico e Vetro non cambiano.
+   Esclusi Laboratorio (html[data-area="lab"]) e Centro stampa (.pc-overlay). */
+:root { --c: #8ECDF2; --c-text: #111820; }
+
+html[data-look="nuovo"]:not([data-area="lab"]) {
+    --ink: #111820;
+    --paper: #EEF3F7;
+    --surface: #FFFFFF;
+    --soft: #F1F4F7;
+    --line: #DCE3EA;
+    --muted: #66717D;
+    --accent: #111820;
+    --ok: #2E6B4F;
+    --warn: #8F6410;
+    --bad: #A33A2A;
+}
+/* il Centro stampa tiene i valori di prima */
+html[data-look="nuovo"]:not([data-area="lab"]) .pc-overlay {
+    --ink: #121317; --paper: #F6F5F2; --soft: #EFEEEA; --line: #E6E4DE; --muted: #6E6D69;
+    --accent: #2F54EB; --ok: #1F8A5B; --warn: #B7791F; --bad: #C2413A;
+}
+
+/* forme: tutto squadrato, niente ombre, vetro o aloni */
+html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *),
+html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *)::before,
+html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *)::after {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .sheet-back, .modal-backdrop) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+html[data-look="nuovo"]:not([data-area="lab"]) :is(button, a, [tabindex]):not(.pc-overlay *):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* entrate animate decorative */
+html[data-look="nuovo"]:not([data-area="lab"]) :is(.rise, .pop, .step-fwd, .step-back, .stagger > *) { animation: none !important; }
+
+/* campi */
+html[data-look="nuovo"]:not([data-area="lab"]) .fld:not(:placeholder-shown):not(:focus) { background: #fff; }
+html[data-look="nuovo"]:not([data-area="lab"]) .fld:focus { border-color: var(--ink); }
+
+/* finestre: pagina dietro leggermente sfocata, riquadro bianco con bordo nero */
+html[data-look="nuovo"]:not([data-area="lab"]) :is(.sheet-back, .modal-backdrop) {
+    background: rgba(255, 255, 255, .15) !important;
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+}
+html[data-look="nuovo"]:not([data-area="lab"]) :is(.sheet-back > .sheet, .modal-backdrop > *, [role="dialog"]:not(.pc-overlay, .pc-overlay *), [role="alertdialog"]) {
+    background: #fff;
+    border: 3px solid #000 !important;
+}

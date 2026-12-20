@@ -15,6 +15,12 @@ export const LOOKS = [
         sub: 'Per i più creativi e vivaci, che amano il colore: vetro, sfumature e un pizzico di follia',
         swatches: ['#F4F0E4', '#E3EC4F', '#C9C3F2', '#F6CDB4'],
     },
+    {
+        id: 'nuovo',
+        name: 'Nuovo',
+        sub: 'Bianco, squadrato e ordinato, con il colore che scegli tu',
+        swatches: ['#EEF3F7', '#FFFFFF', '#111820', '#8ECDF2'],
+    },
 ];
 
 export const DEFAULT_LOOK = 'vetro';
