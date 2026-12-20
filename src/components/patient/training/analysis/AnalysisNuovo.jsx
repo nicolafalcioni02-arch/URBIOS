@@ -27,7 +27,7 @@ export const AnalysisNuovo = ({ A, onClose }) => {
         ? [
               ['Sedute', W.trainingDays, 'Quante sedute con esercizi ci sono nella settimana.'],
               ['Serie', W.workSets, 'Serie di lavoro di tutta la settimana, senza il riscaldamento.'],
-              ['Durata seduta', minutes ? `${Math.round(minutes)} min` : '-', 'Stima media: esecuzione, recuperi e cambi attrezzo.'],
+              ['Durata media', minutes ? `${Math.round(minutes)} min` : '-', 'Media delle sedute della settimana. La durata di ognuna è nella tabella sotto.'],
               ['Fatica', Math.round(W.weekLoad), 'Sforzo della seduta (RPE) per i minuti, sommato sulla settimana. Serve a confrontare le settimane tra loro.'],
           ]
         : [];
@@ -62,10 +62,33 @@ export const AnalysisNuovo = ({ A, onClose }) => {
                     ))}
                 </dl>
 
+                {W && (
+                    <table className="nv-an-table nv-an-days">
+                        <thead>
+                            <tr>
+                                <th>Seduta</th>
+                                <th>Serie</th>
+                                <th>Durata <Info label="Cos'è: Durata" text="Stima: esecuzione delle serie, recuperi e cambi attrezzo." /></th>
+                                <th>Fatica <Info label="Cos'è: Fatica" text="Sforzo della seduta (RPE) per i minuti." /></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {W.days.map((d, i) => (
+                                <tr key={i}>
+                                    <td>{d.title || `Seduta ${i + 1}`}</td>
+                                    <td>{d.trains ? d.workSets : 'Vuota'}</td>
+                                    <td>{d.trains ? `${Math.round(d.minutes)} min` : '-'}</td>
+                                    <td>{d.trains ? Math.round(d.loadAU) : '-'}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )}
+
                 <div className="nv-an-cols">
                     <section>
                         <h3>
-                            Muscoli <Info label="Cos'è: Muscoli" text="Serie a settimana in cui il muscolo è il principale. Il giudizio le confronta con quelle indicate per obiettivo e livello. Nelle settimane di scarico non si giudica." />
+                            Muscoli <Info label="Cos'è: Muscoli" text="Serie di tutta la settimana (tutte le sedute insieme) in cui il muscolo è il principale. Il giudizio le confronta con quelle indicate per obiettivo e livello. Nelle settimane di scarico non si giudica." />
                         </h3>
                         {direct.length ? (
                             <table className="nv-an-table">

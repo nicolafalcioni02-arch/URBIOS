@@ -883,3 +883,4 @@ html[data-look="nuovo"] .nv-an-notes { font-size: 13px; }
 html[data-look="nuovo"] .nv-an-notes li { padding: 5px 0; border-bottom: 1px solid var(--line); }
 html[data-look="nuovo"] .nv-an svg + h3 { margin-top: 14px; }
 html[data-look="nuovo"] .nv-an-help { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+html[data-look="nuovo"] .nv-an-days { margin-bottom: 14px; }
