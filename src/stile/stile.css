@@ -1504,3 +1504,9 @@ html[data-look="nuovo"] .pn-main .visit-wizard .panel [style*="color: var(--warn
 /* anamnesi: etichette tutte larghe uguali, su una riga, anche l'obiettivo */
 html[data-look="nuovo"] .pn-main .visit-wizard .panel:has(textarea) div:has(> .fld-label):has(> textarea) { display: grid !important; grid-template-columns: 180px minmax(0, 1fr) !important; align-items: stretch; column-gap: 0; }
 html[data-look="nuovo"] .pn-main .visit-wizard .panel:has(textarea) div:has(> textarea) > .fld-label { display: flex; align-items: center; margin: 0; }
+/* con meno di quattro riquadri (Pliche, Generale) si va a due colonne, a tutta larghezza */
+@media (min-width: 1500px) {
+    html[data-look="nuovo"] .pn-main .visit-wizard .grid:has(> .panel):not(:has(> .panel:nth-child(4))) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+/* BIVA: etichette su una riga */
+html[data-look="nuovo"] .pn-main .visit-wizard .panel .grid > div:has(> .fld-label):has(input[placeholder="Ohm"]) { grid-template-columns: 140px minmax(0, 1fr) !important; }
