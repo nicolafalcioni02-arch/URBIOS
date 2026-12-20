@@ -314,9 +314,9 @@ export const StartScreen = () => {
                             <h2><span>2</span> Dagli una casa</h2>
                             <p>Premi il tasto qui sotto. Nella finestra che si apre:</p>
                             <ol>
-                                <li><i className="ph ph-desktop" aria-hidden="true"></i> Vai sulla <b>Scrivania</b></li>
-                                <li><i className="ph ph-folder-plus" aria-hidden="true"></i> Premi <b>Nuova cartella</b> e chiamala <b>Archivio URBIOS</b></li>
-                                <li><i className="ph ph-check" aria-hidden="true"></i> Premi <b>Seleziona</b>, poi <b>Consenti</b></li>
+                                <li><i className="ph ph-desktop" aria-hidden="true"></i><span>Vai sulla <b>Scrivania</b></span></li>
+                                <li><i className="ph ph-folder-plus" aria-hidden="true"></i><span>Premi <b>Nuova cartella</b> e chiamala <b>Archivio URBIOS</b></span></li>
+                                <li><i className="ph ph-check" aria-hidden="true"></i><span>Premi <b>Seleziona</b>, poi <b>Consenti</b></span></li>
                             </ol>
                             <p>Da lì in poi salva da solo, con una copia di riserva. I file non escono dal computer.</p>
                         </section>
@@ -357,9 +357,9 @@ export const StartScreen = () => {
                                 <h2 id="st-proposta-t">Il tuo studio, a un clic.</h2>
                             </div>
                             <ul>
-                                <li><i className="ph ph-cursor-click" aria-hidden="true"></i> La sua icona nel Dock o nel menù Start</li>
-                                <li><i className="ph ph-arrows-out" aria-hidden="true"></i> Tutto lo schermo, senza schede in mezzo</li>
-                                <li><i className="ph ph-lightning" aria-hidden="true"></i> Due clic, niente da scaricare</li>
+                                <li><i className="ph ph-cursor-click" aria-hidden="true"></i><span>La sua icona nel Dock o nel menù Start</span></li>
+                                <li><i className="ph ph-arrows-out" aria-hidden="true"></i><span>Tutto lo schermo, senza schede in mezzo</span></li>
+                                <li><i className="ph ph-lightning" aria-hidden="true"></i><span>Due clic, niente da scaricare</span></li>
                             </ul>
                             {help && <p className="st-aiuto">{howTo()}</p>}
                             <button type="button" className="st-si" onClick={async () => { if (help) chiudiProposta(); else if (await install()) chiudiProposta(); else setHelp(true); }}>
