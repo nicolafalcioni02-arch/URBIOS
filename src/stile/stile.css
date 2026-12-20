@@ -1247,3 +1247,19 @@ html:root body > .nv-show .intro span { font-size: clamp(24px, 3.2vw, 44px); fon
 @media (prefers-reduced-motion: reduce) { html:root body > .nv-show .intro, html:root body > .nv-show .intro * { animation: none !important; } }
 html:root body > .nv-show .intro span { animation-name: nv-intro-up; }
 @keyframes nv-intro-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+/* home: barra laterale come nelle pagine del paziente */
+html[data-look="nuovo"] .nv-home { padding-left: 220px; }
+html[data-look="nuovo"] .pn.nv-homenav { position: fixed; left: 0; top: 0; bottom: 0; z-index: 30; display: flex; flex-direction: column; }
+html[data-look="nuovo"] .nv-homenav .pn-item { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+html[data-look="nuovo"] .nv-homenav small { font-size: 11px; opacity: .65; }
+html[data-look="nuovo"] .nv-homenav-end { margin-top: auto; display: flex; flex-direction: column; }
+html[data-look="nuovo"] .nv-homenav-orb { padding: 10px 20px 0; }
+/* home con barra: le colonne dei widget stanno nello spazio che resta, l'elenco si stringe e non finiscono mai sovrapposti */
+@media (min-width: 1360px) and (hover: hover) {
+    html[data-look="nuovo"] .nv-home { --nvw: clamp(200px, calc((100vw - 1116px) / 2 - 20px), 330px); --nvc: min(896px, calc(100vw - 220px - 2 * var(--nvw) - 40px)); }
+    html[data-look="nuovo"] .nv-home > div.max-w-4xl { max-width: var(--nvc); }
+    html[data-look="nuovo"] .nv-home .wd-dock:not(.patient) { --wd-w: var(--nvw); }
+    html[data-look="nuovo"] .nv-home .wd-dock:not(.patient) .wd-left { left: calc(220px + (100vw - 220px - var(--nvc)) / 4 - var(--nvw) / 2); }
+    html[data-look="nuovo"] .nv-home .wd-dock:not(.patient) .wd-right { right: calc((100vw - 220px - var(--nvc)) / 4 - var(--nvw) / 2); }
+}
+html .ex-badge { background: var(--soft); color: var(--muted); border-color: var(--line); }

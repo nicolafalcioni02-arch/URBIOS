@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { UrbiosLogo } from '../brand/UrbiosLogo';
+import { UrbiosLogo, UrbiosWordmark } from '../brand/UrbiosLogo';
 import { SettingsModal } from './settings/SettingsModal';
 import { PatientDetail } from './patientDetail/PatientDetail';
 import { StudentMode } from './StudentMode';
@@ -306,7 +306,27 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
     }
 
     return (
-        <div className="h-full w-full bg-[var(--paper)] overflow-y-auto font-sans">
+        <div className={`h-full w-full bg-[var(--paper)] overflow-y-auto font-sans ${data.aspetto === 'nuovo' ? 'nv-home' : ''}`}>
+            {/* Nuovo: la stessa barra laterale delle pagine del paziente, al posto delle icone in alto */}
+            {data.aspetto === 'nuovo' && (
+                <nav className="pn nv-homenav">
+                    <div className="pn-logo"><UrbiosWordmark /></div>
+                    <button className="pn-item on" aria-current="page">Pazienti</button>
+                    <button className="pn-item" onClick={() => setAgenda({ date: dateKey(new Date()) })}>Agenda{todayAppts ? <small>{todayAppts} oggi</small> : null}</button>
+                    <button className="pn-item" onClick={() => setInvoices(true)}>Contabilità</button>
+                    <button className="pn-item" onClick={() => setResearch(true)}>Ricerca<small>anteprima</small></button>
+                    <button className="pn-item" onClick={() => setChef(true)}>Chef</button>
+                    <button className="pn-item" onClick={() => setStudentSoonOpen(true)}>Student<small>presto</small></button>
+                    <button className="pn-item" onClick={() => setPetsOpen(true)}>Pets<small>presto</small></button>
+                    <div className="nv-homenav-end">
+                        <button className="pn-item max-[1359px]:!hidden" onClick={() => setWidgetsEditing((v) => !v)}>{widgetsEditing ? 'Fine widget' : 'Widget'}</button>
+                        <button className="pn-item" onClick={() => setShowSettings(true)}>Impostazioni</button>
+                        {onSwitchArea && <button className="pn-item" onClick={onSwitchArea}>Cambia area</button>}
+                        <button className="pn-item" onClick={openExitDialog}>Esci</button>
+                        <div className="nv-homenav-orb"><ArchiveStatusChip orb /></div>
+                    </div>
+                </nav>
+            )}
             {showSettings && <SettingsModal db={data} onUpdateDb={onUpdateDb} onClose={() => setShowSettings(false)} />}
 
             {/* Scrivania laterale: solo desktop largo (il componente si nasconde da solo su schermi più piccoli) */}
@@ -314,7 +334,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
 
             <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-6 sm:pt-12 pb-24">
                 {/* Barra alta: marchio a sinistra, azioni secondarie a destra */}
-                <div className="home-bar flex items-center justify-between mb-8 sm:mb-12 rise">
+                {data.aspetto !== 'nuovo' && <div className="home-bar flex items-center justify-between mb-8 sm:mb-12 rise">
                     <span className="inline-flex items-center gap-2.5 text-[13px] font-semibold tracking-[0.32em] text-[color:var(--ink)]"><UrbiosLogo size={26} />URBIOS</span>
                     <div className="flex items-center gap-1">
                         {/* Student: bloccata per ora (codice intatto in StudentMode.jsx). Per riattivarla: setStudentMode(true) al posto di setStudentSoonOpen(true) */}
@@ -330,7 +350,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                         {onSwitchArea && <BarBtn icon="ph-swap" label="Cambia area" onClick={onSwitchArea} />}
                         <BarBtn icon="ph-sign-out" label="Esci" onClick={openExitDialog} />
                     </div>
-                </div>
+                </div>}
 
                 {/* Titolo e azione principale */}
                 <div className="flex flex-wrap items-end justify-between gap-4 mb-5 rise" style={{ animationDelay: '.05s' }}>
