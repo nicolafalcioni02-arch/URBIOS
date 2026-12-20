@@ -138,11 +138,16 @@ export const AnalysisModal = ({ weeks, header, massimali, profile, onClose }) =>
                             </Card>
                         </>
                     )}
+                    {(() => {
+                        const note = (
                     <div style={{ fontSize: 11, color: '#6E6D69', lineHeight: 1.5 }}>
                         Metodo: serie dirette = serie di lavoro sul muscolo principale dell'esercizio; serie ponderate = dirette + 50% delle serie sui muscoli
                         secondari (muscoli da free-exercise-db). Durata stimata = tempo sotto tensione (tempo di esecuzione o 4 s/ripetizione) + recuperi + 45 s
                         di cambio attrezzo + minuti extra. Energia = MET × peso × ore (Compendium of Physical Activities). Sono stime di supporto, non misure.
                     </div>
+                        );
+                        return document.documentElement.dataset.look === 'nuovo' ? <Card title="Come sono calcolati" fold>{note}</Card> : note;
+                    })()}
                 </div>
             </div>
         </div>,
