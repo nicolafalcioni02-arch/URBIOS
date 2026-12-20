@@ -15,6 +15,8 @@
         + '.vt-stage{position:relative;overflow:hidden;padding:30px 34px;transition:background .25s,color .25s}'
         + '.vt-stage b{display:block;font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;line-height:1.05}.vt-stage span{display:block;margin-top:6px;font-size:17px}'
         + '.vt-stage i{position:absolute;right:-10px;top:-12px;font-size:clamp(70px,11vw,150px);font-weight:800;line-height:1;font-style:normal;letter-spacing:-.05em;opacity:.15;white-space:nowrap;pointer-events:none}'
+        + '.vt-chip small{font-size:10px;margin:3px 2px 0;color:#6b7280;text-transform:uppercase}'
+        + '.vt-dado{position:absolute;right:28px;bottom:24px;background:#111820;color:#fff;border:0;border-radius:99px;padding:11px 20px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}'
         + '.vt-fan{display:flex;justify-content:center;padding:48px 28px 52px;overflow-x:clip}'
         + '.vt-chip{position:relative;flex:1 1 0;min-width:0;max-width:128px;margin-right:-16px;display:flex;flex-direction:column;text-align:left;background:#fff;border:1px solid rgba(0,0,0,.14);padding:5px 5px 10px;cursor:pointer;font:inherit;color:#111820;transform-origin:50% 120%;transform:translateY(var(--d)) rotate(var(--t));transition:transform .25s cubic-bezier(.2,.9,.3,1.4)}'
         + '.vt-chip:last-child{margin-right:0}.vt-chip span{display:block;height:140px}.vt-chip b{font-size:13px;line-height:1.15;margin:8px 2px 0;min-height:30px}'
@@ -26,14 +28,15 @@
         var mid = (COLORI.length - 1) / 2;
         box.className += ' vt';
         box.innerHTML = '<div class="vt-stage" aria-live="polite"></div><div class="vt-fan">' + COLORI.map(function (c, i) {
-            return '<button type="button" class="vt-chip" style="--t:' + (i - mid) * 4 + 'deg;--d:' + Math.pow(i - mid, 2) * 2 + 'px;z-index:' + (i + 1) + '"><span style="background:' + c[0] + '"></span><b>' + c[1] + '</b></button>';
+            return '<button type="button" class="vt-chip" style="--t:' + (i - mid) * 4 + 'deg;--d:' + Math.pow(i - mid, 2) * 2 + 'px;z-index:' + (i + 1) + '"><span style="background:' + c[0] + '"></span><b>' + c[1] + '</b><small>' + c[0] + '</small></button>';
         }).join('') + '</div>';
         var stage = box.querySelector('.vt-stage'), chips = box.querySelectorAll('.vt-chip');
         function pick(n) {
             var c = COLORI[n];
             stage.style.background = c[0];
             stage.style.color = scuro(c[0]) ? '#fff' : '#111820';
-            stage.innerHTML = '<i aria-hidden="true">' + c[1] + '</i><b>' + c[1] + '</b><span>' + c[2] + '</span>';
+            stage.innerHTML = '<i aria-hidden="true">' + c[1] + '</i><b>' + c[1] + '</b><span>' + c[2] + '</span><button type="button" class="vt-dado">Sorprendimi</button>';
+            stage.querySelector('.vt-dado').onclick = function () { pick((n + 1 + Math.floor(Math.random() * (COLORI.length - 1))) % COLORI.length); };
             chips.forEach(function (b, i) { b.setAttribute('aria-pressed', i === n); });
         }
         chips.forEach(function (b, i) { b.onclick = function () { pick(i); }; });
