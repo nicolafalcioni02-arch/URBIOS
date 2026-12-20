@@ -345,7 +345,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                     onClose={() => setAiGuide(false)}
                     rows={[
                         ['Visita', 'Intervista e misure: l\'AI compila la scheda', 'Inizia', () => setAiOpen(true)],
-                        ['Dieta', 'Apri un piano, poi di nuovo URBIOS AI a sinistra', 'Vai alla dieta', () => fromMenu('diet')],
+                        ['Dieta', 'Apri un piano, poi Chiedi a URBIOS AI a sinistra', 'Vai alla dieta', () => fromMenu('diet')],
                         ['Allenamento', 'Apri una scheda: tasto URBIOS AI in alto', 'Vai alle schede', () => fromMenu('Allenamento')],
                     ]}
                 />

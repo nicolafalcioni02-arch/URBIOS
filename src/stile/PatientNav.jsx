@@ -33,7 +33,7 @@ export const PatientNav = ({ patient, active, onBack, onPick, setSlot, bare, onA
                 {active === id && !bare && ['visit', 'diet', 'Allenamento'].includes(id) && <div ref={setSlot} />}
             </React.Fragment>
         ))}
-        {onAi && <button className={`pn-item nv-ainav ${aiOn ? 'on' : ''}`} onClick={onAi} data-noarrow>URBIOS AI</button>}
+        {onAi && <button className={`pn-item nv-ainav ${aiOn ? 'on' : ''}`} onClick={onAi} data-noarrow>Chiedi a URBIOS AI</button>}
     </nav>
     );
 };

@@ -240,7 +240,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                     ['conti', 'Contabilità', go(() => setInvoices(true))],
                     ['ricerca', 'Ricerca', go(() => setResearch(true)), 'anteprima'],
                     ['chef', 'Chef', go(() => setChef(true))],
-                    ['ai', 'URBIOS AI', () => setAiGuide(true)],
+                    ['ai', 'Chiedi a URBIOS AI', () => setAiGuide(true)],
                     ['student', 'Student', () => setStudentSoonOpen(true), 'presto'],
                     ['pets', 'Pets', () => setPetsOpen(true), 'presto'],
                 ]}
@@ -260,7 +260,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                         onClose={() => setAiGuide(false)}
                         rows={[
                             ['Ricetta o menù', 'In Chef: tasto URBIOS AI', 'Vai a Chef', go(() => setChef(true))],
-                            ['Visita, dieta, allenamento', 'Apri un paziente: URBIOS AI è nella barra a sinistra', 'Scegli il paziente', go()],
+                            ['Visita, dieta, allenamento', 'Apri un paziente: Chiedi a URBIOS AI è nella barra a sinistra', 'Scegli il paziente', go()],
                         ]}
                     />,
                     document.body,
