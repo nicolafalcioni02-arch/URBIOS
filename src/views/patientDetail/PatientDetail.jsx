@@ -10,7 +10,7 @@ import { useCompact } from '../../hooks/useCompact';
 import { MobileTabBar } from '../../components/mobile/MobileChrome';
 import { hasDraftData } from '../newVisit/layout/VisitLog';
 import { docsSummary } from '../../components/patient/info/documentsLogic';
-import { PatientNav, PatientSummary, NavSlot } from '../../stile/PatientNav';
+import { PatientNav, PatientSummary, NavSlot, PlanHome } from '../../stile/PatientNav';
 import { DietHome, TrainingHome } from '../../stile/PlanHome';
 import { lookOf } from '../../looks/looks';
 
@@ -256,6 +256,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                 />
             )}
             <NavSlot.Provider value={nuovo ? navSlot || noSlot : null}>
+            <PlanHome.Provider value={nuovo && visitStart ? () => fromMenu(visitStart === 'dieta' ? 'diet' : 'Allenamento') : null}>
             <div className={nuovo ? 'pn-main flex-1 min-w-0 h-full flex flex-col relative' : 'contents'}>
             {/* HEADER */}
             <div ref={headRef}>
@@ -346,6 +347,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                 />
             )}
         </div>
+            </PlanHome.Provider>
             </NavSlot.Provider>
         </div>
         </PrintCenterProvider>

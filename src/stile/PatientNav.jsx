@@ -13,6 +13,9 @@ const ITEMS = [
     ['visit', 'Visita'], ['diet', 'Dieta'], ['Allenamento', 'Allenamento'],
 ];
 
+// Nuovo: la freccia di un piano aperto da "Dieta"/"Allenamento" torna alla loro pagina iniziale
+export const PlanHome = createContext(null);
+
 export const PatientNav = ({ patient, active, onBack, onPick, setSlot, bare }) => (
     <nav className="pn">
         <div className="pn-logo"><UrbiosWordmark /></div>
