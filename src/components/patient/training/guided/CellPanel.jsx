@@ -12,7 +12,7 @@ const norm = (s) => String(s || '').trim().toLowerCase();
 
 // Aspetto Nuovo: tutte le serie in una tabella, senza "Dettagli" da aprire.
 const COLS = [['reps', 'Ripetizioni'], ['load', 'Kg'], ['pct', '% massimale'], ['rpe', 'Sforzo (RPE)'], ['rec', 'Recupero'], ['tempo', 'Tempo'], ['note', 'Nota']];
-const PH = { reps: '10', load: 'kg', pct: '%', rpe: '8', rec: "90''", tempo: '3-1-1-0', note: '' };
+const PH = { reps: '', load: '', pct: '', rpe: '', rec: '', tempo: '', note: '' };
 
 export const CellPanel = ({ weeks, setWeeks, dayIndex, exKey, startWeekId, massimali, ops, onClose, exerciseDB = [] }) => {
     const [weekId, setWeekId] = useState(startWeekId);
