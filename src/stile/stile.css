@@ -812,7 +812,7 @@ html[data-look="nuovo"] .t-grid-actions { flex-wrap: wrap; }
 html[data-look="nuovo"] .t-grid-actions .nv-tool-first { margin-left: auto; }
 /* con tanti esercizi scorre la tabella (intestazioni ferme), non la pagina */
 @media (min-width: 1100px) {
-    html[data-look="nuovo"] .nv-full { max-height: calc(100vh - 434px); overflow: auto; }
+    html[data-look="nuovo"] .nv-full { max-height: calc(100vh - 372px); overflow: auto; }
     html[data-look="nuovo"] .nv-full thead th { position: sticky; top: 0; z-index: 3; background: #fff; }
     html[data-look="nuovo"] .nv-full thead tr + tr th { top: 32px; }
     html[data-look="nuovo"] .nv-full thead tr:first-child th:is(:first-child, :nth-child(2)) { z-index: 4; }
@@ -1010,24 +1010,32 @@ html[data-look="nuovo"] .nv-ex .nv-pr-row { grid-template-columns: 150px 1fr; }
 html[data-look="nuovo"] .nv-ex-f { display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; }
 html[data-look="nuovo"] .nv-pr.nv-ex .nv-ex-f input { width: 68px; text-align: center; }
 html[data-look="nuovo"] .nv-pr.nv-ex .nv-pr-row .nv-pr-note { margin: 0; }
-/* guida in tre passi sopra la scheda */
-html[data-look="nuovo"] .nv-guide { display: grid; grid-template-columns: 1fr 1fr 1.5fr; border: 1px solid var(--line); margin: 0 0 10px; }
-html[data-look="nuovo"] .nv-guide li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; min-width: 0; min-height: 52px; }
-html[data-look="nuovo"] .nv-guide li + li { border-left: 1px solid var(--line); }
-html[data-look="nuovo"] .nv-guide li.now { background: color-mix(in srgb, var(--c, #bde1f8) 45%, #fff); }
-html[data-look="nuovo"] .nv-guide li > b { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid var(--ink); font-size: 13px; }
-html[data-look="nuovo"] .nv-guide li.done > b { background: var(--ink); color: #fff; }
-html[data-look="nuovo"] .nv-guide li > div { flex: 1; min-width: 0; line-height: 1.25; }
-html[data-look="nuovo"] .nv-guide p { font-size: 13px; font-weight: 700; }
-html[data-look="nuovo"] .nv-guide span { display: block; font-size: 11.5px; color: var(--muted); }
-html[data-look="nuovo"] .nv-guide button { flex: none; height: 30px; padding: 0 10px; border: 1px solid var(--ink); background: #fff; font-size: 12.5px; }
-html[data-look="nuovo"] .nv-guide button:disabled { border-color: var(--line); color: var(--muted); }
-/* la guida prende tutta la larghezza, il pannello muscoli parte sotto */
-@media (min-width: 1100px) {
-    html[data-look="nuovo"] .nv-withmuscle > .nv-guide { margin-right: calc(-1 * (var(--nv-mw) + 12px)); }
-    html[data-look="nuovo"] .nv-withmuscle > .nv-guide ~ .nv-muscle { top: 62px; height: calc(100vh - 302px); }
-}
-@media (min-width: 1100px) {
-    html[data-look="nuovo"] .nv-withmuscle > .nv-guide + * { margin-right: calc(-1 * (var(--nv-mw) + 12px)); }
-    html[data-look="nuovo"] .nv-withmuscle > .nv-guide ~ .nv-muscle { top: 108px; height: calc(100vh - 302px); }
-}
+/* scheda: una settimana alla volta */
+html[data-look="nuovo"] .nv-week { margin-top: 10px; }
+html[data-look="nuovo"] .nv-week-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+html[data-look="nuovo"] .nv-week-bar > div { display: flex; min-width: 0; overflow-x: auto; }
+html[data-look="nuovo"] .nv-week-bar [role="tablist"] button { flex: none; height: 32px; padding: 0 14px; border: 1px solid var(--line); margin-right: -1px; font-size: 13px; background: #fff; }
+html[data-look="nuovo"] .nv-week-bar [role="tablist"] button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+html[data-look="nuovo"] .nv-week-bar .link { flex: none; font-size: 12.5px; color: var(--muted); text-decoration: underline; }
+html[data-look="nuovo"] .nv-week-help { display: flex; align-items: center; gap: 8px; min-height: 42px; font-size: 13px; color: var(--muted); }
+html[data-look="nuovo"] .nv-week-help span { margin-right: auto; }
+html[data-look="nuovo"] .nv-week-help button { flex: none; height: 30px; padding: 0 12px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font-size: 12.5px; }
+@media (min-width: 1100px) { html[data-look="nuovo"] .nv-full.nv-week-table { max-height: calc(100vh - 408px); } }
+html[data-look="nuovo"] .nv-week-table table { table-layout: fixed; width: 100%; }
+html[data-look="nuovo"] .nv-week-table thead th { position: sticky; top: 0; }
+html[data-look="nuovo"] .nv-week-table th.ex { width: 30%; text-align: left; }
+html[data-look="nuovo"] .nv-week-table th.count { width: 112px; }
+html[data-look="nuovo"] .nv-week-table th.del { width: 40px; }
+html[data-look="nuovo"] .nv-week-table td { height: 44px; padding: 0 !important; text-align: center; }
+html[data-look="nuovo"] .nv-week-table td.ex { text-align: left; }
+html[data-look="nuovo"] .nv-week-table td.ex button { width: 100%; padding: 4px 10px; text-align: left; font-weight: 700; font-size: 13.5px; }
+html[data-look="nuovo"] .nv-week-table td.ex button:hover { text-decoration: underline; }
+html[data-look="nuovo"] .nv-week-table td input { width: 100%; height: 42px; border: 0; background: transparent; text-align: center; font-size: 14px; }
+html[data-look="nuovo"] .nv-week-table td.empty { padding: 14px !important; color: var(--muted); }
+html[data-look="nuovo"] .nv-week-table .nv-step { display: inline-flex; align-items: center; gap: 4px; }
+html[data-look="nuovo"] .nv-week-table .nv-step button { width: 28px; height: 28px; border: 1px solid var(--line); font-size: 16px; }
+html[data-look="nuovo"] .nv-week-table .nv-step b { min-width: 20px; }
+html[data-look="nuovo"] .nv-week-table button.del { width: 100%; height: 42px; color: var(--muted); }
+html[data-look="nuovo"] body .t-modal-card.nv-choice { width: min(460px, 92vw); }
+html[data-look="nuovo"] .nv-choice h2 { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+html[data-look="nuovo"] .nv-choice > div { display: flex; justify-content: flex-end; gap: 8px; }

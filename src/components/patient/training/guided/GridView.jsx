@@ -4,6 +4,7 @@ import { summarizeSets } from '../logic/trainingModel';
 import { FullGrid } from './FullGrid';
 import { MusclePanel } from './MusclePanel';
 import { ExercisePicker } from './ExercisePicker';
+import { WeekView } from './WeekView';
 
 // Vista a griglia: gli esercizi di una seduta (A, B, C…) in righe, le settimane in colonne.
 // Serve a leggere la progressione (serie, carico, RPE) a colpo d'occhio; un tocco su una cella apre quella settimana per modificarla.
@@ -60,30 +61,10 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
         return (w && w.days[i].title) || `Seduta ${i + 1}`;
     };
 
-    // Nuovo: guida in tre passi per chi non sa da dove cominciare
-    const [sure, setSure] = useState(false);
-    const filled = (e) => e.sets.some((s) => String(s.reps || '').trim() || String(s.load || '').trim());
-    const first = (weeks[0]?.days[d]?.exercises || []).filter((e) => e.name);
-    const rest = weeks.slice(1).filter((w) => w.kind !== 'deload');
-    const done1 = rows.length > 0;
-    const done2 = done1 && first.length > 0 && first.every(filled);
-    const done3 = done2 && rest.every((w) => first.every((e) => w.days[d]?.exercises.some((x) => norm(x.name) === norm(e.name) && filled(x))));
-    const step = !done1 ? 1 : !done2 ? 2 : !done3 ? 3 : 0;
-    const restHasData = rest.some((w) => w.days[d]?.exercises.some(filled));
-    const copyFirst = () => {
-        if (restHasData && !sure) return setSure(true);
-        setSure(false);
-        setWeeks((prev) =>
-            prev.map((w, wi) => {
-                if (wi === 0 || w.kind === 'deload' || !w.days[d]) return w;
-                const exercises = prev[0].days[d].exercises.map((e) => {
-                    const old = w.days[d].exercises.find((x) => norm(x.name) === norm(e.name));
-                    return { ...e, id: old?.id || `id-${Math.random().toString(36).slice(2, 11)}`, sets: e.sets.map((s) => ({ ...s, id: `id-${Math.random().toString(36).slice(2, 11)}` })) };
-                });
-                return { ...w, days: w.days.map((x, i) => (i === d ? { ...x, exercises } : x)) };
-            })
-        );
-    };
+    // Nuovo: di norma si lavora su una settimana; "Tutte le settimane" mostra la tabella completa
+    const [allWeeks, setAllWeeks] = useState(false);
+    const [weekId, setWeekId] = useState(null);
+    const curWeek = weeks.find((w) => w.id === weekId) || weeks[0];
 
     // Nuovo: un secondo clic sulla seduta aperta la rinomina, in tutte le settimane
     const [renaming, setRenaming] = useState(false);
@@ -95,38 +76,6 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
 
     return (
         <div className={nuovo ? `dg-in ${muscles ? 'nv-withmuscle' : ''}` : 'max-w-3xl mx-auto dg-in'}>
-            {nuovo && (
-                <ol className="nv-guide" aria-label="Come si compila la scheda">
-                    <li className={step === 1 ? 'now' : done1 ? 'done' : ''}>
-                        <b>1</b>
-                        <div>
-                            <p>Scegli gli esercizi</p>
-                            <span>Di questa seduta</span>
-                        </div>
-                        <button type="button" onClick={() => { setName(''); setAsk('ex'); }}>Aggiungi</button>
-                    </li>
-                    <li className={step === 2 ? 'now' : done2 ? 'done' : ''}>
-                        <b>2</b>
-                        <div>
-                            <p>Compila la settimana 1</p>
-                            <span>Ripetizioni e kg, nella tabella qui sotto</span>
-                        </div>
-                    </li>
-                    <li className={step === 3 ? 'now' : done3 && weeks.length > 1 ? 'done' : ''}>
-                        <b>3</b>
-                        <div>
-                            <p>Compila le altre settimane</p>
-                            <span>{weeks.length > 1 ? 'Si riempiono dalla prima' : 'Aggiungine una con “+ Settimana”'}</span>
-                        </div>
-                        {weeks.length > 1 && (
-                            <>
-                                <button type="button" disabled={!done2} onClick={copyFirst} onBlur={() => setSure(false)}>{sure ? 'Sovrascrivo?' : 'Uguali'}</button>
-                                <button type="button" disabled={!done2} onClick={onTools.progression}>Con aumento</button>
-                            </>
-                        )}
-                    </li>
-                </ol>
-            )}
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 t-bleed t-fade">
                 {Array.from({ length: maxDays }, (_, i) => (
                     nuovo && renaming && i === d ? (
@@ -162,7 +111,12 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
                     </button>
                 )}
             </div>
-            {rows.length === 0 ? (
+            {nuovo && !allWeeks && !ssMode ? (
+                <WeekView
+                    weeks={weeks} setWeeks={setWeeks} d={d} week={curWeek} onWeekId={setWeekId} onAddWeek={onAddWeek} onDetail={onWeek}
+                    onProgression={onTools.progression} exerciseDB={exerciseDB} dayTitle={titleOf(d)} sigs={Object.fromEntries(rows.map((r, k) => [r.k, sigs[k]]))}
+                />
+            ) : rows.length === 0 ? (
                 <p className="dg-sub mt-4">Questa seduta non ha ancora esercizi con un nome.</p>
             ) : nuovo ? (
                 <FullGrid
@@ -256,6 +210,11 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
                 {rows.length > 1 && (
                     <button className={`dg-sm ${ssMode ? 't-on' : ''}`} onClick={() => { setSsMode(!ssMode); setSel([]); }} aria-pressed={ssMode}>
                         <i className="ph ph-link-simple"></i> {ssMode ? 'Fine' : 'Superserie'}
+                    </button>
+                )}
+                {nuovo && (
+                    <button className="dg-sm" onClick={() => { setAllWeeks(!allWeeks); setSsMode(false); setSel([]); }} aria-pressed={allWeeks}>
+                        {allWeeks ? 'Una settimana' : 'Tutte le settimane'}
                     </button>
                 )}
                 {nuovo && (
