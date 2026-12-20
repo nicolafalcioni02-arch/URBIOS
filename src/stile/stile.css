@@ -1444,3 +1444,4 @@ html[data-look="nuovo"] .nv-aiback .nv-aiqlist button { display: flex; align-ite
 html[data-look="nuovo"] .nv-aiback .nv-aiqlist button span { flex: 1; min-width: 0; }
 html[data-look="nuovo"] .nv-aiback .nv-aiqlist :is(button:hover, button.on) { background: #f5f5f7; }
 html[data-look="nuovo"] .nv-aiback .nv-aiqlist button.on { font-weight: 600; }
+html[data-look="nuovo"] .nv-aiback header .nv-link[aria-label="Chiudi"] { order: 2; } html[data-look="nuovo"] .nv-aiback header .nv-aiburger { order: 1; }
