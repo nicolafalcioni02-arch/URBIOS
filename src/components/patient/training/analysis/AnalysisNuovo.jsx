@@ -1,16 +1,68 @@
 import React, { useState } from 'react';
 import ReactDOM from 'react-dom';
 import { WeekLoadChart } from './WeekLoadChart';
-import { Info, Table, n1 } from '../tools/ui';
+import { Info, n1 } from '../tools/ui';
 import { weeklySetsRange } from '../logic/science/guidelines';
 import { fmtDuration } from '../logic/science/parse';
 
 // Aspetto Nuovo: l'analisi in un colpo d'occhio, una settimana alla volta. I dati completi stanno in "Tutti i dati".
 const STATI = { poche: 'Poche', giuste: 'Giuste', tante: 'Tante' };
 
+const has = (v) => v !== null && v !== undefined && v !== 0;
+const kg = (v) => (has(v) ? `${Math.round(v)} kg` : '-');
+const int = (v) => (has(v) ? Math.round(v) : '-');
+const dec = (v, d) => (has(v) ? n1(v, d) : '-');
+
+// [voce, spiegazione, valori]
+const dayRows = (days) => [
+    ['Serie', 'Serie di lavoro, senza il riscaldamento.', days.map((d) => int(d.workSets))],
+    ['Chili spostati', 'Serie × ripetizioni × carico.', days.map((d) => kg(d.volumeLoad))],
+    ['Intensità', 'Carico medio in percentuale del massimale.', days.map((d) => (d.avgPct !== null ? `${Math.round(d.avgPct)}%` : '-'))],
+    ['Sforzo (RPE)', 'Quanto è dura la seduta, da 1 a 10.', days.map((d) => (d.trains ? dec(d.sessionRpe) : '-'))],
+    ['Durata', 'Stima: esecuzione, recuperi e cambi attrezzo.', days.map((d) => (d.trains ? `${Math.round(d.minutes)} min` : '-'))],
+    ['Chili al minuto', 'Quanto lavoro si fa nel tempo (densità).', days.map((d) => dec(d.density, 0))],
+    ['Fatica', 'Sforzo della seduta per i minuti.', days.map((d) => (d.trains ? int(d.loadAU) : '-'))],
+    ['kcal', 'Energia spesa, stimata da peso e intensità.', days.map((d) => (d.trains ? int(d.kcal) : '-'))],
+    ['Minuti di cardio', 'Lavoro aerobico.', days.map((d) => int(d.cardioMin))],
+];
+const weekRows = (weeks) => [
+    ['Serie', 'Serie di lavoro della settimana.', weeks.map((w) => int(w.workSets))],
+    ['Chili spostati', 'Serie × ripetizioni × carico.', weeks.map((w) => kg(w.volumeLoad))],
+    ['Sforzo medio (RPE)', 'Sforzo medio delle sedute, da 1 a 10.', weeks.map((w) => dec(w.avgRpe))],
+    ['Durata totale', 'Tempo di tutte le sedute della settimana.', weeks.map((w) => (w.minutes ? fmtDuration(w.minutes * 60) : '-'))],
+    ['Fatica', 'Somma della fatica delle sedute.', weeks.map((w) => int(w.weekLoad))],
+    ['kcal', 'Energia spesa nella settimana.', weeks.map((w) => int(w.kcal))],
+    ['Monotonia', 'Quanto si somigliano i giorni. Sopra 2 c’è poca alternanza tra duro e leggero.', weeks.map((w) => dec(w.monotony, 2))],
+    ['Strain', 'Fatica × monotonia: quanto pesa la settimana nel complesso.', weeks.map((w) => int(w.strain))],
+    ['ACWR', 'Fatica della settimana rispetto alle 4 precedenti. La zona consigliata è 0,8-1,3.', weeks.map((w) => dec(w.acwr, 2))],
+];
+
+// voci in riga e sedute (o settimane) in colonna; le voci senza nessun dato non compaiono
+const Pivot = ({ columns, rows }) => (
+    <div className="nv-an-scroll">
+        <table className="nv-an-table">
+            <thead>
+                <tr>
+                    <th></th>
+                    {columns.map((c, i) => <th key={i}>{c}</th>)}
+                </tr>
+            </thead>
+            <tbody>
+                {rows.filter(([, , values]) => values.some((v) => v !== '-')).map(([label, info, values]) => (
+                    <tr key={label}>
+                        <th scope="row">{label} <Info text={info} label={`Cos'è: ${label}`} /></th>
+                        {values.map((v, i) => <td key={i}>{v}</td>)}
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    </div>
+);
+
 export const AnalysisNuovo = ({ A, onClose }) => {
     const [sel, setSel] = useState(A.weeks[0]?.id);
     const [all, setAll] = useState(false);
+    const [view, setView] = useState('sedute');
     const W = A.weeks.find((w) => w.id === sel) || A.weeks[0];
     const range = A.goal && A.level ? weeklySetsRange(A.goal.id, A.level) : null;
     const deload = W?.kind === 'deload';
@@ -53,6 +105,8 @@ export const AnalysisNuovo = ({ A, onClose }) => {
                     ))}
                 </div>
 
+                {!all && (
+                <>
                 <dl className="nv-an-numbers">
                     {numbers.map(([label, value, info]) => (
                         <div key={label}>
@@ -129,43 +183,28 @@ export const AnalysisNuovo = ({ A, onClose }) => {
                     </section>
                 </div>
 
-                <button type="button" className="nv-more" onClick={() => setAll(!all)} aria-expanded={all}>
-                    {all ? 'Nascondi i dati completi' : 'Tutti i dati'}
-                </button>
+                </>
+                )}
+
                 {all && W && (
                     <>
-                        <Table
-                            small
-                            head={['Giorno', 'Serie', 'Volume', 'Intens.', 'RPE seduta', 'Durata', 'Densità', 'Carico', 'kcal', 'Cardio']}
-                            rows={W.days.map((d, i) => [
-                                d.title || `Giorno ${i + 1}`,
-                                d.workSets,
-                                d.volumeLoad ? `${Math.round(d.volumeLoad)} kg` : '-',
-                                d.avgPct !== null ? `${Math.round(d.avgPct)}%` : '-',
-                                d.sessionRpe !== null ? n1(d.sessionRpe) : '-',
-                                d.trains ? `${Math.round(d.minutes)} min` : '-',
-                                d.density ? `${n1(d.density, 0)} kg/min` : '-',
-                                Math.round(d.loadAU),
-                                d.kcal !== null ? Math.round(d.kcal) : '-',
-                                d.cardioMin ? `${Math.round(d.cardioMin)} min` : '-',
-                            ])}
-                        />
-                        <Table
-                            small
-                            head={['Settimana', 'Volume', 'RPE medio', 'Durata', 'kcal', 'Monotonia', 'Strain', 'ACWR']}
-                            rows={A.weeks.map((w, i) => [
-                                w.title || `Settimana ${i + 1}`,
-                                w.volumeLoad ? `${Math.round(w.volumeLoad)} kg` : '-',
-                                w.avgRpe !== null ? n1(w.avgRpe) : '-',
-                                fmtDuration(w.minutes * 60),
-                                w.kcal !== null ? Math.round(w.kcal) : '-',
-                                w.monotony !== null ? n1(w.monotony, 2) : '-',
-                                w.strain !== null ? Math.round(w.strain) : '-',
-                                w.acwr !== null ? n1(w.acwr, 2) : '-',
-                            ])}
+                        <div className="nv-an-weeks">
+                            {[['sedute', 'Per seduta'], ['settimane', 'Per settimana']].map(([id, label]) => (
+                                <button key={id} type="button" aria-pressed={view === id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
+                        <Pivot
+                            columns={view === 'sedute' ? W.days.map((d, i) => d.title || `Seduta ${i + 1}`) : A.weeks.map((w, i) => w.title || `Settimana ${i + 1}`)}
+                            rows={view === 'sedute' ? dayRows(W.days) : weekRows(A.weeks)}
                         />
                     </>
                 )}
+
+                <button type="button" className="nv-more" onClick={() => setAll(!all)}>
+                    {all ? 'Torna al riepilogo' : 'Tutti i dati'}
+                </button>
             </div>
         </div>,
         document.body
