@@ -83,7 +83,7 @@ export const DeliverStep = ({ db, patient, targets, dietDays, visitaAttiva, onUp
                             <p className="text-[14.5px] font-medium">
                                 {s.name} {s.dose && <span className="text-[color:var(--muted)] font-normal">· {s.dose}</span>}
                             </p>
-                            {s.when && <p className="text-[12.5px] text-[color:var(--muted)]">Quando: {s.when}{s.meal && s.meal !== s.when ? ` (${s.meal})` : ''}</p>}
+                            {s.when && <p className="text-[12.5px] text-[color:var(--muted)]">Quando: {s.when}{s.meal && !String(s.when).includes(s.meal) ? ` (${s.meal})` : ''}</p>}
                             {s.why && <p className="text-[12.5px] text-[color:var(--muted)]">Perché: {s.why}</p>}
                         </div>
                         <button className="dg-ghost" aria-label={`Modifica ${s.name}`} onClick={() => setSuppSheet({ index: i, kind: 'form' })}>
