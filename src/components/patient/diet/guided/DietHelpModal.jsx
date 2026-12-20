@@ -6,6 +6,7 @@ import { DietReview } from '../../../../ai/DietReview';
 import { ACTIVITY, GOALS, MACRO_PRESETS, MEAL_PRESETS, alignToPlan, computeRmr, computeTdee, planSummary } from './guidedLogic';
 import { AiInterview, QuestionMenu } from '../../../../ai/AiInterview';
 import { activeQuestions } from '../../../../ai/interview';
+import { useLafCalculator } from '../hooks/useLafCalculator';
 import { AiTextTools } from '../../../../ai/AiTextTools';
 
 // Aiuto AI — "Dimmi qual è il problema": scegli cosa ti serve, copia il prompt, incollalo nel tuo agente AI.
@@ -58,14 +59,18 @@ export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db
     const [requestId] = useState(newRequestId);
 
     // Nuovo: senza Obiettivi, le due cose che servono si scelgono qui e le kcal le calcola URBIOS
-    const [asking] = useState(!targets?.isConfigured);
+    const [openedEmpty] = useState(!targets?.isConfigured);
+    const asking = openedEmpty || !dietDays.some((d) => d.meals.some((m) => m.items.length));
+    // LAF calcolato sulle 24 ore, come negli Obiettivi
+    const [hours, setHours] = useState(false);
+    const { lafActivities, setLafActivities, totalLafHours, calculatedLAF, applyLafTemplate } = useLafCalculator();
     const [goal, setGoal] = useState(calcData.guided?.goal || 'man');
     const [act, setAct] = useState(calcData.guided?.activity || '');
     const choose = (g, a) => {
         setGoal(g);
         setAct(a);
         setResult(null);
-        const activity = ACTIVITY.find((x) => x.id === a);
+        const activity = a === 'custom' ? { id: 'custom', laf: Number(calcData.laf) } : ACTIVITY.find((x) => x.id === a);
         if (activity) onGoals(GOALS.find((x) => x.id === g), activity);
     };
     const [needData] = useState(!computeRmr(calcData)); // peso, altezza o età assenti in scheda: si scrivono qui
@@ -173,7 +178,31 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
                         <b>Cosa vuole fare?</b>
                         {pills(GOALS, goal, (g) => choose(g, act))}
                         <b>Quanto si muove?</b>
-                        {pills(ACTIVITY, act, (a) => choose(goal, a))}
+                        <div className="nv-aikind">
+                            {[...ACTIVITY, { id: 'custom', label: 'LAF per ore' }].map((x) => {
+                                const on = x.id === 'custom' ? hours || act === 'custom' : !hours && act === x.id;
+                                return <button key={x.id} type="button" className={on ? 'on' : ''} aria-pressed={on} onClick={() => {
+                                    if (x.id !== 'custom') { setHours(false); return choose(goal, x.id); }
+                                    if (!hours) applyLafTemplate('leggero');
+                                    setHours(!hours);
+                                }}>{x.label}</button>;
+                            })}
+                        </div>
+                        {hours && (
+                            <div className="nv-ailaf">
+                                {lafActivities.map((r) => (
+                                    <label key={r.id}>{r.name}
+                                        <input inputMode="decimal" value={r.hours} onChange={(e) => setLafActivities((l) => l.map((y) => (y.id === r.id ? { ...y, hours: e.target.value.replace(',', '.') } : y)))} />
+                                    </label>
+                                ))}
+                                <button type="button" disabled={totalLafHours !== 24} onClick={() => {
+                                    setHours(false);
+                                    setAct('custom');
+                                    setResult(null);
+                                    onGoals(GOALS.find((g) => g.id === goal), { id: 'custom', laf: Number(calculatedLAF) });
+                                }}>{totalLafHours === 24 ? `Usa LAF ${calculatedLAF.replace('.', ',')}` : `Ore: ${totalLafHours} su 24`}</button>
+                            </div>
+                        )}
                     </>
                 )}
                 {!dietDays.some((d) => d.meals.some((m) => m.items.length)) && !noData && (

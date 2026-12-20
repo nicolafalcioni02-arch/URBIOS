@@ -1481,3 +1481,8 @@ html[data-look="nuovo"] .nv-aiback .nv-aiveil { position: absolute; inset: 0; z-
 /* tipo di dieta a tutta larghezza, sotto la sua etichetta: le scritte ci stanno intere */
 html[data-look="nuovo"] .nv-aiback .nv-aiform div.nv-aikind { grid-column: 1 / -1; }
 html[data-look="nuovo"] .nv-aiback .nv-aiform div.nv-aikind button { flex: 1 0 auto; padding: 0 10px; font-size: 13px; }
+html[data-look="nuovo"] .nv-aiback .nv-aiform div.nv-ailaf { grid-column: 1 / -1; display: flex; flex-direction: column; flex-wrap: nowrap; gap: 6px; padding: 10px 14px; background: #f5f5f7; border-radius: 22px !important; }
+html[data-look="nuovo"] .nv-ailaf label { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
+html[data-look="nuovo"] .nv-aiback .nv-ailaf input { width: 72px; height: 30px; border: 0; background: #fff; text-align: center; font-size: 14px; }
+html[data-look="nuovo"] .nv-aiback .nv-aiform div.nv-ailaf button { flex: none; height: 36px; background: #1d1d1f; color: #fff; font-weight: 600; }
+html[data-look="nuovo"] .nv-aiback .nv-aiform div.nv-ailaf button:disabled { opacity: 0.35; }
