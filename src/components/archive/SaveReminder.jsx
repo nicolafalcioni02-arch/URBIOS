@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useArchive } from '../../storage/ArchiveProvider';
+import { getAutoMinutes } from '../../storage/autoSave';
 
 const OGNI_MINUTI = 20;
 
@@ -7,15 +8,30 @@ const OGNI_MINUTI = 20;
 export const SaveReminder = () => {
     const { dirty, ephemeral, folderActive, saveFile } = useArchive();
     const [visibile, setVisibile] = useState(false);
+    const [auto, setAuto] = useState(getAutoMinutes());
+    useEffect(() => {
+        const on = () => setAuto(getAutoMinutes());
+        window.addEventListener('urbios-autosave', on);
+        return () => window.removeEventListener('urbios-autosave', on);
+    }, []);
+    const salvaRef = useRef(saveFile);
+    salvaRef.current = saveFile;
     const serve = dirty && !ephemeral && !folderActive;
 
+    // salvataggio automatico scelto nelle Impostazioni: scarica il file da solo
     useEffect(() => {
-        if (!serve) { setVisibile(false); return undefined; }
+        if (!serve || !auto) return undefined;
+        const t = setInterval(() => { salvaRef.current().catch(() => {}); }, auto * 60 * 1000);
+        return () => clearInterval(t);
+    }, [serve, auto]);
+
+    useEffect(() => {
+        if (!serve || auto) { setVisibile(false); return undefined; }
         const t = setInterval(() => setVisibile(true), OGNI_MINUTI * 60 * 1000);
         return () => clearInterval(t);
-    }, [serve]);
+    }, [serve, auto]);
 
-    if (!serve || !visibile) return null;
+    if (!serve || auto || !visibile) return null;
     const salva = async () => {
         try { await saveFile(); setVisibile(false); } catch (e) { alert('Salvataggio non riuscito: ' + (e.message || e)); }
     };
