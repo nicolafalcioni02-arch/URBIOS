@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { cloneWeeks, isBlankPlan, summarize } from '../logic/trainingModel';
 import { fmtLong } from '../../shared/planCommon';
+import { isNuovo } from '../tools/ui';
+import { BookNuovo } from './BookNuovo';
 import { bookEntryFrom, goalShort, levelShort, schedaFromBook, schedaTitle } from './trainingGuidedLogic';
 
 // Libro delle schede: i programmi già fatti, da riusare. Vale per tutti i pazienti.
@@ -26,6 +28,8 @@ export const BookModal = ({ patient, header, weeks, book, setBook, setWeeks, loa
         setSaved(existing ? `«${entry.name}» aggiornata nel libro.` : `«${entry.name}» salvata nel libro.`);
         setNote('');
     };
+
+    if (isNuovo()) return <BookNuovo {...{ patient, header, weeks, book, setBook, setWeeks, loadScheda, onClose }} />;
 
     return (
         <div className="dg-overlay" onMouseDown={(ev) => ev.target === ev.currentTarget && onClose()}>

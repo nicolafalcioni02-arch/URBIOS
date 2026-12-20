@@ -71,7 +71,7 @@ const Tabs = ({ items, current, onSelect, onMove, onAdd, addLabel, badge, onMore
     );
 };
 
-export const ProgramStep = ({ planName, onPlanName, weeks, setWeeks, ops, exerciseDB, suggestions, massimali, analysisCtx, onExercises, onTools, onProgression, onAnalysis, onSetup, onNext }) => {
+export const ProgramStep = ({ planName, onPlanName, weeks, setWeeks, ops, exerciseDB, suggestions, massimali, analysisCtx, onExercises, onTools, onProgression, onAnalysis, onSetup, onNext, onBook }) => {
     const [wi, setWi] = useState(0);
     const [di, setDi] = useState(0);
     const [confirmDel, setConfirmDel] = useState(null); // 'week' | 'day'
@@ -136,7 +136,7 @@ export const ProgramStep = ({ planName, onPlanName, weeks, setWeeks, ops, exerci
             {onlyGrid || mode === 'grid' ? (
                 <GridView planName={planName} onPlanName={onPlanName} setWeeks={setWeeks} analysisCtx={analysisCtx} exerciseDB={exerciseDB} sex={analysisCtx?.profile?.sex} weeks={weeks} di={di} onDay={setDi} onOpen={(weekId, dayIndex, exKey) => setCell({ weekId, dayIndex, exKey })}
                     onWeek={setWeekPanel}
-                    onTools={{ progression: onProgression, analysis: onAnalysis, massimali: onTools, exercises: onExercises }}
+                    onTools={{ progression: onProgression, analysis: onAnalysis, massimali: onTools, exercises: onExercises, book: onBook }}
                     onAddDay={(name) => setWeeks((prev) => prev.map((w) => ({ ...w, days: [...w.days, { ...blankDay(), title: name || `Giorno ${'ABCDEFG'[w.days.length] || w.days.length + 1}`, exercises: [] }] })))}
                     onSuperset={(dayIndex, keys, link) => {
                         const nm = (e) => String(e.name || '').trim().toLowerCase();

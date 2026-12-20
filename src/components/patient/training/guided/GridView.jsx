@@ -219,6 +219,7 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
                 )}
                 {nuovo && (
                     <>
+                        <button className="dg-sm" onClick={onTools.book}><i className="ph ph-books"></i> Libro schede</button>
                         <button className="dg-sm nv-tool-first" onClick={onTools.progression}><i className="ph ph-trend-up"></i> Genera progressione</button>
                         <button className="dg-sm" onClick={onTools.analysis}><i className="ph ph-chart-bar"></i> Analisi</button>
                         <button className="dg-sm" onClick={onTools.massimali}><i className="ph ph-calculator"></i> Massimali</button>

@@ -1057,3 +1057,16 @@ html[data-look="nuovo"] .nv-pr.nv-wk .nv-wk-row input:not([type="checkbox"]) { w
 html[data-look="nuovo"] .nv-wk-row label { display: inline-flex; align-items: center; gap: 8px; }
 html[data-look="nuovo"] .nv-wk-row input[type="checkbox"] { margin: 0; }
 html[data-look="nuovo"] .nv-pr.nv-wk button.danger { border-color: var(--bad); color: var(--bad); }
+/* libro delle schede */
+html[data-look="nuovo"] body .t-modal-card.nv-book { width: min(1000px, 95vw); height: min(620px, 88vh) !important; }
+html[data-look="nuovo"] .nv-book .nv-an-head + .nv-pr-row { margin-top: 12px; }
+html[data-look="nuovo"] .nv-book .nv-pr-row { grid-template-columns: 180px 1fr; }
+html[data-look="nuovo"] .nv-pr.nv-book input.wide { width: min(360px, 100%); }
+html[data-look="nuovo"] .nv-pr > .nv-book-body { flex: 1 1 auto; min-height: 0; display: flex; gap: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+html[data-look="nuovo"] .nv-book-body aside { width: 230px; flex: none; overflow: auto; display: flex; flex-direction: column; gap: 4px; }
+html[data-look="nuovo"] .nv-book-body section { flex: 1; min-width: 0; overflow: auto; }
+html[data-look="nuovo"] .nv-pr.nv-book aside button { height: auto; text-align: left; padding: 7px 10px; flex: none; }
+html[data-look="nuovo"] .nv-book aside small { display: block; font-size: 11.5px; opacity: .75; }
+html[data-look="nuovo"] .nv-book table td:last-child { text-align: right; width: 200px; }
+html[data-look="nuovo"] .nv-book-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+html[data-look="nuovo"] .nv-pr.nv-book button.link { border: 0; background: none; margin-right: auto; padding: 0; color: var(--muted); text-decoration: underline; }

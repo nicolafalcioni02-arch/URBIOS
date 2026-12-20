@@ -125,7 +125,7 @@ export const TrainingGuided = ({
                 <div key={step} className={dir}>
                 {step === 'setup' && <SetupStep header={header} setHeader={setHeader} weeks={weeks} setWeeks={setWeeks} onDone={() => setStep('program')} />}
                 {step === 'program' && (
-                    <ProgramStep
+                    <ProgramStep onBook={() => setBookOpen(true)}
                         planName={header.titolo || ''}
                         onPlanName={(titolo) => setHeader({ ...header, titolo })}
                         weeks={weeks}
