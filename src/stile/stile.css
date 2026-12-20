@@ -957,3 +957,17 @@ html[data-look="nuovo"] .nv-pr-foot { border-top: 1px solid var(--line); padding
 html[data-look="nuovo"] .nv-pr-foot button { min-width: 110px; }
 html[data-look="nuovo"] .t-modal-card.nv-pr .nv-pr-ex, html[data-look="nuovo"] .t-modal-card.nv-pr .nv-pr-ex span { color: var(--ink) !important; font-weight: 600; }
 html[data-look="nuovo"] .t-modal-card.nv-pr .nv-pr-ex small { font-weight: 400; }
+/* massimali e calcolatori */
+html[data-look="nuovo"] body .t-modal-card.nv-tools { width: min(900px, 95vw); }
+html[data-look="nuovo"] .nv-pr > .nv-tool-body { flex: 1 1 auto; min-height: 0; overflow: auto; }
+html[data-look="nuovo"] .nv-tools .nv-an-weeks { margin-bottom: 4px; }
+html[data-look="nuovo"] .nv-tools .nv-an-weeks button.on { background: var(--ink); color: #fff; }
+html[data-look="nuovo"] .nv-tool-body .nv-pr-row > b { display: flex; align-items: center; gap: 6px; }
+html[data-look="nuovo"] .nv-tools .nv-tool-body input.wide, html[data-look="nuovo"] .nv-tools .nv-tool-body select.wide { width: min(420px, 100%); text-align: left; }
+html[data-look="nuovo"] .nv-tools button.sq { width: 36px; padding: 0; }
+html[data-look="nuovo"] .nv-tools button.nv-more { height: auto !important; border: 0 !important; padding: 0 !important; background: none !important; color: var(--muted) !important; }
+html[data-look="nuovo"] .nv-tool-body > .nv-more { margin-top: 12px; }
+html[data-look="nuovo"] .nv-out { font-size: 13.5px; color: var(--muted); }
+html[data-look="nuovo"] .nv-out strong { font-size: 20px; color: var(--ink); margin-right: 6px; }
+html[data-look="nuovo"] .nv-tool-table { margin-top: 12px; }
+html[data-look="nuovo"] .nv-tool-note { margin-top: 10px; font-size: 13px; color: var(--muted); }

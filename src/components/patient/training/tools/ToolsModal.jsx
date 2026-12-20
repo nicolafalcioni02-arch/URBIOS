@@ -5,6 +5,7 @@ import { CardioTool } from './CardioTool';
 import { EnergyTool } from './EnergyTool';
 import { RecoveryTool } from './RecoveryTool';
 import { GuidelinesTool } from './GuidelinesTool';
+import { ToolsNuovo } from './ToolsNuovo';
 
 const TABS = [
     ['massimali', 'Massimali e carichi', 'ph-barbell'],
@@ -17,6 +18,7 @@ const TABS = [
 // Calcolatori per la programmazione. I dati del cliente (peso, età, sesso) sono precompilati dall'anagrafica e dall'ultima visita.
 export const ToolsModal = ({ profile, massimali, exerciseDB, saveMassimale, deleteMassimale, initialTab = 'massimali', onClose }) => {
     const [tab, setTab] = useState(initialTab);
+    if (document.documentElement.dataset.look === 'nuovo') return <ToolsNuovo {...{ profile, massimali, exerciseDB, saveMassimale, deleteMassimale, initialTab, onClose }} />;
     return ReactDOM.createPortal(
         <div className="t-modal-overlay" style={{ display: 'flex', zIndex: 25000 }} onClick={onClose}>
             <div
