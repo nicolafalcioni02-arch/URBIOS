@@ -656,3 +656,4 @@ html[data-look="nuovo"]:not([data-area="lab"]) :is([style*="background: rgb(220,
     html[data-look="nuovo"] .pn-main .dg-body[data-step="deliver"] .dg-action :is(small, .ph-caret-right) { display: none; }
     html[data-look="nuovo"] .pn-main .dg-body[data-step="deliver"] .dg-action b { font-size: 13.5px; }
 }
+html[data-look="nuovo"] .nv-table .nv-nomeal td { text-align: left; border-bottom: 1px solid var(--ink); }

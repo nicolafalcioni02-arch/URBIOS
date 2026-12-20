@@ -10,31 +10,35 @@ export const MicroCtx = createContext(null); // { drvDB, patient }
 export const SuppCtx = createContext(null); // { patient, visit, onUpdateDb }
 
 // Integratori dentro il pasto (righe della tabella del Menù): stessa lista della Consegna, con "prima" o "dopo" mangiato
-export const MealSupplements = ({ meal }) => {
+// Senza `meal`: quelli senza pasto (dalla Consegna, importati, o di un pasto rinominato), fuori da `others`
+export const MealSupplements = ({ meal, others = [] }) => {
     const ctx = useContext(SuppCtx);
     const [edit, setEdit] = useState(null); // indice nella lista, -1 = nuovo
     if (!ctx?.visit) return null;
     const det = ctx.visit.dettagli || {};
     const list = Array.isArray(det.diet_supplements) ? det.diet_supplements : [];
     const save = (next) => patchVisit(ctx.onUpdateDb, ctx.patient.id, ctx.visit.id, (v) => ({ ...v, dettagli: { ...v.dettagli, diet_supplements: next } }));
+    const here = (s) => (meal ? s.meal === meal : !others.includes(s.meal));
+    if (!meal && !list.some(here)) return null;
     return (
         <>
-            {list.map((s, i) => (s.meal !== meal ? null : (
-                <tr key={s.id} className="nv-supp">
+            {!meal && <tr className="nv-nomeal"><td colSpan={7}><b>Senza pasto</b></td></tr>}
+            {list.map((s, i) => (!here(s) ? null : (
+                <tr key={s.id || i} className="nv-supp">
                     <td colSpan={6}>
                         <button className="nv-food" onClick={() => setEdit(i)} title={s.why || 'Modifica'}>{s.name}</button>
-                        <small>{['integratore', s.dose, String(s.when || '')].filter((x) => x && x !== meal.toLowerCase()).join(', ')}</small>
+                        <small>{['integratore', s.dose, String(s.when || '')].filter((x) => x && x !== meal?.toLowerCase()).join(', ')}</small>
                     </td>
                     <td><button className="mt-btn" aria-label={`Elimina ${s.name}`} onClick={() => ask(`Togliere ${s.name} dal piano?`).then((ok) => ok && save(list.filter((_, j) => j !== i)))}><i className="ph ph-x"></i></button></td>
                 </tr>
             )))}
-            <tr><td colSpan={7}><button className="nv-add" onClick={() => setEdit(-1)}>+ Aggiungi integratore</button></td></tr>
+            {meal && <tr><td colSpan={7}><button className="nv-add" onClick={() => setEdit(-1)}>+ Aggiungi integratore</button></td></tr>}
             {edit !== null && (
                 <SupplementSheet
                     meal={meal}
                     initial={edit >= 0 ? list[edit] : null}
                     onSubmit={(val) => {
-                        const x = { ...val, meal, when: val.when || meal };
+                        const x = meal ? { ...val, meal, when: val.when || meal } : val;
                         save(edit >= 0 ? list.map((y, j) => (j === edit ? { ...y, ...x } : y)) : [...list, { id: 'sup-' + Date.now(), ...x }]);
                     }}
                     onClose={() => setEdit(null)}

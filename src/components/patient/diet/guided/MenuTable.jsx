@@ -91,6 +91,7 @@ export const MenuTable = ({ day, update, budgetFor, onMealMenu, onRecipe, onSear
                         </tbody>
                     );
                 })}
+                <tbody><MealSupplements others={day.meals.map((m) => m.title)} /></tbody>
             </table>
         </div>
     );
