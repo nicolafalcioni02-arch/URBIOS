@@ -91,15 +91,27 @@ const Chart = ({ points, unit }) => {
     const min = Math.min(...values);
     const range = Math.max(...values) - min;
     const x = (i) => (points.length === 1 ? W / 2 : 10 + (i * (W - 20)) / (points.length - 1));
-    const y = (v) => (range ? 60 + (1 - (v - min) / range) * (H - 160) : H / 2);
+    const y = (v) => (range ? 80 + (1 - (v - min) / range) * (H - 200) : H / 2);
     const first = points[0];
     const last = points.at(-1);
     // il numero va dal lato opposto a quello da cui arriva la linea, così non le finisce sopra
-    const off = (p, near) => (near && y(near.v) < y(p.v) ? y(p.v) + 44 : y(p.v) - 22);
+    const off = (p, near) => (near && y(near.v) < y(p.v) ? y(p.v) + 60 : y(p.v) - 24);
     return (
         <div className="plot" ref={box}>
             <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={points.map((p) => `${day(p.date)}: ${fmt(p.v)} ${unit}`).join('; ')}>
                 <polyline points={points.map((p, i) => `${x(i)},${y(p.v)}`).join(' ')} />
+                {/* intermedi più piccoli; sotto il punto se è un avvallamento. Con tante visite se ne salta qualcuno */}
+                {points.map((p, i) => {
+                    const step = Math.ceil(points.length / 14);
+                    if (i === 0 || i === points.length - 1 || i % step) return null;
+                    const low = y(p.v) > (y(points[i - 1].v) + y(points[i + 1].v)) / 2;
+                    return (
+                        <g key={i}>
+                            <circle cx={x(i)} cy={y(p.v)} r="5" />
+                            <text x={x(i)} y={y(p.v) + (low ? 34 : -18)} className="mid">{fmt(p.v)}</text>
+                        </g>
+                    );
+                })}
                 {points.length > 1 && <circle cx={x(0)} cy={y(first.v)} r="8" />}
                 <circle cx={x(points.length - 1)} cy={y(last.v)} r="8" className="last" />
                 {points.length > 1 && <text x="0" y={off(first, points[1])} className="value">{fmt(first.v)}</text>}
