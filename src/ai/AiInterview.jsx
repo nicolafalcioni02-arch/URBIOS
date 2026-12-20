@@ -9,6 +9,7 @@ export const QuestionMenu = ({ questions, answers, current, onPick }) => {
     return (
         <>
             <span hidden ref={(el) => el && setBox(el.closest('.nv-aipage'))} />
+            {box && list && createPortal(<div className="nv-aiveil" onClick={() => setList(false)} />, box)}
             {box && createPortal(
                 <button type="button" className="nv-link nv-aiburger" aria-label="Tutte le domande" aria-expanded={list} onClick={() => setList(!list)}>
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M2 4h12M2 8h12M2 12h12" /></svg>
@@ -39,9 +40,11 @@ export const AiInterview = ({ questions, answers, onAnswer, onDone, start = 0 })
     const parts = value.split(', ').filter(Boolean);
     const toggle = (c) => onAnswer(q.id, (parts.includes(c) ? parts.filter((x) => x !== c) : [...parts, c]).join(', '));
     const last = i >= questions.length - 1;
+    const [head, setHead] = useState(null);
 
     return (
-        <div className="nv-aiask nv-aiint">
+        <div className="nv-aiask nv-aiint" ref={(el) => el && setHead(el.closest('.nv-aipage').querySelector('header'))}>
+            {head && createPortal(<button type="button" className="nv-link nv-aiback-menu" onClick={onDone}>‹ Indietro al menù</button>, head)}
             <QuestionMenu questions={questions} answers={answers} current={i} onPick={setI} />
             <small>Domanda {i + 1} di {questions.length}</small>
             <h3>{q.q}</h3>
@@ -52,7 +55,6 @@ export const AiInterview = ({ questions, answers, onAnswer, onDone, start = 0 })
             <button type="button" className="nv-aibig" onClick={() => (last ? onDone() : setI(i + 1))}>{last ? 'Fine' : 'Avanti'}</button>
             <p className="nv-aialt">
                 {i > 0 && <button type="button" onClick={() => setI(i - 1)}>Indietro</button>}
-                {!last && <button type="button" onClick={onDone}>Termina intervista</button>}
             </p>
         </div>
     );
