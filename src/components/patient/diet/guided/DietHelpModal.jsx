@@ -3,7 +3,9 @@ import { AiBox, AiSeg } from '../../../../ai/AiBox';
 import { buildPrompt, newRequestId, redactText } from '../../../../ai/promptBuilder';
 import { parseAiResponse } from '../../../../ai/responseParser';
 import { DietReview } from '../../../../ai/DietReview';
-import { ACTIVITY, GOALS, alignToPlan, computeRmr, computeTdee, planSummary } from './guidedLogic';
+import { ACTIVITY, GOALS, MACRO_PRESETS, MEAL_PRESETS, alignToPlan, computeRmr, computeTdee, planSummary } from './guidedLogic';
+import { AiInterview } from '../../../../ai/AiInterview';
+import { activeQuestions } from '../../../../ai/interview';
 import { AiTextTools } from '../../../../ai/AiTextTools';
 
 // Aiuto AI — "Dimmi qual è il problema": scegli cosa ti serve, copia il prompt, incollalo nel tuo agente AI.
@@ -19,6 +21,8 @@ const PROBLEMS = [
     { id: 'clinical', icon: 'ph-first-aid-kit', label: 'Patologia o intolleranza', ask: 'Il paziente ha una condizione clinica da considerare. Indica le attenzioni alimentari principali e cosa cambiare nel menù.' },
     { id: 'other', icon: 'ph-chat-circle-text', label: 'Altro', ask: '' },
 ];
+
+const INTERVIEW = ['obiettivo', 'allergie', 'patologie', 'farmaci', 'alimentazione', 'preferenze', 'd_pasti', 'd_cucina', 'd_preferiti', 'd_sgarri', 'd_allenamento', 'd_budget', 'idratazione', 'note'];
 
 const copyText = async (text) => {
     try {
@@ -40,7 +44,7 @@ const copyText = async (text) => {
     }
 };
 
-export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db, onClose, onApply, onGoals, onData, page = false }) => {
+export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db, onClose, onApply, onGoals, onData, onPlan, page = false }) => {
     const [step, setStep] = useState('problema');
     const [kind, setKind] = useState(page ? 'menu' : null);
     const [detail, setDetail] = useState('');
@@ -65,6 +69,10 @@ export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db
         if (activity) onGoals(GOALS.find((x) => x.id === g), activity);
     };
     const [needData] = useState(!computeRmr(calcData)); // peso, altezza o età assenti in scheda: si scrivono qui
+    const [talking, setTalking] = useState(false); // intervista col paziente davanti
+    const [replies, setReplies] = useState({});
+    const asked = useMemo(() => (page ? activeQuestions(replies, patient, ['dieta']).filter((q) => INTERVIEW.includes(q.id)) : []), [page, replies, patient]);
+    const answered = asked.filter((q) => (replies[q.id] || '').trim()).length;
     const problem = PROBLEMS.find((p) => p.id === kind);
     const configured = !!targets?.isConfigured;
     const tdee = computeTdee(calcData);
@@ -84,8 +92,8 @@ export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db
                 patient: pat,
                 visitDraft: { peso: calcData.weight, altezza: calcData.height },
                 db,
-                answers: { help: detail, health },
-                questions: [{ id: 'health', q: 'Dati di salute in scheda:' }, { id: 'help', q: 'Indicazioni del professionista per il menù (preferenze, vincoli, obiettivo, intolleranze):' }],
+                answers: { help: detail, health, ...replies },
+                questions: [...asked, { id: 'health', q: 'Dati di salute in scheda:' }, { id: 'help', q: 'Indicazioni del professionista per il menù (preferenze, vincoli, obiettivo, intolleranze):' }],
                 sections: ['dieta'],
                 requestId,
                 foodDB,
@@ -105,7 +113,7 @@ ${plan}
 
 PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim() ? `\nDettagli del professionista: ${redactText(detail.trim(), patient)}` : ''}
 `;
-    }, [problem, detail, days, patient, calcData, configured, tdee, dietDays, foodDB, db, ctx, requestId, sex, page]);
+    }, [problem, detail, days, patient, calcData, configured, tdee, dietDays, foodDB, db, ctx, requestId, sex, page, replies, asked]);
 
     const doCopy = async () => {
         const ok = await copyText(prompt);
@@ -163,12 +171,22 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
                         {pills(ACTIVITY, act, (a) => choose(goal, a))}
                     </>
                 )}
+                {!dietDays.some((d) => d.meals.some((m) => m.items.length)) && !noData && (
+                    <>
+                        <b>Quanti pasti?</b>
+                        {pills([3, 4, 5, 6].map((n) => ({ id: n, label: `${n} pasti` })), calcData.distribution?.length, (n) => { setResult(null); onPlan({ distribution: MEAL_PRESETS[n] }); })}
+                        <b>Che tipo di dieta?</b>
+                        {pills(MACRO_PRESETS, MACRO_PRESETS.find((m) => ['c', 'p', 'f'].every((k) => Number(calcData.macroTargets?.[k]) === m[k]))?.id, (id) => { const m = MACRO_PRESETS.find((x) => x.id === id); setResult(null); onPlan({ macroTargets: { c: m.c, p: m.p, f: m.f } }); })}
+                    </>
+                )}
+                <button type="button" className="nv-aitalk" onClick={() => setTalking(true)}>{answered ? `Intervista: ${answered} risposte` : 'Intervista in presenza'}</button>
                 {kcal > 0 && <p><strong>{kcal.toLocaleString('it-IT')}</strong> kcal al giorno, {calcData.distribution.length} pasti</p>}
             </div>
         );
         const blocked = problem.fillsPlan && !kcal ? (noData ? 'Scrivi età, peso e altezza.' : 'Scegli quanto si muove.') : '';
         return (
-            <AiBox area="Dieta" form={form} blocked={blocked} question={`Menù di ${patient.nome}`} placeholder="Note, se vuoi: senza pesce"
+            <AiBox area="Dieta" form={form} blocked={blocked}
+                cover={talking ? <AiInterview questions={asked} answers={replies} onAnswer={(id, v) => setReplies((r) => ({ ...r, [id]: v }))} onDone={() => setTalking(false)} /> : null} question={`Menù di ${patient.nome}`} placeholder="Note, se vuoi: senza pesce"
                 chips={dietDays.some((d) => d.meals.some((m) => m.items.length)) ? [['menu', 'Crea il menù'], ['kcal', 'Aggiusta le kcal'], ['variety', 'Più varietà'], ['other', 'Altro']] : [['menu', 'Crea il menù']]}
                 kind={kind} onKind={(id) => { setKind(id); setResult(null); }} detail={detail} onDetail={(v) => { setDetail(v); setResult(null); }}
                 fillsPlan={problem.fillsPlan} optionsKey={days} options={<>

@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 
 const ASSISTANTS = [['ChatGPT', 'https://chatgpt.com/'], ['Claude', 'https://claude.ai/new'], ['Gemini', 'https://gemini.google.com/app']];
 
-export const AiBox = ({ area, question, placeholder, chips, kind, onKind, detail, onDetail, options, optionsKey, prompt, copy, fillsPlan, pasted, onPasted, result, onRead, review, onBack, applyLabel, canApply, onApply, onClose, form, blocked }) => {
+export const AiBox = ({ area, question, placeholder, chips, kind, onKind, detail, onDetail, options, optionsKey, prompt, copy, fillsPlan, pasted, onPasted, result, onRead, review, onBack, applyLabel, canApply, onApply, onClose, form, blocked, cover }) => {
     const [sent, setSent] = useState(false); // testo copiato: il tasto diventa "Incolla la risposta"
     const [manual, setManual] = useState(false); // appunti non leggibili: si incolla a mano
     const [ai, setAi] = useState(() => localStorage.getItem('urbios_ai') || 'ChatGPT'); // l'AI usata l'ultima volta
@@ -59,7 +59,7 @@ export const AiBox = ({ area, question, placeholder, chips, kind, onKind, detail
                             <button type="button" className="nv-new" disabled={!canApply} onClick={onApply}>{applyLabel}</button>
                         </footer>
                     </>
-                ) : (
+                ) : cover || (
                     <div className="nv-aiask">
                         <h3>{question}</h3>
                         {chips.length === 0 && <p className="nv-aihint">{options}</p>}

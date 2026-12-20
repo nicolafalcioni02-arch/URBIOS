@@ -185,6 +185,13 @@ export const DietGuided = ({
         setDietDays,
     });
 
+    // pasti e tipo di dieta scelti nel riquadro: se gli Obiettivi ci sono già si riapplicano
+    const aiPlanPatch = (patch) => {
+        const next = { ...calcData, ...patch };
+        if (targets?.isConfigured) applyGoals({ calcData: next, setCalcData, setTargets, setDietDays });
+        else setCalcData(next);
+    };
+
     const st = visitaAttiva ? statusOf(visitaAttiva) : null;
     // transizione laterale tra i passi e avanzamento del lavoro
     const idx = ORDER.indexOf(step);
@@ -358,7 +365,7 @@ export const DietGuided = ({
                 />
             )}
             {helpOpen && <DietHelpModal patient={patient} calcData={calcData} targets={targets} dietDays={dietDays} foodDB={foodDB} db={db} onClose={() => setHelpOpen(false)} onApply={applyAiPlan} />}
-            {ai?.[0] && <DietHelpModal page onGoals={aiGoals} onData={(patch) => setCalcData((c) => ({ ...c, ...patch }))} patient={patient} calcData={calcData} targets={targets} dietDays={dietDays} foodDB={foodDB} db={db} onClose={() => ai[1](false)} onApply={applyAiPlan} />}
+            {ai?.[0] && <DietHelpModal page onGoals={aiGoals} onPlan={aiPlanPatch} onData={(patch) => setCalcData((c) => ({ ...c, ...patch }))} patient={patient} calcData={calcData} targets={targets} dietDays={dietDays} foodDB={foodDB} db={db} onClose={() => ai[1](false)} onApply={applyAiPlan} />}
         </div>
     );
 };
