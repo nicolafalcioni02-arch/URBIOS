@@ -103,7 +103,7 @@ export const StepTitle = ({ id, dir, title, hint }) => (
 // (PlansWorkspace), finisce lì accanto a Indietro, Dieta/Training e Fine.
 export const BarSlot = createContext(null);
 
-export const GuidedBar = ({ steps = [], current, onGo, onMore, groups, extra }) => {
+export const GuidedBar = ({ steps = [], current, onGo, onMore, groups, extra, onNew, newLabel }) => {
     const slot = useContext(BarSlot);
     const navSlot = useContext(NavSlot); // aspetto Nuovo: i passi stanno anche nel menu a sinistra
     const next = steps[steps.findIndex((x) => x.id === current) + 1];
@@ -111,7 +111,7 @@ export const GuidedBar = ({ steps = [], current, onGo, onMore, groups, extra }) 
         <div className="flex items-center gap-1 w-full no-print">
             {navSlot && createPortal(
                 // con più piani (le diete) ogni piano è una voce, e i passi stanno sotto quello aperto
-                groups ? groups.map((g, gi) => (
+                <>{onNew && <button className="pn-sub pn-new" data-noarrow onClick={onNew}>+ {newLabel}</button>}{groups ? groups.map((g, gi) => (
                     <React.Fragment key={g.id}>
                         <button className={`pn-sub ${gi === groups.length - 1 ? 'last' : ''} ${g.on ? 'open' : ''}`} onClick={g.onPick} aria-expanded={g.on}>
                             {g.label}
@@ -123,7 +123,7 @@ export const GuidedBar = ({ steps = [], current, onGo, onMore, groups, extra }) 
                     </React.Fragment>
                 )) : steps.map((s, i) => (
                     <button key={s.id} className={`pn-sub ${current === s.id ? 'on' : ''} ${i === steps.length - 1 ? 'last' : ''}`} onClick={() => onGo(s.id)}>{s.label}</button>
-                )),
+                ))}</>,
                 navSlot
             )}
             {extra}

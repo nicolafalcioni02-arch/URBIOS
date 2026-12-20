@@ -7,23 +7,37 @@ import { blankWeek, defaultHeader, genId, getSchede, upsertScheda } from '../com
 
 const hasPlan = (v) => v.dietStatus === 'draft' || planSummaryOf(v) !== 'Piano vuoto';
 
+const dietsOf = (patient) => (patient.visite || []).filter(hasPlan).sort((a, b) => String(planDateInfo(b).iso || b.data).localeCompare(String(planDateInfo(a).iso || a.data)));
+
+// dieta nuova, da fare passo passo: riusa solo un piano mai iniziato, altrimenti ne crea uno indipendente con il peso dell'ultima visita
+export const newDiet = (patient, onUpdateDb) => {
+    const visite = patient.visite || [];
+    const free = visite.find((v) => isIndependent(v) && !hasPlan(v) && !v.dettagli?.diet_targets?.isConfigured);
+    if (free) return free.id;
+    const calc = visite.find((v) => v.dettagli?.diet_calc_data)?.dettagli.diet_calc_data;
+    const v = makeIndependentVisit({ calcData: calc && { ...calc, kcalAdjustPct: 0, dailyConfigs: {}, activeMatrixDayId: null, guided: {}, dataScelta: false }, targets: { kcal: 0, p: 0, c: 0, f: 0, isConfigured: false }, dietDays: [], savedReports: [] });
+    v.dietStatus = 'todo';
+    v.peso = visite.find((x) => !isIndependent(x) && parseFloat(x.peso))?.peso ?? '';
+    if (calc) v.dettagli.diet_calc_data = { ...v.dettagli.diet_calc_data, weight: parseFloat(v.peso) || '' };
+    else delete v.dettagli.diet_calc_data;
+    onUpdateDb((prev) => ({ ...prev, pazienti: prev.pazienti.map((p) => (p.id === patient.id ? { ...p, visite: [v, ...(p.visite || [])] } : p)) }));
+    return v.id;
+};
+
+export const newScheda = (patient, onUpdateDb) => {
+    const scheda = { ...defaultHeader(patient), id: genId(), weeks: [blankWeek()], updatedAt: new Date().toISOString() };
+    onUpdateDb((prev) => upsertScheda(prev, patient.id, scheda));
+};
+
+// dalla barra si entra subito nel lavoro: l'ultimo piano, o uno nuovo se non ce ne sono
+export const openDiet = (patient, onUpdateDb) => dietsOf(patient)[0]?.id ?? newDiet(patient, onUpdateDb);
+export const openScheda = (patient, onUpdateDb) => { if (!getSchede(patient).length) newScheda(patient, onUpdateDb); };
+
 export const DietHome = ({ patient, onUpdateDb, onOpen }) => {
     const visite = patient.visite || [];
-    const piani = visite.filter(hasPlan).sort((a, b) => String(planDateInfo(b).iso || b.data).localeCompare(String(planDateInfo(a).iso || a.data)));
+    const piani = dietsOf(patient);
 
-    // un piano vuoto già presente si riusa; altrimenti se ne crea uno indipendente, con il peso dell'ultima visita
-    const nuova = () => {
-        const free = visite.find((v) => isIndependent(v) && !hasPlan(v));
-        if (free) return onOpen(free.id);
-        const calc = visite.find((v) => v.dettagli?.diet_calc_data)?.dettagli.diet_calc_data;
-        const v = makeIndependentVisit({ calcData: calc && { ...calc, kcalAdjustPct: 0, dailyConfigs: {}, activeMatrixDayId: null, guided: {}, dataScelta: false }, targets: { kcal: 0, p: 0, c: 0, f: 0, isConfigured: false }, dietDays: [], savedReports: [] });
-        v.dietStatus = 'todo';
-        v.peso = visite.find((x) => !isIndependent(x) && parseFloat(x.peso))?.peso ?? '';
-        if (calc) v.dettagli.diet_calc_data = { ...v.dettagli.diet_calc_data, weight: parseFloat(v.peso) || '' };
-        else delete v.dettagli.diet_calc_data;
-        onUpdateDb((prev) => ({ ...prev, pazienti: prev.pazienti.map((p) => (p.id === patient.id ? { ...p, visite: [v, ...(p.visite || [])] } : p)) }));
-        onOpen(v.id);
-    };
+    const nuova = () => onOpen(newDiet(patient, onUpdateDb));
 
     return (
         <div className="nv-page">
@@ -62,11 +76,7 @@ export const TrainingHome = ({ patient, onUpdateDb, onOpen }) => {
         onUpdateDb((prev) => ({ ...prev, pazienti: prev.pazienti.map((p) => (p.id === patient.id ? { ...p, allenamento: { ...(p.allenamento || {}), attiva: id } } : p)) }));
         onOpen();
     };
-    const nuova = () => {
-        const scheda = { ...defaultHeader(patient), id: genId(), weeks: [blankWeek()], updatedAt: new Date().toISOString() };
-        onUpdateDb((prev) => upsertScheda(prev, patient.id, scheda));
-        onOpen();
-    };
+    const nuova = () => { newScheda(patient, onUpdateDb); onOpen(); };
 
     return (
         <div className="nv-page">

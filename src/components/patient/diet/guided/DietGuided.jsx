@@ -22,6 +22,8 @@ import { ActionSheet } from '../../../mobile/MobileChrome';
 //  2. i 3 passi del lavoro: Obiettivi → Menù → Consegna, ognuno con un'informazione di riepilogo
 //  3. il contenuto del passo, con i suoi strumenti (database alimenti e analisi nel Menù; stampa e grafici nella Consegna)
 
+import { newDiet } from '../../../../stile/PlanHome';
+
 const STEPS = [
     { id: 'goals', n: 1, label: 'Obiettivi' },
     { id: 'menu', n: 2, label: 'Menù' },
@@ -72,7 +74,7 @@ export const DietGuided = ({
     const nuovo = !!useContext(NavSlot);
     // le diete del paziente, elencate nel menu a sinistra (la più recente per prima)
     const diete = nuovo && visitaAttiva
-        ? [...listaVisite].sort((a, b) => String(planDateInfo(b).iso || b.data).localeCompare(String(planDateInfo(a).iso || a.data))).map((v) => {
+        ? listaVisite.filter((v) => v.id === selectedVisitaId || v.dietStatus === 'draft' || planSummaryOf(v) !== 'Piano vuoto').sort((a, b) => String(planDateInfo(b).iso || b.data).localeCompare(String(planDateInfo(a).iso || a.data))).map((v) => {
               const d = planDateInfo(v);
               return {
                   id: v.id,
@@ -195,6 +197,8 @@ export const DietGuided = ({
                 current={step}
                 onGo={go}
                 groups={diete}
+                onNew={nuovo ? () => setSelectedVisitaId(newDiet(patient, onUpdateDb)) : undefined}
+                newLabel="Nuova dieta"
                 extra={nuovo && visitaAttiva ? <VisitBox patient={patient} visitId={calcData.dataVisitId} none={!!calcData.dataScelta} onPick={() => { go('goals'); setPickVisit(true); }} /> : null}
                 onMore={() => setMenuOpen(true)}
                 steps={visitaAttiva ? STEPS.map((s) => ({ ...s, locked: s.id !== 'goals' && !configured && !ready })) : []}

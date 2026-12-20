@@ -14,7 +14,7 @@ import { MobileTabBar } from '../../components/mobile/MobileChrome';
 import { hasDraftData } from '../newVisit/layout/VisitLog';
 import { docsSummary } from '../../components/patient/info/documentsLogic';
 import { PatientNav, PatientSummary, NavSlot, PlanHome } from '../../stile/PatientNav';
-import { DietHome, TrainingHome } from '../../stile/PlanHome';
+import { DietHome, TrainingHome, openDiet, openScheda } from '../../stile/PlanHome';
 import { lookOf } from '../../looks/looks';
 
 export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = false, onOpenAgenda, onOpenChef }) => {
@@ -214,7 +214,8 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
     // nell'aspetto Nuovo "Dieta" e "Allenamento" partono dalla loro pagina iniziale
     const [home, setHome] = useState(null);
     const fromMenu = (id) => {
-        if (id === 'diet' || id === 'Allenamento') { setSummary(false); return setHome(id); }
+        if (nuovo && id === 'diet') return goTab('diet', openDiet(patient, onUpdateDb));
+        if (nuovo && id === 'Allenamento') { openScheda(patient, onUpdateDb); return goTab('Allenamento'); }
         return goTab(id);
     };
     const goTab = (id, visitId = null) => {
@@ -265,7 +266,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
             )}
             <AiPage.Provider value={nuovo ? [aiPage, setAiPage] : null}>
             <NavSlot.Provider value={nuovo ? navSlot || noSlot : null}>
-            <PlanHome.Provider value={nuovo && visitStart ? () => fromMenu(visitStart === 'dieta' ? 'diet' : 'Allenamento') : null}>
+            <PlanHome.Provider value={nuovo && visitStart ? () => { setSummary(false); setHome(visitStart === 'dieta' ? 'diet' : 'Allenamento'); } : null}>
             <div className={nuovo ? 'pn-main flex-1 min-w-0 h-full flex flex-col relative' : 'contents'}>
             {/* HEADER */}
             <div ref={headRef}>

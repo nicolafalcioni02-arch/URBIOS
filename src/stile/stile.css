@@ -1357,3 +1357,4 @@ html[data-look="nuovo"] .nv-aisteps b { font-size: 16px; width: 30px; height: 30
 html[data-look="nuovo"] .nv-aiback .nv-aihelp { font-size: 16px; }
 /* Nuovo: in "Che visita è?" niente doppioni di Dieta, Allenamento e AI, stanno già nella barra */
 html[data-look="nuovo"] .pn-main .st-wrap :is(.st-plans, button.st-plan) { display: none; }
+html[data-look="nuovo"] .pn .pn-new { font-weight: 700; }
