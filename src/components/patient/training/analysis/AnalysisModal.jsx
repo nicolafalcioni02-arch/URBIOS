@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { analyzeScheda } from '../logic/analysis';
 import { MuscleBars } from './MuscleBars';
+import { AnalysisNuovo } from './AnalysisNuovo';
 import { WeekLoadChart } from './WeekLoadChart';
 import { Card, Table, n1 } from '../tools/ui';
 import { fmtDuration } from '../logic/science/parse';
@@ -24,6 +25,8 @@ export const AnalysisModal = ({ weeks, header, massimali, profile, onClose }) =>
               return m.set(w.text, g);
           }, new Map()).values()].map((g) => ({ ...g, weekTitle: g.weeks.length === A.weeks.length && g.weeks.length > 1 ? 'Tutte le settimane' : g.weeks.join(', ') }))
         : warns;
+
+    if (nuovo) return <AnalysisNuovo A={A} onClose={onClose} />;
 
     return ReactDOM.createPortal(
         <div className="t-modal-overlay" style={{ display: 'flex', zIndex: 25000 }} onClick={onClose}>
