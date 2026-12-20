@@ -91,6 +91,7 @@ export const ProgressionNuovo = ({ weeks, massimali, onApply, onClose }) => {
 
                 <div className="nv-pr-row">
                     <b>1. Parti da</b>
+                    <div>
                     <select value={base.id} onChange={(e) => { setBaseId(e.target.value); setSure(false); }} aria-label="Settimana di partenza">
                         {weeks.map((w, i) => <option key={w.id} value={w.id}>{w.title || `Settimana ${i + 1}`}</option>)}
                     </select>
@@ -98,9 +99,11 @@ export const ProgressionNuovo = ({ weeks, massimali, onApply, onClose }) => {
                     {[3, 4, 6, 8].map((n) => (
                         <button key={n} type="button" className={total === n ? 'on' : ''} onClick={() => setTotal(n)}>{n} settimane</button>
                     ))}
+                    </div>
                 </div>
                 <div className="nv-pr-row">
                     <b>2. Cosa cresce</b>
+                    <div>
                     {CHOICES.map(([id, label, info]) => (
                         <span key={id} className="nv-pr-choice">
                             <button type="button" className={choice === id ? 'on' : ''} onClick={() => setChoice(id)}>{label}</button>
@@ -112,18 +115,25 @@ export const ProgressionNuovo = ({ weeks, massimali, onApply, onClose }) => {
                             di <input value={inc} onChange={(e) => setInc(e.target.value)} inputMode="decimal" aria-label="Chili in più a settimana" /> kg a settimana
                         </label>
                     )}
+                    </div>
                 </div>
                 <div className="nv-pr-row">
                     <b>3. Alla fine</b>
+                    <div>
                     <label>
                         <input type="checkbox" checked={deload} onChange={(e) => setDeload(e.target.checked)} /> ultima settimana di scarico
                     </label>
                     <Info text="Una settimana più leggera (circa 40% di serie in meno e carichi più bassi) per recuperare." label="Cos'è: scarico" />
+                    </div>
                 </div>
 
                 {noLoad && <p className="nv-pr-note">Alcuni esercizi non hanno il carico scritto: per loro il peso non può salire.</p>}
                 <div className="nv-pr-table">
                     <table className="nv-an-table">
+                        <colgroup>
+                            <col className="ex" />
+                            {generated.map((w, i) => <col key={i} />)}
+                        </colgroup>
                         <thead>
                             <tr>
                                 <th>Esercizi (togli la spunta per lasciarli uguali)</th>
@@ -134,10 +144,10 @@ export const ProgressionNuovo = ({ weeks, massimali, onApply, onClose }) => {
                             {rows.map((r) => (
                                 <tr key={r.key}>
                                     <td>
-                                        <label>
-                                            <input type="checkbox" checked={!off.includes(r.key)} onChange={() => toggle(r.key)} /> {r.e.name}
+                                        <label className="nv-pr-ex">
+                                            <input type="checkbox" checked={!off.includes(r.key)} onChange={() => toggle(r.key)} />
+                                            <span>{r.e.name}<small>{r.day}</small></span>
                                         </label>
-                                        <small>{r.day}</small>
                                     </td>
                                     {generated.map((w, i) => <td key={i}>{short(w.days[r.di].exercises[r.ei])}</td>)}
                                 </tr>
