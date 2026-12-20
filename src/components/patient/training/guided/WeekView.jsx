@@ -95,7 +95,7 @@ export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDeta
             </div>
             <div className="nv-week-help">
                 {wi === 0 ? (
-                    <span>Scrivi serie, ripetizioni e kg di ogni esercizio. Per cambiare esercizio clicca il suo nome.</span>
+                    <span>Scrivi serie, ripetizioni e kg. Con la matita modifichi l’esercizio, cliccando il nome lo sostituisci.</span>
                 ) : (
                     <>
                         <span>Quello che cambi qui vale solo per questa settimana.</span>

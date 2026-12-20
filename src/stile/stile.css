@@ -1138,3 +1138,5 @@ html[data-look="nuovo"] .nv-week-table td.ex .adds button { width: auto; padding
 html[data-look="nuovo"] .nv-week-table tr.extra td { height: 32px; background: var(--soft); font-size: 12.5px; }
 html[data-look="nuovo"] .nv-week-table tr.extra td.ex { padding-left: 22px !important; color: var(--muted); }
 html[data-look="nuovo"] .nv-week-table tr.extra td :is(input, button.del) { height: 30px; font-size: 12.5px; }
+html[data-look="nuovo"] .nv-week-table td.ex .adds button { white-space: nowrap; }
+html[data-look="nuovo"] .nv-full.nv-week-table table th.ex { width: 31% !important; }
