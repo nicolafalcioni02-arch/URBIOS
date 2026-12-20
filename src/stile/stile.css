@@ -1449,3 +1449,9 @@ html[data-look="nuovo"] .nv-aiback .nv-aiform > span[hidden] { display: none; }
 /* URBIOS AI: un solo raggio. Caselle, selettori, campi e tasti 12px; la scelta dentro un selettore 9px */
 html[data-look="nuovo"] .nv-aiback :is(.nv-aiform div, .nv-aimore .nv-aichips:not(.is-small), .nv-aimore .seg-nv, .nv-aitalk, .nv-aibig, .nv-new, input, textarea, .nv-aiint-chips button, header .nv-link) { border-radius: 12px !important; }
 html[data-look="nuovo"] .nv-aiback :is(.nv-aiform div, .nv-aimore .nv-aichips, .nv-aimore .seg-nv) button { border-radius: 9px !important; }
+/* giorni e AI larghi quanto le altre righe */
+html[data-look="nuovo"] .nv-aiback .nv-aimore .nv-aichips.is-small { flex-direction: column; align-items: stretch; }
+html[data-look="nuovo"] .nv-aiback .nv-aimore .seg-nv { width: 100%; box-sizing: border-box; }
+html[data-look="nuovo"] .nv-aiback .nv-aimore .nv-aiwho { display: flex; align-self: stretch; }
+html[data-look="nuovo"] .nv-aiback .nv-aimore .nv-aiwho button { flex: 1; }
+html[data-look="nuovo"] .nv-aiback .nv-aiform div button { padding: 0 2px; overflow: hidden; }
