@@ -16,7 +16,24 @@ const preview = (item, food, mode) => addSub([{ id: 'd', meals: [{ id: 'm', item
 const ROWS = [['kcal', 'Calorie', 'kcal'], ['c', 'Carboidrati', 'g'], ['p', 'Proteine', 'g'], ['f', 'Grassi', 'g']];
 
 // Confronto: per ogni valore due colonne affiancate (scura = alimento del piano, colorata = sostituto) e la differenza.
-const Compare = ({ item, other }) => (
+const Compare = ({ item, other }) => (document.documentElement.dataset.look === 'nuovo' ? (
+    <table className="nv-grid nv-cmp">
+        <thead><tr><th></th><th>Nel piano</th><th>Sostituto</th><th>Differenza</th></tr></thead>
+        <tbody>
+            {ROWS.map(([key, label, unit]) => {
+                const d = other ? of(other, key) - of(item, key) : 0;
+                return (
+                    <tr key={key}>
+                        <th>{label} {unit}</th>
+                        <td>{of(item, key)}</td>
+                        <td>{other ? of(other, key) : ''}</td>
+                        <td>{!other ? '' : d === 0 ? 'uguale' : `${d > 0 ? '+' : '-'}${Math.abs(d)}`}</td>
+                    </tr>
+                );
+            })}
+        </tbody>
+    </table>
+) : (
     <div className="fp-cmp" role="img" aria-label={other ? `${other.name}: ${values(other)}. ${item.name}: ${values(item)}` : item.name}>
         {ROWS.map(([key, label, unit]) => {
             const a = of(item, key);
@@ -41,7 +58,7 @@ const Compare = ({ item, other }) => (
             );
         })}
     </div>
-);
+));
 
 // un alimento da scegliere: il clic sul nome mostra il confronto, il tasto lo aggiunge
 const Pick = ({ food, on, onCompare, onAdd }) => (
