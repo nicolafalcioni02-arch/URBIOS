@@ -382,3 +382,12 @@ html[data-look="nuovo"] div[class*="max-w-[1320px]"] .panel :is(.text-2xl, [clas
 html[data-look="nuovo"] .ag-wrap .ag-layout { max-width: none; padding-left: 32px; padding-right: 32px; }
 html[data-look="nuovo"] .ag-wrap > :not(.ag-layout) { max-width: none !important; padding-left: 32px; padding-right: 32px; }
 html[data-look="nuovo"] .ag-side em { background: var(--ink) !important; color: #fff !important; }
+/* riepilogo del paziente */
+html[data-look="nuovo"] .pn-main .nv-sum h3 { font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+html[data-look="nuovo"] .nv-cols { display: grid; gap: 24px; margin-top: 16px; align-items: start; }
+@media (min-width: 1000px) { html[data-look="nuovo"] .nv-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+html[data-look="nuovo"] .nv-cols > div { display: grid; gap: 18px; }
+html[data-look="nuovo"] .nv-kv th { width: 130px; color: var(--muted); }
+html[data-look="nuovo"] .nv-kv td.is-void { color: var(--muted); }
+html[data-look="nuovo"] .nv-sum .pn-btn { margin-top: 8px; }
+html[data-look="nuovo"] body:has(.wd-dock.patient) .pn-main div:has(> .nv-sum) { padding-right: calc(clamp(190px, 14.5vw, 270px) + 18px); }
