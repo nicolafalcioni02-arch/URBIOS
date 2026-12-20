@@ -1760,3 +1760,12 @@ body:has(.pt-auth) .pt-auth .pt-card p, body:has(.pt-auth) .pt-auth .pt-card li,
 body:has(.pt-auth) .pt-feat li { background: transparent; box-shadow: none; }
 body:has(.pt-auth) .pt-auth .pt-warn-s, body:has(.pt-auth) .pt-auth .pt-auth-s .pt-warn-s { color: #0B0C0E; background: none; padding: 0; border: 0; }
 body:has(.pt-auth) .pt-pw-e { color: #0B0C0E; z-index: 2; } body:has(.pt-auth) .pt-pwm i { background: rgba(11,12,14,.12); } body:has(.pt-auth) .pt-pwm i.on { background: #0B0C0E; }
+
+/* Simulatore iPhone quando si apre da computer (vedi main.jsx) */
+html.pt-sim, html.pt-sim body { height: 100%; margin: 0; overflow: hidden; background: radial-gradient(80% 70% at 50% 20%, #3a2f6b, #0b0c14); }
+html.pt-sim #root { height: 100%; display: grid; place-items: center; }
+.pt-iphone { position: relative; box-sizing: content-box; width: 390px; height: min(844px, calc(100vh - 48px)); padding: 12px; border-radius: 62px; background: #0b0b0d; box-shadow: 0 0 0 2px #5b5d66, 0 40px 90px rgba(0, 0, 0, .55); }
+.pt-iphone::before { content: ""; position: absolute; z-index: 2; top: 21px; left: 50%; width: 118px; height: 33px; margin-left: -59px; border-radius: 20px; background: #000; pointer-events: none; }
+.pt-iphone iframe { display: block; width: 100%; height: calc(100% - 44px); border: 0; border-radius: 0 0 50px 50px; background: #EFEAFF; }
+.pt-iphone::after { content: ""; display: block; order: -1; height: 44px; border-radius: 50px 50px 0 0; background: #F6F3FF; }
+.pt-iphone { display: flex; flex-direction: column; }

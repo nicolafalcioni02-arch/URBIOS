@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 // Uscita: dist-patient/ (da pubblicare su GitHub Pages). base './' = funziona in qualsiasi sottocartella.
 export default defineConfig({
   base: './',
+  cacheDir: 'node_modules/.vite-patient', // cache separata: gira insieme al programma
   plugins: [
     react(),
     // In sviluppo Vite inietta uno script inline (React Refresh): la CSP stretta lo bloccherebbe. Si toglie SOLO in `dev`.
