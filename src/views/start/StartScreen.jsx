@@ -3,6 +3,7 @@ import { ShaderCanvas } from '../../components/visuals/ShaderCanvas';
 import { useArchive } from '../../storage/ArchiveProvider';
 import { readFileAsText } from '../../storage/fileIO';
 import { ALLOW_DEMO_ENTRY } from '../../config';
+import { canInstall, install, howTo } from '../../install';
 
 const errText = (e) =>
     ({
@@ -38,6 +39,8 @@ export const StartScreen = () => {
     const [busy, setBusy] = useState(false);
     const [canvasSize, setCanvasSize] = useState(300);
     const heroRef = useRef(null);
+
+    const [help, setHelp] = useState(window.location.hash === '#installa'); // si arriva qui dalla pagina "Installa" del sito
 
     // form
     const [encrypt, setEncrypt] = useState(true);
@@ -182,6 +185,16 @@ export const StartScreen = () => {
                 {a.legacyFound && (
                     <button className="start-link" onClick={() => run(a.importLegacy)} disabled={busy}>
                         Recupera i dati della versione precedente
+                    </button>
+                )}
+                {canInstall() && (
+                    <button className="start-row rise" style={{ animationDelay: '.18s' }} onClick={async () => { if (!(await install())) setHelp(true); }}>
+                        <i className="ph ph-download-simple start-ico"></i>
+                        <span className="min-w-0 text-left flex-1">
+                            <span className="start-title">Installa sul computer</span>
+                            <span className="start-sub" style={help ? { whiteSpace: 'normal' } : undefined}>{help ? howTo() : 'Avrai l’icona di URBIOS, come un programma'}</span>
+                        </span>
+                        <i className="ph ph-arrow-right start-go"></i>
                     </button>
                 )}
                 {ALLOW_DEMO_ENTRY && (

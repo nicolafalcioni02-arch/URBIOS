@@ -35,6 +35,7 @@ jobs:
           cp -r dist-patient/. _site/paziente/
           cp _site/paziente/patient.html _site/paziente/index.html
           cp dist/index.html _site/professionista/index.html
+          cp public/app.webmanifest public/icon-192.png public/icon-512.png _site/professionista/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
