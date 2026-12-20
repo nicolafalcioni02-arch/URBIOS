@@ -44,6 +44,8 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
     const idx = sel.map((k) => rows.findIndex((r) => r.k === k)).filter((i) => i >= 0).sort((a, b) => a - b);
     const consecutive = idx.length >= 2 && idx.every((v, i) => i === 0 || v === idx[i - 1] + 1);
     const anyLinked = idx.some((i) => !!sigs[i]);
+    // Nuovo: ciò che è già nella stessa superserie non si riunisce, si può solo separare
+    const already = nuovo && idx.length > 0 && idx.every((i) => sigs[i] && sigs[i][0] === sigs[idx[0]][0]);
     const apply = (link) => {
         onSuperset(d, idx.map((i) => rows[i].k), link);
         setSel([]);
@@ -137,7 +139,9 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
             )}
             {ssMode && sel.length > 0 && (
                 <div className="t-grid-bar">
-                    {consecutive ? (
+                    {already ? (
+                        <p>Già in superserie {sigs[idx[0]][0]}</p>
+                    ) : consecutive ? (
                         <button className="t-grid-bar-go" onClick={() => apply(true)}>
                             <i className="ph-bold ph-link-simple"></i> Unisci {idx.length} in superserie
                         </button>
