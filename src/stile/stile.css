@@ -1047,3 +1047,13 @@ html[data-look="nuovo"] .nv-week-help button.link { border: 0; background: none;
 html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid-actions { gap: 6px; }
 html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid-actions > .dg-sm { padding: 0 10px; font-size: 12.5px; }
 html[data-look="nuovo"] .nv-week-bar > div { scrollbar-width: none; }
+/* opzioni settimana */
+html[data-look="nuovo"] body .t-modal-card.nv-wk { width: min(720px, 94vw); }
+html[data-look="nuovo"] .nv-wk-row { display: grid; grid-template-columns: 260px 1fr; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+html[data-look="nuovo"] .nv-wk > .nv-an-head + .nv-wk-row { margin-top: 12px; }
+html[data-look="nuovo"] .nv-wk-row > div:first-child span { display: block; font-size: 12px; color: var(--muted); }
+html[data-look="nuovo"] .nv-wk-row > div:last-child { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+html[data-look="nuovo"] .nv-pr.nv-wk .nv-wk-row input:not([type="checkbox"]) { width: 100%; }
+html[data-look="nuovo"] .nv-wk-row label { display: inline-flex; align-items: center; gap: 8px; }
+html[data-look="nuovo"] .nv-wk-row input[type="checkbox"] { margin: 0; }
+html[data-look="nuovo"] .nv-pr.nv-wk button.danger { border-color: var(--bad); color: var(--bad); }

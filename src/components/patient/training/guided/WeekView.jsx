@@ -57,7 +57,7 @@ export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDeta
                 <div role="tablist" aria-label="Settimana">
                     {weeks.map((w, i) => (
                         <button key={w.id} type="button" role="tab" aria-selected={w.id === week.id} className={w.id === week.id ? 'on' : ''} onClick={() => { setSure(false); onWeekId(w.id); }}>
-                            {w.kind === 'deload' ? 'Scarico' : `Settimana ${i + 1}`}
+                            {w.title && !/^settimana \d+( \(scarico\))?$/i.test(w.title) ? w.title : w.kind === 'deload' ? 'Scarico' : `Settimana ${i + 1}`}
                         </button>
                     ))}
                     <button type="button" onClick={onAddWeek}>+ Settimana</button>

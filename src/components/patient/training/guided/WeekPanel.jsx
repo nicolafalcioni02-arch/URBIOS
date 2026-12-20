@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { move } from './trainingGuidedLogic';
+import { isNuovo } from '../tools/ui';
 
 // Dettagli di una settimana (dalla griglia): nome, scarico, posizione, duplica, elimina (con conferma).
 export const WeekPanel = ({ weeks, setWeeks, weekId, ops, onClose }) => {
@@ -9,6 +10,54 @@ export const WeekPanel = ({ weeks, setWeeks, weekId, ops, onClose }) => {
     const w = weeks[i];
     if (!w) return null;
     const shift = (to) => setWeeks((ws) => move(ws, i, to));
+
+    if (isNuovo()) {
+        const n = i + 1;
+        const custom = /^settimana \d+( \(scarico\))?$/i.test(w.title || '') ? '' : w.title || '';
+        const row = (title, help, children) => (
+            <div className="nv-wk-row">
+                <div><b>{title}</b><span>{help}</span></div>
+                <div>{children}</div>
+            </div>
+        );
+        return createPortal(
+            <div className="t-modal-overlay" style={{ display: 'flex', zIndex: 25000 }} onClick={onClose}>
+                <div className="t-modal-card nv-pr nv-wk" onClick={(e) => e.stopPropagation()}>
+                    <header className="nv-an-head">
+                        <div>
+                            <h2>Settimana {n} di {weeks.length}</h2>
+                        </div>
+                        <button type="button" className="t-icon-btn" onClick={onClose} aria-label="Chiudi">
+                            <i className="ph-bold ph-x"></i>
+                        </button>
+                    </header>
+                    {row('Nome', 'Facoltativo', <input value={custom} onChange={(e) => ops.updateWeekField(w.id, 'title', e.target.value)} placeholder={`Settimana ${n}`} aria-label="Nome della settimana" />)}
+                    {row('Settimana di scarico', 'Più leggera, per recuperare', (
+                        <label>
+                            <input type="checkbox" checked={w.kind === 'deload'} onChange={(e) => ops.updateWeekField(w.id, 'kind', e.target.checked ? 'deload' : '')} /> Sì, è di scarico
+                        </label>
+                    ))}
+                    {weeks.length > 1 && row('Ordine', 'Scambia di posto questa settimana con quella vicina', (
+                        <>
+                            {i > 0 && <button type="button" onClick={() => shift(i - 1)}>Falla diventare la {n - 1}ª</button>}
+                            {i < weeks.length - 1 && <button type="button" onClick={() => shift(i + 1)}>Falla diventare la {n + 1}ª</button>}
+                        </>
+                    ))}
+                    {row('Copia', 'Crea un’altra settimana identica, in fondo', <button type="button" onClick={() => { ops.duplicateWeek(w.id); onClose(); }}>Fai una copia</button>)}
+                    {weeks.length > 1 && row('Elimina', 'Toglie la settimana con i suoi esercizi', (
+                        <button type="button" className={confirm ? 'danger' : ''} onClick={() => { if (!confirm) return setConfirm(true); ops.removeWeek(w.id); onClose(); }}>
+                            {confirm ? 'Confermi? Si perdono i dati' : 'Elimina la settimana'}
+                        </button>
+                    ))}
+                    <footer className="nv-pr-foot">
+                        <span></span>
+                        <button type="button" className="dark" onClick={onClose}>Fatto</button>
+                    </footer>
+                </div>
+            </div>,
+            document.body
+        );
+    }
 
     return createPortal(
         <div className="sheet-back" onClick={onClose}>
