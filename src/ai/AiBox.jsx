@@ -94,10 +94,17 @@ export const AiBox = ({ area, question, placeholder, chips, kind, onKind, detail
                             </>
                         ) : (
                             <>
+                                {fillsPlan && (
+                                    <ol className="nv-aihow">
+                                        <li>In {ai} premi <b>{/Mac/.test(navigator.platform) ? '⌘ V' : 'Ctrl V'}</b> per incollare, poi <b>Invio</b>.</li>
+                                        <li>Quando ha finito, premi <b>Copia</b> sul riquadro di codice della risposta.</li>
+                                        <li>Torna qui e premi il tasto qui sotto.</li>
+                                    </ol>
+                                )}
                                 {fillsPlan ? (
                                     <button type="button" className="nv-aibig" disabled={manual && !pasted.trim()} onClick={manual ? () => onRead(pasted) : paste}>{manual ? 'Controlla' : 'Incolla la risposta'}</button>
                                 ) : <p className="nv-aihint">La risposta è in {ai}.</p>}
-                                {fillsPlan && <p className="nv-aihint">In {ai} incolla e premi Invio. Poi copia la risposta e premi qui.</p>}
+                                
                                 <p className="nv-aialt"><button type="button" onClick={restart}>Ricomincia</button></p>
                             </>
                         )}

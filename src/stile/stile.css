@@ -1491,3 +1491,7 @@ html[data-look="nuovo"] .nv-aiback .nv-aipage .nv-aiform div.nv-ailaf { border-r
 html[data-look="nuovo"] .nv-aiback .nv-ailaf label { min-height: 42px; border-bottom: 1px solid #e2e2e7; }
 html[data-look="nuovo"] .nv-aiback .nv-ailaf input { border-radius: 8px !important; }
 html[data-look="nuovo"] .nv-aiback .nv-aipage .nv-aiform div.nv-ailaf button { margin-top: 12px; border-radius: 999px !important; }
+html[data-look="nuovo"] .nv-aihow { margin: 0; padding: 0; list-style: none; counter-reset: passo; text-align: left; }
+html[data-look="nuovo"] .nv-aihow li { counter-increment: passo; display: block; position: relative; padding: 12px 0 12px 42px; font-size: 16px; line-height: 1.4; border-bottom: 1px solid #e8e8ed; }
+html[data-look="nuovo"] .nv-aihow li:last-child { border: 0; }
+html[data-look="nuovo"] .nv-aihow li::before { content: counter(passo); position: absolute; left: 0; top: 10px; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; background: #1d1d1f; color: #fff; font-size: 13px; font-weight: 700; }
