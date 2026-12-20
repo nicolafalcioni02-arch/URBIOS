@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { buildHumanGeometry } from '../../../../views/analisi/sections/humanBody';
@@ -207,6 +208,7 @@ export const MusclePanel = ({ weeks, analysisCtx, exerciseDB, sex, dayTitle, onA
     const found = sel ? exercises.filter((e) => exerciseMuscles(e).p.includes(sel)).sort((a, b) => a.name.localeCompare(b.name)) : [];
     const f = (x) => (x ? String(Math.round(x * 10) / 10).replace('.', ',') : '');
     const toggle = (m) => setSel((c) => (c === m ? '' : m));
+    const trained = MUSCLE_NAMES.filter((m) => values[m] > 0);
 
     return (
         <aside className="nv-muscle" aria-label="Muscoli allenati">
@@ -222,36 +224,44 @@ export const MusclePanel = ({ weeks, analysisCtx, exerciseDB, sex, dayTitle, onA
                     <span key={t}><i style={{ background: c }}></i>{t}</span>
                 ))}
             </p>
-            {sel ? (
-                <table className="nv-grid">
-                    <thead>
-                        <tr>
-                            <th>Esercizi: {sel}</th>
-                            <th><button type="button" onClick={() => setSel('')} aria-label="Chiudi"><i className="ph ph-x"></i></button></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {found.map((e) => (
-                            <tr key={e.name}>
-                                <td>{e.name}</td>
-                                <td><button type="button" title={`Aggiungi a ${dayTitle}`} aria-label={`Aggiungi ${e.name} a ${dayTitle}`} onClick={() => onAdd(e.name)}>+</button></td>
-                            </tr>
-                        ))}
-                        {!found.length && <tr><td colSpan={2}>Nessun esercizio nel database.</td></tr>}
-                    </tbody>
-                </table>
+            {trained.length ? (
+                <ul className="nv-trained">
+                    {trained.map((m) => (
+                        <li key={m}>
+                            <button type="button" onClick={() => toggle(m)}>
+                                <span>{m}</span>
+                                <b>{f(values[m])}</b>
+                            </button>
+                        </li>
+                    ))}
+                </ul>
             ) : (
-                <table className="nv-grid">
-                    <thead><tr><th>Muscolo</th><th>Serie</th></tr></thead>
-                    <tbody>
-                        {MUSCLE_NAMES.map((m) => (
-                            <tr key={m}>
-                                <td><button type="button" className="nv-link" onClick={() => toggle(m)}>{m}</button></td>
-                                <td>{f(values[m])}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+                <p className="nv-legend">Nessun muscolo allenato in questa settimana.</p>
+            )}
+            {sel && createPortal(
+                <div className="sheet-back" onClick={() => setSel('')}>
+                    <div className="sheet t-cellsheet" role="dialog" aria-label={`Esercizi: ${sel}`} onClick={(e) => e.stopPropagation()}>
+                        <div className="t-cell-head">
+                            <div className="min-w-0">
+                                <p>Esercizi: {sel}</p>
+                                <span>Si aggiungono a {dayTitle} in tutte le settimane</span>
+                            </div>
+                            <button type="button" className="dg-ghost" onClick={() => setSel('')} aria-label="Chiudi">
+                                <i className="ph-bold ph-x"></i>
+                            </button>
+                        </div>
+                        <ul className="nv-suggest">
+                            {found.map((e) => (
+                                <li key={e.name}>
+                                    <span>{e.name}</span>
+                                    <button type="button" aria-label={`Aggiungi ${e.name} a ${dayTitle}`} onClick={() => onAdd(e.name)}>+</button>
+                                </li>
+                            ))}
+                            {!found.length && <li><span>Nessun esercizio nel database.</span></li>}
+                        </ul>
+                    </div>
+                </div>,
+                document.body
             )}
         </aside>
     );
