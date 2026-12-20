@@ -696,3 +696,7 @@ html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] section.dg-card {
 html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid { border-collapse: collapse; width: 100%; }
 html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid :is(th, td) { border: 1px solid var(--line); padding: 4px 8px; height: 36px; }
 html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .dg-add { width: auto; min-height: 0; height: 34px; padding: 0 14px; margin: 8px 0 0; font-size: 13px; }
+html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid-tools2 { display: none; }
+/* niente giallo: "scarico" e gli avvisi in bianco e nero */
+html[data-look="nuovo"] .pn-main .dg-badge { background: #fff !important; color: var(--ink) !important; border: 1px solid var(--line); }
+html[data-look="nuovo"] .pn-main .dg-warn { background: #fff !important; color: var(--ink) !important; border: 1px solid var(--line) !important; border-left: 3px solid var(--ink) !important; }
