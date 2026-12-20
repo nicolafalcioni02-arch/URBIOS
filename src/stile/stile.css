@@ -522,3 +522,6 @@ html[data-look="nuovo"] .pn-main .dg-body .gs-days .gm-meal .gm-name { margin: 0
     html[data-look="nuovo"] .pn-main .dg-menu.is-table > .nv-box { grid-area: 3 / 1; max-height: calc(100vh - 260px); }
     html[data-look="nuovo"] .pn-main .dg-menu.is-table > .dg-sticky { grid-area: 1 / 2 / span 3 / auto !important; }
 }
+/* rinomina giornata: casella di una riga, staccata dalle icone */
+html[data-look="nuovo"] .pn-main .dg-body .gs-days .gm-meal { padding-top: 26px !important; }
+html[data-look="nuovo"] .pn-main .dg-body .gs-days .gm-meal .gm-name { height: 24px; min-height: 0; line-height: 20px; padding: 2px 2px; white-space: nowrap; overflow: hidden; resize: none; text-align: center; }
