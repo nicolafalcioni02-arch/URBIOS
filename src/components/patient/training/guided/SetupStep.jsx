@@ -14,6 +14,7 @@ const Chip = ({ on, children, onClick, sub }) => (
 );
 
 const sep = () => (document.documentElement.dataset.look === 'nuovo' ? ', ' : ' · ');
+const num = (n) => (document.documentElement.dataset.look === 'nuovo' ? `${n}. ` : `${n} · `);
 
 export const SetupStep = ({ header, setHeader, weeks, setWeeks, onDone }) => {
     const blank = isBlankPlan(weeks);
@@ -38,13 +39,13 @@ export const SetupStep = ({ header, setHeader, weeks, setWeeks, onDone }) => {
     return (
         <div className="max-w-3xl mx-auto dg-in">
             <section className="dg-card">
-                <p className="dg-q">1 · Come si chiama la scheda?</p>
+                <p className="dg-q">{num(1)}Come si chiama la scheda?</p>
                 <input className="fld" placeholder="Es. Mesociclo 1, Ipertrofia estate…" value={header.titolo} onChange={(e) => set({ titolo: e.target.value })} />
                 <input className="fld mt-2" placeholder="Obiettivo con parole tue (facoltativo)" value={header.obiettivo} onChange={(e) => set({ obiettivo: e.target.value })} />
             </section>
 
             <section className="dg-card">
-                <p className="dg-q">2 · Che tipo di obiettivo?</p>
+                <p className="dg-q">{num(2)}Che tipo di obiettivo?</p>
                 <div className="flex flex-wrap gap-2">
                     {GOALS.map((g) => (
                         <Chip key={g.id} on={header.tipo === g.id} sub={`${g.reps[0]}-${g.reps[1]} rip.${sep()}RPE ${g.rpe[0]}-${g.rpe[1]}`} onClick={() => set({ tipo: g.id })}>
@@ -60,7 +61,7 @@ export const SetupStep = ({ header, setHeader, weeks, setWeeks, onDone }) => {
             </section>
 
             <section className="dg-card">
-                <p className="dg-q">3 · Che livello ha?</p>
+                <p className="dg-q">{num(3)}Che livello ha?</p>
                 <div className="flex flex-wrap gap-2">
                     {LEVELS.map((l) => (
                         <Chip key={l.id} on={header.livello === l.id} sub={l.sessions} onClick={() => pickLevel(l.id)}>
@@ -72,7 +73,7 @@ export const SetupStep = ({ header, setHeader, weeks, setWeeks, onDone }) => {
 
             {blank ? (
                 <section className="dg-card">
-                    <p className="dg-q">4 · Quanto è lunga la scheda?</p>
+                    <p className="dg-q">{num(4)}Quanto è lunga la scheda?</p>
                     <p className="text-[13px] text-[color:var(--muted)] mb-2">Sedute a settimana</p>
                     <div className="flex flex-wrap gap-2">
                         {[2, 3, 4, 5, 6].map((n) => (
