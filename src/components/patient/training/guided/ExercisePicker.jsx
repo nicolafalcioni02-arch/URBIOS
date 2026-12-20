@@ -22,7 +22,7 @@ const ATTREZZI = [
     ['Corpo libero', /piegamenti|push up|trazioni|pull ?up|dip|plank|crunch|burpee|affondi|corpo libero|sit up|mountain/],
 ];
 
-export const ExercisePicker = ({ exerciseDB, muscle = '', dayTitle, present = [], replacing = '', onAdd, onClose }) => {
+export const ExercisePicker = ({ exerciseDB, muscle = '', dayTitle, present = [], replacing = '', title = '', subtitle = '', onAdd, onClose }) => {
     const [q, setQ] = useState('');
     const [f, setF] = useState({ funzione: '', gruppo: '', muscolo: muscle, tipo: '', attrezzo: '' });
 
@@ -72,8 +72,8 @@ export const ExercisePicker = ({ exerciseDB, muscle = '', dayTitle, present = []
             <div className="sheet t-cellsheet nv-picker" role="dialog" aria-label="Scegli un esercizio" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
                 <div className="t-cell-head">
                     <div className="min-w-0">
-                        <p>{replacing ? `Cambia “${replacing}”` : 'Scegli un esercizio'}</p>
-                        <span>{replacing ? 'Scegli quello nuovo, poi decidi per quali settimane vale' : `Si aggiunge a ${dayTitle} in tutte le settimane`}</span>
+                        <p>{title || (replacing ? `Cambia “${replacing}”` : 'Scegli un esercizio')}</p>
+                        <span>{subtitle || (replacing ? 'Scegli quello nuovo, poi decidi per quali settimane vale' : `Si aggiunge a ${dayTitle} in tutte le settimane`)}</span>
                     </div>
                     <button type="button" className="dg-ghost" onClick={onClose} aria-label="Chiudi">
                         <i className="ph-bold ph-x"></i>

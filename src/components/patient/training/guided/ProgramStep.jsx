@@ -71,6 +71,11 @@ const Tabs = ({ items, current, onSelect, onMove, onAdd, addLabel, badge, onMore
     );
 };
 
+const beforeCooldown = (list, ex) => {
+    const at = list.findIndex((e) => e.sets.length && e.sets.every((s) => s.tipo === 'defaticamento'));
+    return at < 0 ? [...list, ex] : [...list.slice(0, at), ex, ...list.slice(at)];
+};
+
 export const ProgramStep = ({ planName, onPlanName, weeks, setWeeks, ops, exerciseDB, suggestions, massimali, analysisCtx, onExercises, onTools, onProgression, onAnalysis, onSetup, onNext, onBook }) => {
     const [wi, setWi] = useState(0);
     const [di, setDi] = useState(0);
@@ -156,7 +161,7 @@ export const ProgramStep = ({ planName, onPlanName, weeks, setWeeks, ops, exerci
                         }));
                     }}
                     onAddWeek={() => setWeeks((prev) => (prev.length ? [...prev, { ...cloneWeeks([prev[prev.length - 1]])[0], title: `Settimana ${prev.length + 1}`, kind: '' }] : prev))}
-                    onAddExercise={(dayIndex, name) => setWeeks((prev) => prev.map((w) => (w.days[dayIndex] ? { ...w, days: w.days.map((d, i) => (i === dayIndex ? { ...d, exercises: [...d.exercises, { ...blankExercise(), id: genId(), name }] } : d)) } : w)))} />
+                    onAddExercise={(dayIndex, name) => setWeeks((prev) => prev.map((w) => (w.days[dayIndex] ? { ...w, days: w.days.map((d, i) => (i === dayIndex ? { ...d, exercises: beforeCooldown(d.exercises, { ...blankExercise(), id: genId(), name }) } : d)) } : w)))} />
             ) : (<>
             {/* settimane */}
             <p className="text-[12px] font-semibold tracking-wider uppercase text-[color:var(--muted)] mt-1 mb-2 t-lab">Settimana</p>
