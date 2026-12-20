@@ -1475,3 +1475,4 @@ html[data-look="nuovo"] .pn .pn-trash { display: flex; align-items: center; just
 /* tipo di dieta su una riga sola, riquadro più largo */
 html[data-look="nuovo"] .nv-aiback .nv-aipage:not(.is-wide) { width: min(760px, 96%); }
 html[data-look="nuovo"] .nv-aiback .nv-aiform div.nv-aikind { display: flex; flex-wrap: nowrap; border-radius: 999px !important; }
+html[data-look="nuovo"] .pn .pn-trash { top: -13px; left: -56px; }
