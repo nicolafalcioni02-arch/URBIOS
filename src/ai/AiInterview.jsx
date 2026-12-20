@@ -2,10 +2,38 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 
-export const AiInterview = ({ questions, answers, onAnswer, onDone }) => {
-    const [i, setI] = useState(0);
-    const [list, setList] = useState(false); // tendina con tutte le domande
-    const [bar, setBar] = useState(null); // la testata del riquadro: il tasto sta accanto alla ✕
+// tasto a tre linee accanto alla ✕ del riquadro: tutte le domande, per andare dritti a una
+export const QuestionMenu = ({ questions, answers, current, onPick }) => {
+    const [list, setList] = useState(false);
+    const [box, setBox] = useState(null);
+    return (
+        <>
+            <span hidden ref={(el) => el && setBox(el.closest('.nv-aipage'))} />
+            {box && createPortal(
+                <button type="button" className="nv-link nv-aiburger" aria-label="Tutte le domande" aria-expanded={list} onClick={() => setList(!list)}>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M2 4h12M2 8h12M2 12h12" /></svg>
+                </button>,
+                box.querySelector('header'),
+            )}
+            {box && list && createPortal(
+                <ol className="nv-aiqlist">
+                    {questions.map((x, n) => (
+                        <li key={x.id}>
+                            <button type="button" className={n === current ? 'on' : ''} onClick={() => { setList(false); onPick(n); }}>
+                                <span>{n + 1}. {x.q}</span>
+                                {(answers[x.id] || '').trim() && <b aria-label="con risposta">✓</b>}
+                            </button>
+                        </li>
+                    ))}
+                </ol>,
+                box,
+            )}
+        </>
+    );
+};
+
+export const AiInterview = ({ questions, answers, onAnswer, onDone, start = 0 }) => {
+    const [i, setI] = useState(start);
     const q = questions[Math.min(i, questions.length - 1)];
     const value = answers[q.id] || '';
     const parts = value.split(', ').filter(Boolean);
@@ -13,25 +41,8 @@ export const AiInterview = ({ questions, answers, onAnswer, onDone }) => {
     const last = i >= questions.length - 1;
 
     return (
-        <div className="nv-aiask nv-aiint" ref={(el) => el && setBar(el.parentElement.querySelector('header'))}>
-            {bar && createPortal(
-                <button type="button" className="nv-link nv-aiburger" aria-label="Tutte le domande" aria-expanded={list} onClick={() => setList(!list)}>
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M2 4h12M2 8h12M2 12h12" /></svg>
-                </button>,
-                bar,
-            )}
-            {list && (
-                <ol className="nv-aiqlist">
-                    {questions.map((x, n) => (
-                        <li key={x.id}>
-                            <button type="button" className={n === i ? 'on' : ''} onClick={() => { setI(n); setList(false); }}>
-                                <span>{n + 1}. {x.q}</span>
-                                {(answers[x.id] || '').trim() && <b aria-label="con risposta">✓</b>}
-                            </button>
-                        </li>
-                    ))}
-                </ol>
-            )}
+        <div className="nv-aiask nv-aiint">
+            <QuestionMenu questions={questions} answers={answers} current={i} onPick={setI} />
             <small>Domanda {i + 1} di {questions.length}</small>
             <h3>{q.q}</h3>
             <div className="nv-aiint-chips">

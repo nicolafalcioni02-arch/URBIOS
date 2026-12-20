@@ -4,7 +4,7 @@ import { buildPrompt, newRequestId, redactText } from '../../../../ai/promptBuil
 import { parseAiResponse } from '../../../../ai/responseParser';
 import { DietReview } from '../../../../ai/DietReview';
 import { ACTIVITY, GOALS, MACRO_PRESETS, MEAL_PRESETS, alignToPlan, computeRmr, computeTdee, planSummary } from './guidedLogic';
-import { AiInterview } from '../../../../ai/AiInterview';
+import { AiInterview, QuestionMenu } from '../../../../ai/AiInterview';
 import { activeQuestions } from '../../../../ai/interview';
 import { AiTextTools } from '../../../../ai/AiTextTools';
 
@@ -69,7 +69,7 @@ export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db
         if (activity) onGoals(GOALS.find((x) => x.id === g), activity);
     };
     const [needData] = useState(!computeRmr(calcData)); // peso, altezza o età assenti in scheda: si scrivono qui
-    const [talking, setTalking] = useState(false); // intervista col paziente davanti
+    const [talking, setTalking] = useState(null); // intervista col paziente davanti: da quale domanda
     const [replies, setReplies] = useState({});
     const asked = useMemo(() => (page ? activeQuestions(replies, patient, ['dieta']).filter((q) => INTERVIEW.includes(q.id)) : []), [page, replies, patient]);
     const answered = asked.filter((q) => (replies[q.id] || '').trim()).length;
@@ -152,6 +152,7 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
         const pills = (items, value, onPick) => <div>{items.map((x) => <button key={x.id} type="button" className={value === x.id ? 'on' : ''} aria-pressed={value === x.id} onClick={() => onPick(x.id)}>{x.label}</button>)}</div>;
         const form = !problem.fillsPlan ? null : (
             <div className="nv-aiform">
+                <QuestionMenu questions={asked} answers={replies} onPick={setTalking} />
                 {asking && needData && (
                     <>
                         <b>Sesso</b>
@@ -179,14 +180,14 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
                         {pills(MACRO_PRESETS, MACRO_PRESETS.find((m) => ['c', 'p', 'f'].every((k) => Number(calcData.macroTargets?.[k]) === m[k]))?.id, (id) => { const m = MACRO_PRESETS.find((x) => x.id === id); setResult(null); onPlan({ macroTargets: { c: m.c, p: m.p, f: m.f } }); })}
                     </>
                 )}
-                <button type="button" className="nv-aitalk" onClick={() => setTalking(true)}>{answered ? `Intervista: ${answered} risposte` : 'Intervista in presenza'}</button>
+                <button type="button" className="nv-aitalk" onClick={() => setTalking(0)}>{answered ? `Intervista: ${answered} risposte` : 'Intervista in presenza'}</button>
                 {kcal > 0 && <p><strong>{kcal.toLocaleString('it-IT')}</strong> kcal al giorno, {calcData.distribution.length} pasti</p>}
             </div>
         );
         const blocked = problem.fillsPlan && !kcal ? (noData ? 'Scrivi età, peso e altezza.' : 'Scegli quanto si muove.') : '';
         return (
             <AiBox area="Dieta" form={form} blocked={blocked}
-                cover={talking ? <AiInterview questions={asked} answers={replies} onAnswer={(id, v) => setReplies((r) => ({ ...r, [id]: v }))} onDone={() => setTalking(false)} /> : null} question={`Menù di ${patient.nome}`} placeholder="Note, se vuoi: senza pesce"
+                cover={talking !== null ? <AiInterview start={talking} questions={asked} answers={replies} onAnswer={(id, v) => setReplies((r) => ({ ...r, [id]: v }))} onDone={() => setTalking(null)} /> : null} question={`Menù di ${patient.nome}`} placeholder="Note, se vuoi: senza pesce"
                 chips={dietDays.some((d) => d.meals.some((m) => m.items.length)) ? [['menu', 'Crea il menù'], ['kcal', 'Aggiusta le kcal'], ['variety', 'Più varietà'], ['other', 'Altro']] : [['menu', 'Crea il menù']]}
                 kind={kind} onKind={(id) => { setKind(id); setResult(null); }} detail={detail} onDetail={(v) => { setDetail(v); setResult(null); }}
                 fillsPlan={problem.fillsPlan} optionsKey={days} options={<>
