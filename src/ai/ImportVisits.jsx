@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AiBox } from './AiBox';
 import { redactText } from './promptBuilder';
+import './importVisits.css';
 import { FIELDS, buildImportPrompt, parseImport } from './oldMeasures';
 
 const day = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('it-IT');
@@ -66,8 +67,8 @@ const chip = 'vw-chip text-[13px] font-medium text-[color:var(--ink)]';
 const main = 'rounded-full px-5 py-3 text-[14px] font-semibold text-white bg-[color:var(--ink)] disabled:opacity-30';
 
 const ImportSheet = ({ detail, setDetail, patient, copy, table, result, pasted, onPasted, onRead, canApply, onApply, applyLabel, onClose }) => createPortal(
-    <div className="fixed inset-0 z-[9000] flex items-center justify-center p-4 bg-black/30" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-        <div className={`w-full max-h-full overflow-auto rounded-2xl bg-white p-6 ${table ? 'max-w-4xl' : 'max-w-lg'}`} role="dialog" aria-label="Importa vecchie misure">
+    <div className="iv-back fixed inset-0 z-[9000] flex items-center justify-center p-4 bg-black/30" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+        <div className={`iv w-full max-h-full overflow-auto rounded-2xl bg-white p-6 ${table ? 'max-w-4xl' : 'max-w-lg'}`} role="dialog" aria-label="Importa vecchie misure">
             <div className="flex items-center justify-between gap-3 mb-3">
                 <h3 className="text-[19px] font-semibold text-[color:var(--ink)]">Vecchie misure di {patient.nome}</h3>
                 <button type="button" className={chip} onClick={onClose}>Chiudi</button>
