@@ -231,3 +231,6 @@ html[data-look="nuovo"] :is(.dg-warn, .an-warn, .nv-note, .st-note.is-warn, [sty
 html[data-look="nuovo"] :is(.hs-icon.is-note, .vd-lab-note, .t-grid thead th em, .ch-qe-note i, .sr-notes-list, .st-note-ico, .sp-chip.is-wait) { color: var(--ink) !important; }
 html[data-look="nuovo"] :is(.bg-amber-50, .bg-amber-100) { background: var(--warn) !important; color: var(--ink) !important; border-color: var(--ink); }
 html[data-look="nuovo"] :is(.text-amber-500, .text-amber-600, .text-amber-700) { color: var(--ink) !important; }
+/* quale dieta è aperta */
+html[data-look="nuovo"] .nv-which { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 10px 16px 0; padding: 8px 14px; background: #fff; border: 1px solid var(--line); font-size: 13px; }
+html[data-look="nuovo"] .nv-which select { flex: 1; min-width: 240px; font-size: 14px; font-weight: 700; background: #fff; border: 1px solid var(--ink); padding: 6px 8px; }

@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import { NavSlot } from '../../../../stile/PatientNav';
 import { GoalsStep } from './GoalsStep';
 import { MenuStep } from './MenuStep';
 import { DeliverStep } from './DeliverStep';
@@ -7,7 +8,7 @@ import { RecipeModal } from './RecipeModal';
 import { PlanLinkModal } from './PlanLinkModal';
 import { DietBookModal } from './DietBookModal';
 import { MeasuresModal } from '../../MeasuresModal';
-import { addItems, applyGoals, goalsReady, makeIndependentVisit, planLabel, statusOf, todayIso } from './guidedLogic';
+import { addItems, applyGoals, fmtLong, goalsReady, isIndependent, makeIndependentVisit, planDateInfo, planLabel, planName, planSummaryOf, statusOf, todayIso } from './guidedLogic';
 import { guidedCss } from './guidedStyles';
 import { stepDir, GuidedBar } from '../../shared/GuidedParts';
 import { createPortal } from 'react-dom';
@@ -54,6 +55,12 @@ export const DietGuided = ({
     onActiveDay,
 }) => {
     const configured = !!targets?.isConfigured;
+    const nuovo = !!useContext(NavSlot);
+    // nome per esteso di ogni dieta del paziente: data, da dove viene, stato
+    const dietName = (v) => {
+        const d = planDateInfo(v);
+        return [`Dieta ${d.none ? 'senza data' : `del ${fmtLong(d.iso)}`}`, planName(v), isIndependent(v) ? 'senza visita' : 'con visita', planSummaryOf(v) === 'Piano vuoto' ? 'vuota' : statusOf(v).label.toLowerCase()].filter(Boolean).join(', ');
+    };
     const [step, setStep] = useState(configured ? 'menu' : 'goals');
     const [helpOpen, setHelpOpen] = useState(false);
     const [recipeFor, setRecipeFor] = useState(null); // { dayId, mealId }
@@ -157,6 +164,17 @@ export const DietGuided = ({
                 onMore={() => setMenuOpen(true)}
                 steps={visitaAttiva ? STEPS.map((s) => ({ ...s, locked: s.id !== 'goals' && !configured && !ready })) : []}
             />
+
+            {nuovo && visitaAttiva && (
+                <label className="nv-which">
+                    Stai lavorando su
+                    <select value={String(selectedVisitaId)} onChange={(e) => setSelectedVisitaId(listaVisite.find((v) => String(v.id) === e.target.value).id)}>
+                        {[...listaVisite].sort((a, b) => String(planDateInfo(b).iso || b.data).localeCompare(String(planDateInfo(a).iso || a.data))).map((v) => (
+                            <option key={v.id} value={String(v.id)}>{dietName(v)}</option>
+                        ))}
+                    </select>
+                </label>
+            )}
 
             {/* 3 · Il passo */}
             <div className="dg-body" data-step={step}>
