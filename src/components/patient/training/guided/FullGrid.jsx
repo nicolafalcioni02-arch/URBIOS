@@ -24,7 +24,8 @@ export const FullGrid = ({ weeks, d, rows, sigs, setWeeks, onWeek, onAddWeek, on
 
     return (
         <div className="nv-full">
-            <table>
+            {/* ogni settimana ha la sua larghezza: oltre quattro si scorre di lato, coi nomi fermi */}
+            <table style={{ minWidth: 170 + weeks.length * 232 }}>
                 <colgroup>
                     <col className="c-ex" />
                     <col className="c-set" />

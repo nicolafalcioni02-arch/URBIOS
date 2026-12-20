@@ -724,3 +724,10 @@ html[data-look="nuovo"] .nv-full .nv-addweek { margin-top: 8px; height: 32px; pa
 /* sotto la tabella: pulsanti piccoli, in fila */
 html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid-actions { display: flex; justify-content: flex-start; gap: 8px; margin-top: 8px; }
 html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid-actions > .dg-sm { flex: 0 0 auto; width: auto; height: 32px; min-height: 0; padding: 0 14px; font-size: 13px; }
+/* settimane oltre lo schermo: esercizio e serie restano fermi a sinistra */
+html[data-look="nuovo"] .nv-full table { border-collapse: separate; border-spacing: 0; border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
+html[data-look="nuovo"] .nv-full :is(th, td) { border-width: 0 1px 1px 0; }
+html[data-look="nuovo"] .nv-full :is(th, td).first, html[data-look="nuovo"] .nv-full thead th.wk { border-left: 1px solid var(--ink); }
+html[data-look="nuovo"] .nv-full tbody tr:first-child > * { border-top: 2px solid var(--ink); }
+html[data-look="nuovo"] .nv-full thead tr:first-child > th:nth-child(-n+2), html[data-look="nuovo"] .nv-full tbody th { position: sticky; left: 0; z-index: 2; background: #fff; }
+html[data-look="nuovo"] .nv-full thead tr:first-child > th:nth-child(2), html[data-look="nuovo"] .nv-full td.num { position: sticky; left: 130px; z-index: 2; background: #fff; }
