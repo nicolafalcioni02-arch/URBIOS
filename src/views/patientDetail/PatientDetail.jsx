@@ -7,6 +7,7 @@ import { UrbiosAiModal } from '../../ai/UrbiosAiModal';
 import { ImportVisits } from '../../ai/ImportVisits.jsx';
 import { AiGuide } from '../../ai/AiGuide';
 import { AiPage } from '../../ai/aiPage';
+import { AiWarning } from '../../ai/AiWarning';
 import { usePatientVisitActions } from './hooks/usePatientVisitActions';
 import { PrintCenterProvider, usePrintCenter } from '../../components/reports/printCenter/PrintCenterProvider';
 import { useCompact } from '../../hooks/useCompact';
@@ -33,6 +34,8 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
     const [aiPage, setAiPage] = useState(false);
     const [aiImport, setAiImport] = useState(false); // vecchie misure da file qualsiasi
     const [aiGuide, setAiGuide] = useState(false); // Nuovo: dove si usa l'AI
+    const [aiAsk, setAiAsk] = useState(null); // avviso da accettare prima di aprire URBIOS AI
+    const warned = (open) => setAiAsk(() => open);
     const [widgetsEditing, setWidgetsEditing] = useState(false);
     const [headTop, setHeadTop] = useState(72);
     const compact = useCompact(639);
@@ -258,7 +261,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                     patient={patient}
                     onBack={onBack}
                     setSlot={setNavSlot}
-                    onAi={() => (home && !summary ? aiNew(home) : (['diet', 'Allenamento'].includes(view) || (view === 'visit' && visitStart)) && !home && !summary ? setAiPage(true) : view === 'history' && !home && !summary ? setAiImport(true) : setAiGuide(true))}
+                    onAi={() => warned(() => (home && !summary ? aiNew(home) : (['diet', 'Allenamento'].includes(view) || (view === 'visit' && visitStart)) && !home && !summary ? setAiPage(true) : view === 'history' && !home && !summary ? setAiImport(true) : setAiGuide(true)))}
                     aiOn={aiPage}
                     bare={summary || !!home}
                     active={summary ? 'summary' : home ? home : view === 'visit' && visitStart ? (visitStart === 'dieta' ? 'diet' : 'Allenamento') : view}
@@ -270,7 +273,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                     }}
                 />
             )}
-            <AiPage.Provider value={nuovo ? [aiPage, setAiPage] : null}>
+            <AiPage.Provider value={nuovo ? [aiPage, (v) => (v === true ? warned(() => setAiPage(true)) : setAiPage(v))] : null}>
             <NavSlot.Provider value={nuovo ? navSlot || noSlot : null}>
             <PlanHome.Provider value={nuovo && visitStart ? () => fromMenu(visitStart === 'dieta' ? 'diet' : 'Allenamento') : null}>
             <div className={nuovo ? 'pn-main flex-1 min-w-0 h-full flex flex-col relative' : 'contents'}>
@@ -307,7 +310,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                 configB={configB}
                 db={db}
                 dietViewMode={dietViewMode}
-                onAi={readOnly ? null : () => setAiOpen(true)}
+                onAi={readOnly ? null : () => warned(() => setAiOpen(true))}
                 handleFinalizeVisit={handleFinalizeVisit}
                 updateDraftMany={updateDraftMany}
                 visitStart={visitStart}
@@ -348,6 +351,8 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                     ]}
                 />
             )}
+
+            {aiAsk && <AiWarning onClose={() => setAiAsk(null)} onAccept={() => { setAiAsk(null); aiAsk(); }} />}
 
             {aiGuide && (
                 <AiGuide

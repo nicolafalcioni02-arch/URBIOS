@@ -1540,3 +1540,6 @@ html[data-look="nuovo"] .pn-main .visit-wizard .nv-biva textarea { width: 100%; 
 html[data-look="nuovo"] .pn-main .visit-wizard .panel:has(> button[aria-expanded="true"]) { grid-column: 1 / -1; order: -1; }
 html[data-look="nuovo"] .pn-main .visit-wizard .panel > button[aria-expanded="true"] + div .space-y-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
 html[data-look="nuovo"] .pn-main .visit-wizard .panel > button[aria-expanded="true"] + div .space-y-3 > * { margin: 0 !important; }
+/* avviso sui dati sanitari */
+html[data-look="nuovo"] .nv-aiback .nv-aipage[role="alertdialog"] { border: 0; padding: 28px 8px 16px; width: min(560px, 94%); }
+html[data-look="nuovo"] .nv-aiback .nv-aipage[role="alertdialog"] h3 { line-height: 1.2; font-size: 24px; margin: 0; }
