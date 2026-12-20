@@ -21,9 +21,9 @@ html[data-look="nuovo"]:not([data-area="lab"]) .pc-overlay {
 }
 
 /* forme: tutto squadrato, niente ombre, vetro o aloni */
-html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *, .nv-aiback, .nv-aiback *, .sheet.nv-ai, .sheet.nv-ai *, .nv-dot, .nv-dot *),
-html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *, .nv-aiback, .nv-aiback *, .sheet.nv-ai, .sheet.nv-ai *, .nv-dot, .nv-dot *)::before,
-html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *, .nv-aiback, .nv-aiback *, .sheet.nv-ai, .sheet.nv-ai *, .nv-dot, .nv-dot *)::after {
+html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *, .nv-aiback, .nv-aiback *, .sheet.nv-ai, .sheet.nv-ai *),
+html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *, .nv-aiback, .nv-aiback *, .sheet.nv-ai, .sheet.nv-ai *)::before,
+html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *, .nv-aiback, .nv-aiback *, .sheet.nv-ai, .sheet.nv-ai *)::after {
     border-radius: 0 !important;
     box-shadow: none !important;
     text-shadow: none !important;
@@ -1544,4 +1544,3 @@ html[data-look="nuovo"] .pn-main .visit-wizard .panel > button[aria-expanded="tr
 html[data-look="nuovo"] .nv-aiback .nv-aipage[role="alertdialog"] { border: 0; padding: 28px 8px 16px; width: min(560px, 94%); }
 html[data-look="nuovo"] .nv-aiback .nv-aipage[role="alertdialog"] h3 { line-height: 1.2; font-size: 24px; margin: 0; }
 html[data-look="nuovo"] .nv-aiback .nv-aipage .nv-aiwit { font-size: 12.5px; font-style: italic; font-weight: 400; color: var(--muted); }
-html[data-look="nuovo"] .nv-dot, html[data-look="nuovo"] .nv-dot * { border-radius: 50% !important; }

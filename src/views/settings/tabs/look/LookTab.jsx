@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { LOOKS, lookOf } from '../../../../looks/looks';
-import { COLORI, coloreOf } from '../../../../stile/colore';
+import { COLORI, coloreOf, testoSu } from '../../../../stile/colore';
 import { Page } from '../../ui/kit';
 import { Icon } from '../../ui/icons';
 
@@ -31,32 +31,51 @@ const Preview = ({ look }) => {
     );
 };
 
-// Pallini grandi: quello scelto ha l'anello e la spunta; l'ultimo apre tutti i colori
+// Scelta del colore: anteprima viva a sinistra (cambia anche al passaggio del mouse), tessere grandi a destra
 const ColorPicker = ({ value, onPick }) => {
-    const custom = !COLORI.some((c) => c.id.toLowerCase() === value.toLowerCase());
-    const dot = (on, background) => ({ width: 52, height: 52, borderRadius: '50%', background, boxShadow: on ? '0 0 0 3px #fff, 0 0 0 5px var(--ink)' : 'inset 0 0 0 1px rgba(0,0,0,.12)' });
-    const check = <span className="grid place-items-center w-6 h-6" style={{ borderRadius: '50%', background: '#fff', color: '#111' }}><Icon name="check" size={14} stroke={2.6} /></span>;
+    const [over, setOver] = useState(null);
+    const find = (id) => COLORI.find((c) => c.id.toLowerCase() === id.toLowerCase()) || { id, name: 'Il tuo colore', motto: 'Fatto da te, unico al mondo' };
+    const show = find(over || value);
+    const ink = testoSu(show.id);
+    const surprise = () => {
+        const others = COLORI.filter((c) => c.id.toLowerCase() !== value.toLowerCase());
+        onPick(others[Math.floor(Math.random() * others.length)].id);
+    };
     return (
-        <section className="mt-8">
-            <h3 className="font-semibold text-[15px] text-[color:var(--ink)] mb-4">Il tuo colore</h3>
-            <div className="flex flex-wrap gap-x-3 gap-y-4">
+        <section className="mt-8 grid gap-4 md:grid-cols-[230px_minmax(0,1fr)] items-stretch">
+            <div aria-hidden="true" className="flex border border-[color:var(--line)] min-h-[250px]">
+                <div className="w-[88px] p-3 flex flex-col gap-2.5 transition-colors duration-200" style={{ background: show.id, color: ink }}>
+                    <b className="text-[11px] tracking-[.2em]">URBIOS</b>
+                    {['Riepilogo', 'Storico', 'Visita', 'Dieta'].map((t) => (
+                        <span key={t} className="text-[11px] px-1 py-0.5" style={t === 'Visita' ? { background: 'rgba(255,255,255,.55)', color: '#111820' } : undefined}>{t}</span>
+                    ))}
+                </div>
+                <div className="flex-1 p-3 flex flex-col gap-2 bg-white">
+                    <b className="text-[15px] leading-tight text-[#111820]">{show.name}</b>
+                    <span className="text-[12px] leading-snug text-[color:var(--muted)]">{show.motto}</span>
+                    <span className="mt-auto h-1.5 w-full transition-colors duration-200" style={{ background: show.id }} />
+                    <span className="h-1.5 w-2/3 transition-colors duration-200" style={{ background: show.id }} />
+                </div>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 content-stretch">
                 {COLORI.map((c) => {
                     const on = c.id.toLowerCase() === value.toLowerCase();
                     return (
-                        <button key={c.id} type="button" onClick={() => onPick(c.id)} aria-pressed={on} className="w-[84px] flex flex-col items-center gap-2 text-center text-[12px] leading-tight text-[color:var(--ink)]">
-                            <span className="nv-dot grid place-items-center transition-transform hover:scale-110" style={dot(on, c.id)}>{on && check}</span>
+                        <button key={c.id} type="button" onClick={() => onPick(c.id)} onMouseEnter={() => setOver(c.id)} onMouseLeave={() => setOver(null)} onFocus={() => setOver(c.id)} onBlur={() => setOver(null)} aria-pressed={on}
+                            className="relative min-h-[100px] p-2.5 flex items-end text-left text-[12.5px] font-semibold leading-tight transition-transform hover:-translate-y-1"
+                            style={{ background: c.id, color: testoSu(c.id), border: on ? '3px solid #111820' : '3px solid transparent' }}>
+                            {on && <span className="absolute top-2 right-2"><Icon name="check" size={18} stroke={2.8} /></span>}
                             {c.name}
                         </button>
                     );
                 })}
-                <label className="w-[84px] flex flex-col items-center gap-2 text-center text-[12px] leading-tight text-[color:var(--ink)] cursor-pointer">
-                    <span className="nv-dot relative grid place-items-center transition-transform hover:scale-110" style={dot(custom, custom ? value : 'conic-gradient(#FF3B4E, #FF2DAA, #8A2BE2, #2323FF, #00F0D0, #39FF14, #FF6A00, #FF3B4E)')}>
-                        {custom && check}
-                        <input type="color" value={value} onChange={(e) => onPick(e.target.value)} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" aria-label="Scegli un colore tuo" />
-                    </span>
-                    Scegli tu
+                <label onMouseLeave={() => setOver(null)} className="relative min-h-[100px] p-2.5 flex items-end text-[12.5px] font-semibold leading-tight cursor-pointer transition-transform hover:-translate-y-1 text-white"
+                    style={{ background: 'conic-gradient(from 200deg, #FF3B4E, #FF2DAA, #8A2BE2, #2323FF, #00F0D0, #39FF14, #FF6A00, #FF3B4E)', textShadow: 'none' }}>
+                    <span className="px-1.5 py-0.5" style={{ background: '#111820' }}>Scegli tu</span>
+                    <input type="color" value={value} onChange={(e) => onPick(e.target.value)} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" aria-label="Scegli un colore tuo" />
                 </label>
             </div>
+            <button type="button" onClick={surprise} className="md:col-start-2 justify-self-end text-[13px] font-semibold underline text-[color:var(--ink)]">Sorprendimi</button>
         </section>
     );
 };
