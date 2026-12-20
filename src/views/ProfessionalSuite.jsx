@@ -373,7 +373,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
     }
 
     return (
-        <div className={`h-full w-full bg-[var(--paper)] overflow-y-auto font-sans ${data.aspetto === 'nuovo' ? `nv-home ${noWidgets ? 'nv-nowidgets' : ''}` : ''}`}>
+        <div className={`h-full w-full bg-[var(--paper)] overflow-y-auto font-sans ${data.aspetto === 'nuovo' ? `nv-pzhome ${noWidgets ? 'nv-nowidgets' : ''}` : ''}`}>
             {data.aspetto === 'nuovo' && appNav('pazienti')}
             {showSettings && <SettingsModal db={data} onUpdateDb={onUpdateDb} onClose={() => setShowSettings(false)} />}
 

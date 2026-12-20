@@ -23,7 +23,7 @@ export const AppNav = ({ entries, footer, active, setSlot, children }) => {
     const nav = useNavArrows();
     const item = ([id, label, onClick, note, side]) => (
         <React.Fragment key={id}>
-            <div className="nv-row">
+            <div className="nv-navrow">
                 <button type="button" className={`pn-item ${active === id ? 'on' : ''}`} onClick={onClick} data-noarrow={['ai', 'student', 'pets'].includes(id) || undefined}>{label}{note ? <small>{note}</small> : null}</button>
                 {side}
             </div>

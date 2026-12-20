@@ -1248,7 +1248,7 @@ html:root body > .nv-show .intro span { font-size: clamp(24px, 3.2vw, 44px); fon
 html:root body > .nv-show .intro span { animation-name: nv-intro-up; }
 @keyframes nv-intro-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 /* home: barra laterale come nelle pagine del paziente */
-html[data-look="nuovo"] .nv-home { padding-left: 220px; }
+html[data-look="nuovo"] .nv-pzhome { padding-left: 220px; }
 html[data-look="nuovo"] .pn.nv-homenav { position: fixed; left: 0; top: 0; bottom: 0; z-index: 30; display: flex; flex-direction: column; }
 html[data-look="nuovo"] .nv-homenav .pn-item { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 html[data-look="nuovo"] .nv-homenav small { font-size: 11px; opacity: .65; }
@@ -1256,11 +1256,11 @@ html[data-look="nuovo"] .nv-homenav-end { margin-top: auto; display: flex; flex-
 html[data-look="nuovo"] .nv-homenav-orb { padding: 10px 20px 0; }
 /* home con barra: niente widget a sinistra (restano salvati, si vedono negli altri aspetti); solo la colonna di destra, l'elenco prende il resto */
 @media (min-width: 1360px) and (hover: hover) {
-    html[data-look="nuovo"] .nv-home { --nvw: clamp(200px, 20vw, 330px); padding-right: calc(var(--nvw) + 24px); }
-    html[data-look="nuovo"] .nv-home > div.max-w-4xl { max-width: 1100px; }
-    html[data-look="nuovo"] .nv-home .wd-dock:not(.patient) { --wd-w: var(--nvw); }
-    html[data-look="nuovo"] .nv-home .wd-dock:not(.patient) .wd-left { display: none; }
-    html[data-look="nuovo"] .nv-home .wd-dock:not(.patient) .wd-right { right: 12px; }
+    html[data-look="nuovo"] .nv-pzhome { --nvw: clamp(200px, 20vw, 330px); padding-right: calc(var(--nvw) + 24px); }
+    html[data-look="nuovo"] .nv-pzhome > div.max-w-4xl { max-width: 1100px; }
+    html[data-look="nuovo"] .nv-pzhome .wd-dock:not(.patient) { --wd-w: var(--nvw); }
+    html[data-look="nuovo"] .nv-pzhome .wd-dock:not(.patient) .wd-left { display: none; }
+    html[data-look="nuovo"] .nv-pzhome .wd-dock:not(.patient) .wd-right { right: 12px; }
 }
 html .ex-badge { background: var(--soft); color: var(--muted); border-color: var(--line); }
 /* sezioni con la barra laterale: frecce "indietro" e linguette proprie non servono, stanno nella barra */
@@ -1270,12 +1270,12 @@ html[data-look="nuovo"] .nv-subs { flex: none; display: flex; flex-direction: co
 html[data-look="nuovo"] .nv-app :is(.ag-views, .ch-tabs, .rs-tabs, .nv-subsrc),
 html[data-look="nuovo"] .nv-app :is(.ag-top, .ch-top, .rs-top) [aria-label="Indietro"],
 html[data-look="nuovo"] .nv-app .home-quiet:has(.ph-arrow-left) { display: none !important; }
-html[data-look="nuovo"] .nv-row { flex: none; display: flex; align-items: stretch; }
-html[data-look="nuovo"] .nv-row .pn-item { flex: 1; min-width: 0; }
+html[data-look="nuovo"] .nv-navrow { flex: none; display: flex; align-items: stretch; }
+html[data-look="nuovo"] .nv-navrow .pn-item { flex: 1; min-width: 0; }
 html[data-look="nuovo"] .nv-eye { flex: none; width: 48px; border: 0; background: transparent; color: inherit; font-size: 19px; cursor: pointer; }
-html[data-look="nuovo"] .nv-home.nv-nowidgets { padding-right: 0; }
-html[data-look="nuovo"] .nv-home.nv-nowidgets > div.max-w-4xl { max-width: none; padding-right: 32px; padding-left: 32px; }
-html[data-look="nuovo"] .nv-home.nv-nowidgets .wd-dock { display: none; }
+html[data-look="nuovo"] .nv-pzhome.nv-nowidgets { padding-right: 0; }
+html[data-look="nuovo"] .nv-pzhome.nv-nowidgets > div.max-w-4xl { max-width: none; padding-right: 32px; padding-left: 32px; }
+html[data-look="nuovo"] .nv-pzhome.nv-nowidgets .wd-dock { display: none; }
 /* URBIOS AI: stesso tasto ovunque e finestra che spiega dove si usa */
 html[data-look="nuovo"] .nv-aibtn { height: 40px; padding: 0 16px; margin-right: 6px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font-weight: 700; font-size: 14px; white-space: nowrap; }
 html[data-look="nuovo"] .sheet.nv-ai { width: min(640px, 92vw); max-width: none; }
