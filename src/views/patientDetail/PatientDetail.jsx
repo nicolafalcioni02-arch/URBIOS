@@ -4,7 +4,7 @@ import { WidgetDock } from '../../components/widgets/WidgetDock';
 import { PatientHeader } from './parts/PatientHeader';
 import { PatientTabContent } from './parts/PatientTabContent';
 import { UrbiosAiModal } from '../../ai/UrbiosAiModal';
-import { ImportVisits } from '../../ai/ImportVisits';
+import { ImportVisits } from '../../ai/ImportVisits.jsx';
 import { AiGuide } from '../../ai/AiGuide';
 import { AiPage } from '../../ai/aiPage';
 import { usePatientVisitActions } from './hooks/usePatientVisitActions';
