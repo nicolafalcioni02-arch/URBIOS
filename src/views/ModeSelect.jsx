@@ -10,19 +10,6 @@ const AREAS = [
     { id: 'sport', title: 'Sport & Nutrizione', icon: <i className="ph ph-heartbeat"></i> },
 ];
 
-// le righe delle due aree: le stesse nella prima schermata (views/start) e nel cambio area
-export const AreaList = ({ onSelect, disabled }) => (
-    <div className="home-list stagger flex flex-col gap-2">
-        {AREAS.map((a) => (
-            <button key={a.id} type="button" onClick={() => onSelect(a.id)} disabled={disabled} className="patient-row group">
-                <span className="patient-avatar">{a.icon}</span>
-                <span className="min-w-0 flex-1 text-left font-semibold text-[16px] text-[color:var(--ink)] truncate">{a.title}</span>
-                <i className="ph ph-arrow-right text-[color:var(--muted)] transition-transform duration-300 group-hover:translate-x-1 group-hover:text-[color:var(--ink)]"></i>
-            </button>
-        ))}
-    </div>
-);
-
 export const ModeSelect = ({ data, onSelect, onExit }) => {
     const compact = useCompact(639);
     const nome = nomeProf(data?.utente);
@@ -36,7 +23,15 @@ export const ModeSelect = ({ data, onSelect, onExit }) => {
                 <div className="flex-1 flex flex-col justify-center py-24">
                     <p className="text-sm text-[color:var(--muted)] mb-1 rise">{nome ? `Ciao ${nome}` : 'Ciao'}</p>
                     <h1 className="display text-[30px] sm:text-[40px] text-[color:var(--ink)] mb-8 rise">Dove vuoi lavorare?</h1>
-                    <AreaList onSelect={onSelect} />
+                    <div className="home-list stagger flex flex-col gap-2">
+                        {AREAS.map((a) => (
+                            <button key={a.id} type="button" onClick={() => onSelect(a.id)} className="patient-row group">
+                                <span className="patient-avatar">{a.icon}</span>
+                                <span className="min-w-0 flex-1 text-left font-semibold text-[16px] text-[color:var(--ink)] truncate">{a.title}</span>
+                                <i className="ph ph-arrow-right text-[color:var(--muted)] transition-transform duration-300 group-hover:translate-x-1 group-hover:text-[color:var(--ink)]"></i>
+                            </button>
+                        ))}
+                    </div>
                 </div>
             </div>
         </div>

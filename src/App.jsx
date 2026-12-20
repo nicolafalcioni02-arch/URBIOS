@@ -32,19 +32,20 @@ const AppShell = () => {
         else delete document.documentElement.dataset.area;
     }, [mode]);
 
-    // l'area scelta nella prima schermata si apre direttamente, senza benvenuto né seconda scelta
+    // l'ultima area scelta si ricorda: riaprendo si entra lì, senza benvenuto né scelta
     useLayoutEffect(() => {
         if (a.status !== 'open') { setWelcomeDone(false); setMode(null); return; }
-        const area = sessionStorage.getItem('urbios_area');
+        const area = localStorage.getItem('urbios_area');
         if (area) { setWelcomeDone(true); setMode(area); }
     }, [a.status]);
+    const scegliArea = useCallback((id) => { localStorage.setItem('urbios_area', id); setMode(id); }, []);
 
     let content = null;
     if (!a.ready) content = <div className="h-screen" style={{ background: "var(--paper)" }} />;
     else if (a.status !== 'open') content = <StartScreen />;
     else if (needsProfile(a.db)) content = <ProfileSetup data={a.db} onUpdateDb={a.setDb} />;
     else if (!welcomeDone) content = <WelcomeView data={a.db} onComplete={finishWelcome} />;
-    else if (!mode) content = <ModeSelect data={a.db} onSelect={setMode} onExit={a.openExitDialog} />;
+    else if (!mode) content = <ModeSelect data={a.db} onSelect={scegliArea} onExit={a.openExitDialog} />;
     else if (mode === 'lab')
         content = (
             <div className="h-screen overflow-hidden">
