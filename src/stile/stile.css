@@ -322,3 +322,28 @@ html[data-look="nuovo"] .pn-main .dg-body .max-w-3xl:has(> .t-day-sec) > :is(.t-
 html[data-look="nuovo"] .pn-main .t-day-sec :is(input, textarea, .fld) { min-height: 28px; height: 28px; padding-top: 1px; padding-bottom: 1px; }
 html[data-look="nuovo"] .pn-main .t-day-sec :is(th, td) { padding-top: 2px; padding-bottom: 2px; }
 html[data-look="nuovo"] .pn-main .dg-foot { padding-top: 6px; padding-bottom: 6px; min-height: 0; }
+/* menù: la pagina resta ferma, scorre solo la tabella, con le intestazioni fisse */
+@media (min-width: 1000px) {
+    html[data-look="nuovo"] .pn-main .nv-box { max-height: calc(100vh - 235px); overflow: auto; padding-top: 0; }
+    html[data-look="nuovo"] .pn-main .nv-table thead th { position: sticky; top: 0; z-index: 2; background: #fff; padding-top: 8px; }
+    html[data-look="nuovo"] .pn-main .dg-body[data-step="menu"] { padding-bottom: 0; }
+}
+/* obiettivi: ancora un po' più stretti */
+html[data-look="nuovo"] .pn-main .dg-body .gs-grid .dg-card { padding: 9px 12px; }
+html[data-look="nuovo"] .pn-main .dg-body .gs-grid { gap: 8px; }
+html[data-look="nuovo"] .pn-main .dg-body .gs-col { gap: 8px; }
+/* spazi: niente righe vuote, barre in alto basse, riquadri allineati */
+html[data-look="nuovo"] .pn-main > div:first-child { min-height: 0; }
+html[data-look="nuovo"] .pn-main > div:first-child > * { padding-top: 4px; padding-bottom: 4px; }
+@media (min-width: 1000px) {
+    html[data-look="nuovo"] .pn-main .dg-menu.is-table { row-gap: 8px; grid-template-rows: auto auto; padding-top: 0; }
+    html[data-look="nuovo"] .pn-main .dg-menu.is-table > * { margin-top: 0; margin-bottom: 0; }
+    html[data-look="nuovo"] .pn-main .dg-menu.is-table > .dg-sticky { grid-row: 1 / span 2; top: 0; }
+    html[data-look="nuovo"] .pn-main .nv-box { max-height: calc(100vh - 222px); margin-top: 0; }
+}
+@media (min-width: 1100px) {
+    html[data-look="nuovo"] .pn-main .dg-body .max-w-3xl.gs-grid, html[data-look="nuovo"] .pn-main .dg-body[data-step="deliver"] > div > div { align-items: stretch; }
+    html[data-look="nuovo"] .pn-main .dg-body .gs-col > .dg-card:last-child { flex: 1; }
+}
+html[data-look="nuovo"] .pn-main .dg-body .gs-grid .dg-card { padding-left: 26px; }
+@media (min-width: 1000px) { html[data-look="nuovo"] .pn-main .nv-box { max-height: calc(100vh - 300px); min-height: 260px; } }
