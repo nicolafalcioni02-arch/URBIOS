@@ -21,9 +21,9 @@ html[data-look="nuovo"]:not([data-area="lab"]) .pc-overlay {
 }
 
 /* forme: tutto squadrato, niente ombre, vetro o aloni */
-html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *, .nv-aiback, .nv-aiback *, .sheet.nv-ai, .sheet.nv-ai *),
-html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *, .nv-aiback, .nv-aiback *, .sheet.nv-ai, .sheet.nv-ai *)::before,
-html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *, .nv-aiback, .nv-aiback *, .sheet.nv-ai, .sheet.nv-ai *)::after {
+html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *, .nv-aiback, .nv-aiback *, .sheet.nv-ai, .sheet.nv-ai *, .nv-dot, .nv-dot *),
+html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *, .nv-aiback, .nv-aiback *, .sheet.nv-ai, .sheet.nv-ai *, .nv-dot, .nv-dot *)::before,
+html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *, .nv-aiback, .nv-aiback *, .sheet.nv-ai, .sheet.nv-ai *, .nv-dot, .nv-dot *)::after {
     border-radius: 0 !important;
     box-shadow: none !important;
     text-shadow: none !important;

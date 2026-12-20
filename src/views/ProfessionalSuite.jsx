@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { UrbiosLogo } from '../brand/UrbiosLogo';
 import { AppNav, SubSlot } from '../stile/AppNav';
+import { AiWarning } from '../ai/AiWarning';
 import { AiGuide } from '../ai/AiGuide';
 import { createPortal } from 'react-dom';
 import { SettingsModal } from './settings/SettingsModal';
@@ -61,6 +62,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
         setNoWidgets(!noWidgets);
     };
     const [aiGuide, setAiGuide] = useState(false);
+    const [aiAsk, setAiAsk] = useState(false); // avviso sui dati sanitari, da accettare
     const [subSlot, setSubSlot] = useState(null); // Nuovo: sottomenu nella barra laterale
     const compact = useCompact(639); // telefono: cornice da app nativa
     const [form, setForm] = useState({ nome: '', cognome: '', sesso: 'M' });
@@ -240,7 +242,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                     ['conti', 'Contabilità', go(() => setInvoices(true))],
                     ['ricerca', 'Ricerca', go(() => setResearch(true)), 'anteprima'],
                     ['chef', 'Chef', go(() => setChef(true))],
-                    ['ai', 'Chiedi a URBIOS AI', () => setAiGuide(true)],
+                    ['ai', 'Chiedi a URBIOS AI', () => setAiAsk(true)],
                     ['student', 'Student', () => setStudentSoonOpen(true), 'presto'],
                     ['pets', 'Pets', () => setPetsOpen(true), 'presto'],
                 ]}
@@ -255,6 +257,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                 ]}
             >
                 <div className="nv-homenav-orb"><ArchiveStatusChip orb /></div>
+                {aiAsk && <AiWarning onClose={() => setAiAsk(false)} onAccept={() => { setAiAsk(false); setAiGuide(true); }} />}
                 {aiGuide && createPortal(
                     <AiGuide
                         onClose={() => setAiGuide(false)}
