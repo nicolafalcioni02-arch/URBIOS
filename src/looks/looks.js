@@ -17,8 +17,8 @@ export const LOOKS = [
     },
     {
         id: 'nuovo',
-        name: 'Il classico gestionale',
-        sub: 'Ti piacciono i soliti gestionali? Allora questo ti piacerà da matti.',
+        name: 'Il solito gestionale, ma fatto meglio',
+        sub: 'Ti piacciono i soliti gestionali? Allora questo ti piacerà da matti',
         swatches: ['#EEF3F7', '#FFFFFF', '#111820', '#8ECDF2'],
     },
 ];
