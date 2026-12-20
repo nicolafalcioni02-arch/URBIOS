@@ -64,7 +64,8 @@ const CARDS = [
 
 const css = `
 .up-veil{position:fixed;inset:0;z-index:9990;background:rgba(12,13,20,.86);display:flex;align-items:center;justify-content:center;padding:16px;animation:up-fade .25s both}
-.up-box{width:min(1080px,100%);max-height:100%;overflow-y:auto;color:#fff}
+.up-box{width:min(1080px,100%);max-height:100%;overflow-y:auto;color:#fff;background:#0c0d14!important;border:0!important;padding:14px}
+.up-box h2,.up-box .underline{color:#fff!important}
 .up-hero{position:relative;overflow:hidden;background:${RAINBOW};color:#fff}
 .up-big{position:absolute;right:-12px;top:-26px;font-size:130px;font-weight:800;letter-spacing:-.06em;opacity:.18;white-space:nowrap;pointer-events:none}
 .up-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
