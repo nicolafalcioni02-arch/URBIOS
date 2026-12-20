@@ -155,7 +155,16 @@ const Figure = ({ sex, values, selected, onPick }) => {
                 render();
             },
         };
+        const resize = new ResizeObserver(() => {
+            if (!el.clientWidth || !el.clientHeight) return;
+            renderer.setSize(el.clientWidth, el.clientHeight);
+            camera.aspect = el.clientWidth / el.clientHeight;
+            camera.updateProjectionMatrix();
+            render();
+        });
+        resize.observe(el);
         return () => {
+            resize.disconnect();
             api.current = null;
             controls.dispose();
             geo.dispose();
