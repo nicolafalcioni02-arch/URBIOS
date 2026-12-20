@@ -266,7 +266,7 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
                                 <i className="ph-bold ph-x"></i>
                             </button>
                         </div>
-                        <input className="fld" autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={ask === 'ex' ? 'Nome (es. Squat)' : 'Nome (es. Gambe) — facoltativo'} aria-label="Nome" />
+                        <input className="fld" autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={ask === 'ex' ? 'Nome (es. Squat)' : nuovo ? 'Nome, es. Gambe (facoltativo)' : 'Nome (es. Gambe) — facoltativo'} aria-label="Nome" />
                         <button type="submit" className="vw-next t-cell-done" style={{ marginTop: 12 }} disabled={ask === 'ex' && !name.trim()}>
                             Aggiungi
                         </button>
