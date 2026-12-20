@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { UrbiosLogo } from '../../../brand/UrbiosLogo';
 import { CIRC_SITES, PLI_SITES } from '../../../views/analisi/sections/measureSites';
 import { getComposition } from '../../../views/analisi/logic/composition';
 
@@ -90,17 +91,19 @@ const Chart = ({ points, unit }) => {
     const min = Math.min(...values);
     const range = Math.max(...values) - min;
     const x = (i) => (points.length === 1 ? W / 2 : 10 + (i * (W - 20)) / (points.length - 1));
-    const y = (v) => (range ? 60 + (1 - (v - min) / range) * (H - 140) : H / 2);
+    const y = (v) => (range ? 60 + (1 - (v - min) / range) * (H - 160) : H / 2);
     const first = points[0];
     const last = points.at(-1);
+    // il numero va dal lato opposto a quello da cui arriva la linea, così non le finisce sopra
+    const off = (p, near) => (near && y(near.v) < y(p.v) ? y(p.v) + 44 : y(p.v) - 22);
     return (
         <div className="plot" ref={box}>
             <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={points.map((p) => `${day(p.date)}: ${fmt(p.v)} ${unit}`).join('; ')}>
                 <polyline points={points.map((p, i) => `${x(i)},${y(p.v)}`).join(' ')} />
                 {points.length > 1 && <circle cx={x(0)} cy={y(first.v)} r="8" />}
                 <circle cx={x(points.length - 1)} cy={y(last.v)} r="8" className="last" />
-                {points.length > 1 && <text x="0" y={y(first.v) - 22} className="value">{fmt(first.v)}</text>}
-                <text x={W} y={y(last.v) - 22} className="value end">{fmt(last.v)}</text>
+                {points.length > 1 && <text x="0" y={off(first, points[1])} className="value">{fmt(first.v)}</text>}
+                <text x={W} y={off(last, points.at(-2))} className="value end">{fmt(last.v)}</text>
                 {dateLabels(first.date, last.date, 0, W, H - 8)}
             </svg>
         </div>
@@ -140,6 +143,7 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
     return createPortal(
         <div className="nv-show" role="dialog" aria-modal="true" aria-label={`Progressi di ${patient.nome}`}>
             <header>
+                <span className="brand"><UrbiosLogo size={34} />URBIOS</span>
                 <h2>{patient.nome} {patient.cognome}</h2>
                 {metric && <button type="button" onClick={() => setAll(!all)}>{all ? 'Una alla volta' : 'Confronta'}</button>}
                 <button type="button" onClick={onClose}>Chiudi</button>
