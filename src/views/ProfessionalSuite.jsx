@@ -259,8 +259,8 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                     <AiGuide
                         onClose={() => setAiGuide(false)}
                         rows={[
-                            ['Ricetta o menù', 'In Chef: tasto URBIOS AI', 'Vai a Chef', go(() => setChef(true))],
-                            ['Visita, dieta, allenamento', 'Apri un paziente: Chiedi a URBIOS AI è nella barra a sinistra', 'Scegli il paziente', go()],
+                            ['Ricetta o menù in Chef', 'In Chef: tasto URBIOS AI', 'Vai a Chef', go(() => setChef(true))],
+                            ['Scegli un paziente', 'Apri un paziente: Chiedi a URBIOS AI è nella barra a sinistra', 'Scegli il paziente', go()],
                         ]}
                     />,
                     document.body,

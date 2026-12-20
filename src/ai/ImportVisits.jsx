@@ -29,8 +29,8 @@ export const ImportVisits = ({ patient, onUpdateDb, onClose, onDone }) => {
     const cols = result?.ok ? FIELDS.filter(([k]) => k === 'peso' || result.visits.some((v) => v.dettagli[k] !== undefined)) : [];
 
     return (
-        <AiBox area="Vecchie misure" question={`Importa le vecchie misure di ${patient.nome}`} placeholder="Facoltativo: com'è fatto il file. Es. le date sono in colonna, le pliche in fondo"
-            chips={[]} kind="import" onKind={() => {}} detail={detail} onDetail={setDetail} fillsPlan options={<span>Allega i tuoi file all'AI insieme alla richiesta. Se puoi, togli prima nomi e contatti.</span>}
+        <AiBox area="Vecchie misure" question={`Vecchie misure di ${patient.nome}`} placeholder=""
+            chips={[]} kind="import" onKind={() => {}} detail={detail} onDetail={setDetail} fillsPlan options={<span>In ChatGPT allega anche i tuoi file, senza nomi.</span>}
             prompt={prompt} copy={() => navigator.clipboard?.writeText(prompt).catch(() => {})} pasted={pasted} onPasted={(v) => { setPasted(v); setResult(null); }} result={result} onRead={read}
             review={result?.ok ? (
                 <table className="nv-grid nv-import">

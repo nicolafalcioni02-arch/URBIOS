@@ -119,8 +119,8 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
     if (page) {
         const checking = step === 'verifica' && result?.ok && result.training;
         return (
-            <AiBox area="Allenamento" question={`Cosa faccio con la scheda di ${patient.nome}?`} placeholder="Es. 3 giorni a settimana, solo manubri, dolore alla spalla destra"
-                chips={[['build', 'Crea la scheda'], ['volume', 'Aggiusta il volume'], ['swap', 'Sostituisci un esercizio'], ['progress', 'Falla progredire'], ['other', 'Altra domanda']]}
+            <AiBox area="Allenamento" question={`Scheda di ${patient.nome}`} placeholder="Note, se vuoi: solo manubri"
+                chips={[['build', 'Crea la scheda'], ['volume', 'Aggiusta il volume'], ['progress', 'Falla progredire'], ['other', 'Altro']]}
                 kind={kind} onKind={(id) => { setKind(id); setResult(null); }} detail={detail} onDetail={(v) => { setDetail(v); setResult(null); }}
                 fillsPlan={problem.fillsPlan} optionsKey={nWeeks} options={<>
                     <AiSeg label="Settimane" items={[1, 4, 6, 8].map((n) => [n, n])} value={nWeeks} onPick={setNWeeks} />

@@ -57,23 +57,20 @@ export const AiBox = ({ area, question, placeholder, chips, kind, onKind, detail
                 ) : (
                     <div className="nv-aiask">
                         <h3>{question}</h3>
-                        <textarea aria-label="La tua richiesta" rows={3} placeholder={placeholder} value={detail} onChange={(e) => onDetail(e.target.value)} />
                         <div className="nv-aichips">
                             {chips.map(([id, label]) => (
                                 <button key={id} type="button" className={kind === id ? 'on' : ''} aria-pressed={kind === id} onClick={() => onKind(id)}>{label}</button>
                             ))}
                         </div>
-                        {fillsPlan && <div className="nv-aichips is-small">{options}</div>}
+                        {fillsPlan && options && <div className="nv-aichips is-small">{options}</div>}
+                        {placeholder && <input className="nv-ainote-in" aria-label="Note" placeholder={placeholder} value={detail} onChange={(e) => onDetail(e.target.value)} />}
                         {manual && <textarea autoFocus aria-label="Risposta dell'AI" rows={6} placeholder="Incolla qui la risposta" value={pasted} onChange={(e) => onPasted(e.target.value)} />}
                         {result && !result.ok && <p className="nv-ainote" role="alert">{result.fatal}</p>}
-                        {!sent && <button type="button" className="nv-aibig" onClick={send}>Copia per l'AI</button>}
-                        {sent && fillsPlan && <button type="button" className="nv-aibig is-second" disabled={manual && !pasted.trim()} onClick={manual ? () => onRead(pasted) : paste}>{manual ? 'Controlla la risposta' : 'Incolla la risposta'}</button>}
-                        <p className="nv-aihelp">
-                            {!sent ? 'Poi la incolli in ChatGPT, Claude o Gemini. Niente nomi o contatti del paziente.'
-                                : fillsPlan ? 'Copiato. Incollalo nella tua AI, copia la sua risposta e torna qui.'
-                                    : 'Copiato. Incollalo nella tua AI: la risposta si legge lì.'}
-                            {sent && <button type="button" className="nv-link" onClick={send}>Copia di nuovo</button>}
-                        </p>
+                        <div className="nv-aisteps">
+                            <button type="button" className={`nv-aibig ${sent ? 'is-second' : ''}`} onClick={send}><b>1</b>{sent ? 'Copiato' : 'Copia'}</button>
+                            {fillsPlan && <button type="button" className={`nv-aibig ${sent ? '' : 'is-second'}`} disabled={!sent || (manual && !pasted.trim())} onClick={manual ? () => onRead(pasted) : paste}><b>2</b>{manual ? 'Controlla' : 'Incolla'}</button>}
+                        </div>
+                        <p className="nv-aihelp">{!sent ? 'Copia, incolla in ChatGPT, torna qui.' : fillsPlan ? 'Ora copia la risposta e premi Incolla.' : 'La risposta si legge in ChatGPT.'}</p>
                     </div>
                 )}
             </div>

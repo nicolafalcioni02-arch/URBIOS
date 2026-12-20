@@ -125,8 +125,8 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
     if (page) {
         const checking = step === 'verifica' && result?.ok && aligned;
         return (
-            <AiBox area="Dieta" question={`Cosa faccio con la dieta di ${patient.nome}?`} placeholder="Es. tre giorni di menù, senza pesce, pranzo in ufficio"
-                chips={[['menu', 'Crea il menù'], ['kcal', 'Aggiusta le kcal'], ['variety', 'Più varietà'], ['swap', 'Sostituisci un alimento'], ['other', 'Altra domanda']]}
+            <AiBox area="Dieta" question={`Menù di ${patient.nome}`} placeholder="Note, se vuoi: senza pesce"
+                chips={[['menu', 'Crea il menù'], ['kcal', 'Aggiusta le kcal'], ['variety', 'Più varietà'], ['other', 'Altro']]}
                 kind={kind} onKind={(id) => { setKind(id); setResult(null); }} detail={detail} onDetail={(v) => { setDetail(v); setResult(null); }}
                 fillsPlan={problem.fillsPlan} optionsKey={days} options={<>
                     <AiSeg label="Giorni" items={[1, 3, 5, 7].map((n) => [n, n])} value={days} onPick={setDays} />

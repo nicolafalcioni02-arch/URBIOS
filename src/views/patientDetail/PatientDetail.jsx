@@ -346,10 +346,10 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                 <AiGuide
                     onClose={() => setAiGuide(false)}
                     rows={[
-                        ['Vecchie misure', 'Da file qualsiasi: l\'AI le riordina nello storico', 'Importa', () => setAiImport(true)],
-                        ['Visita', 'Intervista e misure: l\'AI compila la scheda', 'Inizia', () => setAiOpen(true)],
-                        ['Dieta', 'Apri un piano, poi Chiedi a URBIOS AI a sinistra', 'Vai alla dieta', () => fromMenu('diet')],
-                        ['Allenamento', 'Apri una scheda, poi Chiedi a URBIOS AI a sinistra', 'Vai alle schede', () => fromMenu('Allenamento')],
+                        ['Importa vecchie misure', 'Da file qualsiasi: l\'AI le riordina nello storico', 'Importa', () => setAiImport(true)],
+                        ['Compila la visita', 'Intervista e misure: l\'AI compila la scheda', 'Inizia', () => setAiOpen(true)],
+                        ['Menù della dieta', 'Apri un piano, poi Chiedi a URBIOS AI a sinistra', 'Vai alla dieta', () => fromMenu('diet')],
+                        ['Scheda di allenamento', 'Apri una scheda, poi Chiedi a URBIOS AI a sinistra', 'Vai alle schede', () => fromMenu('Allenamento')],
                     ]}
                 />
             )}
