@@ -132,8 +132,8 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
     }, [page, onClose]);
 
     const send = async () => {
+        setSent(true); // il tasto cambia subito: la copia può restare in attesa del permesso
         await doCopy();
-        setSent(true);
     };
     const paste = async () => {
         try {
