@@ -348,7 +348,7 @@ html[data-look="nuovo"] .pn-main > div:first-child > * { padding-top: 4px; paddi
 html[data-look="nuovo"] .pn-main .dg-body .gs-grid .dg-card { padding-left: 26px; }
 @media (min-width: 1000px) { html[data-look="nuovo"] .pn-main .nv-box { max-height: calc(100vh - 300px); min-height: 260px; } }
 /* carattere: un solo tipo, da stampato clinico (le icone e il Centro stampa restano come sono) */
-html[data-look="nuovo"]:not([data-area="lab"]) body :not(i, svg, svg *, [class*="ph-"], .pc-overlay, .pc-overlay *) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif !important; letter-spacing: 0 !important; }
+html[data-look="nuovo"]:not([data-area="lab"]) body :not(i, svg, svg *, [class*="ph-"], .pc-overlay, .pc-overlay *, .pn-logo, .pn-logo *) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif !important; letter-spacing: 0 !important; }
 html[data-look="nuovo"]:not([data-area="lab"]) body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 /* colori: niente sfumature, gli stati scelti sono neri come gli altri pulsanti */
 html[data-look="nuovo"] .pn-main *, html[data-look="nuovo"] .pn-main *::before, html[data-look="nuovo"] .pn-main *::after { background-image: none !important; text-shadow: none !important; }
