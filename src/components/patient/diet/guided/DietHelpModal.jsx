@@ -63,6 +63,7 @@ export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db
     const asking = openedEmpty || !dietDays.some((d) => d.meals.some((m) => m.items.length));
     // LAF calcolato sulle 24 ore, come negli Obiettivi
     const [hours, setHours] = useState(false);
+    const [free, setFree] = useState(null); // attività scritta a parole: il LAF lo stima l'AI
     const { lafActivities, setLafActivities, totalLafHours, calculatedLAF, applyLafTemplate } = useLafCalculator();
     const [goal, setGoal] = useState(calcData.guided?.goal || 'man');
     const [act, setAct] = useState(calcData.guided?.activity || '');
@@ -92,17 +93,19 @@ export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db
         if (!problem) return '';
         const profile = `${sex}, ${calcData.age || '?'} anni, ${calcData.weight || '?'} kg, ${calcData.height || '?'} cm`;
         if (problem.fillsPlan) {
-            const fixed = configured ? { kcal: tdee, laf: Number(calcData.laf), macro: calcData.macroTargets, meals: calcData.distribution } : null;
+            const fixed = configured && free === null ? { kcal: tdee, laf: Number(calcData.laf), macro: calcData.macroTargets, meals: calcData.distribution } : null;
             const pat = { ...patient, sesso: calcData.sex };
             // Nuovo: la richiesta porta con sé anche i dati di salute in scheda (buildPrompt toglie nome e contatti)
             const health = page ? [['allergie', 'Allergie e intolleranze'], ['patologie', 'Patologie'], ['farmaci', 'Farmaci'], ['obiettivo', 'Obiettivo']]
                 .map(([k, label]) => [label, [].concat(patient[k] || []).join(', ').trim()]).filter(([, v]) => v).map(([label, v]) => `${label}: ${v}`).join('. ') : '';
+            const words = free === null ? '' : free.trim();
+            const picks = words ? `Obiettivo: ${GOALS.find((g) => g.id === goal)?.label}. Pasti al giorno: ${calcData.distribution?.length}. Nutrienti: carboidrati ${calcData.macroTargets?.c}%, proteine ${calcData.macroTargets?.p}%, grassi ${calcData.macroTargets?.f}%.` : '';
             return buildPrompt({
                 patient: pat,
                 visitDraft: { peso: calcData.weight, altezza: calcData.height },
                 db,
-                answers: { help: detail, health, ...replies, tipo: other || '' },
-                questions: [...asked, { id: 'tipo', q: 'Tipo di dieta richiesto (adatta la scelta degli alimenti, stesse kcal):' }, { id: 'health', q: 'Dati di salute in scheda:' }, { id: 'help', q: 'Indicazioni del professionista per il menù (preferenze, vincoli, obiettivo, intolleranze):' }],
+                answers: { help: detail, health, ...replies, tipo: other || '', giornata: words, scelte: picks },
+                questions: [...asked, { id: 'giornata', q: 'Attività del paziente, scritta a parole (scegli il LAF in base a questa):' }, { id: 'scelte', q: 'Scelte del professionista da rispettare:' }, { id: 'tipo', q: 'Tipo di dieta richiesto (adatta la scelta degli alimenti, stesse kcal):' }, { id: 'health', q: 'Dati di salute in scheda:' }, { id: 'help', q: 'Indicazioni del professionista per il menù (preferenze, vincoli, obiettivo, intolleranze):' }],
                 sections: ['dieta'],
                 requestId,
                 foodDB,
@@ -122,7 +125,7 @@ ${plan}
 
 PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim() ? `\nDettagli del professionista: ${redactText(detail.trim(), patient)}` : ''}
 `;
-    }, [problem, detail, days, patient, calcData, configured, tdee, dietDays, foodDB, db, ctx, requestId, sex, page, replies, asked, other]);
+    }, [problem, detail, days, patient, calcData, configured, tdee, dietDays, foodDB, db, ctx, requestId, sex, page, replies, asked, other, free, goal]);
 
     const doCopy = async () => {
         const ok = await copyText(prompt);
@@ -134,7 +137,7 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
         const r = parseAiResponse(typeof t === 'string' ? t : pasted, { patient, visitDraft: {}, db, requestId, foodDB, exerciseDB: [] });
         if (r.ok && r.diet) {
             // con un piano già impostato, pasti/LAF/macro del piano sono la fonte di verità
-            if (configured) {
+            if (configured && free === null) {
                 const b = alignToPlan(r.diet, calcData);
                 setAligned(b.parsed);
                 r.notes.push(...b.warnings);
@@ -149,7 +152,7 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
 
     const apply = () => {
         if (!built) return;
-        onApply({ payload: built.payload, mode, configured });
+        onApply({ payload: built.payload, mode, configured: configured && free === null });
         onClose();
     };
 
@@ -179,15 +182,19 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
                         {pills(GOALS, goal, (g) => choose(g, act))}
                         <b>Quanto si muove?</b>
                         <div className="nv-aikind">
-                            {[...ACTIVITY, { id: 'custom', label: 'LAF per ore' }].map((x) => {
-                                const on = x.id === 'custom' ? hours || act === 'custom' : !hours && act === x.id;
+                            {[...ACTIVITY, { id: 'custom', label: 'LAF per ore' }, { id: 'altro', label: 'Altro' }].map((x) => {
+                                const on = x.id === 'altro' ? free !== null : free !== null ? false : x.id === 'custom' ? hours || act === 'custom' : !hours && act === x.id;
                                 return <button key={x.id} type="button" className={on ? 'on' : ''} aria-pressed={on} onClick={() => {
+                                    setResult(null);
+                                    if (x.id === 'altro') { setHours(false); return setFree(free ?? ''); }
+                                    setFree(null);
                                     if (x.id !== 'custom') { setHours(false); return choose(goal, x.id); }
                                     if (!hours) applyLafTemplate('leggero');
                                     setHours(!hours);
                                 }}>{x.label}</button>;
                             })}
                         </div>
+                        {free !== null && <input className="nv-aiother" autoFocus aria-label="Come si muove" placeholder="Es. cameriere 6 ore al giorno, corre 2 volte a settimana" value={free} onChange={(e) => { setFree(e.target.value); setResult(null); }} />}
                         {hours && (
                             <div className="nv-ailaf">
                                 {lafActivities.map((r) => (
@@ -227,10 +234,11 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
                 )}
                 {onFile.length > 0 && <p className="nv-aifile">{onFile.map(([label, v]) => <span key={label}><em>{label} in scheda:</em> {v}</span>)}</p>}
                 <button type="button" className="nv-aitalk" onClick={() => setTalking(0)}>{answered ? `Intervista: ${answered} risposte` : 'Intervista'}</button>
-                {kcal > 0 && <p><strong>{kcal.toLocaleString('it-IT')}</strong> kcal al giorno, {calcData.distribution.length} pasti</p>}
+                {free !== null && <p>Le kcal le stima l'AI da quello che scrivi.</p>}
+                {free === null && kcal > 0 && <p><strong>{kcal.toLocaleString('it-IT')}</strong> kcal al giorno, {calcData.distribution.length} pasti</p>}
             </div>
         );
-        const blocked = problem.fillsPlan && !kcal ? (noData ? 'Scrivi età, peso e altezza.' : 'Scegli quanto si muove.') : '';
+        const blocked = problem.fillsPlan && free !== null ? (free.trim() && !noData ? '' : 'Scrivi come si muove.') : problem.fillsPlan && !kcal ? (noData ? 'Scrivi età, peso e altezza.' : 'Scegli quanto si muove.') : '';
         return (
             <AiBox area="Dieta" form={form} blocked={blocked}
                 cover={talking !== null ? <AiInterview start={talking} questions={asked} answers={replies} onAnswer={(id, v) => setReplies((r) => ({ ...r, [id]: v }))} onDone={() => setTalking(null)} /> : null} question={`Menù di ${patient.nome}`} placeholder="Note, se vuoi: senza pesce"
