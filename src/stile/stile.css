@@ -1158,3 +1158,7 @@ html[data-look="nuovo"] .nv-week-help { flex-wrap: nowrap; justify-content: flex
 html[data-look="nuovo"] .nv-week-help > span:first-child { flex: 1 1 0; }
 html[data-look="nuovo"] .nv-week-help .nv-weekwarn { margin-right: 0; }
 html[data-look="nuovo"] .nv-week-help button.link { white-space: nowrap; }
+html[data-look="nuovo"] .nv-week-help { flex-direction: column; align-items: stretch; gap: 0; padding: 4px 0; }
+html[data-look="nuovo"] .nv-week-help > div { display: flex; align-items: center; gap: 8px; height: 34px; white-space: nowrap; }
+html[data-look="nuovo"] .nv-week-help > div > span:first-child { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; }
+html[data-look="nuovo"] .nv-week-help > div:last-child > button.link:first-of-type, html[data-look="nuovo"] .nv-week-help > div:last-child > button:not(.link) + button.link { margin-left: auto; }

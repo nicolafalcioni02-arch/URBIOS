@@ -97,21 +97,24 @@ export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDeta
                     <button type="button" onClick={onAddWeek}>+ Settimana</button>
                 </div>
             </div>
+            {/* due righe fisse in tutte le settimane, così la tabella non si sposta passando da una all'altra */}
             <div className="nv-week-help">
-                {wi === 0 ? (
-                    <span>Scrivi serie, ripetizioni e kg. Con la matita modifichi l’esercizio, cliccando il nome lo sostituisci.</span>
-                ) : (
-                    <>
-                        <span>Quello che cambi qui vale solo per questa settimana.</span>
-                        <button type="button" onClick={copyPrevious} onBlur={() => setSure(false)}>{sure ? 'Sovrascrivo?' : 'Copia la settimana prima'}</button>
-                        <button type="button" onClick={onProgression}>Aumenta in automatico</button>
-                    </>
-                )}
-                {week.days[d]?.note && (
-                    <span className="nv-weekwarn">Avvertenze <Info label="Avvertenze di questa seduta" text={week.days[d].note} /></span>
-                )}
-                <button type="button" className="link" onClick={onAll}>Tutte le settimane</button>
-                <button type="button" className="link" onClick={() => onDetail(week.id)}>Opzioni settimana</button>
+                <div>
+                    <span>{wi === 0 ? 'Con la matita modifichi l’esercizio, cliccando il nome lo sostituisci.' : 'Quello che cambi qui vale solo per questa settimana.'}</span>
+                    {week.days[d]?.note && (
+                        <span className="nv-weekwarn">Avvertenze <Info label="Avvertenze di questa seduta" text={week.days[d].note} /></span>
+                    )}
+                </div>
+                <div>
+                    {wi > 0 && (
+                        <>
+                            <button type="button" onClick={copyPrevious} onBlur={() => setSure(false)}>{sure ? 'Sovrascrivo?' : 'Copia la settimana prima'}</button>
+                            <button type="button" onClick={onProgression}>Aumenta in automatico</button>
+                        </>
+                    )}
+                    <button type="button" className="link" onClick={onAll}>Tutte le settimane</button>
+                    <button type="button" className="link" onClick={() => onDetail(week.id)}>Opzioni settimana</button>
+                </div>
             </div>
             <div className="nv-full nv-week-table">
                 <table className="nv-an-table">
