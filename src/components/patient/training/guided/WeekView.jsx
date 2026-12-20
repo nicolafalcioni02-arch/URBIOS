@@ -10,7 +10,7 @@ const norm = (s) => String(s || '').trim().toLowerCase();
 const EXTRA = [['riscaldamento', 'Riscaldamento'], ['defaticamento', 'Defaticamento']];
 const freshSets = (sets) => sets.map((s) => ({ ...s, id: genId() }));
 
-export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDetail, onEdit, onProgression, exerciseDB, dayTitle, sigs }) => {
+export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDetail, onEdit, onAll, onProgression, exerciseDB, dayTitle, sigs }) => {
     const [swap, setSwap] = useState(null); // esercizio da sostituire
     const [choice, setChoice] = useState(null); // { text, run(scope) }: solo questa settimana o anche le dopo
     const [sure, setSure] = useState(false);
@@ -96,6 +96,7 @@ export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDeta
                     ))}
                     <button type="button" onClick={onAddWeek}>+ Settimana</button>
                 </div>
+                <button type="button" className="nv-allweeks" onClick={onAll}>Tutte le settimane</button>
             </div>
             <div className="nv-week-help">
                 {wi === 0 ? (

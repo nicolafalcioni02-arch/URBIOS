@@ -114,12 +114,12 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
             {nuovo && !allWeeks && !ssMode ? (
                 <WeekView
                     weeks={weeks} setWeeks={setWeeks} d={d} week={curWeek} onWeekId={setWeekId} onAddWeek={onAddWeek} onDetail={onWeek}
-                    onEdit={(wk, name) => onOpen(wk, d, norm(name))} onProgression={onTools.progression} exerciseDB={exerciseDB} dayTitle={titleOf(d)} sigs={Object.fromEntries(rows.map((r, k) => [r.k, sigs[k]]))}
+                    onAll={() => { setAllWeeks(true); setSsMode(false); setSel([]); }} onEdit={(wk, name) => onOpen(wk, d, norm(name))} onProgression={onTools.progression} exerciseDB={exerciseDB} dayTitle={titleOf(d)} sigs={Object.fromEntries(rows.map((r, k) => [r.k, sigs[k]]))}
                 />
             ) : rows.length === 0 ? (
                 <p className="dg-sub mt-4">Questa seduta non ha ancora esercizi con un nome.</p>
             ) : nuovo ? (
-                <FullGrid
+                <FullGrid onOne={nuovo && !ssMode ? () => setAllWeeks(false) : undefined}
                     weeks={weeks} d={d} rows={rows} sigs={sigs} setWeeks={setWeeks} onWeek={onWeek} onAddWeek={onAddWeek} ssMode={ssMode} sel={sel} onPick={pick}
                     onName={(k) => {
                         const w = weeks.find((x) => x.days[d] && x.days[d].exercises.some((e) => norm(e.name) === k));
@@ -210,11 +210,6 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
                 {rows.length > 1 && (
                     <button className={`dg-sm ${ssMode ? 't-on' : ''}`} onClick={() => { setSsMode(!ssMode); setSel([]); }} aria-pressed={ssMode}>
                         <i className="ph ph-link-simple"></i> {ssMode ? 'Fine' : 'Superserie'}
-                    </button>
-                )}
-                {nuovo && (
-                    <button className="dg-sm" onClick={() => { setAllWeeks(!allWeeks); setSsMode(false); setSel([]); }} aria-pressed={allWeeks}>
-                        {allWeeks ? 'Una settimana' : 'Tutte le settimane'}
                     </button>
                 )}
                 {nuovo && (

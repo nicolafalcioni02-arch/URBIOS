@@ -7,7 +7,7 @@ const norm = (s) => String(s || '').trim().toLowerCase();
 let n = 0;
 const newId = () => `s${Date.now()}-${n++}`;
 
-export const FullGrid = ({ weeks, d, rows, sigs, setWeeks, onWeek, onAddWeek, onName, ssMode, sel, onPick }) => {
+export const FullGrid = ({ weeks, d, rows, sigs, setWeeks, onWeek, onAddWeek, onName, ssMode, sel, onPick, onOne }) => {
     const exOf = (w, k) => w.days[d] && w.days[d].exercises.find((e) => norm(e.name) === k);
     // modifica l'esercizio `k` della seduta aperta: in una settimana (weekId) o in tutte
     const patch = (k, weekId, fn) =>
@@ -103,6 +103,7 @@ export const FullGrid = ({ weeks, d, rows, sigs, setWeeks, onWeek, onAddWeek, on
         </div>
         {/* fuori dall’area che scorre: resta sempre in vista */}
         <button type="button" className="nv-addweek" onClick={onAddWeek}>+ Settimana</button>
+        {onOne && <button type="button" className="nv-addweek" onClick={onOne}>Una settimana alla volta</button>}
         </>
     );
 };
