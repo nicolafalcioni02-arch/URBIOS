@@ -686,3 +686,7 @@ html[data-look="nuovo"] .pn-main .dg-body .gs-meals .gm-confirm > button { width
 }
 /* scheda: niente doppioni dei passi e dei suggerimenti */
 html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] :is(.dg-foot, .dg-hint) { display: none; }
+@media (min-width: 1100px) {
+    html[data-look="nuovo"] .pn-main .dg-body[data-step="setup"] > div > div { display: flex !important; flex-direction: column; align-items: stretch !important; gap: 0; }
+    html[data-look="nuovo"] .pn-main .dg-body[data-step="setup"] > div > div > * { width: 100%; box-sizing: border-box; flex: none; }
+}
