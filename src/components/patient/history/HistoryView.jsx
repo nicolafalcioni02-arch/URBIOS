@@ -13,7 +13,7 @@ import { isIndependent } from '../diet/guided/guidedLogic';
 import { statusById } from '../shared/planCommon';
 
 // ─── Main Component ───────────────────────────────────────────────────────────
-export const HistoryView = ({ patient, events = [], recipes = {}, onOpenChef, onUpdateDb, onOpenDiet, prof = {} }) => {
+export const HistoryView = ({ patient, events = [], recipes = {}, onOpenChef, onUpdateDb, onOpenDiet, onOpenTraining, prof = {} }) => {
     const [showSmartPlot, setShowSmartPlot] = useState(false);
     const [activeMenu, setActiveMenu] = useState(null);
     const [selectedVisit, setSelectedVisit] = useState(null);
@@ -146,6 +146,9 @@ export const HistoryView = ({ patient, events = [], recipes = {}, onOpenChef, on
                     onInvoice={(visit, invoice, menu, service) => setInvoiceFor({ visit, invoice, menu, service })}
                     onPrintInvoice={printCenter ? (inv) => printCenter.open([{ type: 'fattura', invoiceId: inv.id }]) : null}
                     getDietBadge={getDietBadge}
+                    onOpenTraining={onOpenTraining}
+                    searchTerm={searchTerm}
+                    trainingLabel={(scheda) => statusById(scheda.stato).label}
                     getWeightDelta={getWeightDelta}
                     handleDelete={handleDelete}
                     onOpenDiet={(v) => {

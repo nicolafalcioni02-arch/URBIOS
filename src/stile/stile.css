@@ -11,7 +11,7 @@ html[data-look="nuovo"]:not([data-area="lab"]) {
     --muted: #66717D;
     --accent: #111820;
     --ok: #2E6B4F;
-    --warn: #8F6410;
+    --warn: #FFE600;
     --bad: #A33A2A;
 }
 /* il Centro stampa tiene i valori di prima */
@@ -223,3 +223,11 @@ html[data-look="nuovo"] .nv-summary { width: 100%; text-align: left; }
 /* ogni campo del modulo ha il suo riquadro, come una cella di tabella */
 html[data-look="nuovo"] .pn-main .nv-page .nv-form > div:nth-child(n) { border: solid var(--line); border-width: 0 1px 1px 0; }
 html[data-look="nuovo"] .pn-main .nv-form .fld-label { align-self: stretch; display: flex; align-items: center; border-right: 1px solid var(--line); }
+html[data-look="nuovo"] .nv-history td:last-child { text-align: left; }
+html[data-look="nuovo"] .nv-block { display: block; text-align: left; margin: 0; }
+html[data-look="nuovo"] .nv-none { color: var(--muted); }
+/* avvisi: giallo pieno come segno, testo nero (il giallo da solo sul bianco non si legge) */
+html[data-look="nuovo"] :is(.dg-warn, .an-warn, .nv-note, .st-note.is-warn, [style*="color: var(--warn)"], [class*="text-[color:var(--warn)]"]) { color: var(--ink) !important; background: #fff; border: 0; border-left: 5px solid var(--warn); border-radius: 0; padding: 4px 10px; }
+html[data-look="nuovo"] :is(.hs-icon.is-note, .vd-lab-note, .t-grid thead th em, .ch-qe-note i, .sr-notes-list, .st-note-ico, .sp-chip.is-wait) { color: var(--ink) !important; }
+html[data-look="nuovo"] :is(.bg-amber-50, .bg-amber-100) { background: var(--warn) !important; color: var(--ink) !important; border-color: var(--ink); }
+html[data-look="nuovo"] :is(.text-amber-500, .text-amber-600, .text-amber-700) { color: var(--ink) !important; }

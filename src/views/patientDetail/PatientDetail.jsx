@@ -287,6 +287,10 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                 visitKey={visitKey}
                 onUpdateDb={onUpdateDb}
                 onOpenDiet={(visitId) => goTab('diet', visitId)}
+                onOpenTraining={(schedaId) => {
+                    onUpdateDb((prev) => ({ ...prev, pazienti: prev.pazienti.map((p) => (p.id === patient.id ? { ...p, allenamento: { ...(p.allenamento || {}), attiva: schedaId } } : p)) }));
+                    goTab('Allenamento');
+                }}
                 onOpenChef={onOpenChef}
                 patient={patient}
                 setConfigA={setConfigA}

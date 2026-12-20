@@ -16,7 +16,7 @@ const doneIn = (visit, patient, hasDiet) => {
     return [docs && 'documenti', filled(MEASURE_KEYS) && 'misure', Object.keys(d).some((k) => LAB_KEYS.test(k) && String(d[k] ?? '').trim() !== '') && 'esami', hasDiet && 'dieta', plan && 'scheda'].filter(Boolean);
 };
 
-export const VisitList = ({ patient, filteredVisits, events = [], recipes = {}, onPrintMenu, onOpenChef, onInvoice, onPrintInvoice, getDietBadge, getWeightDelta, handleDelete, onOpenDiet, setSearchTerm, setSelectedVisit, sortedVisits }) => {
+export const VisitList = ({ patient, filteredVisits, events = [], recipes = {}, onPrintMenu, onOpenChef, onInvoice, onPrintInvoice, getDietBadge, getWeightDelta, handleDelete, onOpenDiet, setSearchTerm, setSelectedVisit, sortedVisits, onOpenTraining, trainingLabel, searchTerm }) => {
     const [menuView, setMenuView] = useState(null); // menù-evento di cui si legge la carta
     const [noteVisit, setNoteVisit] = useState(null); // visita di cui si legge la nota
     const nuovo = !!useContext(NavSlot);
@@ -82,61 +82,93 @@ export const VisitList = ({ patient, filteredVisits, events = [], recipes = {}, 
     );
     const firstVisit = [...sortedVisits].reverse().find((v) => !v.note?.includes('Solo Dieta'));
 
-    if (nuovo) return (
-        <div className="nv-page">
-            <table className="nv-grid nv-history">
-                <thead>
-                    <tr><th>Data</th><th>Tipo</th><th>Peso kg</th><th>Variazione</th><th>Piano alimentare</th><th>Fattura</th><th aria-label="Azioni"></th></tr>
-                </thead>
-                <tbody>
-                    {rows.map((visit, index) => {
-                        if (visit.ev) {
-                            const m = visit.ev;
+    if (nuovo) {
+        // ogni scheda sta sulla riga della visita di quel giorno; quelle di altri giorni hanno una riga loro
+        const schede = patient?.allenamento?.schede || [];
+        const dayOf = (d) => String(d || '').slice(0, 10);
+        const used = new Set();
+        const lines = rows.map((r) => {
+            const mine = r.ev ? [] : schede.filter((sc) => !used.has(sc.id) && dayOf(sc.data) === dayOf(r.data));
+            mine.forEach((sc) => used.add(sc.id));
+            return { ...r, mine };
+        });
+        if (!searchTerm) schede.filter((sc) => !used.has(sc.id)).forEach((sc) => lines.push({ only: true, id: sc.id, data: sc.data, mine: [sc] }));
+        lines.sort((x, y) => new Date(y.data) - new Date(x.data));
+        const training = (list) => list.map((sc) => (
+            <button key={sc.id} className="nv-link nv-block" onClick={stop(() => onOpenTraining && onOpenTraining(sc.id))} title="Apri la scheda">
+                {sc.titolo || 'Scheda'}: {trainingLabel(sc).toLowerCase()}
+            </button>
+        ));
+        return (
+            <div className="nv-page">
+                <table className="nv-grid nv-history">
+                    <thead>
+                        <tr><th>Data</th><th>Tipo</th><th>Peso kg</th><th>Variazione</th><th>Dieta</th><th>Allenamento</th><th>Fattura</th><th aria-label="Elimina"></th></tr>
+                    </thead>
+                    <tbody>
+                        {lines.map((visit) => {
+                            if (visit.only) {
+                                return (
+                                    <tr key={visit.id}>
+                                        <td><b>{day(visit.data)}</b></td>
+                                        <td>Solo allenamento</td>
+                                        <td></td><td></td><td></td>
+                                        <td>{training(visit.mine)}</td>
+                                        <td></td><td></td>
+                                    </tr>
+                                );
+                            }
+                            if (visit.ev) {
+                                const m = visit.ev;
+                                return (
+                                    <tr key={m.id}>
+                                        <td>{day(visit.data)}</td>
+                                        <td>
+                                            Menù<small>{m.title}</small>
+                                            {icon('Vedi il menù', 'Vedi', () => setMenuView(m))}
+                                            {onPrintMenu && icon('Stampa il menù', 'Stampa', () => onPrintMenu(m))}
+                                            {onOpenChef && icon('Apri in Chef', 'Chef', () => onOpenChef(m.id))}
+                                        </td>
+                                        <td></td><td></td><td></td><td></td>
+                                        <td>{invoiceButtons((patient.fatture || []).find((f) => f.menuId === m.id), (inv) => onInvoice(null, inv, m))}</td>
+                                        <td></td>
+                                    </tr>
+                                );
+                            }
+                            const onlyPlan = visit.note?.includes('Solo Dieta');
+                            const hasDiet = (visit.dettagli?.diet_plan_data || []).some?.((d) => (d.meals || []).some((m) => (m.items || []).length > 0));
+                            const badge = hasDiet || visit.dietStatus === 'todo' ? getDietBadge(visit.dietStatus) : { label: 'Nessun piano' };
+                            const delta = getWeightDelta(visit, 0, sortedVisits);
+                            const first = !onlyPlan && firstVisit && firstVisit.id === visit.id;
+                            const open = () => (onlyPlan ? onOpenDiet && onOpenDiet(visit) : setSelectedVisit(visit));
                             return (
-                                <tr key={m.id}>
-                                    <td>{day(visit.data)}</td>
-                                    <td><b>Menù</b><small>{m.title}</small></td>
-                                    <td></td><td></td><td></td>
-                                    <td>{invoiceButtons((patient.fatture || []).find((f) => f.menuId === m.id), (inv) => onInvoice(null, inv, m))}</td>
+                                <tr key={visit.id} className="nv-row" tabIndex={0} onClick={open} onKeyDown={(e) => e.key === 'Enter' && e.target === e.currentTarget && open()}>
+                                    <td><b>{day(visit.data)}</b></td>
                                     <td>
-                                        {icon('Vedi il menù', 'Vedi', () => setMenuView(m))}
-                                        {onPrintMenu && icon('Stampa il menù', 'Stampa', () => onPrintMenu(m))}
-                                        {onOpenChef && icon('Apri in Chef', 'Chef', () => onOpenChef(m.id))}
+                                        {onlyPlan ? 'Solo piano' : first ? 'Prima visita' : 'Controllo'}
+                                        <small>{onlyPlan ? String(visit.dettagli?.diet_meta?.name || '').trim() : doneIn(visit, patient, false).filter((x) => x !== 'scheda').join(', ')}</small>
+                                        {visit.note && !onlyPlan && icon('Leggi la nota', 'Nota', () => setNoteVisit(visit))}
+                                    </td>
+                                    <td>{onlyPlan ? '' : fmtKg(visit.peso)}</td>
+                                    <td style={{ color: delta < 0 ? 'var(--ok)' : delta > 0 ? 'var(--bad)' : undefined }}>{delta === null ? '' : fmtDelta(delta)}</td>
+                                    <td>
+                                        <button className="nv-link" title="Apri la dieta" onClick={stop(() => onOpenDiet && onOpenDiet(visit))}>{badge.label}</button>
+                                    </td>
+                                    <td>{visit.mine.length ? training(visit.mine) : <span className="nv-none">Nessuna scheda</span>}</td>
+                                    <td>{invoiceButtons((patient.fatture || []).find((f) => String(f.visitaId) === String(visit.id)), (inv) => onInvoice(visit, inv, null, onlyPlan ? 'dieta' : first ? 'prima' : 'controllo'))}</td>
+                                    <td>
+                                        <button title="Elimina visita" onClick={stop((e) => handleDelete(e, visit))} className="nv-link is-del">Elimina</button>
                                     </td>
                                 </tr>
                             );
-                        }
-                        const onlyPlan = visit.note?.includes('Solo Dieta');
-                        const hasDiet = (visit.dettagli?.diet_plan_data || []).some?.((d) => (d.meals || []).some((m) => (m.items || []).length > 0));
-                        const badge = hasDiet || visit.dietStatus === 'todo' ? getDietBadge(visit.dietStatus) : { label: 'Nessun piano' };
-                        const delta = getWeightDelta(visit, index, sortedVisits);
-                        const first = !onlyPlan && firstVisit && firstVisit.id === visit.id;
-                        const open = () => (onlyPlan ? onOpenDiet && onOpenDiet(visit) : setSelectedVisit(visit));
-                        return (
-                            <tr key={visit.id} className="nv-row" tabIndex={0} onClick={open} onKeyDown={(e) => e.key === 'Enter' && e.target === e.currentTarget && open()}>
-                                <td><b>{day(visit.data)}</b></td>
-                                <td>
-                                    {onlyPlan ? 'Solo piano' : first ? 'Prima visita' : 'Controllo'}
-                                    <small>{onlyPlan ? String(visit.dettagli?.diet_meta?.name || '').trim() : doneIn(visit, patient, hasDiet).join(', ')}</small>
-                                </td>
-                                <td>{onlyPlan ? '' : fmtKg(visit.peso)}</td>
-                                <td style={{ color: delta < 0 ? 'var(--ok)' : delta > 0 ? 'var(--bad)' : undefined }}>{delta === null ? '' : fmtDelta(delta)}</td>
-                                <td>{badge.label}</td>
-                                <td>{invoiceButtons((patient.fatture || []).find((f) => String(f.visitaId) === String(visit.id)), (inv) => onInvoice(visit, inv, null, onlyPlan ? 'dieta' : first ? 'prima' : 'controllo'))}</td>
-                                <td>
-                                    {visit.note && !onlyPlan && icon('Leggi la nota', 'Nota', () => setNoteVisit(visit))}
-                                    {!onlyPlan && icon('Piano dieta', 'Dieta', () => onOpenDiet && onOpenDiet(visit))}
-                                    <button title="Elimina visita" onClick={stop((e) => handleDelete(e, visit))} className="nv-link is-del">Elimina</button>
-                                </td>
-                            </tr>
-                        );
-                    })}
-                </tbody>
-            </table>
-            {filteredVisits.length === 0 && <p className="nv-empty">Nessuna visita in questa data. <button className="nv-link" onClick={() => setSearchTerm('')}>Mostra tutte</button></p>}
-            {dialogs}
-        </div>
-    );
+                        })}
+                    </tbody>
+                </table>
+                {filteredVisits.length === 0 && <p className="nv-empty">Nessuna visita in questa data. <button className="nv-link" onClick={() => setSearchTerm('')}>Mostra tutte</button></p>}
+                {dialogs}
+            </div>
+        );
+    }
 
     return (
         <div className="hs-list stagger">
