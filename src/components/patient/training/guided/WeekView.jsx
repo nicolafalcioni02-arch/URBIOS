@@ -57,12 +57,11 @@ export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDeta
                 <div role="tablist" aria-label="Settimana">
                     {weeks.map((w, i) => (
                         <button key={w.id} type="button" role="tab" aria-selected={w.id === week.id} className={w.id === week.id ? 'on' : ''} onClick={() => { setSure(false); onWeekId(w.id); }}>
-                            {w.title || `Settimana ${i + 1}`}
+                            {w.kind === 'deload' ? 'Scarico' : `Settimana ${i + 1}`}
                         </button>
                     ))}
                     <button type="button" onClick={onAddWeek}>+ Settimana</button>
                 </div>
-                <button type="button" className="link" onClick={() => onDetail(week.id)}>Opzioni settimana</button>
             </div>
             <div className="nv-week-help">
                 {wi === 0 ? (
@@ -74,6 +73,7 @@ export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDeta
                         <button type="button" onClick={onProgression}>Aumenta in automatico</button>
                     </>
                 )}
+                <button type="button" className="link" onClick={() => onDetail(week.id)}>Opzioni settimana</button>
             </div>
             <div className="nv-full nv-week-table">
                 <table className="nv-an-table">

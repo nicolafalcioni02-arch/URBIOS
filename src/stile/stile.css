@@ -1039,3 +1039,10 @@ html[data-look="nuovo"] .nv-week-table button.del { width: 100%; height: 42px; c
 html[data-look="nuovo"] body .t-modal-card.nv-choice { width: min(460px, 92vw); }
 html[data-look="nuovo"] .nv-choice h2 { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
 html[data-look="nuovo"] .nv-choice > div { display: flex; justify-content: flex-end; gap: 8px; }
+html[data-look="nuovo"] .nv-full.nv-week-table { overflow-x: hidden; }
+html[data-look="nuovo"] .nv-full.nv-week-table table { width: 100% !important; min-width: 0 !important; }
+html[data-look="nuovo"] .nv-full.nv-week-table table th.ex { width: 28% !important; min-width: 0; }
+html[data-look="nuovo"] .nv-full.nv-week-table table :is(th, td) { min-width: 0 !important; }
+html[data-look="nuovo"] .nv-week-help button.link { border: 0; background: none; padding: 0; color: var(--muted); text-decoration: underline; margin-left: 4px; }
+html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid-actions { gap: 6px; }
+html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid-actions > .dg-sm { padding: 0 10px; font-size: 12.5px; }
