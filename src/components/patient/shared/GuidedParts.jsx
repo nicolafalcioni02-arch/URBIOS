@@ -103,7 +103,7 @@ export const StepTitle = ({ id, dir, title, hint }) => (
 // (PlansWorkspace), finisce lì accanto a Indietro, Dieta/Training e Fine.
 export const BarSlot = createContext(null);
 
-export const GuidedBar = ({ steps = [], current, onGo, onMore, groups }) => {
+export const GuidedBar = ({ steps = [], current, onGo, onMore, groups, extra }) => {
     const slot = useContext(BarSlot);
     const navSlot = useContext(NavSlot); // aspetto Nuovo: i passi stanno anche nel menu a sinistra
     const next = steps[steps.findIndex((x) => x.id === current) + 1];
@@ -126,6 +126,7 @@ export const GuidedBar = ({ steps = [], current, onGo, onMore, groups }) => {
                 )),
                 navSlot
             )}
+            {extra}
             <nav className="gb-steps flex items-center justify-center min-w-0 flex-1 overflow-x-auto no-scrollbar" aria-label="Passi">
                 {steps.map((s, i) => {
                     const on = current === s.id;

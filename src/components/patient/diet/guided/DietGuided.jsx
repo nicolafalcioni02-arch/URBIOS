@@ -9,7 +9,7 @@ import { RecipeModal } from './RecipeModal';
 import { PlanLinkModal } from './PlanLinkModal';
 import { DietBookModal } from './DietBookModal';
 import { MeasuresModal } from '../../MeasuresModal';
-import { addItems, applyGoals, goalsReady, makeIndependentVisit, planDateInfo, planLabel, planName, planSummaryOf, statusOf, todayIso } from './guidedLogic';
+import { addItems, applyGoals, goalsReady, makeIndependentVisit, planDateInfo, planLabel, planName, planSummaryOf, statusOf, todayIso, isIndependent, patchVisit } from './guidedLogic';
 import { guidedCss } from './guidedStyles';
 import { stepDir, GuidedBar } from '../../shared/GuidedParts';
 import { createPortal } from 'react-dom';
@@ -27,6 +27,29 @@ const STEPS = [
     { id: 'deliver', n: 3, label: 'Consegna' },
 ];
 const ORDER = ['goals', 'menu', 'deliver'];
+
+// Riquadro accanto a "Dieta": la visita del piano. Per un piano indipendente è solo un riferimento, il piano non si sposta.
+const VisitBox = ({ patient, visit, onUpdateDb }) => {
+    const day = (v) => new Date(v.data).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
+    if (!isIndependent(visit)) return <span className="nv-visit">Visita del {day(visit)}</span>;
+    const visits = (patient.visite || []).filter((v) => !isIndependent(v)).sort((a, b) => String(b.data).localeCompare(String(a.data)));
+    return (
+        <select
+            className="nv-visit"
+            aria-label="Visita associata"
+            value={visit.dettagli?.diet_meta?.visitId ?? ''}
+            onChange={(e) => {
+                const visitId = visits.find((v) => String(v.id) === e.target.value)?.id;
+                patchVisit(onUpdateDb, patient.id, visit.id, (v) => ({ ...v, dettagli: { ...v.dettagli, diet_meta: { ...(v.dettagli.diet_meta || {}), visitId } } }));
+            }}
+        >
+            <option value="">Nessuna visita</option>
+            {visits.map((v) => (
+                <option key={v.id} value={v.id}>Visita del {day(v)}</option>
+            ))}
+        </select>
+    );
+};
 
 export const DietGuided = ({
     patient,
@@ -171,6 +194,7 @@ export const DietGuided = ({
                 current={step}
                 onGo={go}
                 groups={diete}
+                extra={nuovo && visitaAttiva ? <VisitBox patient={patient} visit={visitaAttiva} onUpdateDb={onUpdateDb} /> : null}
                 onMore={() => setMenuOpen(true)}
                 steps={visitaAttiva ? STEPS.map((s) => ({ ...s, locked: s.id !== 'goals' && !configured && !ready })) : []}
             />

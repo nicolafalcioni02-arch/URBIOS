@@ -4,7 +4,7 @@ import { ActionSheet } from '../../../mobile/MobileChrome';
 import { SupplementSheet } from './MealSheets';
 import { confetti } from '../../shared/fx';
 import { SendToPatient } from '../../../../connect/ui/SendToPatient';
-import { STATUSES, isIndependent, dayTarget, dayTypeOf, dayStatus, dayTotals, patchVisit, setPlanStatus, statusOf } from './guidedLogic';
+import { STATUSES, dayTarget, dayTypeOf, dayStatus, dayTotals, patchVisit, setPlanStatus, statusOf } from './guidedLogic';
 
 // Passo 3 — Consegna: controllo finale, poi stampa, analisi e stato del piano.
 
@@ -30,8 +30,6 @@ export const DeliverStep = ({ db, patient, targets, dietDays, visitaAttiva, onUp
     const [suppSheet, setSuppSheet] = useState(null); // { index | -1 (nuovo), kind: 'form' | 'del' }
     const saveSupps = (list) => patchVisit(onUpdateDb, patient.id, visitaAttiva.id, (v) => ({ ...v, dettagli: { ...v.dettagli, diet_supplements: list } }));
 
-    const visits = (patient.visite || []).filter((v) => !isIndependent(v)).sort((a, b) => String(b.data).localeCompare(String(a.data)));
-    const visitName = (v) => `Visita del ${new Date(v.data).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}${v.peso ? `, ${v.peso} kg` : ''}`;
     const sep = document.documentElement.dataset.look === 'nuovo' ? ', ' : ' · ';
     return (
         <div className="max-w-3xl mx-auto dg-in">
@@ -111,31 +109,6 @@ export const DeliverStep = ({ db, patient, targets, dietDays, visitaAttiva, onUp
                             <li key={i}>{a}</li>
                         ))}
                     </ul>
-                </section>
-            )}
-
-            {document.documentElement.dataset.look === 'nuovo' && (
-                <section className="dg-card">
-                    <p className="dg-q">Visita associata</p>
-                    {isIndependent(visitaAttiva) ? (
-                        // solo un riferimento: il piano non si sposta
-                        <select
-                            className="fld nv-visit"
-                            aria-label="Visita associata"
-                            value={det.diet_meta?.visitId ?? ''}
-                            onChange={(e) => {
-                                const visitId = visits.find((v) => String(v.id) === e.target.value)?.id;
-                                patchVisit(onUpdateDb, patient.id, visitaAttiva.id, (v) => ({ ...v, dettagli: { ...v.dettagli, diet_meta: { ...(v.dettagli.diet_meta || {}), visitId } } }));
-                            }}
-                        >
-                            <option value="">Nessuna visita</option>
-                            {visits.map((v) => (
-                                <option key={v.id} value={v.id}>{visitName(v)}</option>
-                            ))}
-                        </select>
-                    ) : (
-                        <p className="nv-visit">{visitName(visitaAttiva)}</p>
-                    )}
                 </section>
             )}
 

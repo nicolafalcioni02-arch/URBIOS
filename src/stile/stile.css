@@ -657,5 +657,4 @@ html[data-look="nuovo"]:not([data-area="lab"]) :is([style*="background: rgb(220,
     html[data-look="nuovo"] .pn-main .dg-body[data-step="deliver"] .dg-action b { font-size: 13.5px; }
 }
 html[data-look="nuovo"] .nv-table .nv-nomeal td { text-align: left; border-bottom: 1px solid var(--ink); }
-html[data-look="nuovo"] .pn-main .dg-body[data-step="deliver"] select.nv-visit { width: 320px; height: 34px; padding: 0 8px; font-size: 13px; }
-html[data-look="nuovo"] .pn-main .dg-body[data-step="deliver"] p.nv-visit { margin: 0; font-size: 13.5px; }
+html[data-look="nuovo"] .nv-visit { flex: none; height: 40px; box-sizing: border-box; display: inline-flex; align-items: center; margin: 0 auto 0 8px; padding: 0 12px; border: 1px solid var(--line); border-radius: 0; background: #fff; color: var(--ink); font-size: 13.5px; }
