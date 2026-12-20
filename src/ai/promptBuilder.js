@@ -52,7 +52,7 @@ const knownLines = (patient, visitDraft, fields) => {
     return out.length ? out.join('\n') : '(nessun dato già presente)';
 };
 
-export const buildPrompt = ({ patient, visitDraft, db, answers, questions, sections, requestId, foodDB, dietOpts, exerciseDB, trainingOpts }) => {
+export const buildPrompt = ({ patient, visitDraft, db, answers, questions, sections, requestId, foodDB, dietOpts, exerciseDB, trainingOpts, extra = '' }) => {
     const wantT = sections.includes('training');
     const wantD = sections.includes('dieta');
     const wantA = sections.includes('anagrafica');
@@ -115,7 +115,7 @@ INTERVISTA SVOLTA CON IL PAZIENTE:
 ${interview || '(nessuna risposta fornita)'}
 
 ${schema}
-${dietBlock}${trainingBlock}
+${dietBlock}${trainingBlock}${extra.trim() ? `\nRICHIESTE DEL PROFESSIONISTA (seguile, restando nelle regole e nel formato):\n${redactText(extra.trim(), patient)}\n` : ''}
 FORMATO DELLA RISPOSTA (rispetta esattamente questa struttura):
 \`\`\`json
 ${JSON.stringify(template, null, 2)}

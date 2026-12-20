@@ -109,6 +109,7 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
     const [trainingPayload, setTrainingPayload] = useState(null);
     const [requestId, setRequestId] = useState(saved.requestId || newRequestId());
     const [copied, setCopied] = useState(false);
+    const [extra, setExtra] = useState(''); // richieste libere per l'AI, entrano nel prompt
     const [pasted, setPasted] = useState('');
     const [result, setResult] = useState(null);
     const [selected, setSelected] = useState({});
@@ -138,8 +139,8 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
         Object.entries(measures).forEach(([k, v]) => {
             if (String(v).trim()) draft[k] = v;
         });
-        return buildPrompt({ patient, visitDraft: draft, db, answers, questions, sections, requestId, foodDB, dietOpts, exerciseDB, trainingOpts });
-    }, [phase, patient, visitDraft, db, answers, questions, sections, requestId, measures, foodDB, dietOpts, exerciseDB, trainingOpts]);
+        return buildPrompt({ patient, visitDraft: draft, db, answers, questions, sections, requestId, foodDB, dietOpts, exerciseDB, trainingOpts, extra });
+    }, [phase, patient, visitDraft, db, answers, questions, sections, requestId, measures, foodDB, dietOpts, exerciseDB, trainingOpts, extra]);
 
     const answered = questions.filter((x) => (answers[x.id] || '').trim()).length;
 
@@ -494,6 +495,10 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
                                 <b>Privacy (GDPR e AI Act):</b> il prompt non contiene nome, cognome, residenza né contatti del paziente: solo sesso, età e dati clinici. Non aggiungere dati identificativi quando lo incolli e usa un servizio AI con accordo sul trattamento dei dati (DPA) e senza addestramento sui tuoi dati. Il piano generato è un supporto: va sempre verificato da te prima dell’uso.
                             </p>
                         </div>
+                        <label className="block mt-5">
+                            <span className="fld-label">Vuoi dire qualcosa all’AI? (facoltativo)</span>
+                            <textarea className="fld" rows={3} style={{ height: 'auto', padding: 14, resize: 'vertical' }} placeholder="Es. niente pesce, cena veloce, preferisce allenarsi al mattino" value={extra} onChange={(e) => { setExtra(e.target.value); setCopied(false); }} />
+                        </label>
                         {sections.includes('dieta') && (
                             <label className="flex items-start gap-2.5 mt-5 p-4 rounded-2xl border border-[color:var(--line)] bg-white cursor-pointer">
                                 <input type="checkbox" className="mt-1 w-4 h-4" checked={dietOpts.includeFoodList} onChange={(e) => setDietOpts({ ...dietOpts, includeFoodList: e.target.checked })} />
