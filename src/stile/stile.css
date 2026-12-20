@@ -808,3 +808,12 @@ html[data-look="nuovo"] .nv-thumb img:only-child, html[data-look="nuovo"] .nv-th
 html[data-look="nuovo"] .nv-thumb img:only-child { object-fit: contain; }
 html[data-look="nuovo"] .nv-thumb em { align-self: center; justify-self: center; font-style: normal; color: var(--muted); font-size: 12px; }
 html[data-look="nuovo"] .nv-custom { margin-top: 8px; height: 34px; border: 1px solid var(--ink); }
+html[data-look="nuovo"] .t-grid-actions { flex-wrap: wrap; }
+html[data-look="nuovo"] .t-grid-actions .nv-tool-first { margin-left: auto; }
+/* con tanti esercizi scorre la tabella (intestazioni ferme), non la pagina */
+@media (min-width: 1100px) {
+    html[data-look="nuovo"] .nv-full { max-height: calc(100vh - 372px); overflow: auto; }
+    html[data-look="nuovo"] .nv-full thead th { position: sticky; top: 0; z-index: 3; background: #fff; }
+    html[data-look="nuovo"] .nv-full thead tr + tr th { top: 32px; }
+    html[data-look="nuovo"] .nv-full thead tr:first-child th:is(:first-child, :nth-child(2)) { z-index: 4; }
+}

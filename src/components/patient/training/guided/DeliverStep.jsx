@@ -24,7 +24,8 @@ export const DeliverStep = ({ db, patient, schedaId, onUpdateDb, weeks, header, 
     const warn = warnings.filter((w) => w.level === 'warn');
     const emptyDays = weeks.reduce((n, w) => n + w.days.filter((d) => !d.exercises.some((e) => e.name)).length, 0);
     const problems = warn.length + (emptyDays ? 1 : 0);
-    const sep = document.documentElement.dataset.look === 'nuovo' ? ', ' : ' · ';
+    const nuovo = document.documentElement.dataset.look === 'nuovo';
+    const sep = nuovo ? ', ' : ' · ';
 
     return (
         <div className="max-w-3xl mx-auto dg-in">
@@ -92,9 +93,14 @@ export const DeliverStep = ({ db, patient, schedaId, onUpdateDb, weeks, header, 
             <div className="grid sm:grid-cols-2 gap-3 mt-5">
                 <Action primary icon="ph-printer" title="Anteprima e stampa" sub="La scheda pronta da consegnare" onClick={onPrint} />
                 <SendToPatient db={db} patient={patient} kind="training" source={{ id: schedaId, scheda: { ...header, weeks } }} status={header.stato} onUpdateDb={onUpdateDb} />
+                {/* in Nuovo questi tre stanno nella Scheda, sotto la tabella */}
+                {!nuovo && (
+                    <>
                 <Action icon="ph-chart-bar" title="Analisi della scheda" sub="Volume per muscolo, carico, avvisi" onClick={onAnalysis} />
                 <Action icon="ph-trend-up" title="Genera progressione" sub="Costruisce le settimane successive" onClick={onProgression} />
                 <Action icon="ph-calculator" title="Massimali e calcolatori" sub="1RM, cardio, energia, recupero" onClick={onTools} />
+                    </>
+                )}
             </div>
             <p className="dg-hint text-center mt-6">
                 <i className="ph ph-cloud-check"></i> Le modifiche si salvano da sole.

@@ -201,6 +201,13 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
                         <i className="ph ph-link-simple"></i> {ssMode ? 'Fine' : 'Superserie'}
                     </button>
                 )}
+                {nuovo && (
+                    <>
+                        <button className="dg-sm nv-tool-first" onClick={onTools.progression}><i className="ph ph-trend-up"></i> Genera progressione</button>
+                        <button className="dg-sm" onClick={onTools.analysis}><i className="ph ph-chart-bar"></i> Analisi</button>
+                        <button className="dg-sm" onClick={onTools.massimali}><i className="ph ph-calculator"></i> Massimali</button>
+                    </>
+                )}
             </div>
             {ssMode && sel.length === 0 && <p className="t-hint">Tocca gli esercizi da unire (uno sotto l’altro).</p>}
             <div className="t-grid-tools2 no-scrollbar">
