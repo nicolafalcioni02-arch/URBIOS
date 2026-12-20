@@ -19,6 +19,8 @@ function inTelefono() {
   document.getElementById('root').append(tel);
 }
 
+if (window.top !== window) document.documentElement.classList.add('pt-nel-tel');
+
 if (daComputer) inTelefono();
 else ReactDOM.createRoot(document.getElementById('root')).render(<App />);
 
