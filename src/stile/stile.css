@@ -183,3 +183,4 @@ html[data-look="nuovo"] .an-hero :is(.an-glass, .an-avatar) { background: #fff !
 html[data-look="nuovo"] .an-hero::before, html[data-look="nuovo"] .an-hero::after, html[data-look="nuovo"] .an-hero > canvas { display: none !important; }
 html[data-look="nuovo"] .an-fields, html[data-look="nuovo"] .pn-main .grid:has(> div > .fld-label) { grid-template-columns: minmax(0, 1fr) !important; row-gap: 0; }
 html[data-look="nuovo"] .pn-main .grid:has(> div > .fld-label) > * { grid-column: 1 / -1 !important; }
+html[data-look="nuovo"] .an-hero { background-image: none !important; border: 0 !important; }
