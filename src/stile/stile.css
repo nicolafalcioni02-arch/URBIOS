@@ -379,3 +379,6 @@ html[data-look="nuovo"] .ag-stats > div > :first-child { order: 2; font-size: 14
 html[data-look="nuovo"] .ag-side * { background-image: none !important; }
 html[data-look="nuovo"] div[class*="max-w-[1320px]"] .grid:has(> .panel):not([class*="260px"]) .panel { padding: 10px 12px; }
 html[data-look="nuovo"] div[class*="max-w-[1320px]"] .panel :is(.text-2xl, [class*="text-[22px]"], [class*="text-[24px]"], [class*="text-[26px]"]) { font-size: 16px; }
+html[data-look="nuovo"] .ag-wrap .ag-layout { max-width: none; padding-left: 32px; padding-right: 32px; }
+html[data-look="nuovo"] .ag-wrap > :not(.ag-layout) { max-width: none !important; padding-left: 32px; padding-right: 32px; }
+html[data-look="nuovo"] .ag-side em { background: var(--ink) !important; color: #fff !important; }
