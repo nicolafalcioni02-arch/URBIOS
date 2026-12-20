@@ -109,22 +109,20 @@ export const ClinicalFolder = ({ patient, updatePatientInfo, professionalData })
     );
 
     if (nuovo) return (
-        <div className="nv-record pb-32">
+        <div className="nv-page pb-32">
             <header>
-                <h2>{patient.nome} {patient.cognome}</h2>
-                <p>{[age !== null && `${age} anni`, patient.sesso === 'F' ? 'Donna' : 'Uomo'].filter(Boolean).join(', ')}</p>
-                <p>{visite[0] ? `Visite: ${visite.length}, ultima il ${fmtDate(visite[0].data)}` : 'Nessuna visita'}</p>
+                <h2>Cartella di {patient.nome} {patient.cognome}</h2>
+                <p>{[age !== null && `${age} anni`, patient.sesso === 'F' ? 'donna' : 'uomo', visite[0] ? `ultima visita il ${fmtDate(visite[0].data)}` : 'nessuna visita'].filter(Boolean).join(', ')}</p>
+                <label>
+                    Stato
+                    <select value={patient.status || 'Attivo'} onChange={(e) => updatePatientInfo('status', e.target.value)}>
+                        {STATUSES.map((st) => <option key={st.id}>{st.id}</option>)}
+                    </select>
+                </label>
             </header>
-            <div className="nv-cols">
-                <div>
-                    <section className="nv-sheet"><h3>Identità</h3>{identity}</section>
-                    <section className="nv-sheet"><h3>Recapiti</h3>{contacts}</section>
-                </div>
-                <aside>
-                    {statusBox}
-                    <DocumentsPanel patient={patient} professionalData={professionalData} updatePatientInfo={updatePatientInfo} />
-                </aside>
-            </div>
+            <section className="nv-part"><h3>Identità</h3><div className="nv-form">{identity}</div></section>
+            <section className="nv-part"><h3>Recapiti</h3><div className="nv-form">{contacts}</div></section>
+            <DocumentsPanel patient={patient} professionalData={professionalData} updatePatientInfo={updatePatientInfo} />
         </div>
     );
 

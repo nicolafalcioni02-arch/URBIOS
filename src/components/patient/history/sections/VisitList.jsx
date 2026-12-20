@@ -73,7 +73,7 @@ export const VisitList = ({ patient, filteredVisits, events = [], recipes = {}, 
         </>
     );
     const day = (d) => new Date(d).toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' });
-    const icon = (label, cls, onClick) => <button title={label} aria-label={label} onClick={stop(onClick)} className="nv-ico"><i className={`ph ${cls}`}></i></button>;
+    const icon = (label, text, onClick) => <button title={label} aria-label={label} onClick={stop(onClick)} className="nv-link">{text}</button>;
     const invoiceButtons = (inv, onNew) => onInvoice && (
         <>
             {inv && onPrintInvoice && <button className="nv-link" onClick={stop(() => onPrintInvoice(inv))}>Ristampa</button>}
@@ -83,8 +83,8 @@ export const VisitList = ({ patient, filteredVisits, events = [], recipes = {}, 
     const firstVisit = [...sortedVisits].reverse().find((v) => !v.note?.includes('Solo Dieta'));
 
     if (nuovo) return (
-        <div className="nv-box">
-            <table className="nv-table nv-history">
+        <div className="nv-page">
+            <table className="nv-grid nv-history">
                 <thead>
                     <tr><th>Data</th><th>Tipo</th><th>Peso kg</th><th>Variazione</th><th>Piano alimentare</th><th>Fattura</th><th aria-label="Azioni"></th></tr>
                 </thead>
@@ -99,9 +99,9 @@ export const VisitList = ({ patient, filteredVisits, events = [], recipes = {}, 
                                     <td></td><td></td><td></td>
                                     <td>{invoiceButtons((patient.fatture || []).find((f) => f.menuId === m.id), (inv) => onInvoice(null, inv, m))}</td>
                                     <td>
-                                        {icon('Vedi il menù', 'ph-eye', () => setMenuView(m))}
-                                        {onPrintMenu && icon('Stampa il menù', 'ph-printer', () => onPrintMenu(m))}
-                                        {onOpenChef && icon('Apri in Chef', 'ph-chef-hat', () => onOpenChef(m.id))}
+                                        {icon('Vedi il menù', 'Vedi', () => setMenuView(m))}
+                                        {onPrintMenu && icon('Stampa il menù', 'Stampa', () => onPrintMenu(m))}
+                                        {onOpenChef && icon('Apri in Chef', 'Chef', () => onOpenChef(m.id))}
                                     </td>
                                 </tr>
                             );
@@ -124,9 +124,9 @@ export const VisitList = ({ patient, filteredVisits, events = [], recipes = {}, 
                                 <td>{badge.label}</td>
                                 <td>{invoiceButtons((patient.fatture || []).find((f) => String(f.visitaId) === String(visit.id)), (inv) => onInvoice(visit, inv, null, onlyPlan ? 'dieta' : first ? 'prima' : 'controllo'))}</td>
                                 <td>
-                                    {visit.note && !onlyPlan && icon('Leggi la nota', 'ph-note', () => setNoteVisit(visit))}
-                                    {!onlyPlan && icon('Piano dieta', 'ph-leaf', () => onOpenDiet && onOpenDiet(visit))}
-                                    <button title="Elimina visita" aria-label="Elimina visita" onClick={stop((e) => handleDelete(e, visit))} className="nv-ico"><i className="ph ph-trash"></i></button>
+                                    {visit.note && !onlyPlan && icon('Leggi la nota', 'Nota', () => setNoteVisit(visit))}
+                                    {!onlyPlan && icon('Piano dieta', 'Dieta', () => onOpenDiet && onOpenDiet(visit))}
+                                    <button title="Elimina visita" onClick={stop((e) => handleDelete(e, visit))} className="nv-link is-del">Elimina</button>
                                 </td>
                             </tr>
                         );

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
+import { NavSlot } from '../../../stile/PatientNav';
 import { usePrintCenter } from '../../reports/printCenter/PrintCenterProvider';
 import { DOCS, STATI, docOf, docsSummary, fmtDate, missingForLetter, oggi } from './documentsLogic';
 
@@ -7,6 +8,7 @@ const TONE = { da_consegnare: 'var(--warn)', consegnato: 'var(--accent)', firmat
 // Contrattualistica: genera la lettera e tiene traccia di cosa e' stato consegnato e firmato
 export const DocumentsPanel = ({ patient, professionalData, updatePatientInfo }) => {
     const printCenter = usePrintCenter();
+    const nuovo = !!useContext(NavSlot);
     const [editing, setEditing] = useState({}); // documenti di cui si stanno modificando le date
     const { firmati, totale, completo } = docsSummary(patient);
     const missing = missingForLetter(patient);
@@ -41,6 +43,37 @@ export const DocumentsPanel = ({ patient, professionalData, updatePatientInfo })
         });
         updatePatientInfo('documenti', all);
     };
+
+    if (nuovo) return (
+        <section className="nv-part">
+            <div className="nv-part-head">
+                <h3>Documenti</h3>
+                <button className="nv-link" onClick={() => printCenter && printCenter.open(['lettera'])}>Genera e stampa</button>
+                {!completo && <button className="nv-link" onClick={markAllSigned}>Segna tutti firmati</button>}
+            </div>
+            <table className="nv-grid">
+                <thead><tr><th>Documento</th><th>Stato</th><th>Consegnato il</th><th>Firmato il</th></tr></thead>
+                <tbody>
+                    {DOCS.map((d) => {
+                        const doc = docOf(patient, d.id);
+                        return (
+                            <tr key={d.id}>
+                                <td>{d.label}</td>
+                                <td>
+                                    <select value={doc.stato || 'da_consegnare'} onChange={(e) => setStato(d.id, e.target.value)} aria-label={`Stato di ${d.label}`}>
+                                        {STATI.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+                                    </select>
+                                </td>
+                                <td>{doc.stato && doc.stato !== 'da_consegnare' && <input type="date" value={doc.dataConsegna || ''} onChange={(e) => setDate(d.id, 'dataConsegna', e.target.value)} aria-label={`Consegna di ${d.label}`} />}</td>
+                                <td>{doc.stato === 'firmato' && <input type="date" value={doc.dataFirma || ''} onChange={(e) => setDate(d.id, 'dataFirma', e.target.value)} aria-label={`Firma di ${d.label}`} />}</td>
+                            </tr>
+                        );
+                    })}
+                </tbody>
+            </table>
+            {missing.length > 0 && <p className="nv-note">Alla lettera mancano: {missing.join(', ')}.</p>}
+        </section>
+    );
 
     return (
         <section className="panel an-docs">

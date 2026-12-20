@@ -125,11 +125,10 @@ const Cards = ({ stats, visits = [] }) => {
 // aspetto Nuovo: tre valori in riga; il resto usa il riquadro di sempre
 const Stats = ({ stats }) => {
     return (
-        <dl className="nv-stats">
-            <div><dt>Peso attuale</dt><dd>{stats.currentWeight ? `${fmtKg(stats.currentWeight)} kg` : 'Non rilevato'}</dd></div>
-            <div><dt>Dalla prima visita</dt><dd>{stats.currentWeight ? `${fmtDelta(stats.deltaPeso)} kg` : 'Non rilevato'}</dd></div>
-            <div><dt>Visite</dt><dd>{stats.totalVisits}</dd></div>
-        </dl>
+        <p className="nv-summary">
+            {stats.currentWeight ? <>Peso attuale <b>{fmtKg(stats.currentWeight)} kg</b>, <b>{fmtDelta(stats.deltaPeso)} kg</b> dalla prima visita. </> : null}
+            Visite registrate: <b>{stats.totalVisits}</b>.
+        </p>
     );
 };
 
