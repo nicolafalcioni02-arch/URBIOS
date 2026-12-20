@@ -36,6 +36,8 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
     const nuovo = lookOf(db) === 'nuovo' && !compact && !readOnly;
     const [summary, setSummary] = useState(() => !!patient?.visite?.length);
     const [navSlot, setNavSlot] = useState(null);
+    // sulle voci senza sottovoci non c'è il posto nel menu: serve comunque un valore, per sapere che l'aspetto è Nuovo
+    const [noSlot] = useState(() => document.createElement('div'));
     const widgetsHidden = !!(db && db.widgets && db.widgets.hidePatient);
     const canWidgets = !readOnly; // i casi dimostrativi non toccano il db
 
@@ -244,7 +246,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                     }}
                 />
             )}
-            <NavSlot.Provider value={nuovo ? navSlot : null}>
+            <NavSlot.Provider value={nuovo ? navSlot || noSlot : null}>
             <div className={nuovo ? 'pn-main flex-1 min-w-0 h-full flex flex-col relative' : 'contents'}>
             {/* HEADER */}
             <div ref={headRef}>
