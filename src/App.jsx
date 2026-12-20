@@ -8,6 +8,7 @@ import { Lab } from './lab/Lab';
 import { ArchiveProvider, useArchive } from './storage/ArchiveProvider';
 import { RecoveryCodeModal } from './components/archive/RecoveryCodeModal';
 import { ExitDialog } from './components/archive/ExitDialog';
+import { SaveReminder } from './components/archive/SaveReminder';
 import { FolderNotice } from './components/archive/FolderNotice';
 import { ArchiveStatusChip } from './components/archive/ArchiveStatusChip';
 import { useKeyboardInset } from './hooks/useKeyboardInset';
@@ -66,6 +67,7 @@ const AppShell = () => {
             {a.status === 'open' && <FolderNotice />}
             {a.exitDialogOpen && a.status === 'open' && <ExitDialog />}
             {a.status === 'open' && welcomeDone && mode !== 'lab' && <ArchiveStatusChip />}
+            {a.status === 'open' && <SaveReminder />}
         </>
     );
 };
