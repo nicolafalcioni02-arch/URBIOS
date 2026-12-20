@@ -1,6 +1,6 @@
 import { NavSlot, StepBack } from '../../../../stile/PatientNav';
 import { getSchede } from '../logic/trainingModel';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { stepDir, GuidedBar } from '../../shared/GuidedParts';
 import { guidedCss } from '../../shared/guidedStyles';
 import { statusById } from '../../shared/planCommon';
