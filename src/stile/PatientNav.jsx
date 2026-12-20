@@ -38,7 +38,7 @@ export const PatientSummary = ({ patient, onPick }) => {
     const pesate = visite.filter((v) => parseFloat(v.peso));
     const peso = parseFloat(pesate[0]?.peso);
     const primo = parseFloat(pesate[pesate.length - 1]?.peso);
-    const altezza = parseFloat(visite.find((v) => parseFloat(v.altezza))?.altezza || patient.altezza);
+    const altezza = parseFloat(visite.find((v) => parseFloat(v.altezza))?.altezza || visite.find((v) => v.dettagli?.diet_calc_data?.height)?.dettagli.diet_calc_data.height || patient.altezza);
     const anni = patient.dataNascita ? Math.floor((Date.now() - new Date(patient.dataNascita)) / 31557600000) : null;
     const delta = peso - primo;
     const dieta = visite.find((v) => planSummaryOf(v) !== 'Piano vuoto');
