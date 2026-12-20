@@ -1523,6 +1523,16 @@ html[data-look="nuovo"] .pn-main .visit-wizard .nv-skin-out select { width: 100%
 @media (min-width: 1024px) {
     html[data-look="nuovo"] .pn-main .visit-wizard .nv-biva { margin-bottom: 0; align-items: start !important; }
     html[data-look="nuovo"] .pn-main .visit-wizard .nv-biva > div:first-child > * + * { margin-top: 10px; }
-    html[data-look="nuovo"] .pn-main .visit-wizard .nv-biva-chart { height: calc(100vh - 320px); min-height: 360px; }
+    html[data-look="nuovo"] .pn-main .visit-wizard .nv-biva-chart { height: min(calc(100vh - 320px), 560px); min-height: 360px; }
     html[data-look="nuovo"] .pn-main .visit-wizard .nv-biva-chart .nv-biva-plot { min-height: 0; }
+}
+/* BIVA su schermi larghi: dati stretti a sinistra, i due grafici affiancati */
+@media (min-width: 1200px) {
+    html[data-look="nuovo"] .pn-main .visit-wizard .grid.nv-biva.nv-biva { grid-template-columns: 300px minmax(0, 1fr) !important; }
+}
+html[data-look="nuovo"] .pn-main .visit-wizard .nv-biva .panel:has(textarea) div:has(> .fld-label):has(> textarea) { grid-template-columns: minmax(0, 1fr) !important; }
+html[data-look="nuovo"] .pn-main .visit-wizard .nv-biva textarea { width: 100%; min-height: 84px; }
+/* le note riempiono lo spazio sotto i dati, fino al fondo del grafico */
+@media (min-width: 1200px) {
+    html[data-look="nuovo"] .pn-main .visit-wizard .nv-biva .panel textarea { height: max(84px, calc(min(100vh - 320px, 560px) - 421px)) !important; resize: none; }
 }

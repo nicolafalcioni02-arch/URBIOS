@@ -174,7 +174,8 @@ export const BivaChart = ({ rz, xc, h }) => {
     const maxX = ref.mx + 4 * ref.sx;
     const maxY = ref.my + 4 * ref.sy;
 
-    const sideBySide = isExpanded && winW >= 760;
+    // Nuovo: 3D e piano affiancati anche nel riquadro, sugli schermi larghi
+    const sideBySide = isExpanded ? winW >= 760 : document.documentElement.dataset.look === 'nuovo' && winW >= 1200;
     const gridConfig = sideBySide ? { rows: 1, columns: 2, pattern: 'independent' } : { rows: 2, columns: 1, pattern: 'independent' };
 
     const sceneDomain = sideBySide ? { x: [0, 0.48], y: [0, 1] } : { row: 0, column: 0 };
