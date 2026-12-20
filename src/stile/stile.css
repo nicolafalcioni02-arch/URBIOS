@@ -1235,3 +1235,12 @@ html[data-look="nuovo"] .nv-warnlist small { display: block; font-size: 11.5px; 
 .nv-show svg.all text { font-size: 19px; }
 .nv-show svg.all text.val { font-size: 20px; font-weight: 700; }
 .nv-show svg.all text.date { font-size: 17px; fill: var(--ink); }
+/* minimo indispensabile: niente riquadri né righe superflue */
+.nv-show header { border-bottom: 1px solid var(--line); }
+.nv-show header button, .nv-show .groups button { border: 0; }
+.nv-show nav { border-right: 0; }
+.nv-show nav button { border-bottom: 0; flex-basis: 56px; align-content: center; }
+.nv-show nav b { grid-row: auto; }
+.nv-show main.all .head { justify-content: space-between; align-items: center; }
+.nv-show main.all .head p { min-width: 0; }
+.nv-show .plot { border-top: 0; margin-top: 8px; }

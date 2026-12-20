@@ -54,7 +54,6 @@ const AllChart = ({ series, pick, onPick }) => {
         const d = Math.round((l.points.at(-1).v - l.points[0].v) * 10) / 10;
         return `${d > 0 ? '+' : ''}${fmt(d)}${l.unit ? ` ${l.unit}` : ''}`;
     };
-    const every = Math.ceil(dates.length / 6);
     return (
         <div className="plot" ref={box}>
         <svg className="all" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Variazione di tutte le misure">
@@ -68,15 +67,14 @@ const AllChart = ({ series, pick, onPick }) => {
                 return (
                     <g key={l.id} className={`lane ${l.id === pick ? 'sel' : ''}`} onClick={() => onPick(l.id)}>
                         <rect x="0" y={i * lane} width={W} height={lane} />
-                        <line x1={LEFT} x2={RIGHT} y1={mid} y2={mid} />
                         <text x="12" y={mid + 5}>{l.label}</text>
                         <polyline points={l.rel.map((p) => `${x(p.date)},${y(p.v)}`).join(' ')} />
-                        {l.rel.map((p) => <circle key={p.date} cx={x(p.date)} cy={y(p.v)} r="3" />)}
+                        <circle cx={x(l.rel.at(-1).date)} cy={y(l.rel.at(-1).v)} r="4" />
                         <text x={W - 12} y={mid + 5} className="val">{real(l)}</text>
                     </g>
                 );
             })}
-            {dates.map((d, i) => i % every === 0 && <text key={d} className="date" x={x(d)} y={H - 8} style={{ textAnchor: i === 0 ? 'start' : i === dates.length - 1 ? 'end' : 'middle' }}>{day(d)}</text>)}
+            {dates.map((d, i) => (i === 0 || i === dates.length - 1) && <text key={d} className="date" x={x(d)} y={H - 8} style={{ textAnchor: i === 0 ? 'start' : 'end' }}>{day(d)}</text>)}
         </svg>
         </div>
     );
@@ -91,16 +89,13 @@ const Chart = ({ points, unit }) => {
     const max = Math.max(...values) + pad;
     const x = (i) => (points.length === 1 ? W / 2 : 60 + (i * (W - 120)) / (points.length - 1));
     const y = (v) => 40 + ((max - v) / (max - min)) * (H - 100);
-    // con tante visite si scrive solo la prima, l'ultima e qualcuna in mezzo
-    const every = Math.ceil(points.length / 7);
-    const labelled = (i) => i === points.length - 1 || (i % every === 0 && points.length - 1 - i >= every);
+    const labelled = (i) => i === 0 || i === points.length - 1;
     return (
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={points.map((p) => `${day(p.date)}: ${fmt(p.v)} ${unit}`).join('; ')}>
-            <line x1="20" x2={W - 20} y1={H - 50} y2={H - 50} className="axis" />
             <polyline points={points.map((p, i) => `${x(i)},${y(p.v)}`).join(' ')} />
             {points.map((p, i) => (
                 <g key={i}>
-                    <circle cx={x(i)} cy={y(p.v)} r={i === points.length - 1 ? 9 : 6} className={i === points.length - 1 ? 'last' : ''} />
+                    {labelled(i) && <circle cx={x(i)} cy={y(p.v)} r="9" className={i ? 'last' : ''} />}
                     {labelled(i) && (
                         <>
                             <text x={x(i)} y={y(p.v) - 18} className="value">{fmt(p.v)}</text>
@@ -117,7 +112,6 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
     const [sel, setSel] = useState('');
     const [all, setAll] = useState(false); // tutte le misure in una schermata
     const [group, setGroup] = useState('');
-    const [since, setSince] = useState('first'); // confronto con la prima visita o con la precedente
 
     const rows = [...visits]
         .sort((a, b) => new Date(a.data) - new Date(b.data))
@@ -143,20 +137,14 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
         window.addEventListener('keydown', key);
         return () => window.removeEventListener('keydown', key);
     });
-    const base = (m) => m.points[since === 'first' ? 0 : Math.max(0, m.points.length - 2)];
+    const base = (m) => m.points[0];
     const now = (m) => m.points[m.points.length - 1];
     const change = (m) => (m.points.length > 1 ? diff(now(m).v, base(m).v, m.unit) : 'prima misura');
 
     return createPortal(
         <div className="nv-show" role="dialog" aria-modal="true" aria-label={`Progressi di ${patient.nome}`}>
             <header>
-                <h2>{patient.nome}, ecco come sta andando</h2>
-                {rows.length > 1 && (
-                    <div role="group" aria-label="Confronto">
-                        <button type="button" className={since === 'first' ? 'on' : ''} aria-pressed={since === 'first'} onClick={() => setSince('first')}>Dall’inizio</button>
-                        <button type="button" className={since === 'last' ? 'on' : ''} aria-pressed={since === 'last'} onClick={() => setSince('last')}>Dall’ultima visita</button>
-                    </div>
-                )}
+                <h2>{patient.nome}</h2>
                 <button type="button" className={all ? 'on' : ''} aria-pressed={all} onClick={() => setAll(!all)}>Tutte insieme</button>
                 <button type="button" className="close" onClick={onClose}>Chiudi</button>
             </header>
@@ -165,7 +153,6 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
                     <div className="head">
                     <p>
                         <b>{metric.label}: {change(metric)}</b>
-                        <span>Ogni riga è una misura: la linea sale se è aumentata e scende se è diminuita. A destra c’è di quanto.</span>
                     </p>
                         <div className="groups" role="group" aria-label="Quali misure">
                         {GROUPS.filter(([, , has]) => metrics.some((m) => has(m.id))).map(([id, label]) => (
@@ -174,7 +161,7 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
                     </div>
                     </div>
                     <AllChart
-                        series={metrics.filter((m) => GROUPS.find(([id]) => id === group)[2](m.id)).map((m) => (since === 'first' ? m : { ...m, points: m.points.slice(-2) }))}
+                        series={metrics.filter((m) => GROUPS.find(([id]) => id === group)[2](m.id))}
                         pick={metric.id} onPick={setSel}
                     />
                 </main>
@@ -185,14 +172,12 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
                             <button key={m.id} type="button" className={m.id === metric.id ? 'on' : ''} aria-pressed={m.id === metric.id} onClick={() => setSel(m.id)}>
                                 <span>{m.label}</span>
                                 <b>{fmt(now(m).v)} <small>{m.unit}</small></b>
-                                <em>{change(m)}</em>
                             </button>
                         ))}
                     </nav>
                     <main>
                         <p>
                             <b>{metric.label}: {change(metric)}</b>
-                            {metric.points.length > 1 && <span>Dal {day(base(metric).date, true)} ({fmt(base(metric).v)} {metric.unit}) al {day(now(metric).date, true)} ({fmt(now(metric).v)} {metric.unit})</span>}
                         </p>
                         <Chart points={metric.points} unit={metric.unit} />
                     </main>
