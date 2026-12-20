@@ -8,6 +8,7 @@ import { DietPreviewModal } from './modals/DietPreviewModal';
 import { HistoryStatsCards } from './sections/HistoryStatsCards';
 import { HistoryToolbar } from './sections/HistoryToolbar';
 import { VisitList } from './sections/VisitList';
+import { PatientShow } from './PatientShow';
 import { InvoiceModal } from '../../../invoices/InvoiceModal';
 import { isIndependent } from '../diet/guided/guidedLogic';
 import { statusById } from '../shared/planCommon';
@@ -25,6 +26,7 @@ export const HistoryView = ({ patient, events = [], recipes = {}, onOpenChef, on
     const [swap, setSwap] = useState(null); // 'fwd' | 'back' mentre si passa da dettaglio a piano (e ritorno): niente lampo, scorre solo il contenuto
     const [dietFromDetail, setDietFromDetail] = useState(false); // l'anteprima è stata aperta dal dettaglio della visita: la freccia indietro ci torna
     const [invoiceFor, setInvoiceFor] = useState(null); // { visit, invoice } mentre si emette o modifica una fattura
+    const [showPatient, setShowPatient] = useState(false); // Nuovo: schermo da guardare insieme al paziente
     const [toDelete, setToDelete] = useState(null); // visita da eliminare, in attesa di conferma
 
     useEffect(() => {
@@ -129,9 +131,11 @@ export const HistoryView = ({ patient, events = [], recipes = {}, onOpenChef, on
                 setIsSearchCalendarOpen={setIsSearchCalendarOpen}
                 setSearchTerm={setSearchTerm}
                 setShowSmartPlot={setShowSmartPlot}
+                onShow={document.documentElement.dataset.look === 'nuovo' ? () => setShowPatient(true) : null}
             />
 
             {invoiceFor && <InvoiceModal patient={patient} prof={prof} visit={invoiceFor.visit} menu={invoiceFor.menu} service={invoiceFor.service} invoice={invoiceFor.invoice} onUpdateDb={onUpdateDb} onPrint={printCenter ? (id) => printCenter.open([{ type: 'fattura', invoiceId: id }]) : null} onClose={() => setInvoiceFor(null)} />}
+            {showPatient && <PatientShow patient={patient} visits={measured} visitCtx={visitCtx} onClose={() => setShowPatient(false)} />}
             {showSmartPlot && <SmartPlotModal patient={patient} onClose={() => setShowSmartPlot(false)} />}
 
             {/* ── VISITS TIMELINE ───────────────────────────────────────── */}

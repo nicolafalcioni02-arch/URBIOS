@@ -1,6 +1,6 @@
 import React from 'react';
 
-export const HistoryToolbar = ({ filteredVisits, searchTerm, setIsSearchCalendarOpen, setSearchTerm, setShowSmartPlot }) => {
+export const HistoryToolbar = ({ filteredVisits, searchTerm, setIsSearchCalendarOpen, setSearchTerm, setShowSmartPlot, onShow }) => {
     return (
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
             <div className="flex items-center gap-2 min-w-0">
@@ -18,6 +18,12 @@ export const HistoryToolbar = ({ filteredVisits, searchTerm, setIsSearchCalendar
             </div>
 
             <div className="flex flex-wrap gap-2">
+                {onShow && (
+                    <button onClick={onShow} className="vw-chip text-[13px] font-medium text-[color:var(--ink)]">
+                        <i className="ph ph-monitor"></i>
+                        Mostra al paziente
+                    </button>
+                )}
                 <button onClick={() => setIsSearchCalendarOpen(true)} className="vw-chip text-[13px] font-medium text-[color:var(--ink)]">
                     <i className="ph ph-calendar-blank"></i>
                     Filtra per data
