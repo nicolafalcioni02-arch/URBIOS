@@ -6,6 +6,8 @@ import { Info } from '../tools/ui';
 import { BOOK_SEED, BOOK_EXTRAS } from '../logic/bookSeed';
 
 // Aspetto Nuovo: libro delle schede. Si sceglie la categoria, poi la scheda, poi cosa farne.
+// una frase per riga: si va a capo dopo "; " e prima di una nuova frase o settimana
+const sentences = (text) => String(text).split(/; |\. (?=Sett|[A-ZÈ][a-zè]{3,})/).map((t) => t.trim()).filter(Boolean).map((t) => t.charAt(0).toUpperCase() + t.slice(1));
 const isEmptyDay = (weeks, k) => weeks.every((w) => !(w.days[k]?.exercises || []).some((e) => e.name));
 
 export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loadScheda, onClose }) => {
@@ -132,8 +134,14 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
                             {(alerts['Prima di iniziare'] || alerts['Previene'] || entry.note) && (
                                 <details>
                                     <summary>Altre informazioni</summary>
-                                    {['Prima di iniziare', 'Previene', 'Riferimenti'].map((k) => alerts[k] && <p key={k}><b>{k}:</b> {alerts[k]}</p>)}
-                                    {entry.note && <p><b>Settimane:</b> {entry.note}</p>}
+                                    <dl>
+                                        {[['Prima di iniziare', alerts['Prima di iniziare']], ['Settimane', entry.note], ['Previene', alerts['Previene']], ['Riferimenti', alerts.Riferimenti]].map(([k, v]) => v && (
+                                            <div key={k}>
+                                                <dt>{k}</dt>
+                                                <dd>{sentences(v).map((t) => <p key={t}>{t}</p>)}</dd>
+                                            </div>
+                                        ))}
+                                    </dl>
                                 </details>
                             )}
                         </section>
