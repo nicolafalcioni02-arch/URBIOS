@@ -71,6 +71,10 @@ export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db
     const [needData] = useState(!computeRmr(calcData)); // peso, altezza o età assenti in scheda: si scrivono qui
     const [talking, setTalking] = useState(null); // intervista col paziente davanti: da quale domanda
     const [replies, setReplies] = useState({});
+    const [other, setOther] = useState(null); // tipo di dieta scritto a mano ("Altro")
+    // quello che c'è già in scheda, da tenere sott'occhio mentre si sceglie (e che l'AI riceve)
+    const onFile = [['patologie', 'Patologie'], ['allergie', 'Allergie']]
+        .map(([k, label]) => [label, [].concat(patient[k] || []).join(', ').trim()]).filter(([, v]) => v && !/^nessun/i.test(v));
     const asked = useMemo(() => (page ? activeQuestions(replies, patient, ['dieta']).filter((q) => INTERVIEW.includes(q.id)) : []), [page, replies, patient]);
     const answered = asked.filter((q) => (replies[q.id] || '').trim()).length;
     const problem = PROBLEMS.find((p) => p.id === kind);
@@ -92,8 +96,8 @@ export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db
                 patient: pat,
                 visitDraft: { peso: calcData.weight, altezza: calcData.height },
                 db,
-                answers: { help: detail, health, ...replies },
-                questions: [...asked, { id: 'health', q: 'Dati di salute in scheda:' }, { id: 'help', q: 'Indicazioni del professionista per il menù (preferenze, vincoli, obiettivo, intolleranze):' }],
+                answers: { help: detail, health, ...replies, tipo: other || '' },
+                questions: [...asked, { id: 'tipo', q: 'Tipo di dieta richiesto (adatta la scelta degli alimenti, stesse kcal):' }, { id: 'health', q: 'Dati di salute in scheda:' }, { id: 'help', q: 'Indicazioni del professionista per il menù (preferenze, vincoli, obiettivo, intolleranze):' }],
                 sections: ['dieta'],
                 requestId,
                 foodDB,
@@ -113,7 +117,7 @@ ${plan}
 
 PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim() ? `\nDettagli del professionista: ${redactText(detail.trim(), patient)}` : ''}
 `;
-    }, [problem, detail, days, patient, calcData, configured, tdee, dietDays, foodDB, db, ctx, requestId, sex, page, replies, asked]);
+    }, [problem, detail, days, patient, calcData, configured, tdee, dietDays, foodDB, db, ctx, requestId, sex, page, replies, asked, other]);
 
     const doCopy = async () => {
         const ok = await copyText(prompt);
@@ -177,9 +181,22 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
                         <b>Quanti pasti?</b>
                         {pills([3, 4, 5, 6].map((n) => ({ id: n, label: `${n} pasti` })), calcData.distribution?.length, (n) => { setResult(null); onPlan({ distribution: MEAL_PRESETS[n] }); })}
                         <b>Che tipo di dieta?</b>
-                        {pills(MACRO_PRESETS, MACRO_PRESETS.find((m) => ['c', 'p', 'f'].every((k) => Number(calcData.macroTargets?.[k]) === m[k]))?.id, (id) => { const m = MACRO_PRESETS.find((x) => x.id === id); setResult(null); onPlan({ macroTargets: { c: m.c, p: m.p, f: m.f } }); })}
+                        <div className="nv-aikind">
+                            {[...MACRO_PRESETS, { id: 'altro', label: 'Altro' }].map((x) => {
+                                const same = ['c', 'p', 'f'].every((k) => Number(calcData.macroTargets?.[k]) === x[k]);
+                                const on = x.id === 'altro' ? other !== null : other === null && same;
+                                return <button key={x.id} type="button" className={on ? 'on' : ''} aria-pressed={on} onClick={() => {
+                                    setResult(null);
+                                    if (x.id === 'altro') return setOther(other ?? '');
+                                    setOther(null);
+                                    onPlan({ macroTargets: { c: x.c, p: x.p, f: x.f } });
+                                }}>{x.label}</button>;
+                            })}
+                        </div>
+                        {other !== null && <input className="nv-aiother" autoFocus aria-label="Che dieta" placeholder="Es. per diabete, per colon irritabile, vegetariana" value={other} onChange={(e) => { setOther(e.target.value); setResult(null); }} />}
                     </>
                 )}
+                {onFile.length > 0 && <p className="nv-aifile">{onFile.map(([label, v]) => <span key={label}><em>{label} in scheda:</em> {v}</span>)}</p>}
                 <button type="button" className="nv-aitalk" onClick={() => setTalking(0)}>{answered ? `Intervista: ${answered} risposte` : 'Intervista in presenza'}</button>
                 {kcal > 0 && <p><strong>{kcal.toLocaleString('it-IT')}</strong> kcal al giorno, {calcData.distribution.length} pasti</p>}
             </div>

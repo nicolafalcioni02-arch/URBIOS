@@ -1464,3 +1464,8 @@ html[data-look="nuovo"] .nv-aiback .nv-aiqlist button { border-radius: 999px !im
 html[data-look="nuovo"] .nv-aiback .nv-aipage, html[data-look="nuovo"] .sheet.nv-ai { border-radius: 34px !important; }
 html[data-look="nuovo"] .sheet.nv-ai .nv-aimenu button { border-radius: 999px !important; text-align: center; }
 html[data-look="nuovo"] .pn .pn-del { color: #8a1c1c; font-weight: 600; }
+/* tipo di dieta: tre per riga, ci stanno anche le scritte lunghe */
+html[data-look="nuovo"] .nv-aiback .nv-aiform div.nv-aikind { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 22px !important; }
+html[data-look="nuovo"] .nv-aiback .nv-aiform > input.nv-aiother { grid-column: 1 / -1; height: 42px; box-sizing: border-box; padding: 0 18px; border: 0; background: #f5f5f7; font-size: 15px; }
+html[data-look="nuovo"] .nv-aiback .nv-aiform p.nv-aifile { display: flex; flex-direction: column; gap: 2px; text-align: left; font-size: 13px; color: #1d1d1f; }
+html[data-look="nuovo"] .nv-aifile em { font-style: normal; color: #6e6e73; }
