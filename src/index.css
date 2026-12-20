@@ -1296,10 +1296,16 @@ html[data-look] body .dg-overlay .dg-modal { background: #fff !important; }
 @media (prefers-reduced-motion: reduce) { .st-sfera { animation: none; } }
 /* proposta di installazione alla prima apertura */
 .st-home .st-velo { position: fixed; inset: 0; z-index: 9999; max-width: none; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(18, 19, 23, .5); }
-.st-proposta { width: min(430px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 30px; border-radius: 30px; background: #fff; color: var(--ink); box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .5); }
-.st-proposta img { border-radius: 20px; }
-.st-proposta h2 { margin: 18px 0 8px; font-size: 24px; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; }
-.st-proposta p { font-size: 15px; line-height: 1.45; color: var(--muted); }
-.st-proposta .st-aiuto { color: var(--ink); }
-.st-si { width: 100%; min-height: 52px; margin-top: 20px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 700; }
-.st-no { margin-top: 10px; padding: 8px; font-size: 14px; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
+.st-proposta { width: min(440px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 28px 20px; border-radius: 34px; background: #111216; color: #fff; box-shadow: 0 50px 90px -30px rgba(0, 0, 0, .65); }
+.st-testata { display: flex; flex-direction: column; align-items: center; margin: 0 -28px; align-self: stretch; padding: 40px 28px 6px; background: radial-gradient(70% 75% at 50% 25%, rgba(214, 250, 75, .28), transparent 75%); }
+.st-testata img { border-radius: 26px; box-shadow: 0 18px 50px -8px rgba(214, 250, 75, .55); animation: orb-float 4s ease-in-out infinite; }
+.st-proposta h2 { margin: 26px 0 0; font-size: 32px; font-weight: 800 !important; letter-spacing: -.04em; line-height: 1.08; }
+.st-proposta ul { align-self: stretch; margin: 22px 0 0; padding: 0; list-style: none; text-align: left; }
+.st-proposta li { display: flex; align-items: center; gap: 14px; padding: 13px 2px; border-top: 1px solid rgba(255, 255, 255, .11); font-size: 15.5px; }
+.st-proposta li i { font-size: 22px; color: #D6FA4B; flex: none; }
+.st-proposta .st-aiuto { color: #fff; }
+.st-si { width: 100%; flex: none; min-height: 58px; margin-top: 18px; border-radius: 99px; background: #D6FA4B; color: #111216; font-size: 17px; font-weight: 800; transition: transform .2s var(--ease); }
+.st-si:hover { transform: scale(1.025); }
+.st-no { margin-top: 8px; padding: 8px; font-size: 14px; color: rgba(255, 255, 255, .55); }
+.st-no:hover { color: #fff; text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .st-testata img { animation: none; } }

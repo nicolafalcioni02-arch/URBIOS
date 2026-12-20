@@ -294,12 +294,18 @@ export const StartScreen = () => {
                 {proponi && a.status !== 'locked' && (
                     <div className="st-velo">
                         <div className="st-proposta rise" role="dialog" aria-modal="true" aria-labelledby="st-proposta-t">
-                            <img src="./icon-192.png" alt="" width="84" height="84" />
-                            <h2 id="st-proposta-t">Installa URBIOS</h2>
-                            <p>Avrai la sua icona, pronto da aprire. Ci vogliono due clic.</p>
+                            <div className="st-testata">
+                                <img src="./icon-192.png" alt="" width="104" height="104" />
+                                <h2 id="st-proposta-t">Il tuo studio, a un clic.</h2>
+                            </div>
+                            <ul>
+                                <li><i className="ph ph-cursor-click" aria-hidden="true"></i> La sua icona nel Dock o nel menù Start</li>
+                                <li><i className="ph ph-arrows-out" aria-hidden="true"></i> Tutto lo schermo, senza schede in mezzo</li>
+                                <li><i className="ph ph-lightning" aria-hidden="true"></i> Due clic, niente da scaricare</li>
+                            </ul>
                             {help && <p className="st-aiuto">{howTo()}</p>}
                             <button type="button" className="st-si" onClick={async () => { if (help) chiudiProposta(); else if (await install()) chiudiProposta(); else setHelp(true); }}>
-                                {help ? 'Ho capito' : 'Installa'}
+                                {help ? 'Ho capito' : 'Installa URBIOS'}
                             </button>
                             <button type="button" className="st-no" onClick={chiudiProposta}>Continua nel browser</button>
                         </div>
