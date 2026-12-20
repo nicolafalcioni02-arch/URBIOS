@@ -51,3 +51,29 @@ html[data-look="nuovo"]:not([data-area="lab"]) :is(.sheet-back > .sheet, .modal-
     background: #fff;
     border: 3px solid #000 !important;
 }
+
+/* menu del paziente */
+html[data-look="nuovo"] .pn { width: 220px; flex: none; overflow-y: auto; background: var(--c); color: var(--c-text); padding: 18px 0; }
+html[data-look="nuovo"] .pn-logo, html[data-look="nuovo"] .pn-who { padding: 0 16px; margin-bottom: 14px; }
+html[data-look="nuovo"] .pn-who { font-weight: 700; font-size: 17px; }
+html[data-look="nuovo"] .pn-item { display: block; width: 100%; text-align: left; padding: 10px 16px; font-size: 14px; }
+html[data-look="nuovo"] .pn-item:hover, html[data-look="nuovo"] .pn-item.on { background: color-mix(in srgb, var(--c) 40%, #fff); color: #111820; }
+html[data-look="nuovo"] .pn-item.on { font-weight: 700; }
+html[data-look="nuovo"] .pn-sub { position: relative; display: block; width: 100%; text-align: left; padding: 7px 16px 7px 40px; font-size: 13px; }
+html[data-look="nuovo"] .pn-sub::before { content: ""; position: absolute; left: 22px; top: 0; bottom: 0; border-left: 1px solid currentColor; }
+html[data-look="nuovo"] .pn-sub::after { content: ""; position: absolute; left: 22px; top: 50%; width: 11px; border-top: 1px solid currentColor; }
+html[data-look="nuovo"] .pn-sub.last::before { bottom: 50%; }
+html[data-look="nuovo"] .pn-sub.on { background: #fff; color: #111820; font-weight: 600; }
+html[data-look="nuovo"] .pn-change { display: block; padding: 7px 16px 7px 40px; margin-top: 8px; font-size: 13px; text-decoration: underline; }
+html[data-look="nuovo"] .pn-box { background: #fff; padding: 16px; }
+html[data-look="nuovo"] .pn-box dt { font-size: 12px; color: var(--muted); }
+html[data-look="nuovo"] .pn-box dd { font-weight: 600; }
+html[data-look="nuovo"] .pn-box h3 { font-weight: 600; margin-bottom: 8px; }
+html[data-look="nuovo"] .pn-box td { padding: 8px 0; border-bottom: 1px solid var(--line); }
+html[data-look="nuovo"] .pn-btn { border: 1px solid var(--line); background: #fff; padding: 9px 14px; font-size: 14px; }
+html[data-look="nuovo"] .pn-btn.pri { background: var(--ink); border-color: var(--ink); color: #fff; }
+/* con il menu a sinistra, in alto restano solo stato, stampa, widget e AI */
+html[data-look="nuovo"] .pn-main .ph-head-id, html[data-look="nuovo"] .pn-main .ph-head-tabs { display: none; }
+html[data-look="nuovo"] .pn-main .ph-head { display: flex; justify-content: flex-end; padding-top: 8px; padding-bottom: 8px; }
+/* le fasi stanno nel menu: via la riga di passi dentro la visita */
+html[data-look="nuovo"] .pn-main .visit-wizard .vw-rail { display: none; }

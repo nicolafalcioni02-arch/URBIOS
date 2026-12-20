@@ -10,6 +10,8 @@ import { useCompact } from '../../hooks/useCompact';
 import { MobileTabBar } from '../../components/mobile/MobileChrome';
 import { hasDraftData } from '../newVisit/layout/VisitLog';
 import { docsSummary } from '../../components/patient/info/documentsLogic';
+import { PatientNav, PatientSummary, NavSlot } from '../../stile/PatientNav';
+import { lookOf } from '../../looks/looks';
 
 export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = false, onOpenAgenda, onOpenChef }) => {
     // un paziente senza visite parte dall'anagrafica, gli altri dallo storico
@@ -30,6 +32,10 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
     // su telefono Nuova visita e' un percorso a tutto schermo: "Scheda" riporta alla scheda da cui si era partiti
     const lastTab = useRef(view === 'visit' ? 'history' : view);
     const headRef = useRef(null);
+    // aspetto "Nuovo": menu a sinistra con Riepilogo, al posto delle schede in alto
+    const nuovo = lookOf(db) === 'nuovo' && !compact && !readOnly;
+    const [summary, setSummary] = useState(() => !!patient?.visite?.length);
+    const [navSlot, setNavSlot] = useState(null);
     const widgetsHidden = !!(db && db.widgets && db.widgets.hidePatient);
     const canWidgets = !readOnly; // i casi dimostrativi non toccano il db
 
@@ -197,6 +203,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
     }, [visitDraft]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const goTab = (id, visitId = null) => {
+        setSummary(false);
         const plan = id === 'diet' ? 'dieta' : id === 'Allenamento' ? 'training' : null;
         if (plan && patient?.visite?.length) {
             setVisitStart(plan);
@@ -222,7 +229,23 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
 
     return (
         <PrintCenterProvider patient={patient} db={db} onUpdateDb={onUpdateDb} readOnly={readOnly}>
-        <div className="h-full flex flex-col bg-[var(--paper)] relative z-20">
+        <div className={`h-full flex ${nuovo ? '' : 'flex-col'} bg-[var(--paper)] relative z-20`}>
+            {nuovo && (
+                <PatientNav
+                    patient={patient}
+                    onBack={onBack}
+                    setSlot={setNavSlot}
+                    active={summary ? 'summary' : view === 'visit' && visitStart ? (visitStart === 'dieta' ? 'diet' : 'Allenamento') : view}
+                    onPick={(id) => {
+                        if (id === 'summary') return setSummary(true);
+                        // "Visita" dopo Dieta o Allenamento riparte dalla scelta del tipo
+                        if (id === 'visit' && visitStart) { setVisitStart(null); setVisitStartId(null); setVisitKey((k) => k + 1); }
+                        return goTab(id);
+                    }}
+                />
+            )}
+            <NavSlot.Provider value={nuovo ? navSlot : null}>
+            <div className={nuovo ? 'pn-main flex-1 min-w-0 h-full flex flex-col relative' : 'contents'}>
             {/* HEADER */}
             <div ref={headRef}>
                 <PatientHeader
@@ -240,6 +263,10 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
             </div>
             {canWidgets && <WidgetDock db={db} onUpdateDb={onUpdateDb} mode="patient" top={headTop} hidden={widgetsHidden} editing={widgetsEditing} onEditingChange={setWidgetsEditing} onOpenAgenda={onOpenAgenda} />}
 
+            {nuovo && summary && (
+                <div className="flex-1 overflow-y-auto p-6"><PatientSummary patient={patient} onPick={goTab} /></div>
+            )}
+            <div className={nuovo && summary ? 'hidden' : 'contents'}>
             <PatientTabContent
                 configA={configA}
                 configB={configB}
@@ -269,6 +296,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                 visitDraft={visitDraft}
                 widgetsPad={canWidgets && !widgetsHidden}
             />
+            </div>
 
             {compact && view !== 'visit' && (
                 <MobileTabBar
@@ -295,6 +323,8 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                     onGoDiet={() => goTab('diet')}
                 />
             )}
+        </div>
+            </NavSlot.Provider>
         </div>
         </PrintCenterProvider>
     );

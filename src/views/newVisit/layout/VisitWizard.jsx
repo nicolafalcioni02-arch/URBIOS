@@ -1,4 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { NavSlot } from '../../../stile/PatientNav';
 import { countFilled } from '../data/visitSections';
 
 // Cornice dei rilievi di Nuova Visita: una sezione per schermata, indicatore di avanzamento in alto
@@ -6,6 +8,7 @@ import { countFilled } from '../data/visitSections';
 export const VisitWizard = ({ patient, visitDraft, sections: SECTIONS, title, step, setStep, onPreview, onAnalysis, onSave, onChangeMode, renderStep }) => {
     const [dir, setDir] = useState('fwd');
     const topRef = useRef(null);
+    const navSlot = useContext(NavSlot);
     const railRef = useRef(null);
 
     const counts = useMemo(() => SECTIONS.map((s) => countFilled(s, visitDraft, patient)), [SECTIONS, visitDraft, patient]);
@@ -42,12 +45,21 @@ export const VisitWizard = ({ patient, visitDraft, sections: SECTIONS, title, st
 
     return (
         <div className="visit-wizard max-w-5xl mx-auto w-full px-4 md:px-8 pt-4 md:pt-6 overflow-x-clip flex flex-col" style={{ minHeight: '100%' }} ref={topRef}>
+            {navSlot && createPortal(
+                <>
+                    {SECTIONS.map((s, i) => (
+                        <button key={s.id} className={`pn-sub ${i === step ? 'on' : ''} ${i === SECTIONS.length - 1 ? 'last' : ''}`} onClick={() => go(i)}>{s.short}</button>
+                    ))}
+                    <button className="pn-change" onClick={onChangeMode}>Cambia tipo di visita</button>
+                </>,
+                navSlot
+            )}
             {/* Passi a sinistra, Analisi e Anteprima a destra: il passo attivo si allarga e mostra il nome */}
             <nav className="vw-steps sticky top-0 z-30 -mx-4 md:-mx-8 px-4 md:px-8 py-2.5 mb-5 flex items-center gap-3 rise" aria-label="Passi della visita">
                 <button onClick={onChangeMode} className="vw-chip !px-0 w-10 !h-10 justify-center flex-none" aria-label="Torna a Che visita è" title="Torna a Che visita è">
                     <i className="ph ph-arrow-left"></i>
                 </button>
-                <div ref={railRef} className="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1 relative">
+                <div ref={railRef} className="vw-rail flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1 relative">
                     {SECTIONS.map((s, i) => {
                         const active = i === step;
                         const done = counts[i] > 0;
