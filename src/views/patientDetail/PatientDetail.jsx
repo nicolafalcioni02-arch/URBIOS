@@ -14,7 +14,7 @@ import { MobileTabBar } from '../../components/mobile/MobileChrome';
 import { hasDraftData } from '../newVisit/layout/VisitLog';
 import { docsSummary } from '../../components/patient/info/documentsLogic';
 import { PatientNav, PatientSummary, NavSlot, PlanHome } from '../../stile/PatientNav';
-import { DietHome, TrainingHome, openDiet, openScheda } from '../../stile/PlanHome';
+import { DietHome, TrainingHome, newDiet, newScheda } from '../../stile/PlanHome';
 import { lookOf } from '../../looks/looks';
 
 export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = false, onOpenAgenda, onOpenChef }) => {
@@ -214,8 +214,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
     // nell'aspetto Nuovo "Dieta" e "Allenamento" partono dalla loro pagina iniziale
     const [home, setHome] = useState(null);
     const fromMenu = (id) => {
-        if (nuovo && id === 'diet') return goTab('diet', openDiet(patient, onUpdateDb));
-        if (nuovo && id === 'Allenamento') { openScheda(patient, onUpdateDb); return goTab('Allenamento'); }
+        if (id === 'diet' || id === 'Allenamento') { setSummary(false); return setHome(id); }
         return goTab(id);
     };
     const goTab = (id, visitId = null) => {
@@ -231,6 +230,13 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
             if (id !== 'visit') lastTab.current = id;
             setView(id);
         }
+    };
+
+    // da URBIOS AI: dieta o scheda nuova, col riquadro già aperto
+    const aiNew = (id) => {
+        if (id === 'diet') goTab('diet', newDiet(patient, onUpdateDb));
+        else { newScheda(patient, onUpdateDb); goTab('Allenamento'); }
+        setAiPage(true);
     };
 
     const { updateDraft, updateDraftMany, updatePatientInfo, updatePatientMany, handleFinalizeVisit } = usePatientVisitActions({
@@ -252,7 +258,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                     patient={patient}
                     onBack={onBack}
                     setSlot={setNavSlot}
-                    onAi={() => ((['diet', 'Allenamento'].includes(view) || (view === 'visit' && visitStart)) && !home && !summary ? setAiPage(true) : view === 'history' && !home && !summary ? setAiImport(true) : setAiGuide(true))}
+                    onAi={() => (home && !summary ? aiNew(home) : (['diet', 'Allenamento'].includes(view) || (view === 'visit' && visitStart)) && !home && !summary ? setAiPage(true) : view === 'history' && !home && !summary ? setAiImport(true) : setAiGuide(true))}
                     aiOn={aiPage}
                     bare={summary || !!home}
                     active={summary ? 'summary' : home ? home : view === 'visit' && visitStart ? (visitStart === 'dieta' ? 'diet' : 'Allenamento') : view}
@@ -266,7 +272,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
             )}
             <AiPage.Provider value={nuovo ? [aiPage, setAiPage] : null}>
             <NavSlot.Provider value={nuovo ? navSlot || noSlot : null}>
-            <PlanHome.Provider value={nuovo && visitStart ? () => { setSummary(false); setHome(visitStart === 'dieta' ? 'diet' : 'Allenamento'); } : null}>
+            <PlanHome.Provider value={nuovo && visitStart ? () => fromMenu(visitStart === 'dieta' ? 'diet' : 'Allenamento') : null}>
             <div className={nuovo ? 'pn-main flex-1 min-w-0 h-full flex flex-col relative' : 'contents'}>
             {/* HEADER */}
             <div ref={headRef}>
@@ -349,8 +355,8 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                     rows={[
                         ['Importa vecchie misure', 'Da file qualsiasi: l\'AI le riordina nello storico', 'Importa', () => setAiImport(true)],
                         ['Compila la visita', 'Intervista e misure: l\'AI compila la scheda', 'Inizia', () => setAiOpen(true)],
-                        ['Menù della dieta', 'Apri un piano, poi Chiedi a URBIOS AI a sinistra', 'Vai alla dieta', () => fromMenu('diet')],
-                        ['Scheda di allenamento', 'Apri una scheda, poi Chiedi a URBIOS AI a sinistra', 'Vai alle schede', () => fromMenu('Allenamento')],
+                        ['Nuova dieta', 'Menù fatto con l\'AI', 'Inizia', () => aiNew('diet')],
+                        ['Nuova scheda di allenamento', 'Scheda fatta con l\'AI', 'Inizia', () => aiNew('Allenamento')],
                     ]}
                 />
             )}

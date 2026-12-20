@@ -6,7 +6,6 @@ import { stepDir, GuidedBar } from '../../shared/GuidedParts';
 import { guidedCss } from '../../shared/guidedStyles';
 import { statusById } from '../../shared/planCommon';
 import { isBlankPlan } from '../logic/trainingModel';
-import { newScheda } from '../../../../stile/PlanHome';
 import { SetupStep } from './SetupStep';
 import { ProgramStep } from './ProgramStep';
 import { DeliverStep } from './DeliverStep';
@@ -122,7 +121,7 @@ export const TrainingGuided = ({
         <div className="dg-root">
             <style>{guidedCss}</style>
 
-            <GuidedBar current={step} onGo={setStep} steps={STEPS} groups={schede?.some((g) => g.on) ? schede : undefined} onNew={nuovo && !blank ? () => newScheda(patient, onUpdateDb) : undefined} newLabel="Nuova scheda" onMore={() => setMenuOpen(true)} />
+            <GuidedBar current={step} onGo={setStep} steps={STEPS} groups={schede?.some((g) => g.on) ? schede : undefined} onMore={() => setMenuOpen(true)} />
 
             <div className="dg-body" data-step={step}>
                 <div key={step} className={dir}>

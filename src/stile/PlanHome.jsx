@@ -7,8 +7,6 @@ import { blankWeek, defaultHeader, genId, getSchede, upsertScheda } from '../com
 
 const hasPlan = (v) => v.dietStatus === 'draft' || planSummaryOf(v) !== 'Piano vuoto';
 
-const dietsOf = (patient) => (patient.visite || []).filter(hasPlan).sort((a, b) => String(planDateInfo(b).iso || b.data).localeCompare(String(planDateInfo(a).iso || a.data)));
-
 // dieta nuova, da fare passo passo: riusa solo un piano mai iniziato, altrimenti ne crea uno indipendente con il peso dell'ultima visita
 export const newDiet = (patient, onUpdateDb) => {
     const visite = patient.visite || [];
@@ -24,18 +22,17 @@ export const newDiet = (patient, onUpdateDb) => {
     return v.id;
 };
 
+// scheda nuova: se ce n'è una senza esercizi si riapre quella
 export const newScheda = (patient, onUpdateDb) => {
+    const free = getSchede(patient).find((s) => !(s.weeks || []).some((w) => (w.days || []).some((d) => (d.exercises || []).some((e) => e.name))));
+    if (free) return onUpdateDb((prev) => ({ ...prev, pazienti: prev.pazienti.map((p) => (p.id === patient.id ? { ...p, allenamento: { ...(p.allenamento || {}), attiva: free.id } } : p)) }));
     const scheda = { ...defaultHeader(patient), id: genId(), weeks: [blankWeek()], updatedAt: new Date().toISOString() };
     onUpdateDb((prev) => upsertScheda(prev, patient.id, scheda));
 };
 
-// dalla barra si entra subito nel lavoro: l'ultimo piano, o uno nuovo se non ce ne sono
-export const openDiet = (patient, onUpdateDb) => dietsOf(patient)[0]?.id ?? newDiet(patient, onUpdateDb);
-export const openScheda = (patient, onUpdateDb) => { if (!getSchede(patient).length) newScheda(patient, onUpdateDb); };
-
 export const DietHome = ({ patient, onUpdateDb, onOpen }) => {
     const visite = patient.visite || [];
-    const piani = dietsOf(patient);
+    const piani = visite.filter(hasPlan).sort((a, b) => String(planDateInfo(b).iso || b.data).localeCompare(String(planDateInfo(a).iso || a.data)));
 
     const nuova = () => onOpen(newDiet(patient, onUpdateDb));
 
@@ -76,7 +73,11 @@ export const TrainingHome = ({ patient, onUpdateDb, onOpen }) => {
         onUpdateDb((prev) => ({ ...prev, pazienti: prev.pazienti.map((p) => (p.id === patient.id ? { ...p, allenamento: { ...(p.allenamento || {}), attiva: id } } : p)) }));
         onOpen();
     };
-    const nuova = () => { newScheda(patient, onUpdateDb); onOpen(); };
+    const nuova = () => {
+        const scheda = { ...defaultHeader(patient), id: genId(), weeks: [blankWeek()], updatedAt: new Date().toISOString() };
+        onUpdateDb((prev) => upsertScheda(prev, patient.id, scheda));
+        onOpen();
+    };
 
     return (
         <div className="nv-page">
