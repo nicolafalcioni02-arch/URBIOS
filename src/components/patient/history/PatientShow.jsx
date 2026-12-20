@@ -50,8 +50,8 @@ const dateLabels = (first, last, x1, x2, y) => (
 // Ogni corsia ha la sua scala: si confronta la forma dell'andamento, i numeri a destra dicono quanto.
 const AllChart = ({ series, pick, onPick }) => {
     const [box, W, H] = useSize();
-    const LEFT = 290;
-    const RIGHT = W - 170;
+    const LEFT = 240;
+    const RIGHT = W - 140;
     const dates = [...new Set(series.flatMap((m) => m.points.map((p) => p.date)))].sort((a, b) => new Date(a) - new Date(b));
     const lane = (H - 36) / series.length;
     const x = (d) => (dates.length === 1 ? LEFT : LEFT + (dates.indexOf(d) * (RIGHT - LEFT)) / (dates.length - 1));
@@ -95,7 +95,7 @@ const Chart = ({ points, unit }) => {
     const first = points[0];
     const last = points.at(-1);
     // il numero va dal lato opposto a quello da cui arriva la linea, così non le finisce sopra
-    const off = (p, near) => (near && y(near.v) < y(p.v) ? y(p.v) + 84 : y(p.v) - 26);
+    const off = (p, near) => (near && y(near.v) < y(p.v) ? y(p.v) + 90 : y(p.v) - 26);
     return (
         <div className="plot" ref={box}>
             <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={points.map((p) => `${day(p.date)}: ${fmt(p.v)} ${unit}`).join('; ')}>
@@ -108,7 +108,7 @@ const Chart = ({ points, unit }) => {
                     return (
                         <g key={i}>
                             <circle cx={x(i)} cy={y(p.v)} r="5" />
-                            <text x={x(i)} y={y(p.v) + (low ? 44 : -20)} className="mid">{fmt(p.v)}</text>
+                            <text x={x(i)} y={y(p.v) + (low ? 34 : -18)} className="mid">{fmt(p.v)}</text>
                         </g>
                     );
                 })}
