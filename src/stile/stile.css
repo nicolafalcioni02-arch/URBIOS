@@ -1547,7 +1547,7 @@ html[data-look="nuovo"] .nv-aiback .nv-aipage .nv-aiwit { font-size: 12.5px; fon
 /* Aspetto: scena colore e mazzetta di campioni */
 html[data-look="nuovo"] .nv-stage { min-height: 112px; transition: background .25s, color .25s; }
 html[data-look="nuovo"] .nv-stage-big { position: absolute; right: -10px; top: -18px; font-size: 96px; font-weight: 800; letter-spacing: -.05em; white-space: nowrap; opacity: .16; pointer-events: none; }
-html[data-look="nuovo"] .nv-fan { display: flex; justify-content: center; padding: 34px 8px 30px; }
+html[data-look="nuovo"] .nv-fan { display: flex; justify-content: center; padding: 34px 34px 36px; overflow-x: clip; }
 html[data-look="nuovo"] .nv-chip { position: relative; flex: 1 1 0; min-width: 0; max-width: 92px; margin-right: -14px; display: flex; flex-direction: column; text-align: left; background: #fff; border: 1px solid rgba(0,0,0,.14); padding: 4px 4px 8px; cursor: pointer; transform-origin: 50% 120%; transform: translateY(var(--drop)) rotate(var(--tilt)); transition: transform .25s cubic-bezier(.2,.9,.3,1.4); }
 html[data-look="nuovo"] .nv-chip:last-child { margin-right: 0; }
 html[data-look="nuovo"] .nv-chip > span { display: block; height: 96px; }
