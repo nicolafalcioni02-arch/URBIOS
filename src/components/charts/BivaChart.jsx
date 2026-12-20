@@ -189,7 +189,7 @@ export const BivaChart = ({ rz, xc, h }) => {
         margin: isExpanded ? { l: 50, r: 50, b: 50, t: 50 } : { l: 40, r: 10, b: 40, t: 10 },
         grid: gridConfig,
         // espanso: nessuna altezza fissa, il grafico riempie lo spazio e segue il ridimensionamento della finestra
-        height: isExpanded ? undefined : 550,
+        height: isExpanded || document.documentElement.dataset.look === 'nuovo' ? undefined : 550, // Nuovo: l'altezza la decide il riquadro
         autosize: true,
 
         scene1: {
@@ -291,7 +291,7 @@ export const BivaChart = ({ rz, xc, h }) => {
                 </div>
             )}
 
-            <div className={`flex-1 w-full ${isExpanded ? 'min-h-0' : 'min-h-[450px]'}`}>
+            <div className={`nv-biva-plot flex-1 w-full ${isExpanded ? 'min-h-0' : 'min-h-[450px]'}`}>
                 <Plot
                     data={plotData}
                     layout={layout}

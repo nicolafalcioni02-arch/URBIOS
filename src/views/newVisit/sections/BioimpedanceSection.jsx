@@ -11,7 +11,7 @@ export const BioimpedanceSection = ({ activeSection, monoPhA, rawRz, rawXc, rzH,
                 isOpen={activeSection === 'bioimpedenza'}
                 onToggle={() => setActiveSection(activeSection === 'bioimpedenza' ? null : 'bioimpedenza')}
             >
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 mb-8">
+                <div className="nv-biva grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 mb-8">
                     <div className="space-y-6">
                         <Card title="Dati bioelettrici" icon="ph-lightning-slash">
                             <div className="grid grid-cols-2 gap-4 mb-6">
@@ -44,7 +44,7 @@ export const BioimpedanceSection = ({ activeSection, monoPhA, rawRz, rawXc, rzH,
                             />
                         </Card>
                     </div>
-                    <div className="h-full min-h-[500px]">
+                    <div className="nv-biva-chart h-full min-h-[500px]">
                         <BivaChart rz={visitDraft.biva_rz} xc={visitDraft.biva_xc} h={visitDraft.altezza} />
                     </div>
                 </div>

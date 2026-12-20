@@ -1519,3 +1519,10 @@ html[data-look="nuovo"] .pn-main .visit-wizard .panel .grid > div:has(> .fld-lab
 /* nei risultati il nome della formula sta sotto l'etichetta, così si legge intero */
 html[data-look="nuovo"] .pn-main .visit-wizard .nv-skin-out .space-y-3 > div:has(> select) { grid-template-columns: minmax(0, 1fr) !important; gap: 4px; }
 html[data-look="nuovo"] .pn-main .visit-wizard .nv-skin-out select { width: 100%; }
+/* BIVA: il grafico prende l'altezza che resta, la pagina non scorre */
+@media (min-width: 1024px) {
+    html[data-look="nuovo"] .pn-main .visit-wizard .nv-biva { margin-bottom: 0; align-items: start !important; }
+    html[data-look="nuovo"] .pn-main .visit-wizard .nv-biva > div:first-child > * + * { margin-top: 10px; }
+    html[data-look="nuovo"] .pn-main .visit-wizard .nv-biva-chart { height: calc(100vh - 320px); min-height: 360px; }
+    html[data-look="nuovo"] .pn-main .visit-wizard .nv-biva-chart .nv-biva-plot { min-height: 0; }
+}
