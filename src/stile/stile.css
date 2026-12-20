@@ -1478,3 +1478,6 @@ html[data-look="nuovo"] .nv-aiback .nv-aiform div.nv-aikind { display: flex; fle
 html[data-look="nuovo"] .pn .pn-trash { top: -13px; left: -56px; }
 html[data-look="nuovo"] .nv-aiback header .nv-aiback-menu { order: -1; }
 html[data-look="nuovo"] .nv-aiback .nv-aiveil { position: absolute; inset: 0; z-index: 2; }
+/* tipo di dieta a tutta larghezza, sotto la sua etichetta: le scritte ci stanno intere */
+html[data-look="nuovo"] .nv-aiback .nv-aiform div.nv-aikind { grid-column: 1 / -1; }
+html[data-look="nuovo"] .nv-aiback .nv-aiform div.nv-aikind button { flex: 1 0 auto; padding: 0 10px; font-size: 13px; }
