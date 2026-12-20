@@ -1,4 +1,5 @@
 import { useContext } from 'react';
+import { MicroPanel } from '../../../../stile/MicroPanel';
 import { NavSlot } from '../../../../stile/PatientNav';
 import { ask } from '../../../ui/ask';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -231,6 +232,7 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
                             </button>
                         ) : null}
                     </DayCharts>
+                    {nuovo && <MicroPanel day={day} calcData={calcData} targets={targets} foodDB={foodDB} />}
                 </div>
             )}
             {compact && <div className="dg-sticky">

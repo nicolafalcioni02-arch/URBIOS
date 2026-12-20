@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { usePrintCenter } from '../../reports/printCenter/PrintCenterProvider';
 import { dietCss } from './dietStyles';
+import { MicroCtx } from '../../../stile/MicroPanel';
 import { AnalysisModal } from './analysis/AnalysisModal';
 import { DrvEditorModal } from './modals/DrvEditorModal';
 import { FoodDatabaseModal } from './modals/FoodDatabaseModal';
@@ -102,10 +103,13 @@ export const DietPlan = ({ patient, onUpdateDb, db, initialVisitId = null }) => 
         return di.none ? '' : di.iso ? fmtLong(di.iso) : undefined;
     })();
 
+    const microCtx = { drvDB, patient: currentPatient };
+
     return (
         <div className="d-root dg-page">
             <style>{dietCss}</style>
 
+            <MicroCtx.Provider value={microCtx}>
             <DietGuided
                 patient={currentPatient}
                 db={db}
@@ -136,6 +140,7 @@ export const DietPlan = ({ patient, onUpdateDb, db, initialVisitId = null }) => 
                 }}
                 onActiveDay={setActiveDayId}
             />
+            </MicroCtx.Provider>
 
             <FoodDatabaseModal
                 dbSearch={dbSearch}
