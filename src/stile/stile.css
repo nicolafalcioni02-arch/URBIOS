@@ -856,3 +856,6 @@ html[data-look="nuovo"] .nv-models { display: grid; grid-template-columns: 1fr 1
 html[data-look="nuovo"] .nv-model { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid var(--line); padding: 7px 10px; font-size: 13px; }
 html[data-look="nuovo"] .nv-model.on { border-color: var(--ink); font-weight: 600; }
 html[data-look="nuovo"] .nv-model label { flex: 1; cursor: pointer; }
+html[data-look="nuovo"] .nv-more { margin-top: 6px; font-size: 12.5px; text-decoration: underline; color: var(--muted); }
+html[data-look="nuovo"] .t-modal-card { font-size: 14px; }
+html[data-look="nuovo"] .nv-warn { border-width: 0 0 1px; padding: 8px 0 !important; margin: 0 !important; }

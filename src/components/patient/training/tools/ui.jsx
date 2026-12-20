@@ -144,7 +144,19 @@ export const Btn = ({ children, onClick, disabled, dark = true }) => (
     </button>
 );
 
-export const Table = ({ head, rows, small }) => (
+export const Table = ({ head, rows, small, keep }) => {
+    const [all, setAll] = useState(false);
+    if (keep && !all && isNuovo()) {
+        const idx = head.map((h, i) => (keep.includes(h) ? i : -1)).filter((i) => i >= 0);
+        return (
+            <>
+                <Table small={small} head={idx.map((i) => head[i])} rows={rows.map((r) => idx.map((i) => r[i]))} />
+                <button type="button" className="nv-more" onClick={() => setAll(true)}>Tutti i dati</button>
+            </>
+        );
+    }
+    return (
+        <>
     <div style={{ overflowX: 'auto' }}>
         <table className="nv-table" style={{ borderCollapse: 'collapse', fontSize: small ? 12 : 13, width: '100%' }}>
             <thead>
@@ -180,7 +192,10 @@ export const Table = ({ head, rows, small }) => (
             </tbody>
         </table>
     </div>
-);
+        {keep && isNuovo() && <button type="button" className="nv-more" onClick={() => setAll(false)}>Solo l’essenziale</button>}
+        </>
+    );
+};
 
 export const n1 = (x, d = 1) => (Number.isFinite(x) ? String(Math.round(x * 10 ** d) / 10 ** d).replace('.', ',') : '-');
 export const toNum = (v) => {

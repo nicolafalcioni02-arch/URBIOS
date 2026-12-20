@@ -104,6 +104,7 @@ export const ProgressionModal = ({ weeks, header, massimali, profile, onApply, o
                     <Card title="Anteprima" hint={isNuovo() ? 'Come verranno le settimane, prima di applicare. Tocca la i accanto a ogni colonna per sapere cosa misura.' : m.label}>
                         <Table
                             small
+                            keep={['Settimana', 'Serie', 'Carico (sRPE)']}
                             head={['Settimana', 'Serie', 'Volume', 'Intens.', 'RPE', 'Carico (sRPE)', 'ACWR']}
                             rows={A.weeks.map((w) => [
                                 w.title,
@@ -115,7 +116,7 @@ export const ProgressionModal = ({ weeks, header, massimali, profile, onApply, o
                                 w.acwr !== null ? n1(w.acwr, 2) : '-',
                             ])}
                         />
-                        {generated[1] && (
+                        {generated[1] && !isNuovo() && (
                             <div style={{ fontSize: 12, color: '#555', marginTop: 10 }}>
                                 Esempio, primo esercizio del primo giorno:&nbsp;
                                 {generated.map((w, i) => {

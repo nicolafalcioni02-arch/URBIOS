@@ -15,6 +15,15 @@ export const AnalysisModal = ({ weeks, header, massimali, profile, onClose }) =>
     const [sel, setSel] = useState(A.weeks[0] ? A.weeks[0].id : null);
     const W = A.weeks.find((w) => w.id === sel) || A.weeks[0];
     const warns = A.warnings;
+    // Nuovo: lo stesso avviso ripetuto in più settimane diventa una riga sola
+    const nuovo = document.documentElement.dataset.look === 'nuovo';
+    const grouped = nuovo
+        ? [...warns.reduce((m, w) => {
+              const g = m.get(w.text) || { ...w, weeks: [] };
+              g.weeks.push(w.weekTitle);
+              return m.set(w.text, g);
+          }, new Map()).values()].map((g) => ({ ...g, weekTitle: g.weeks.length === A.weeks.length && g.weeks.length > 1 ? 'Tutte le settimane' : g.weeks.join(', ') }))
+        : warns;
 
     return ReactDOM.createPortal(
         <div className="t-modal-overlay" style={{ display: 'flex', zIndex: 25000 }} onClick={onClose}>
@@ -45,14 +54,14 @@ export const AnalysisModal = ({ weeks, header, massimali, profile, onClose }) =>
                     )}
 
                     <Card
-                        title={`Avvisi (${warns.length})`}
-                        fold={warns.length > 4}
+                        title={`Avvisi (${grouped.length})`}
+                        fold={grouped.length > 6}
                         hint="Indicazioni di supporto alla programmazione basate sulla letteratura: la decisione resta del professionista."
                     >
                         {warns.length === 0 && (
                             <div style={{ fontSize: 13, color: '#1E7B34' }}>✓ Nessun avviso: volume, carico e distribuzione sono nelle fasce indicate.</div>
                         )}
-                        {warns.slice(0, 40).map((w, i) => {
+                        {grouped.slice(0, 40).map((w, i) => {
                             const [bg, fg, ic] = COLORS[w.level];
                             return (
                                 <div
@@ -64,7 +73,7 @@ export const AnalysisModal = ({ weeks, header, massimali, profile, onClose }) =>
                                 </div>
                             );
                         })}
-                        {warns.length > 40 && <div style={{ fontSize: 12, color: '#6E6D69' }}>… e altri {warns.length - 40} avvisi.</div>}
+                        {grouped.length > 40 && <div style={{ fontSize: 12, color: '#6E6D69' }}>… e altri {warns.length - 40} avvisi.</div>}
                     </Card>
 
                     {A.weeks.length > 0 && (
@@ -75,6 +84,7 @@ export const AnalysisModal = ({ weeks, header, massimali, profile, onClose }) =>
                             <WeekLoadChart weeks={A.weeks} />
                             <Table
                                 small
+                                keep={['Settimana', 'Serie', 'Durata', 'Carico']}
                                 head={[
                                     'Settimana',
                                     'Giorni',
@@ -121,6 +131,7 @@ export const AnalysisModal = ({ weeks, header, massimali, profile, onClose }) =>
                             <Card title={`Giorni · ${W.title}`} fold>
                                 <Table
                                     small
+                                    keep={['Giorno', 'Serie', 'Durata']}
                                     head={['Giorno', 'Serie', 'Volume', 'Intens.', 'RPE seduta', 'Durata', 'Densità', 'Carico', 'kcal', 'Cardio']}
                                     rows={W.days.map((d, i) => [
                                         d.title || `Giorno ${i + 1}`,
