@@ -47,6 +47,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
     const [sq, setSq] = useState('');
     const [petsOpen, setPetsOpen] = useState(false);
     const [studentSoonOpen, setStudentSoonOpen] = useState(false);
+    const [researchSoon, setResearchSoon] = useState(false); // Ricerca: in arrivo (la pagina resta in src/research/)
     const [widgetsEditing, setWidgetsEditing] = useState(false);
     const [agenda, setAgenda] = useState(null); // null = chiusa, altrimenti { date, open?, newAppt? }
     const [query, setQuery] = useState('');
@@ -138,6 +139,23 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                     <p className="text-[14px] text-[color:var(--muted)] mt-2 leading-relaxed">La modalità Student è in pausa mentre la rivediamo da capo: tornerà presto, in una forma più completa.</p>
                     <span className="pets-soon pets-soon-lg">In arrivo</span>
                     <button onClick={() => setStudentSoonOpen(false)} className="pets-close">
+                        Ho capito
+                    </button>
+                </div>
+            </div>
+        )}
+
+        {/* Ricerca: in arrivo */}
+        {researchSoon && (
+            <div className="sheet-back" onClick={() => setResearchSoon(false)}>
+                <div className="sheet text-center" onClick={(e) => e.stopPropagation()}>
+                    <div className="pets-mark" aria-hidden="true">
+                        <i className="ph-fill ph-chart-line"></i>
+                    </div>
+                    <h2 className="display text-[26px] text-[color:var(--ink)]">Ricerca</h2>
+                    <p className="text-[14px] text-[color:var(--muted)] mt-2 leading-relaxed">Stiamo finendo di prepararla: tornerà presto.</p>
+                    <span className="pets-soon pets-soon-lg">In arrivo</span>
+                    <button onClick={() => setResearchSoon(false)} className="pets-close">
                         Ho capito
                     </button>
                 </div>
@@ -240,11 +258,11 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                     ['pazienti', 'Pazienti', go()],
                     ['agenda', 'Agenda', go(() => setAgenda({ date: dateKey(new Date()) })), oggi ? `${oggi} oggi` : null],
                     ['conti', 'Contabilità', go(() => setInvoices(true))],
-                    ['ricerca', 'Ricerca', go(() => setResearch(true)), 'anteprima'],
                     ['chef', 'Chef', go(() => setChef(true))],
                     ['ai', 'Chiedi a URBIOS AI', () => setAiAsk(true)],
                     ['student', 'Student', () => setStudentSoonOpen(true), 'presto'],
                     ['pets', 'Pets', () => setPetsOpen(true), 'presto'],
+                    ['ricerca', 'Ricerca', () => setResearchSoon(true), 'presto'],
                 ]}
                 footer={[
                     ...(active === 'pazienti' ? [['widget', widgetsEditing ? 'Fine widget' : 'Widget', () => { if (noWidgets) toggleWidgets(); setWidgetsEditing((v) => !v); }, null,
@@ -357,7 +375,6 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                             [
                                 ...(showSave ? [{ label: 'Salva ora', icon: 'ph-floppy-disk', onClick: handleSave }] : []),
                                 { label: 'Impostazioni', icon: 'ph-gear', onClick: () => setShowSettings(true) },
-                                { label: 'Ricerca', icon: 'ph-chart-line', onClick: () => setResearch(true) },
                                 { label: 'Chef', icon: 'ph-chef-hat', onClick: () => setChef(true) },
                                 { label: 'Contabilità', icon: <InvoiceIcon />, onClick: () => setInvoices(true) },
                                 ...(onSwitchArea ? [{ label: 'Cambia area', icon: 'ph-squares-four', onClick: onSwitchArea }] : []),
@@ -365,6 +382,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                             [
                                 { label: 'Student', icon: 'ph-student', note: 'presto', onClick: () => setStudentSoonOpen(true) },
                                 { label: 'Pets', icon: 'ph-dog', note: 'presto', onClick: () => setPetsOpen(true) },
+                                { label: 'Ricerca', icon: 'ph-chart-line', note: 'presto', onClick: () => setResearchSoon(true) },
                             ],
                             [{ label: 'Esci', icon: 'ph-sign-out', tone: 'danger', onClick: openExitDialog }],
                         ]}
@@ -391,8 +409,8 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                         {/* Student: bloccata per ora (codice intatto in StudentMode.jsx). Per riattivarla: setStudentMode(true) al posto di setStudentSoonOpen(true) */}
                         <BarBtn icon="ph-student" label="Student" note="presto" onClick={() => setStudentSoonOpen(true)} />
                         <BarBtn icon="ph-dog" label="Pets" note="presto" onClick={() => setPetsOpen(true)} />
+                        <BarBtn icon="ph-chart-line" label="Ricerca" note="presto" onClick={() => setResearchSoon(true)} />
                         <BarBtn icon="ph-chef-hat" label="Chef" onClick={() => setChef(true)} />
-                        <BarBtn icon="ph-chart-line" label="Ricerca" note="anteprima" onClick={() => setResearch(true)} />
                         <BarBtn icon={<InvoiceIcon size="22px" />} label="Contabilità" onClick={() => setInvoices(true)} />
                         <BarBtn icon="ph-calendar-dots" label="Agenda" badge={todayAppts || null} onClick={() => setAgenda({ date: dateKey(new Date()) })} />
                         <BarBtn icon={widgetsEditing ? 'ph-check' : 'ph-squares-four'} label={widgetsEditing ? 'Fine' : 'Widget'} onClick={() => setWidgetsEditing((v) => !v)} className="max-[1359px]:!hidden" />
