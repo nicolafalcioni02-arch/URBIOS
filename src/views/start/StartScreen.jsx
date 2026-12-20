@@ -296,7 +296,7 @@ export const StartScreen = () => {
                         <div className="st-proposta rise" role="dialog" aria-modal="true" aria-labelledby="st-proposta-t">
                             <img src="./icon-192.png" alt="" width="84" height="84" />
                             <h2 id="st-proposta-t">Metti URBIOS sul tuo computer</h2>
-                            <p>Avrai la sua icona e si aprirà come un programma. Ci vogliono due clic.</p>
+                            <p>Avrai la sua icona, pronto da aprire. Ci vogliono due clic.</p>
                             {help && <p className="st-aiuto">{howTo()}</p>}
                             <button type="button" className="st-si" onClick={async () => { if (help) chiudiProposta(); else if (await install()) chiudiProposta(); else setHelp(true); }}>
                                 {help ? 'Ho capito' : 'Installa'}
