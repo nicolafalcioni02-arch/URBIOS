@@ -4,6 +4,7 @@ import { WidgetDock } from '../../components/widgets/WidgetDock';
 import { PatientHeader } from './parts/PatientHeader';
 import { PatientTabContent } from './parts/PatientTabContent';
 import { UrbiosAiModal } from '../../ai/UrbiosAiModal';
+import { ImportVisits } from '../../ai/ImportVisits';
 import { AiGuide } from '../../ai/AiGuide';
 import { AiPage } from '../../ai/aiPage';
 import { usePatientVisitActions } from './hooks/usePatientVisitActions';
@@ -30,6 +31,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
     const [visitKey, setVisitKey] = useState(0);
     const [aiOpen, setAiOpen] = useState(false);
     const [aiPage, setAiPage] = useState(false);
+    const [aiImport, setAiImport] = useState(false); // vecchie misure da file qualsiasi
     const [aiGuide, setAiGuide] = useState(false); // Nuovo: dove si usa l'AI
     const [widgetsEditing, setWidgetsEditing] = useState(false);
     const [headTop, setHeadTop] = useState(72);
@@ -249,7 +251,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                     patient={patient}
                     onBack={onBack}
                     setSlot={setNavSlot}
-                    onAi={() => ((['diet', 'Allenamento'].includes(view) || (view === 'visit' && visitStart)) && !home && !summary ? setAiPage(true) : setAiGuide(true))}
+                    onAi={() => ((['diet', 'Allenamento'].includes(view) || (view === 'visit' && visitStart)) && !home && !summary ? setAiPage(true) : view === 'history' && !home && !summary ? setAiImport(true) : setAiGuide(true))}
                     aiOn={aiPage}
                     bare={summary || !!home}
                     active={summary ? 'summary' : home ? home : view === 'visit' && visitStart ? (visitStart === 'dieta' ? 'diet' : 'Allenamento') : view}
@@ -344,12 +346,15 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                 <AiGuide
                     onClose={() => setAiGuide(false)}
                     rows={[
+                        ['Vecchie misure', 'Da file qualsiasi: l\'AI le riordina nello storico', 'Importa', () => setAiImport(true)],
                         ['Visita', 'Intervista e misure: l\'AI compila la scheda', 'Inizia', () => setAiOpen(true)],
                         ['Dieta', 'Apri un piano, poi Chiedi a URBIOS AI a sinistra', 'Vai alla dieta', () => fromMenu('diet')],
                         ['Allenamento', 'Apri una scheda, poi Chiedi a URBIOS AI a sinistra', 'Vai alle schede', () => fromMenu('Allenamento')],
                     ]}
                 />
             )}
+
+            {aiImport && <ImportVisits patient={patient} onUpdateDb={onUpdateDb} onClose={() => setAiImport(false)} onDone={() => { setAiImport(false); goTab('history'); }} />}
 
             {aiOpen && (
                 <UrbiosAiModal
