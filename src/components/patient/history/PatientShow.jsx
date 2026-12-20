@@ -19,12 +19,8 @@ const METRICS = [
 // Valori indicativi, da correggere secondo il proprio metodo. Le pliche valgono tutte 1 mm, le altre circonferenze 1 cm.
 const NOISE = { peso: 0.5, bmi: 0.2, grassop: 1, grasso: 0.7, magra: 0.7, collo: 0.5, braccio: 0.5, polpaccio: 0.5 };
 const noiseOf = (id) => NOISE[id] || 1;
-const GROUPS = [
-    ['', 'Tutte', () => true],
-    ['comp', 'Peso e composizione', (id) => ['peso', 'bmi', 'grassop', 'grasso', 'magra'].includes(id)],
-    ['circ', 'Circonferenze', (id) => CIRC_SITES.some((s) => s.id === id)],
-    ['pli', 'Pliche', (id) => id.startsWith('pl_')],
-];
+// quelle che si guardano col paziente; le altre stanno dietro "Tutte le misure"
+const MAIN = ['peso', 'grasso', 'magra', 'vita', 'fianchi'];
 const fmt = (n) => n.toLocaleString('it-IT', { maximumFractionDigits: 1 });
 const day = (d, long) => new Date(d).toLocaleDateString('it-IT', { day: 'numeric', month: long ? 'long' : 'short', year: 'numeric' });
 const diff = (now, then, unit) => {
@@ -48,7 +44,7 @@ const AllChart = ({ series, pick, onPick }) => {
     const RIGHT = W - 150;
     const dates = [...new Set(series.flatMap((m) => m.points.map((p) => p.date)))].sort((a, b) => new Date(a) - new Date(b));
     const lines = series.map((m) => ({ ...m, rel: m.points.map((p) => ({ date: p.date, v: (p.v - m.points[0].v) / noiseOf(m.id) })) }));
-    const lane = Math.min(90, (H - 30) / lines.length);
+    const lane = Math.min(130, (H - 30) / lines.length);
     const x = (d) => (dates.length === 1 ? LEFT : LEFT + (dates.indexOf(d) * (RIGHT - LEFT)) / (dates.length - 1));
     const real = (l) => {
         const d = Math.round((l.points.at(-1).v - l.points[0].v) * 10) / 10;
@@ -74,7 +70,7 @@ const AllChart = ({ series, pick, onPick }) => {
                     </g>
                 );
             })}
-            {dates.map((d, i) => (i === 0 || i === dates.length - 1) && <text key={d} className="date" x={x(d)} y={H - 8} style={{ textAnchor: i === 0 ? 'start' : 'end' }}>{day(d)}</text>)}
+            {dates.map((d, i) => (i === 0 || i === dates.length - 1) && <text key={d} className="date" x={x(d)} y={lines.length * lane + 22} style={{ textAnchor: i === 0 ? 'start' : 'end' }}>{day(d)}</text>)}
         </svg>
         </div>
     );
@@ -111,7 +107,7 @@ const Chart = ({ points, unit }) => {
 export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
     const [sel, setSel] = useState('');
     const [all, setAll] = useState(false); // tutte le misure in una schermata
-    const [group, setGroup] = useState('');
+    const [full, setFull] = useState(false);
 
     const rows = [...visits]
         .sort((a, b) => new Date(a.data) - new Date(b.data))
@@ -119,7 +115,9 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
             const c = visitCtx(v);
             return { ...c, date: v.data, comp: getComposition(c.visitData, v.dettagli?.report, c.sesso, c.eta) };
         });
-    const metrics = METRICS.map(([id, label, unit, read]) => ({ id, label, unit, points: rows.map((r) => ({ date: r.date, v: read(r) })).filter((p) => p.v > 0) })).filter((m) => m.points.length);
+    const every = METRICS.map(([id, label, unit, read]) => ({ id, label, unit, points: rows.map((r) => ({ date: r.date, v: read(r) })).filter((p) => p.v > 0) })).filter((m) => m.points.length);
+    const main = every.filter((m) => MAIN.includes(m.id));
+    const metrics = full || !main.length ? every : main;
     const metric = metrics.find((m) => m.id === sel) || metrics[0];
     // la misura scelta con le frecce resta visibile anche quando l'elenco è lungo
     useEffect(() => {
@@ -145,7 +143,8 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
         <div className="nv-show" role="dialog" aria-modal="true" aria-label={`Progressi di ${patient.nome}`}>
             <header>
                 <h2>{patient.nome}</h2>
-                <button type="button" className={all ? 'on' : ''} aria-pressed={all} onClick={() => setAll(!all)}>Tutte insieme</button>
+                {every.length > main.length && <button type="button" onClick={() => setFull(!full)}>{full ? 'Solo le principali' : 'Tutte le misure'}</button>}
+                <button type="button" className={all ? 'on' : ''} aria-pressed={all} onClick={() => setAll(!all)}>{all ? 'Una alla volta' : 'Confronta'}</button>
                 <button type="button" className="close" onClick={onClose}>Chiudi</button>
             </header>
             {metric && all ? (
@@ -154,14 +153,9 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
                     <p>
                         <b>{metric.label}: {change(metric)}</b>
                     </p>
-                        <div className="groups" role="group" aria-label="Quali misure">
-                        {GROUPS.filter(([, , has]) => metrics.some((m) => has(m.id))).map(([id, label]) => (
-                            <button key={id} type="button" className={group === id ? 'on' : ''} aria-pressed={group === id} onClick={() => setGroup(id)}>{label}</button>
-                        ))}
-                    </div>
                     </div>
                     <AllChart
-                        series={metrics.filter((m) => GROUPS.find(([id]) => id === group)[2](m.id))}
+                        series={metrics}
                         pick={metric.id} onPick={setSel}
                     />
                 </main>

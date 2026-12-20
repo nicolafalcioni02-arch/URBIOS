@@ -1244,3 +1244,13 @@ html[data-look="nuovo"] .nv-warnlist small { display: block; font-size: 11.5px; 
 .nv-show main.all .head { justify-content: space-between; align-items: center; }
 .nv-show main.all .head p { min-width: 0; }
 .nv-show .plot { border-top: 0; margin-top: 8px; }
+/* poche righe grandi */
+.nv-show header button.on { background: none; color: var(--ink); }
+.nv-show header button { text-decoration: underline; text-underline-offset: 4px; }
+.nv-show nav button { flex-basis: 88px; max-height: 110px; }
+.nv-show nav span { font-size: 22px; }
+.nv-show nav b { font-size: 36px; }
+.nv-show svg.all polyline { stroke-width: 3.5; }
+.nv-show svg.all circle { r: 6px; }
+.nv-show svg.all text { font-size: 22px; }
+.nv-show svg.all text.val { font-size: 28px; }
