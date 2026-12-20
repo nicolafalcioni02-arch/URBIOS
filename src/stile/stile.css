@@ -1190,3 +1190,7 @@ html[data-look="nuovo"] .nv-warnlist small { display: block; font-size: 11.5px; 
 .nv-show .axis { stroke: var(--line); }
 .nv-show text { text-anchor: middle; font-size: 13px; fill: var(--muted); }
 .nv-show text.value { font-size: 18px; font-weight: 700; fill: var(--ink); }
+.nv-show nav { overflow-y: auto; }
+.nv-show nav button { flex: 0 0 62px; max-height: none; }
+.nv-show nav span { font-size: 15px; }
+.nv-show nav b { font-size: 24px; }

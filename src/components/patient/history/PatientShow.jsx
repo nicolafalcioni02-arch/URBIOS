@@ -1,25 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { CIRC_SITES, PLI_SITES } from '../../../views/analisi/sections/measureSites';
 import { getComposition } from '../../../views/analisi/logic/composition';
 
 // "Mostra al paziente": schermo intero da guardare insieme. Numeri grandi, parole semplici, nessun giudizio
 // (un valore che sale o scende può essere un bene o un male: lo spiega il professionista).
 const num = (v) => parseFloat(String(v ?? '').replace(',', '.')) || 0;
+// tutte le misure prese: compaiono solo quelle con almeno un valore
 const METRICS = [
     ['peso', 'Peso', 'kg', (c) => num(c.visitData.peso)],
-    ['vita', 'Vita', 'cm', (c) => num(c.visitData.cm_vita_min)],
-    ['fianchi', 'Fianchi', 'cm', (c) => num(c.visitData.cm_fianchi_max)],
+    ['bmi', 'BMI', '', (c) => { const h = num(c.visitData.altezza) / 100; return h ? num(c.visitData.peso) / (h * h) : 0; }],
+    ['grassop', 'Massa grassa %', '%', (c) => c.comp.fm],
     ['grasso', 'Massa grassa', 'kg', (c) => c.comp.fmKg],
     ['magra', 'Massa magra', 'kg', (c) => c.comp.ffmKg],
-    ['braccio', 'Braccio', 'cm', (c) => num(c.visitData.circ_braccio_dx)],
-    ['coscia', 'Coscia', 'cm', (c) => num(c.visitData.circ_coscia_dx)],
-    ['torace', 'Torace', 'cm', (c) => num(c.visitData.cm_torace)],
+    ...[...CIRC_SITES, ...PLI_SITES].map((m) => [m.id, m.id.startsWith('pl_') ? `Plica ${m.label.toLowerCase()}` : m.label.replace(' (min)', '').replace(' (max)', '').replace(' (dx)', ''), m.unit, (c) => num(c.visitData[m.key])]),
 ];
 const fmt = (n) => n.toLocaleString('it-IT', { maximumFractionDigits: 1 });
 const day = (d, long) => new Date(d).toLocaleDateString('it-IT', { day: 'numeric', month: long ? 'long' : 'short', year: 'numeric' });
 const diff = (now, then, unit) => {
     const d = Math.round((now - then) * 10) / 10;
-    return d === 0 ? 'invariato' : `${fmt(Math.abs(d))} ${unit} in ${d < 0 ? 'meno' : 'più'}`;
+    return d === 0 ? 'invariato' : `${fmt(Math.abs(d))}${unit ? ` ${unit}` : ' punti'} in ${d < 0 ? 'meno' : 'più'}`;
 };
 
 const Chart = ({ points, unit }) => {
@@ -65,6 +65,10 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
         });
     const metrics = METRICS.map(([id, label, unit, read]) => ({ id, label, unit, points: rows.map((r) => ({ date: r.date, v: read(r) })).filter((p) => p.v > 0) })).filter((m) => m.points.length);
     const metric = metrics.find((m) => m.id === sel) || metrics[0];
+    // la misura scelta con le frecce resta visibile anche quando l'elenco è lungo
+    useEffect(() => {
+        document.querySelector('.nv-show nav button.on')?.scrollIntoView({ block: 'nearest' });
+    }, [sel]);
     // frecce per passare da una misura all'altra, Esc per chiudere
     useEffect(() => {
         const key = (e) => {
