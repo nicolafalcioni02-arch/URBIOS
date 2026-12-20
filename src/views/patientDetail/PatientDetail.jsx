@@ -73,11 +73,11 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
     const formuleConv = formule.filter((f) => f.categoria === 'Conversione %FM' || f.titolo?.includes('Siri'));
 
     const [configA, setConfigA] = useState({
-        densId: formulePliche[0]?.id,
+        densId: (formulePliche.find((f) => f.id === (patient?.sesso === 'F' ? 102 : 101)) || formulePliche[0])?.id,
         convId: formuleConv.find((f) => f.titolo?.includes('Siri'))?.id,
     });
     const [configB, setConfigB] = useState({
-        densId: formulePliche[1]?.id || formulePliche[0]?.id,
+        densId: (formulePliche.find((f) => f.id === (patient?.sesso === 'F' ? 104 : 103)) || formulePliche[0])?.id,
         convId: formuleConv.find((f) => f.titolo?.includes('Siri'))?.id,
     });
 

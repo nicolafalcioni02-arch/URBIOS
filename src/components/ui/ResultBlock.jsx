@@ -50,6 +50,8 @@ export const ResultBlock = ({ title, config, setConfig, formuleDensita, formuleC
                     </select>
                 </div>
 
+                {formulaDensita?.note && <p className="text-xs text-[color:var(--muted)]">{formulaDensita.note}</p>}
+
                 {/* SELECT CONVERSIONE */}
                 <div>
                     <label className="fld-label">Conversione in % massa grassa</label>
