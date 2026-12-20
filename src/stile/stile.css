@@ -661,3 +661,12 @@ html[data-look="nuovo"] .nv-visit { flex: none; height: 40px; box-sizing: border
 html[data-look="nuovo"] button.nv-visit { cursor: pointer; }
 html[data-look="nuovo"] button.nv-visit:hover { border-color: var(--ink); }
 html[data-look="nuovo"] .pn-main .dg-menu.is-table > .dg-sticky > .nv-micro { margin-top: 12px; }
+/* conferma di eliminazione di un pasto: tutta nella sua riga */
+html[data-look="nuovo"] .pn-main .dg-body .gs-meals .gm-line .gm-meal { position: relative; }
+html[data-look="nuovo"] .pn-main .dg-body .gs-meals .gm-meal > .gm-confirm { position: absolute; inset: 0; display: flex; flex-direction: row; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 8px !important; margin: 0; background: #fff; border: 1px solid var(--ink); border-radius: 0; z-index: 2; }
+html[data-look="nuovo"] .pn-main .dg-body .gs-meals .gm-confirm > b { margin: 0 auto 0 0; font-size: 13px; }
+html[data-look="nuovo"] .pn-main .dg-body .gs-meals .gm-confirm > button { width: auto; height: 24px; min-height: 0 !important; margin: 0; padding: 0 12px !important; font-size: 12.5px; line-height: 22px; }
+/* oltre sei pasti scorre l'elenco, non la pagina */
+@media (min-width: 1100px) {
+    html[data-look="nuovo"] .pn-main .dg-body .gs-meals > .gm-line { max-height: 200px; overflow-y: auto; }
+}
