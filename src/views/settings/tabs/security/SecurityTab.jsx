@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useArchive } from '../../../../storage/ArchiveProvider';
-import { Page, Group, Btn, Field, Status, Note, Select } from '../../ui/kit';
-import { getAutoMinutes, setAutoMinutes } from '../../../../storage/autoSave';
+import { Page, Group, Btn, Field, Status, Note } from '../../ui/kit';
 
 const errText = (e) =>
     e && e.message === 'WRONG_SECRET' ? 'Password non corretta.' : e && e.message === 'NO_CRYPTO' ? 'Questo browser non supporta la cifratura.' : 'Errore: ' + ((e && e.message) || e);
@@ -19,7 +18,6 @@ export const SecurityTab = ({ onClose }) => {
     const [p2, setP2] = useState('');
     const [msg, setMsg] = useState(null); // { text, bad }
     const [busy, setBusy] = useState(false);
-    const [auto, setAuto] = useState(getAutoMinutes());
 
     const reset = (which) => {
         setOpen(which);
@@ -74,14 +72,6 @@ export const SecurityTab = ({ onClose }) => {
                     </Btn>
                 </div>
             </Group>
-            {!a.folderSupported && !a.ephemeral && (
-                <Group title="Salvataggio automatico" icon="save" hint="Ogni tanto URBIOS scarica da solo il file aggiornato, se ci sono modifiche.">
-                    <Select value={String(auto)} onChange={(v) => { setAuto(Number(v)); setAutoMinutes(Number(v)); }} options={[{ value: '0', label: 'No, salvo io' }, { value: '10', label: 'Ogni 10 minuti' }, { value: '30', label: 'Ogni 30 minuti' }, { value: '60', label: 'Ogni ora' }]} />
-                    <Note tone="warn" className="mt-3" title="Meglio usare Chrome">
-                        Con questo browser ogni salvataggio scarica un file nuovo nella cartella Download: in poco tempo ti ritrovi con tantissimi file, e il giorno dopo è facile aprire quello sbagliato. Con Chrome (gratis) l'archivio si salva da solo, sempre nello stesso file. <a href="https://www.google.com/chrome/" target="_blank" rel="noopener noreferrer" className="underline font-semibold">Installa Chrome</a>
-                    </Note>
-                </Group>
-            )}
 
             <Group title="Cifratura" icon="lock">
                 <p className="mb-4">
