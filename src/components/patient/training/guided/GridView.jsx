@@ -114,7 +114,7 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
             {nuovo && !allWeeks && !ssMode ? (
                 <WeekView
                     weeks={weeks} setWeeks={setWeeks} d={d} week={curWeek} onWeekId={setWeekId} onAddWeek={onAddWeek} onDetail={onWeek}
-                    onProgression={onTools.progression} exerciseDB={exerciseDB} dayTitle={titleOf(d)} sigs={Object.fromEntries(rows.map((r, k) => [r.k, sigs[k]]))}
+                    onEdit={(wk, name) => onOpen(wk, d, norm(name))} onProgression={onTools.progression} exerciseDB={exerciseDB} dayTitle={titleOf(d)} sigs={Object.fromEntries(rows.map((r, k) => [r.k, sigs[k]]))}
                 />
             ) : rows.length === 0 ? (
                 <p className="dg-sub mt-4">Questa seduta non ha ancora esercizi con un nome.</p>

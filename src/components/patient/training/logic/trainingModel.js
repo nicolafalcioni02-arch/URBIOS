@@ -7,7 +7,9 @@
 //   }
 export const genId = () => 'id-' + Math.random().toString(36).slice(2, 11);
 
-// serie: reps (anche "8-12" o "45''"), load (kg), pct (% del 1RM), rpe (1-10), tempo ("3-1-1-0"), rec (recupero), note, tipo ('' lavoro | 'riscaldamento' | 'drop')
+// serie di lavoro: riscaldamento e defaticamento non contano nel volume
+export const isWorkSet = (s) => s.tipo !== 'riscaldamento' && s.tipo !== 'defaticamento';
+// serie: reps (anche "8-12" o "45''"), load (kg), pct (% del 1RM), rpe (1-10), tempo ("3-1-1-0"), rec (recupero), note, tipo ('' lavoro | 'riscaldamento' | 'defaticamento' | 'drop')
 export const blankSet = () => ({ id: genId(), reps: '', load: '', pct: '', rpe: '', tempo: '', rec: '', note: '', tipo: '' });
 // esercizio: ss = sigla di superserie (es. "A": gli esercizi consecutivi con la stessa sigla si eseguono in sequenza), note, met (solo cardio)
 export const blankExercise = () => ({ id: genId(), name: '', group: '', ss: '', note: '', sets: [blankSet(), blankSet(), blankSet()] });
@@ -102,7 +104,8 @@ export const summarizeSets = (allSets) => {
     const warm = allSets.filter((s) => s.tipo === 'riscaldamento');
     const drops = allSets.filter((s) => s.tipo === 'drop');
     // le serie "drop" si indicano a parte (+ N drop): le serie principali restano leggibili
-    const sets = allSets.filter((s) => s.tipo !== 'riscaldamento' && (s.tipo !== 'drop' || allSets.every((x) => x.tipo === 'drop' || x.tipo === 'riscaldamento')));
+    const cool = allSets.filter((s) => s.tipo === 'defaticamento');
+    const sets = allSets.filter((s) => isWorkSet(s) && (s.tipo !== 'drop' || allSets.every((x) => x.tipo === 'drop' || !isWorkSet(x))));
     const reps = sets.map((s) => String(s.reps || '').trim());
     const filled = reps.filter(Boolean);
     const rec = uniq(sets.map((s) => String(s.rec || '').trim()).filter(Boolean));
@@ -115,6 +118,7 @@ export const summarizeSets = (allSets) => {
     }
     if (drops.length && sets.length && !sets.includes(drops[0])) serie += ` + ${drops.length} drop`;
     if (warm.length) serie += `${serie ? ' ' : ''}(+${warm.length} risc.)`;
+    if (cool.length) serie += `${serie ? ' ' : ''}(+${cool.length} defat.)`;
     return {
         serie,
         rec: rec.join(' / '),

@@ -1,6 +1,6 @@
 // Generatore di periodizzazione: a partire dalla settimana "base" costruisce le settimane successive con una progressione.
 // I carichi si arrotondano al passo dei dischi (2,5 kg). L'ultima settimana può essere di SCARICO (meno serie e carichi più bassi).
-import { cloneWeeks } from './trainingModel';
+import { cloneWeeks, isWorkSet } from './trainingModel';
 import { parseReps, numOrNull } from './science/parse';
 import { roundTo } from './science/oneRm';
 import { isCardio, oneRmFor } from './analysis';
@@ -42,8 +42,9 @@ const applyDeload = (week, { volume = 0.6, load = 0.9, step = 2.5 }) => {
     week.days.forEach((d) =>
         d.exercises.forEach((e) => {
             if (isCardio(e)) return;
-            const keep = Math.max(1, Math.ceil(e.sets.length * volume));
-            e.sets = e.sets.slice(0, keep);
+            const work = e.sets.filter(isWorkSet);
+            const out = new Set(work.slice(Math.max(1, Math.ceil(work.length * volume))));
+            e.sets = e.sets.filter((s) => !out.has(s));
             e.sets.forEach((s) => {
                 const l = numOrNull(s.load);
                 if (l !== null) s.load = String(roundTo(l * load, step));

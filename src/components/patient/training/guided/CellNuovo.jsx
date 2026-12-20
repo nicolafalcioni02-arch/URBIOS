@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { genId } from '../logic/trainingModel';
+import { genId, isWorkSet as isWork } from '../logic/trainingModel';
 import { Info } from '../tools/ui';
 
 // Aspetto Nuovo: un esercizio in due passi. 1) si compila la prima settimana; 2) si sceglie come si compilano le altre.
@@ -13,7 +13,6 @@ const num = (v) => {
     return Number.isFinite(n) ? n : null;
 };
 const txt = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
-const isWork = (s) => s.tipo !== 'riscaldamento';
 const newSet = (from) => ({ reps: '', load: '', rpe: '', ...from, id: genId() });
 
 // numero di serie di lavoro: si copiano o si tolgono le ultime, il riscaldamento resta
@@ -242,6 +241,7 @@ export const CellNuovo = ({ weeks, setWeeks, dayIndex, exKey, massimali, onClose
                                                                         <select value={s.tipo || ''} aria-label={`Tipo della serie ${k + 1}`} onChange={(e) => setOne(i, s.id, 'tipo', e.target.value)}>
                                                                             <option value="">{k + 1}. Lavoro</option>
                                                                             <option value="riscaldamento">{k + 1}. Riscaldamento</option>
+                                                                            <option value="defaticamento">{k + 1}. Defaticamento</option>
                                                                             <option value="drop">{k + 1}. Drop</option>
                                                                         </select>
                                                                     </td>

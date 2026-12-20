@@ -63,6 +63,9 @@ export const FullGrid = ({ weeks, d, rows, sigs, setWeeks, onWeek, onAddWeek, on
                                             </button>
                                             <span className="count">
                                                 <button type="button" onClick={() => addSet(r.k)}>+ serie</button>
+                                                <button type="button" aria-label={`Modifica ${r.name}`} title="Modifica l’esercizio" onClick={() => onName(r.k)}>
+                                                    <i className="ph ph-pencil-simple"></i>
+                                                </button>
                                                 {count > 1 && (
                                                     <button type="button" aria-label={`Togli l’ultima serie di ${r.name}`} title="Togli l’ultima serie" onClick={() => ask(`Togliere la serie ${count} di ${r.name} da tutte le settimane?`).then((ok) => ok && removeSet(r.k))}>
                                                         <i className="ph ph-trash"></i>

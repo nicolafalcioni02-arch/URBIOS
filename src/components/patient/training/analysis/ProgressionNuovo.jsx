@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { generateWeeks } from '../logic/periodization';
 import { isCardio } from '../logic/analysis';
+import { isWorkSet } from '../logic/trainingModel';
 import { Info } from '../tools/ui';
 
 // Aspetto Nuovo: progressione in tre scelte (da dove, per quanto, cosa cresce) e l'anteprima esercizio per esercizio.
@@ -18,7 +19,7 @@ const num = (v) => {
 };
 
 const short = (ex) => {
-    const work = ex.sets.filter((s) => s.tipo !== 'riscaldamento');
+    const work = ex.sets.filter(isWorkSet);
     const s = work[0];
     if (!s) return '-';
     const kg = s.load ? `${String(s.load).replace('.', ',')} kg` : s.pct ? `${s.pct}%` : '';

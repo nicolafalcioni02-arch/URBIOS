@@ -50,7 +50,7 @@ export const schedaText = (weeks) =>
                             (d.exercises
                                 .filter((e) => e.name)
                                 .map((e) => {
-                                    const work = e.sets.filter((s) => s.tipo !== 'riscaldamento');
+                                    const work = e.sets.filter((s) => s.tipo !== 'riscaldamento' && s.tipo !== 'defaticamento');
                                     return `${e.name} ${work.length}×${work[0]?.reps || '?'}${work[0]?.rpe ? ' RPE' + work[0].rpe : ''}`;
                                 })
                                 .join('; ') || '(vuoto)')

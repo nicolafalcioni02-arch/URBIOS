@@ -45,7 +45,7 @@ const analyzeSet = (s, oneRm) => {
         rpe: numOrNull(s.rpe),
         rest: parseRest(s.rec),
         tempo: parseTempo(s.tempo),
-        warm: s.tipo === 'riscaldamento',
+        warm: s.tipo === 'riscaldamento' || s.tipo === 'defaticamento',
         counted: reps !== null || seconds !== null,
     };
 };
