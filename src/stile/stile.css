@@ -690,3 +690,9 @@ html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] :is(.dg-foot, .dg
     html[data-look="nuovo"] .pn-main .dg-body[data-step="setup"] > div > div { display: flex !important; flex-direction: column; align-items: stretch !important; gap: 0; }
     html[data-look="nuovo"] .pn-main .dg-body[data-step="setup"] > div > div > * { width: 100%; box-sizing: border-box; flex: none; }
 }
+/* scheda: tabella con i bordi; gli strumenti stanno solo nel menu "..." in alto */
+html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .dg-fan { display: none; }
+html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] section.dg-card { border: 0; padding: 0; }
+html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid { border-collapse: collapse; width: 100%; }
+html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid :is(th, td) { border: 1px solid var(--line); padding: 4px 8px; height: 36px; }
+html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .dg-add { width: auto; min-height: 0; height: 34px; padding: 0 14px; margin: 8px 0 0; font-size: 13px; }
