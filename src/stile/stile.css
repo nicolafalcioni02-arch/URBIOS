@@ -1312,3 +1312,5 @@ html[data-look="nuovo"] .nv-aiback .nv-aipage.is-wide { width: min(1100px, 100%)
 html[data-look="nuovo"] .nv-aiback .nv-aipage h2 { font-size: 20px; }
 html[data-look="nuovo"] .nv-aiback .nv-aiask { flex: 0 1 auto; gap: 16px; }
 html[data-look="nuovo"] .nv-aiback .nv-aiask h3 { font-size: 26px; }
+html[data-look="nuovo"] .pn-main div.nv-aiback { backdrop-filter: blur(5px) !important; -webkit-backdrop-filter: blur(5px) !important; }
+html[data-look="nuovo"] .nv-aiback .nv-aipage:not(.is-wide) { width: min(820px, 100%); }
