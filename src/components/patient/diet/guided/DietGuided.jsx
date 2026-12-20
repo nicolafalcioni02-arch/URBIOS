@@ -358,7 +358,7 @@ export const DietGuided = ({
                 />
             )}
             {helpOpen && <DietHelpModal patient={patient} calcData={calcData} targets={targets} dietDays={dietDays} foodDB={foodDB} db={db} onClose={() => setHelpOpen(false)} onApply={applyAiPlan} />}
-            {ai?.[0] && <DietHelpModal page onGoals={aiGoals} patient={patient} calcData={calcData} targets={targets} dietDays={dietDays} foodDB={foodDB} db={db} onClose={() => ai[1](false)} onApply={applyAiPlan} />}
+            {ai?.[0] && <DietHelpModal page onGoals={aiGoals} onData={(patch) => setCalcData((c) => ({ ...c, ...patch }))} patient={patient} calcData={calcData} targets={targets} dietDays={dietDays} foodDB={foodDB} db={db} onClose={() => ai[1](false)} onApply={applyAiPlan} />}
         </div>
     );
 };

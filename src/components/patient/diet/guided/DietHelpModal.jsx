@@ -40,7 +40,7 @@ const copyText = async (text) => {
     }
 };
 
-export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db, onClose, onApply, onGoals, page = false }) => {
+export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db, onClose, onApply, onGoals, onData, page = false }) => {
     const [step, setStep] = useState('problema');
     const [kind, setKind] = useState(page ? 'menu' : null);
     const [detail, setDetail] = useState('');
@@ -64,6 +64,7 @@ export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db
         const activity = ACTIVITY.find((x) => x.id === a);
         if (activity) onGoals(GOALS.find((x) => x.id === g), activity);
     };
+    const [needData] = useState(!computeRmr(calcData)); // peso, altezza o età assenti in scheda: si scrivono qui
     const problem = PROBLEMS.find((p) => p.id === kind);
     const configured = !!targets?.isConfigured;
     const tdee = computeTdee(calcData);
@@ -143,6 +144,17 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
         const pills = (items, value, onPick) => <div>{items.map((x) => <button key={x.id} type="button" className={value === x.id ? 'on' : ''} aria-pressed={value === x.id} onClick={() => onPick(x.id)}>{x.label}</button>)}</div>;
         const form = !problem.fillsPlan ? null : (
             <div className="nv-aiform">
+                {asking && needData && (
+                    <>
+                        <b>Sesso</b>
+                        {pills([{ id: 'F', label: 'Donna' }, { id: 'M', label: 'Uomo' }], calcData.sex, (sex) => onData({ sex }))}
+                        <span className="nv-aifields">
+                            {[['age', 'Età'], ['weight', 'Peso kg'], ['height', 'Altezza cm']].map(([k, label]) => (
+                                <label key={k}>{label}<input inputMode="decimal" value={calcData[k] ?? ''} onChange={(e) => onData({ [k]: e.target.value.replace(',', '.') })} /></label>
+                            ))}
+                        </span>
+                    </>
+                )}
                 {asking && !noData && (
                     <>
                         <b>Cosa vuole fare?</b>
@@ -154,7 +166,7 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
                 {kcal > 0 && <p><strong>{kcal.toLocaleString('it-IT')}</strong> kcal al giorno, {calcData.distribution.length} pasti</p>}
             </div>
         );
-        const blocked = problem.fillsPlan && !kcal ? (noData ? 'Mancano peso, altezza o età: inseriscili in Obiettivi.' : 'Scegli quanto si muove.') : '';
+        const blocked = problem.fillsPlan && !kcal ? (noData ? 'Scrivi età, peso e altezza.' : 'Scegli quanto si muove.') : '';
         return (
             <AiBox area="Dieta" form={form} blocked={blocked} question={`Menù di ${patient.nome}`} placeholder="Note, se vuoi: senza pesce"
                 chips={[['menu', 'Crea il menù'], ['kcal', 'Aggiusta le kcal'], ['variety', 'Più varietà'], ['other', 'Altro']]}
