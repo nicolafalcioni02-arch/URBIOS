@@ -747,3 +747,5 @@ html[data-look="nuovo"] .nv-full .nv-check.on { background: var(--ink); box-shad
 html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid-bar { position: static; display: flex; justify-content: flex-start; align-items: center; gap: 8px; margin: 8px 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
 html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid-bar > button { flex: 0 0 auto; width: auto; height: 32px; min-height: 0; padding: 0 14px; font-size: 13px; }
 html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid-bar > p { margin: 0; font-size: 13px; }
+/* (le ombre sono tolte in tutto l'aspetto: la riga della superserie è un bordo) */
+html[data-look="nuovo"] .nv-full tbody.ss th { border-left: 4px solid var(--ink) !important; padding-left: 8px; }
