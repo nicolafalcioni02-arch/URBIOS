@@ -21,9 +21,9 @@ html[data-look="nuovo"]:not([data-area="lab"]) .pc-overlay {
 }
 
 /* forme: tutto squadrato, niente ombre, vetro o aloni */
-html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *),
-html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *)::before,
-html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *)::after {
+html:root:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *),
+html:root:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *)::before,
+html:root:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *)::after {
     border-radius: 0 !important;
     box-shadow: none !important;
     text-shadow: none !important;
@@ -1201,39 +1201,40 @@ html[data-look="nuovo"] .nv-warnlist small { display: block; font-size: 11.5px; 
 .nv-show .lane.sel text { font-weight: 700; }
 .nv-show .brand { display: inline-flex; align-items: center; gap: 12px; padding-right: 24px; border-right: 1px solid var(--line); font-size: 16px; font-weight: 700; letter-spacing: 0.32em; }
 /* mostra al paziente in stile Apple: font di sistema, angoli morbidi, grigi neutri, riquadri bianchi su fondo grigio */
-html[data-look="nuovo"] .nv-show, html[data-look="nuovo"] .nv-show :is(h2, h3, button, span, b, small, text) { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif !important; }
-html[data-look="nuovo"] .nv-show { --ink: #1d1d1f; --muted: #6e6e73; background: #f5f5f7; grid-template-rows: 84px minmax(0, 1fr); -webkit-font-smoothing: antialiased; }
-html[data-look="nuovo"] .nv-show header { border: 0; gap: 20px; }
-html[data-look="nuovo"] .nv-show h2 { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
-html[data-look="nuovo"] .nv-show .brand { border-color: #d2d2d7; font-weight: 600; }
-html[data-look="nuovo"] .nv-show header button { text-decoration: none; border: 0; font-size: 17px; font-weight: 500; }
-html[data-look="nuovo"] .nv-show .seg-apple { display: flex; padding: 3px; gap: 2px; background: #e8e8ed; border-radius: 999px !important; }
-html[data-look="nuovo"] .nv-show .seg-apple button { height: 36px; padding: 0 20px; border-radius: 999px !important; background: transparent; }
-html[data-look="nuovo"] .nv-show .seg-apple button.sel { background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14) !important; }
-html[data-look="nuovo"] .nv-show header button.close { height: 42px; padding: 0 22px; border-radius: 999px !important; background: var(--ink); color: #fff; }
-html[data-look="nuovo"] .nv-show nav, html[data-look="nuovo"] .nv-show main { background: #fff; border: 0; border-radius: 22px !important; }
-html[data-look="nuovo"] .nv-show nav { margin: 0 0 var(--m) var(--m); padding: 10px; }
-html[data-look="nuovo"] .nv-show nav button { padding: 0 16px; border-radius: 10px !important; }
-html[data-look="nuovo"] .nv-show nav button.start { border: 0; margin-top: 12px; }
-html[data-look="nuovo"] .nv-show nav button.on { background: var(--ink); color: #fff; }
-html[data-look="nuovo"] .nv-show nav b { font-weight: 600; letter-spacing: -0.02em; }
-html[data-look="nuovo"] .nv-show nav small { opacity: 0.6; }
-html[data-look="nuovo"] .nv-show main { margin: 0 var(--m) var(--m) 16px; }
-html[data-look="nuovo"] .nv-show main.all { margin-left: var(--m); }
-html[data-look="nuovo"] .nv-show h3 { font-weight: 700; letter-spacing: -0.03em; }
-html[data-look="nuovo"] .nv-show text { fill: var(--ink); }
-html[data-look="nuovo"] .nv-show text.value { font-weight: 600; }
-html[data-look="nuovo"] .nv-show text.date { fill: var(--muted); }
-html[data-look="nuovo"] .nv-show .lane rect { rx: 10px; }
-html[data-look="nuovo"] .nv-show .lane.sel rect { fill: #f0f0f3; }
-html[data-look="nuovo"] body > div.nv-show { background: #f5f5f7 !important; }
-html[data-look="nuovo"] body > .nv-show :is(nav, main) { background: #fff !important; border-radius: 22px !important; }
-html[data-look="nuovo"] body > .nv-show header { background: transparent !important; }
-html[data-look="nuovo"] body > .nv-show nav button { border-radius: 10px !important; }
-html[data-look="nuovo"] body > .nv-show .seg-apple, html[data-look="nuovo"] body > .nv-show header button { border-radius: 999px !important; }
-html[data-look="nuovo"] .nv-show text.value { font-size: 52px; font-weight: 700; letter-spacing: -0.02em; }
-html[data-look="nuovo"] .nv-show text.mid { font-size: 22px; text-anchor: middle; fill: var(--muted); }
+html:root .nv-show, html:root .nv-show :is(h2, h3, button, span, b, small, text) { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif !important; }
+html:root .nv-show { --ink: #1d1d1f; --muted: #6e6e73; background: #f5f5f7; grid-template-rows: 84px minmax(0, 1fr); -webkit-font-smoothing: antialiased; }
+html:root .nv-show header { border: 0; gap: 20px; }
+html:root .nv-show h2 { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+html:root .nv-show .brand { border-color: #d2d2d7; font-weight: 600; }
+html:root .nv-show header button { text-decoration: none; border: 0; font-size: 17px; font-weight: 500; }
+html:root .nv-show .seg-apple { display: flex; padding: 3px; gap: 2px; background: #e8e8ed; border-radius: 999px !important; }
+html:root .nv-show .seg-apple button { height: 36px; padding: 0 20px; border-radius: 999px !important; background: transparent; }
+html:root .nv-show .seg-apple button.sel { background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14) !important; }
+html:root .nv-show header button.close { height: 42px; padding: 0 22px; border-radius: 999px !important; background: var(--ink); color: #fff; }
+html:root .nv-show nav, html:root .nv-show main { background: #fff; border: 0; border-radius: 22px !important; }
+html:root .nv-show nav { margin: 0 0 var(--m) var(--m); padding: 10px; }
+html:root .nv-show nav button { padding: 0 16px; border-radius: 10px !important; }
+html:root .nv-show nav button.start { border: 0; margin-top: 12px; }
+html:root .nv-show nav button.on { background: var(--ink); color: #fff; }
+html:root .nv-show nav b { font-weight: 600; letter-spacing: -0.02em; }
+html:root .nv-show nav small { opacity: 0.6; }
+html:root .nv-show main { margin: 0 var(--m) var(--m) 16px; }
+html:root .nv-show main.all { margin-left: var(--m); }
+html:root .nv-show h3 { font-weight: 700; letter-spacing: -0.03em; }
+html:root .nv-show text { fill: var(--ink); }
+html:root .nv-show text.value { font-weight: 600; }
+html:root .nv-show text.date { fill: var(--muted); }
+html:root .nv-show .lane rect { rx: 10px; }
+html:root .nv-show .lane.sel rect { fill: #f0f0f3; }
+html:root body > div.nv-show { background: #f5f5f7 !important; }
+html:root body > .nv-show :is(nav, main) { background: #fff !important; border-radius: 22px !important; }
+html:root body > .nv-show header { background: transparent !important; }
+html:root body > .nv-show nav button { border-radius: 10px !important; }
+html:root body > .nv-show .seg-apple, html:root body > .nv-show header button { border-radius: 999px !important; }
+html:root .nv-show text.value { font-size: 52px; font-weight: 700; letter-spacing: -0.02em; }
+html:root .nv-show text.mid { font-size: 22px; text-anchor: middle; fill: var(--muted); }
 /* solo il primo e l'ultimo valore del grafico, più grandi */
-html[data-look="nuovo"] .nv-show text.value { font-size: 84px; }
-html[data-look="nuovo"] .nv-show line.guide { stroke: #e8e8ed; stroke-width: 1; }
-html[data-look="nuovo"] .nv-show text.mid { font-size: 24px; fill: var(--ink); }
+html:root .nv-show text.value { font-size: 84px; }
+html:root .nv-show line.guide { stroke: #e8e8ed; stroke-width: 1; }
+html:root .nv-show text.mid { font-size: 24px; fill: var(--ink); }
+html:root body > .nv-show { --line: #e8e8ed; color: #1d1d1f; }
