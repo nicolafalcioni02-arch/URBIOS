@@ -1455,3 +1455,4 @@ html[data-look="nuovo"] .nv-aiback .nv-aimore .seg-nv { width: 100%; box-sizing:
 html[data-look="nuovo"] .nv-aiback .nv-aimore .nv-aiwho { display: flex; align-self: stretch; }
 html[data-look="nuovo"] .nv-aiback .nv-aimore .nv-aiwho button { flex: 1; }
 html[data-look="nuovo"] .nv-aiback .nv-aiform div button { padding: 0 2px; overflow: hidden; }
+html[data-look="nuovo"] .nv-aiback .nv-aiform div button { flex: 1 1 auto; overflow: visible; font-size: 12.5px; padding: 0 4px; }
