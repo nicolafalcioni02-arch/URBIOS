@@ -134,3 +134,45 @@ html[data-look="nuovo"] .patient-avatar { background: #fff; border: 1px solid va
 html[data-look="nuovo"] :is(.vw-next, .vw-chip, .vw-back) { transform: none; }
 /* titoli di pagina della stessa misura ovunque */
 html[data-look="nuovo"]:not([data-area="lab"]) h1:not(.pc-overlay *) { font-size: 24px !important; letter-spacing: -.01em !important; line-height: 1.2 !important; }
+
+/* ===== impaginazione nuova ===== */
+html[data-look="nuovo"] .nv-box { background: #fff; padding: 6px 16px 12px; margin-top: 12px; overflow-x: auto; }
+html[data-look="nuovo"] .nv-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+html[data-look="nuovo"] .nv-table :is(th, td) { padding: 8px 6px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+html[data-look="nuovo"] .nv-table :is(th, td):first-child { text-align: left; }
+html[data-look="nuovo"] .nv-table thead th { font-size: 12px; font-weight: 500; color: var(--muted); }
+html[data-look="nuovo"] .nv-table .nv-meal > * { border-bottom: 1px solid var(--ink); font-weight: 700; padding-top: 20px; }
+html[data-look="nuovo"] .nv-table small { font-weight: 400; color: var(--muted); }
+html[data-look="nuovo"] .nv-table input { width: 72px; text-align: right; padding: 4px 6px; border: 1px solid transparent; background: #fff; }
+html[data-look="nuovo"] .nv-table input:is(:hover, :focus) { border-color: var(--ink); }
+html[data-look="nuovo"] .nv-food { text-align: left; }
+html[data-look="nuovo"] .nv-food:hover { text-decoration: underline; }
+html[data-look="nuovo"] .nv-alt td { color: var(--muted); font-size: 13px; }
+html[data-look="nuovo"] .nv-add { color: var(--muted); }
+html[data-look="nuovo"] .nv-tot h3 { font-weight: 600; margin-bottom: 4px; }
+html[data-look="nuovo"] .nv-tot p { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 13.5px; }
+html[data-look="nuovo"] .nv-bar { display: block; height: 4px; background: var(--soft); margin-top: 3px; }
+html[data-look="nuovo"] .nv-bar i { display: block; height: 100%; background: var(--c); }
+@media (min-width: 1000px) {
+    html[data-look="nuovo"] .pn-main .dg-menu.is-table { max-width: 1100px; display: grid; grid-template-columns: minmax(0, 1fr) 230px; column-gap: 14px; align-content: start; }
+    html[data-look="nuovo"] .pn-main .dg-menu.is-table > * { grid-column: 1; }
+    html[data-look="nuovo"] .pn-main .dg-menu.is-table > .dg-sticky { grid-column: 2; grid-row: 1 / span 30; align-self: start; top: 82px; }
+}
+/* storico */
+html[data-look="nuovo"] .nv-stats { display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; margin-bottom: 14px; }
+html[data-look="nuovo"] .nv-stats > div { padding: 14px 16px; }
+html[data-look="nuovo"] .nv-stats dt { font-size: 12px; color: var(--muted); }
+html[data-look="nuovo"] .nv-stats dd { font-size: 20px; font-weight: 700; }
+html[data-look="nuovo"] .hs-list { gap: 0 !important; background: #fff; }
+html[data-look="nuovo"] .hs-list .hs-card { border: 0; border-bottom: 1px solid var(--line); margin: 0; transform: none; }
+html[data-look="nuovo"] .hs-diet-ico { background: none !important; }
+/* campi a righe: nome a sinistra, valore a destra */
+html[data-look="nuovo"] .pn-main div:has(> .fld-label) { display: grid; grid-template-columns: minmax(110px, 190px) minmax(0, 1fr); align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); margin: 0; }
+html[data-look="nuovo"] .pn-main div:has(> .fld-label) > .fld-label { margin: 0; font-size: 13px; }
+html[data-look="nuovo"] .pn-main div:has(> .fld-label) > * + * { margin-top: 0 !important; }
+html[data-look="nuovo"] .pn-main .visit-wizard .grid:has(> .panel), html[data-look="nuovo"] .pn-main .panel .grid:has(> div > .fld-label) { grid-template-columns: minmax(0, 1fr) !important; gap: 0 14px; }
+html[data-look="nuovo"] .pn-main .panel { border: 0; margin-bottom: 14px; }
+html[data-look="nuovo"] .nv-headrow { display: flex; justify-content: space-between; background: #fff; padding: 10px 16px 8px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--ink); }
+html[data-look="nuovo"] .nv-table td:is(:nth-child(6), :last-child), html[data-look="nuovo"] .nv-table thead th { white-space: nowrap; }
+html[data-look="nuovo"] .nv-table .nv-alt > td[colspan] { text-align: left; }
+html[data-look="nuovo"] .nv-choose { border: 1px solid var(--line); padding: 4px 10px; color: var(--ink); }

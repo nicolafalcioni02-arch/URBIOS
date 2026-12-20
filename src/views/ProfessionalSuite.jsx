@@ -365,6 +365,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                 )}
 
                 {/* Elenco */}
+                {data.aspetto === 'nuovo' && list.length > 0 && <div className="nv-headrow"><span>Paziente e ultima visita</span><span>Stato</span></div>}
                 <div className="home-list stagger flex flex-col gap-2">
                     {list.map((p) => (
                         <button key={p.id} onClick={() => setSelectedPatientId(p.id)} className="patient-row group">

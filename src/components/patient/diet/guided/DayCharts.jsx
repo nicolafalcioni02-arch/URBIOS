@@ -1,4 +1,5 @@
-import React from 'react';
+import { NavSlot } from '../../../../stile/PatientNav';
+import React, { useContext } from 'react';
 
 // Riepilogo del giorno a grafici (computer): anello delle calorie, anelli dei nutrienti e colonne dei pasti.
 // Verde = in linea con l'obiettivo (±8%), rosso = oltre, scuro = ancora sotto.
@@ -24,6 +25,18 @@ const Ring = ({ value, target, size, stroke, children }) => {
 
 export const DayCharts = ({ tot, tdee, gT, meals, children }) => {
     const left = Math.round(tdee - tot.kcal);
+    if (useContext(NavSlot)) return (
+        <div className="nv-tot">
+            <h3>Totale del giorno</h3>
+            {[['Energia kcal', tot.kcal, tdee], ['Proteine g', tot.p, gT.p], ['Carboidrati g', tot.c, gT.c], ['Grassi g', tot.f, gT.f]].map(([label, v, t]) => (
+                <div key={label}>
+                    <p><span>{label}</span><b style={t && v > t * 1.08 ? { color: 'var(--bad)' } : undefined}>{Math.round(v)}{t ? ` / ${Math.round(t)}` : ''}</b></p>
+                    <span className="nv-bar"><i style={{ width: `${t ? Math.min(100, (v / t) * 100) : 0}%` }}></i></span>
+                </div>
+            ))}
+            {children}
+        </div>
+    );
     const max = 1.2 * Math.max(1, ...meals.map((m) => Math.max(m.kcal, m.target))); // margine: anche l'obiettivo più alto resta dentro la colonna
     return (
         <div className="dc">

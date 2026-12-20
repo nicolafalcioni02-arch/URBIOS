@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { NavSlot } from '../../../../stile/PatientNav';
+import React, { useContext, useState } from 'react';
 import { mealKcal, dayTotals, removeItem, setGrams, removeSub, swapSub } from './guidedLogic';
 import { ask } from '../../../ui/ask';
 
@@ -9,7 +10,72 @@ const KEYS = ['c', 'p', 'f'];
 
 export const MenuTable = ({ day, update, budgetFor, onMealMenu, onRecipe, onSearch, setOpenSubs, single }) => {
     const [toDelete, setToDelete] = useState(null);
+    const [openAlt, setOpenAlt] = useState(null); // nella vista Nuovo le alternative compaiono solo al clic
     const tot = dayTotals(day);
+    const nuovo = !!useContext(NavSlot);
+    const num = (n) => Math.round(n);
+
+    if (nuovo) return (
+        <div className="nv-box">
+            <table className="nv-table">
+                <thead>
+                    <tr><th>Alimento</th><th>Grammi</th><th>Prot. g</th><th>Carbo g</th><th>Grassi g</th><th>kcal</th><th aria-label="Azioni"></th></tr>
+                </thead>
+                {day.meals.map((meal) => {
+                    const budget = budgetFor(meal);
+                    const sub = dayTotals({ meals: [meal] });
+                    const kcal = mealKcal(meal);
+                    return (
+                        <tbody key={meal.id}>
+                            <tr className="nv-meal">
+                                <th scope="rowgroup" colSpan={2}>{meal.title}</th>
+                                <td>{num(sub.p)}</td><td>{num(sub.c)}</td><td>{num(sub.f)}</td>
+                                <td style={budget > 0 && kcal > budget * 1.15 ? { color: 'var(--bad)' } : undefined}>{num(kcal)}{budget > 0 && <small> / {budget}</small>}</td>
+                                <td>
+                                    <button className="mt-btn" onClick={() => onRecipe(day.id, meal.id)} aria-label={`Ricetta per ${meal.title}`} title="Ricetta"><i className="ph ph-cooking-pot"></i></button>
+                                    <button className="mt-btn" onClick={(e) => onMealMenu(meal.id, e)} aria-label={`Opzioni di ${meal.title}`} title="Opzioni del pasto"><i className="ph-bold ph-dots-three"></i></button>
+                                </td>
+                            </tr>
+                            {meal.items.map((it) => (
+                                <React.Fragment key={it.id}>
+                                    <tr>
+                                        <td>
+                                            <button className="nv-food" onClick={() => setOpenAlt(openAlt === it.id ? null : it.id)} aria-expanded={openAlt === it.id} title="Alternative">
+                                                {it.name || 'Alimento senza nome'}{(it.subs || []).length > 0 && <em> ({it.subs.length})</em>}
+                                            </button>
+                                        </td>
+                                        <td><input inputMode="decimal" value={it.weight} onChange={(e) => update((d) => setGrams(d, day.id, meal.id, it.id, e.target.value))} aria-label={`Grammi di ${it.name}`} /></td>
+                                        <td>{num(of(it, 'p'))}</td><td>{num(of(it, 'c'))}</td><td>{num(of(it, 'f'))}</td><td>{num(of(it, 'kcal'))}</td>
+                                        <td>
+                                            {toDelete === it.id ? (
+                                                <button className="mt-yes" autoFocus onBlur={() => setToDelete(null)} onClick={() => update((d) => removeItem(d, day.id, meal.id, it.id))}>Elimina?</button>
+                                            ) : (
+                                                <button className="mt-btn" onClick={() => setToDelete(it.id)} aria-label={`Elimina ${it.name}`}><i className="ph ph-x"></i></button>
+                                            )}
+                                        </td>
+                                    </tr>
+                                    {openAlt === it.id && (
+                                        <tr className="nv-alt"><td colSpan={7}><button className="nv-choose" onClick={() => setOpenSubs(it.id)}>Scegli alternative</button></td></tr>
+                                    )}
+                                    {openAlt === it.id && (it.subs || []).map((alt) => (
+                                        <tr key={alt.id} className="nv-alt">
+                                            <td>oppure {alt.name}</td><td>{alt.weight} g</td>
+                                            <td>{num(of(alt, 'p'))}</td><td>{num(of(alt, 'c'))}</td><td>{num(of(alt, 'f'))}</td><td>{num(of(alt, 'kcal'))}</td>
+                                            <td>
+                                                <button className="mt-btn" onClick={() => update((d) => swapSub(d, day.id, meal.id, it.id, alt.id))} aria-label={`Scambia ${alt.name} con ${it.name}`}><i className="ph ph-arrows-down-up"></i></button>
+                                                <button className="mt-btn" onClick={() => ask(`Togliere ${alt.name} dai sostituti?`).then((ok) => ok && update((d) => removeSub(d, day.id, meal.id, it.id, alt.id)))} aria-label={`Togli ${alt.name}`}><i className="ph ph-x"></i></button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </React.Fragment>
+                            ))}
+                            <tr><td colSpan={7}><button className="nv-add" onClick={() => onSearch(meal.id)}>+ Aggiungi alimento</button></td></tr>
+                        </tbody>
+                    );
+                })}
+            </table>
+        </div>
+    );
 
     return (
         <div className="mt-box">

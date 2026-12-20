@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import { NavSlot } from '../../../../stile/PatientNav';
+import React, { useContext, useEffect, useState } from 'react';
 import { fmtKg, fmtDelta } from './historyFormat';
 
 // numero che sale fino al valore (salta l'animazione se il sistema chiede meno movimento)
@@ -72,6 +73,13 @@ const followLight = (e) => {
 };
 
 export const HistoryStatsCards = ({ stats, visits = [] }) => {
+    if (useContext(NavSlot)) return (
+        <dl className="nv-stats">
+            <div><dt>Peso attuale</dt><dd>{stats.currentWeight ? `${fmtKg(stats.currentWeight)} kg` : 'Non rilevato'}</dd></div>
+            <div><dt>Dalla prima visita</dt><dd>{stats.currentWeight ? `${fmtDelta(stats.deltaPeso)} kg` : 'Non rilevato'}</dd></div>
+            <div><dt>Visite</dt><dd>{stats.totalVisits}</dd></div>
+        </dl>
+    );
     const delta = Number(stats.deltaPeso);
     const weight = useCountUp(stats.currentWeight);
     const deltaAnim = useCountUp(delta);
