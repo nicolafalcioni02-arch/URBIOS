@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useArchive } from '../../../../storage/ArchiveProvider';
 import { getAutoMinutes, setAutoMinutes } from '../../../../storage/autoSave';
-import { Page, Group, Segmented, Status } from '../../ui/kit';
+import { Page, Group, Radio, Status } from '../../ui/kit';
 
 // Impostazioni → "Salvataggio automatico"
 export const SaveTab = () => {
@@ -21,8 +21,13 @@ export const SaveTab = () => {
             ) : (
                 <>
                     <Group title="Ogni quanto salvare" icon="save">
-                        <Segmented options={[['0', 'Mai'], ['-1', 'A ogni modifica'], ['10', '10 minuti'], ['30', '30 minuti'], ['60', '1 ora']]} value={auto} onChange={scegli} />
-                        <p className="st-hint" style={{ marginTop: 12 }}>{auto === '0' ? 'Salvi tu, quando vuoi. Ogni 20 minuti ti ricordiamo di farlo.' : auto === '-1' ? 'Pochi secondi dopo ogni modifica il file si scarica da solo. Con questo browser significa un file nuovo ogni volta: tantissimi file in Download.' : `Ogni ${auto === '60' ? 'ora' : auto + ' minuti'}, se ci sono modifiche, il file si scarica da solo.`}</p>
+                        <div className="st-choices" style={{ display: 'grid', gap: 4 }}>
+                            <Radio name="auto" value="0" current={auto} onChange={scegli} label="Mai" hint="Salvi tu. Ogni 20 minuti ti ricordiamo di farlo." />
+                            <Radio name="auto" value="60" current={auto} onChange={scegli} label="Ogni ora" hint="Se ci sono modifiche, il file si scarica da solo." />
+                            <Radio name="auto" value="30" current={auto} onChange={scegli} label="Ogni 30 minuti" hint="Se ci sono modifiche, il file si scarica da solo." />
+                            <Radio name="auto" value="10" current={auto} onChange={scegli} label="Ogni 10 minuti" hint="Se ci sono modifiche, il file si scarica da solo." />
+                            <Radio name="auto" value="-1" current={auto} onChange={scegli} label="A ogni modifica" hint="Pensata per Chrome. Con questo browser crea moltissimi file." />
+                        </div>
                     </Group>
                     {chiedi && (
                         <section role="alert" className="panel" style={{ marginTop: 14, padding: '22px 24px', border: '2px solid var(--ink)' }}>
