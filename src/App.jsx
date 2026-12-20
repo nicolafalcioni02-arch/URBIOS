@@ -32,11 +32,11 @@ const AppShell = () => {
         else delete document.documentElement.dataset.area;
     }, [mode]);
 
-    // l'ultima area scelta si ricorda: riaprendo si entra lì, senza benvenuto né scelta
+    // l'ultima area scelta si ricorda: riaprendo, dopo il saluto, si entra lì senza scelta
     useLayoutEffect(() => {
         if (a.status !== 'open') { setWelcomeDone(false); setMode(null); return; }
         const area = localStorage.getItem('urbios_area');
-        if (area) { setWelcomeDone(true); setMode(area); }
+        if (area) setMode(area);
     }, [a.status]);
     const scegliArea = useCallback((id) => { localStorage.setItem('urbios_area', id); setMode(id); }, []);
 
