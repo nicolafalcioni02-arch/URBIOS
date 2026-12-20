@@ -151,13 +151,13 @@ export const StartScreen = () => {
     let body;
     if (mode === 'home') {
         const r = a.resumeInfo;
-        const scelta = (cls, icon, occhiello, titolo, testo, azione, onClick) => (
+        const scelta = (cls, icon, titolo, testo, onClick) => (
             <button type="button" className={`st-scelta ${cls}`} onClick={onClick} disabled={busy}>
                 <i className={`ph ${icon}`} aria-hidden="true"></i>
-                <span className="st-occhiello">{occhiello}</span>
-                <b>{titolo}</b>
-                <span className="st-testo">{testo}</span>
-                <span className="st-tasto">{azione} <i className="ph ph-arrow-right" aria-hidden="true"></i></span>
+                <span className="min-w-0">
+                    <b>{titolo}</b>
+                    <span className="st-testo">{testo}</span>
+                </span>
             </button>
         );
         body = (
@@ -177,18 +177,18 @@ export const StartScreen = () => {
                     </button>
                 )}
                 <div className="st-due rise">
-                    {scelta(r ? '' : 'is-first', 'ph-user-plus', 'È la prima volta', 'Comincio ora', 'Crei il tuo archivio: è il file dove restano pazienti e visite.', 'Crea il mio archivio', () => go('new'))}
-                    {scelta('', 'ph-folder-open', 'Uso già URBIOS', 'Ho il mio file', 'Scegli il file che hai salvato l’ultima volta. Finisce con .json', 'Apri il mio file', () => fileInput.current.click())}
+                    {scelta(r ? '' : 'is-first', 'ph-folder-open', 'Apri il mio archivio', 'Ho già usato URBIOS', () => fileInput.current.click())}
+                    {scelta('', 'ph-plus', 'Comincio da zero', 'È la prima volta', () => go('new'))}
                 </div>
                 <div className="st-altro">
                     {ALLOW_DEMO_ENTRY && (
                         <button type="button" onClick={a.enterDemo}>
-                            <i className="ph ph-eye" aria-hidden="true"></i> Entra in modalità demo <small>pazienti finti, per provare</small>
+                            Entra in modalità demo
                         </button>
                     )}
                     {canInstall() && (
                         <button type="button" onClick={async () => { if (!(await install())) setHelp(true); }}>
-                            <i className="ph ph-download-simple" aria-hidden="true"></i> Installa sul computer <small>con la sua icona</small>
+                            Installa sul computer
                         </button>
                     )}
                     {a.legacyFound && (
@@ -275,9 +275,11 @@ export const StartScreen = () => {
         return (
             <div className="start-wrap st-home">
                 <div className="st-testa">
-                    <ShaderCanvas size={84} className="rounded-full" />
-                    <p className="start-brand">U R B I O S</p>
-                    <h1>Benvenuto. Da dove partiamo?</h1>
+                    <div className="st-sfera">
+                        <ShaderCanvas size={canvasSize} className="rounded-full" />
+                        <span style={{ fontSize: canvasSize * 0.27 }} aria-hidden="true">Ciao</span>
+                    </div>
+                    <h1>Da dove partiamo?</h1>
                 </div>
                 {body}
                 <p className="start-foot">I dati restano solo su questo dispositivo</p>
