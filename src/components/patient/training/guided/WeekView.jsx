@@ -122,7 +122,7 @@ export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDeta
                     </tbody>
                 </table>
             </div>
-            {swap && <ExercisePicker exerciseDB={exerciseDB} dayTitle={dayTitle} present={list.map((e) => e.name)} onAdd={(n) => replace(swap, n)} onClose={() => setSwap(null)} />}
+            {swap && <ExercisePicker replacing={swap} exerciseDB={exerciseDB} dayTitle={dayTitle} present={list.map((e) => e.name)} onAdd={(n) => replace(swap, n)} onClose={() => setSwap(null)} />}
             {choice &&
                 createPortal(
                     <div className="t-modal-overlay" style={{ display: 'flex', zIndex: 26000 }} onClick={() => setChoice(null)}>
