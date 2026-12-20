@@ -97,7 +97,7 @@ export const AnalysisNuovo = ({ A, onClose }) => {
                     </button>
                 </header>
 
-                <div className="nv-an-weeks" role="tablist" aria-label="Settimana">
+                <div className="nv-an-weeks" role="tablist" aria-label="Settimana" hidden={all && view === 'settimane'}>
                     {A.weeks.map((w, i) => (
                         <button key={w.id} type="button" role="tab" aria-selected={w.id === W.id} className={w.id === W.id ? 'on' : ''} onClick={() => setSel(w.id)}>
                             {w.title || `Settimana ${i + 1}`}
