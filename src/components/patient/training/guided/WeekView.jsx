@@ -192,10 +192,10 @@ export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDeta
                             return (
                                 <React.Fragment key={title}>
                                     <tr className="block">
-                                        <th colSpan={FIELDS.length + 3} scope="colgroup">
+                                        <td colSpan={FIELDS.length + 3}>
                                             {title}
                                             {phase && <button type="button" onClick={() => setAdding(phase)}>+ Scegli esercizio</button>}
-                                        </th>
+                                        </td>
                                     </tr>
                                     {rows.map(row)}
                                 </React.Fragment>
