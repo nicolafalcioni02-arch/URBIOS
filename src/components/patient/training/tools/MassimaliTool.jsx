@@ -81,6 +81,7 @@ export const MassimaliTool = ({ massimali, exerciseDB, saveMassimale, deleteMass
 
             <Card
                 title="Ripetizioni ↔ percentuale del massimale"
+                fold
                 hint="Quante ripetizioni al cedimento si possono fare a una certa % del 1RM (media di 7 formule). Inserisci un 1RM sopra per vedere anche i chili."
             >
                 <Table
@@ -90,7 +91,7 @@ export const MassimaliTool = ({ massimali, exerciseDB, saveMassimale, deleteMass
                 />
             </Card>
 
-            <Card title="Tabella RPE" hint="Percentuale del 1RM per ripetizioni e RPE (RPE 10 = al cedimento; ogni punto in meno = 1 ripetizione di riserva).">
+            <Card title="Tabella RPE" fold hint="Percentuale del 1RM per ripetizioni e RPE (RPE 10 = al cedimento; ogni punto in meno = 1 ripetizione di riserva).">
                 <Table
                     small
                     head={['Rip.', ...[10, 9.5, 9, 8.5, 8, 7.5, 7, 6.5, 6].map(String)]}
@@ -105,7 +106,7 @@ export const MassimaliTool = ({ massimali, exerciseDB, saveMassimale, deleteMass
                 </div>
             </Card>
 
-            <Card title="Serie di riscaldamento" hint="Piramide fino al carico di lavoro (arrotondata ai dischi da 2,5 kg).">
+            <Card title="Serie di riscaldamento" fold hint="Piramide fino al carico di lavoro (arrotondata ai dischi da 2,5 kg).">
                 <Field label="Carico di lavoro" value={wl} onChange={setWl} unit="kg" width={90} />
                 <Field label="Ripetizioni di lavoro" value={wr} onChange={setWr} width={80} />
                 {wu.length > 0 && (

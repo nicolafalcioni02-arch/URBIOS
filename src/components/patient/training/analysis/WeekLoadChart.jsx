@@ -6,17 +6,19 @@ export const WeekLoadChart = ({ weeks }) => {
     const W = Math.max(360, weeks.length * 78),
         H = 170,
         pad = 28;
+    const nuovo = document.documentElement.dataset.look === 'nuovo';
     const bw = Math.min(46, (W - pad) / weeks.length - 14);
     return (
         <svg viewBox={`0 0 ${W} ${H + 34}`} style={{ width: '100%', maxWidth: W, display: 'block' }}>
             {weeks.map((w, i) => {
                 const x = pad + i * ((W - pad) / weeks.length) + 6;
                 const h = (w.weekLoad / max) * (H - 30);
-                const col =
-                    w.kind === 'deload' ? '#FFE600' : w.acwr !== null && w.acwr > 1.5 ? '#C2413A' : w.acwr !== null && w.acwr > 1.3 ? '#FFE600' : '#2F54EB';
+                const col = nuovo
+                    ? w.kind === 'deload' ? '#b7def7' : w.acwr !== null && w.acwr > 1.3 ? '#0b3f6e' : '#2f7fc1'
+                    : w.kind === 'deload' ? '#FFE600' : w.acwr !== null && w.acwr > 1.5 ? '#C2413A' : w.acwr !== null && w.acwr > 1.3 ? '#FFE600' : '#2F54EB';
                 return (
                     <g key={w.id}>
-                        <rect x={x} y={H - h} width={bw} height={Math.max(h, 1)} rx={5} fill={col} />
+                        <rect x={x} y={H - h} width={bw} height={Math.max(h, 1)} rx={nuovo ? 0 : 5} fill={col} />
                         <text x={x + bw / 2} y={H - h - 5} textAnchor="middle" fontSize="10" fontWeight="700" fill="#333">
                             {Math.round(w.weekLoad)}
                         </text>

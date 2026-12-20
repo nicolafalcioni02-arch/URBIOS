@@ -66,6 +66,7 @@ export const CardioTool = ({ profile }) => {
 
             <Card
                 title="TRIMP (carico interno di una seduta aerobica)"
+                fold
                 hint="Trimp di Banister: tiene conto di durata e intensità cardiaca. Utile per confrontare sedute diverse. Serve FC a riposo e massima qui sopra."
             >
                 <Pick
@@ -87,7 +88,7 @@ export const CardioTool = ({ profile }) => {
                 )}
             </Card>
 
-            <Card title="Stima del VO₂max" hint="Test sul campo: sono stime (±10%).">
+            <Card title="Stima del VO₂max" fold hint="Test sul campo: sono stime (±10%).">
                 <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 6 }}>Test di Cooper (12 minuti di corsa)</div>
                 <Field label="Distanza percorsa" value={dist} onChange={setDist} unit="m" width={90} />
                 {cooper !== null && (

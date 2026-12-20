@@ -46,6 +46,7 @@ export const AnalysisModal = ({ weeks, header, massimali, profile, onClose }) =>
 
                     <Card
                         title={`Avvisi (${warns.length})`}
+                        fold={warns.length > 4}
                         hint="Indicazioni di supporto alla programmazione basate sulla letteratura: la decisione resta del professionista."
                     >
                         {warns.length === 0 && (
@@ -56,9 +57,10 @@ export const AnalysisModal = ({ weeks, header, massimali, profile, onClose }) =>
                             return (
                                 <div
                                     key={i}
+                                    className={`nv-warn ${w.level}`}
                                     style={{ background: bg, color: fg, borderRadius: 10, padding: '7px 11px', fontSize: 13, marginBottom: 6, lineHeight: 1.4 }}
                                 >
-                                    {ic} <b>{w.weekTitle}:</b> {w.text}
+                                    {document.documentElement.dataset.look !== 'nuovo' && ic} <b>{w.weekTitle}:</b> {w.text}
                                 </div>
                             );
                         })}
@@ -68,7 +70,7 @@ export const AnalysisModal = ({ weeks, header, massimali, profile, onClose }) =>
                     {A.weeks.length > 0 && (
                         <Card
                             title="Andamento settimanale"
-                            hint="Carico = RPE della seduta × minuti (sRPE). ACWR = carico della settimana ÷ media delle 4 precedenti (zona ottimale 0,8-1,3). Barra arancio = scarico, rossa = picco."
+                            hint={document.documentElement.dataset.look === 'nuovo' ? 'Una barra per settimana: la sua fatica totale. Chiara = scarico, scura = carico salito molto rispetto alle settimane prima.' : 'Carico = RPE della seduta × minuti (sRPE). ACWR = carico della settimana ÷ media delle 4 precedenti (zona ottimale 0,8-1,3). Barra arancio = scarico, rossa = picco.'}
                         >
                             <WeekLoadChart weeks={A.weeks} />
                             <Table
@@ -111,11 +113,12 @@ export const AnalysisModal = ({ weeks, header, massimali, profile, onClose }) =>
                         <>
                             <Card
                                 title={`Volume per gruppo muscolare · ${W.title}`}
+                                fold
                                 hint="Serie di lavoro (il riscaldamento non conta). Gli esercizi cardio sono esclusi."
                             >
                                 <MuscleBars muscles={W.muscles} goal={A.goal} level={A.level} deload={W.kind === 'deload'} />
                             </Card>
-                            <Card title={`Giorni · ${W.title}`}>
+                            <Card title={`Giorni · ${W.title}`} fold>
                                 <Table
                                     small
                                     head={['Giorno', 'Serie', 'Volume', 'Intens.', 'RPE seduta', 'Durata', 'Densità', 'Carico', 'kcal', 'Cardio']}

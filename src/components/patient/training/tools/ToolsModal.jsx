@@ -39,10 +39,11 @@ export const ToolsModal = ({ profile, massimali, exerciseDB, saveMassimale, dele
                         <i className="ph-bold ph-x"></i>
                     </button>
                 </div>
-                <div style={{ display: 'flex', gap: 6, padding: '14px 28px 0', flexWrap: 'wrap' }}>
+                <div className="nv-tabs" style={{ display: 'flex', gap: 6, padding: '14px 28px 0', flexWrap: 'wrap' }}>
                     {TABS.map(([id, label, icon]) => (
                         <button
                             key={id}
+                            className={tab === id ? 'on' : ''}
                             onClick={() => setTab(id)}
                             style={{
                                 border: 'none',

@@ -51,6 +51,7 @@ export const EnergyTool = ({ profile }) => {
 
             <Card
                 title="Tapis roulant / cyclette (equazioni ACSM)"
+                fold
                 hint="Più precise dei MET per corsa, cammino e bici ergometro: usano velocità, pendenza o watt. Valide per andature regolari."
             >
                 <Pick
@@ -80,7 +81,7 @@ export const EnergyTool = ({ profile }) => {
                     </Result>
                 )}
             </Card>
-            <Card>
+            <Card title="Le sedute con i pesi" fold>
                 <div style={{ fontSize: 12, color: '#555', lineHeight: 1.5 }}>
                     Le sedute di pesi della scheda vengono stimate in automatico dall'<b>Analisi della scheda</b> (MET da 3,5 a 6 in base all'RPE medio, sulla
                     durata stimata della seduta). L'allenamento con i pesi spende meno kcal di quanto si pensi: il suo valore è soprattutto nella massa

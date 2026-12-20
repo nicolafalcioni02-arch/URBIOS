@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { MODELS, generateWeeks } from '../logic/periodization';
 import { analyzeScheda } from '../logic/analysis';
-import { Card, Field, Pick, Btn, Table, n1 } from '../tools/ui';
+import { Card, Field, Pick, Btn, Table, Info, isNuovo, n1 } from '../tools/ui';
 
 // Genera automaticamente le settimane successive a partire da una settimana "base" ben costruita.
 export const ProgressionModal = ({ weeks, header, massimali, profile, onApply, onClose }) => {
@@ -54,7 +54,7 @@ export const ProgressionModal = ({ weeks, header, massimali, profile, onApply, o
                     </button>
                 </div>
                 <div style={{ flex: 1, overflowY: 'auto', padding: '8px 28px 20px' }}>
-                    <Card hint="Costruisci bene UNA settimana (esercizi, serie, ripetizioni, carichi o %): qui scegli come farla evolvere nelle settimane successive. Vedrai l'anteprima prima di applicare.">
+                    <Card title="Come far crescere il carico" hint="Costruisci bene UNA settimana (esercizi, serie, ripetizioni, carichi o %): qui scegli come farla evolvere nelle settimane successive. Vedrai l'anteprima prima di applicare.">
                         <Pick
                             label="Settimana di partenza"
                             value={baseId}
@@ -63,8 +63,13 @@ export const ProgressionModal = ({ weeks, header, massimali, profile, onApply, o
                             width={200}
                         />
                         <Field label="Numero di settimane totali" value={total} onChange={setTotal} width={70} />
-                        <div style={{ marginBottom: 6 }}>
-                            {MODELS.map((x) => (
+                        <div className="nv-models" style={{ marginBottom: 6 }}>
+                            {MODELS.map((x) => isNuovo() ? (
+                                <span key={x.id} className={`nv-model ${model === x.id ? 'on' : ''}`}>
+                                    <label><input type="radio" name="model" checked={model === x.id} onChange={() => setModel(x.id)} /> {x.label}</label>
+                                    <Info text={x.desc} label={`Cos'è: ${x.label}`} />
+                                </span>
+                            ) : (
                                 <label key={x.id} style={{ display: 'block', padding: '6px 0', cursor: 'pointer', fontSize: 14 }}>
                                     <input type="radio" name="model" checked={model === x.id} onChange={() => setModel(x.id)} /> <b>{x.label}</b>
                                     <div style={{ fontSize: 12, color: '#6E6D69', marginLeft: 22 }}>{x.desc}</div>
@@ -96,7 +101,7 @@ export const ProgressionModal = ({ weeks, header, massimali, profile, onApply, o
                         )}
                     </Card>
 
-                    <Card title="Anteprima" hint={m.label}>
+                    <Card title="Anteprima" hint={isNuovo() ? 'Come verranno le settimane, prima di applicare. Tocca la i accanto a ogni colonna per sapere cosa misura.' : m.label}>
                         <Table
                             small
                             head={['Settimana', 'Serie', 'Volume', 'Intens.', 'RPE', 'Carico (sRPE)', 'ACWR']}
@@ -130,7 +135,7 @@ export const ProgressionModal = ({ weeks, header, massimali, profile, onApply, o
                             </div>
                         )}
                     </Card>
-                    <Card>
+                    <Card title={isNuovo() ? 'Dove metterle' : undefined}>
                         <label style={{ display: 'block', fontSize: 14, marginBottom: 6 }}>
                             <input type="radio" name="mode" checked={mode === 'after'} onChange={() => setMode('after')} /> <b>Costruisci le settimane successive</b>{' '}
                             alla settimana di partenza (quelle dopo vengono sostituite{dropped > 0 ? `: ${dropped}` : ''})
