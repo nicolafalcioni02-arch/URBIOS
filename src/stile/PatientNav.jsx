@@ -3,6 +3,7 @@ import React, { createContext } from 'react';
 import { UrbiosWordmark } from '../brand/UrbiosLogo';
 import { statusById } from '../components/patient/shared/planCommon';
 import { planDateInfo, planSummaryOf, statusOf } from '../components/patient/diet/guided/guidedLogic';
+import { useNavArrows } from './useNavArrows';
 import { getSchede } from '../components/patient/training/logic/trainingModel';
 
 // Nuova visita mette qui le sue fasi (null = non siamo nell'aspetto Nuovo)
@@ -18,10 +19,12 @@ export const PlanHome = createContext(null);
 // un passo del piano può dire alla freccia di tornare al passo prima (ref con la funzione)
 export const StepBack = createContext(null);
 
-export const PatientNav = ({ patient, active, onBack, onPick, setSlot, bare }) => (
-    <nav className="pn">
+export const PatientNav = ({ patient, active, onBack, onPick, setSlot, bare }) => {
+    const nav = useNavArrows();
+    return (
+    <nav className="pn" ref={nav}>
         <div className="pn-logo"><UrbiosWordmark /></div>
-        <button className="pn-item" onClick={onBack}>‹ Pazienti</button>
+        <button className="pn-item" onClick={onBack} data-noarrow>‹ Pazienti</button>
         <div className="pn-who">{patient.nome} {patient.cognome}</div>
         {ITEMS.map(([id, label]) => (
             <React.Fragment key={id}>
@@ -31,7 +34,8 @@ export const PatientNav = ({ patient, active, onBack, onPick, setSlot, bare }) =
             </React.Fragment>
         ))}
     </nav>
-);
+    );
+};
 
 const fmt = (d) => (d ? new Date(d).toLocaleDateString('it-IT') : 'Nessuna');
 const num = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
