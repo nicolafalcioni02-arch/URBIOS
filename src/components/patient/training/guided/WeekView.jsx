@@ -8,17 +8,12 @@ import { Info } from '../tools/ui';
 const FIELDS = [['reps', 'Ripetizioni'], ['load', 'Kg'], ['rpe', 'Sforzo (RPE)'], ['rec', 'Recupero']];
 const norm = (s) => String(s || '').trim().toLowerCase();
 const EXTRA = [['riscaldamento', 'Riscaldamento'], ['defaticamento', 'Defaticamento']];
-// un esercizio con sole serie di riscaldamento (o defaticamento) sta nel suo blocco, all’inizio o alla fine
-const phaseOf = (e) => EXTRA.map(([t]) => t).find((t) => e.sets.length && e.sets.every((s) => s.tipo === t)) || '';
-// le serie che la riga mostra e modifica
-const rowSet = (e) => (phaseOf(e) ? () => true : isWork);
 const freshSets = (sets) => sets.map((s) => ({ ...s, id: genId() }));
 
 export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDetail, onEdit, onProgression, exerciseDB, dayTitle, sigs }) => {
     const [swap, setSwap] = useState(null); // esercizio da sostituire
     const [choice, setChoice] = useState(null); // { text, run(scope) }: solo questa settimana o anche le dopo
     const [sure, setSure] = useState(false);
-    const [adding, setAdding] = useState(''); // blocco in cui si sta scegliendo un esercizio
     const wi = weeks.indexOf(week);
     const list = (week.days[d]?.exercises || []).filter((e) => e.name);
     const last = wi === weeks.length - 1;
@@ -29,14 +24,14 @@ export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDeta
             prev.map((w, i) => (i === wi || (scope === 'after' && i > wi) ? { ...w, days: w.days.map((x, k) => (k === d ? { ...x, exercises: change(x.exercises) } : x)) } : w))
         );
     const patch = (name, change) => update('one', (l) => l.map((e) => (norm(e.name) === norm(name) ? change(e) : e)));
-    const setAll = (name, field, value) => patch(name, (e) => ({ ...e, sets: e.sets.map((s) => (rowSet(e)(s) ? { ...s, [field]: value } : s)) }));
+    const setAll = (name, field, value) => patch(name, (e) => ({ ...e, sets: e.sets.map((s) => (isWork(s) ? { ...s, [field]: value } : s)) }));
     const setCount = (name, n) =>
         n >= 1 &&
         n <= 12 &&
         patch(name, (e) => {
-            const work = e.sets.filter(rowSet(e));
+            const work = e.sets.filter(isWork);
             if (n > work.length) {
-                const at = phaseOf(e) ? -1 : e.sets.findIndex((s) => s.tipo === 'defaticamento');
+                const at = e.sets.findIndex((s) => s.tipo === 'defaticamento');
                 const more = Array.from({ length: n - work.length }, () => ({ reps: '', load: '', ...work[work.length - 1], id: genId() }));
                 return { ...e, sets: at < 0 ? [...e.sets, ...more] : [...e.sets.slice(0, at), ...more, ...e.sets.slice(at)] };
             }
@@ -51,23 +46,6 @@ export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDeta
             const at = e.sets.findIndex((s) => s.tipo !== 'riscaldamento');
             return { ...e, sets: at < 0 ? [...e.sets, set] : [...e.sets.slice(0, at), set, ...e.sets.slice(at)] };
         });
-    // esercizio di riscaldamento o defaticamento, in tutte le settimane
-    const addPhase = (name, tipo) => {
-        setAdding('');
-        setWeeks((prev) =>
-            prev.map((w) => {
-                if (!w.days[d]) return w;
-                const ex = { id: genId(), name, group: '', ss: '', note: '', sets: [{ id: genId(), reps: '', load: '', pct: '', rpe: '', tempo: '', rec: '', note: '', tipo }] };
-                const old = w.days[d].exercises;
-                let at = old.length;
-                if (tipo === 'riscaldamento') {
-                    at = old.findIndex((e) => phaseOf(e) !== 'riscaldamento');
-                    if (at < 0) at = old.length;
-                }
-                return { ...w, days: w.days.map((x, k) => (k === d ? { ...x, exercises: [...old.slice(0, at), ex, ...old.slice(at)] } : x)) };
-            })
-        );
-    };
     const setOne = (name, id, field, value) => patch(name, (e) => ({ ...e, sets: e.sets.map((s) => (s.id === id ? { ...s, [field]: value } : s)) }));
     const removeOne = (name, id) => patch(name, (e) => ({ ...e, sets: e.sets.filter((s) => s.id !== id) }));
     const extraRows = (e, tipo, label) =>
@@ -101,52 +79,6 @@ export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDeta
         setSure(false);
         const prevList = weeks[wi - 1].days[d]?.exercises || [];
         update('one', () => prevList.map((e) => ({ ...e, id: genId(), sets: freshSets(e.sets) })));
-    };
-
-    const row = (e) => {
-                            const work = e.sets.filter(rowSet(e));
-                            const phase = phaseOf(e);
-                            return (
-                                <React.Fragment key={e.id}>
-                                {!phase && extraRows(e, 'riscaldamento', 'Riscaldamento')}
-                                <tr>
-                                    <td className="ex">
-                                        <button type="button" onClick={() => setSwap(e.name)} title="Cambia esercizio">
-                                            {sigs[norm(e.name)] && <b>{sigs[norm(e.name)]} </b>}{e.name}
-                                        </button>
-                                        {!phase && (
-                                            <span className="adds">
-                                                <button type="button" onClick={() => addExtra(e.name, 'riscaldamento')}>+ serie di riscaldamento</button>
-                                            </span>
-                                        )}
-                                    </td>
-                                    <td>
-                                        <span className="nv-step">
-                                            <button type="button" onClick={() => setCount(e.name, work.length - 1)} aria-label={`Una serie in meno, ${e.name}`}>−</button>
-                                            <b>{work.length}</b>
-                                            <button type="button" onClick={() => setCount(e.name, work.length + 1)} aria-label={`Una serie in più, ${e.name}`}>+</button>
-                                        </span>
-                                    </td>
-                                    {FIELDS.map(([f, l]) => {
-                                        const same = work.every((s) => (s[f] || '') === (work[0]?.[f] || ''));
-                                        return (
-                                            <td key={f}>
-                                                <input value={same ? work[0]?.[f] ?? '' : ''} placeholder={same ? '' : work.map((s) => s[f] || '-').join(' / ')} aria-label={`${l}, ${e.name}`} onChange={(ev) => setAll(e.name, f, ev.target.value)} />
-                                            </td>
-                                        );
-                                    })}
-                                    <td>
-                                        {!phase && <button type="button" className="del" onClick={() => onEdit(week.id, e.name)} aria-label={`Modifica ${e.name}`} title="Modifica l’esercizio">
-                                            <i className="ph ph-pencil-simple"></i>
-                                        </button>}
-                                        <button type="button" className="del" onClick={() => remove(e.name)} aria-label={`Togli ${e.name}`}>
-                                            <i className="ph ph-trash"></i>
-                                        </button>
-                                    </td>
-                                </tr>
-                                {!phase && extraRows(e, 'defaticamento', 'Defaticamento')}
-                                </React.Fragment>
-                            );
     };
 
     return (
@@ -187,30 +119,53 @@ export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDeta
                         </tr>
                     </thead>
                     <tbody>
-                        {[['riscaldamento', 'Riscaldamento'], ['', 'Allenamento'], ['defaticamento', 'Defaticamento']].map(([phase, title]) => {
-                            const rows = list.filter((e) => phaseOf(e) === phase);
+                        {list.map((e, k) => {
+                            const work = e.sets.filter(isWork);
                             return (
-                                <React.Fragment key={title}>
-                                    <tr className="nv-phase">
-                                        <td colSpan={FIELDS.length + 3}>
-                                            {title}
-                                            {phase && <button type="button" onClick={() => setAdding(phase)}>+ Scegli esercizio</button>}
-                                        </td>
-                                    </tr>
-                                    {rows.map(row)}
+                                <React.Fragment key={e.id}>
+                                {extraRows(e, 'riscaldamento', 'Riscaldamento')}
+                                <tr>
+                                    <td className="ex">
+                                        <button type="button" onClick={() => setSwap(e.name)} title="Cambia esercizio">
+                                            {sigs[norm(e.name)] && <b>{sigs[norm(e.name)]} </b>}{e.name}
+                                        </button>
+                                        <span className="adds">
+                                            {EXTRA.map(([t, l]) => <button key={t} type="button" onClick={() => addExtra(e.name, t)}>+ serie di {l.toLowerCase()}</button>)}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span className="nv-step">
+                                            <button type="button" onClick={() => setCount(e.name, work.length - 1)} aria-label={`Una serie in meno, ${e.name}`}>−</button>
+                                            <b>{work.length}</b>
+                                            <button type="button" onClick={() => setCount(e.name, work.length + 1)} aria-label={`Una serie in più, ${e.name}`}>+</button>
+                                        </span>
+                                    </td>
+                                    {FIELDS.map(([f, l]) => {
+                                        const same = work.every((s) => (s[f] || '') === (work[0]?.[f] || ''));
+                                        return (
+                                            <td key={f}>
+                                                <input value={same ? work[0]?.[f] ?? '' : ''} placeholder={same ? '' : work.map((s) => s[f] || '-').join(' / ')} aria-label={`${l}, ${e.name}`} onChange={(ev) => setAll(e.name, f, ev.target.value)} />
+                                            </td>
+                                        );
+                                    })}
+                                    <td>
+                                        <button type="button" className="del" onClick={() => onEdit(week.id, e.name)} aria-label={`Modifica ${e.name}`} title="Modifica l’esercizio">
+                                            <i className="ph ph-pencil-simple"></i>
+                                        </button>
+                                        <button type="button" className="del" onClick={() => remove(e.name)} aria-label={`Togli ${e.name}`}>
+                                            <i className="ph ph-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {extraRows(e, 'defaticamento', 'Defaticamento')}
                                 </React.Fragment>
                             );
                         })}
+                        {!list.length && <tr><td colSpan={FIELDS.length + 3} className="empty">Nessun esercizio: aggiungilo con “Esercizio” qui sotto.</td></tr>}
                     </tbody>
                 </table>
             </div>
             {swap && <ExercisePicker replacing={swap} exerciseDB={exerciseDB} dayTitle={dayTitle} present={list.map((e) => e.name)} onAdd={(n) => replace(swap, n)} onClose={() => setSwap(null)} />}
-            {adding && (
-                <ExercisePicker
-                    exerciseDB={exerciseDB} dayTitle={dayTitle} present={list.map((e) => e.name)} onAdd={(n) => addPhase(n, adding)} onClose={() => setAdding('')}
-                    title={`Esercizio di ${adding}`} subtitle={`Va ${adding === 'riscaldamento' ? 'all’inizio' : 'alla fine'} di ${dayTitle}, in tutte le settimane`}
-                />
-            )}
             {choice &&
                 createPortal(
                     <div className="t-modal-overlay" style={{ display: 'flex', zIndex: 26000 }} onClick={() => setChoice(null)}>
