@@ -31,15 +31,16 @@
             return '<button type="button" class="vt-chip" style="--t:' + (i - mid) * 4 + 'deg;--d:' + Math.pow(i - mid, 2) * 2 + 'px;z-index:' + (i + 1) + '"><span style="background:' + c[0] + '"></span><b>' + c[1] + '</b><small>' + c[0] + '</small></button>';
         }).join('') + '</div>';
         var stage = box.querySelector('.vt-stage'), chips = box.querySelectorAll('.vt-chip');
-        function pick(n) {
+        function pick(n, scelto) {
             var c = COLORI[n];
             stage.style.background = c[0];
             stage.style.color = scuro(c[0]) ? '#fff' : '#111820';
             stage.innerHTML = '<i aria-hidden="true">' + c[1] + '</i><b>' + c[1] + '</b><span>' + c[2] + '</span><button type="button" class="vt-dado">Sorprendimi</button>';
-            stage.querySelector('.vt-dado').onclick = function () { pick((n + 1 + Math.floor(Math.random() * (COLORI.length - 1))) % COLORI.length); };
+            stage.querySelector('.vt-dado').onclick = function () { pick((n + 1 + Math.floor(Math.random() * (COLORI.length - 1))) % COLORI.length, true); };
             chips.forEach(function (b, i) { b.setAttribute('aria-pressed', i === n); });
+            if (scelto) box.dispatchEvent(new CustomEvent('colore', { detail: c[0], bubbles: true }));
         }
-        chips.forEach(function (b, i) { b.onclick = function () { pick(i); }; });
+        chips.forEach(function (b, i) { b.onclick = function () { pick(i, true); }; });
         pick(0);
     });
 })();
