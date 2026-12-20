@@ -118,7 +118,7 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
                                 <span>{m.label}</span>
                                 <b>{fmt(now(m).v)} <small>{m.unit}</small></b>
                                 <em>{change(m)}</em>
-                                <Spark values={m.points.map((p) => p.v)} />
+                                {m.points.length > 2 ? <Spark values={m.points.map((p) => p.v)} /> : m.points.length > 1 && <i>Prima {fmt(base(m).v)} {m.unit}</i>}
                             </button>
                         </li>
                     ))}

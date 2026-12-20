@@ -1205,3 +1205,4 @@ html[data-look="nuovo"] .nv-warnlist small { display: block; font-size: 11.5px; 
 .nv-show li em { font-size: 13px; font-style: normal; color: var(--muted); }
 .nv-show li svg.spark { flex: 1; min-height: 0; width: 100%; margin-top: 6px; }
 .nv-show li polyline { stroke-width: 2; }
+.nv-show li i { margin-top: auto; padding-top: 6px; border-top: 1px solid var(--line); font-size: 16px; font-style: normal; }
