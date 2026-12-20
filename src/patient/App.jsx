@@ -46,11 +46,8 @@ export default function App() {
     };
     const lock = () => { if (stage === 'demo') { setRt(null); setStage('welcome'); return; } if (rtRef.current) rtRef.current.stop(); rtRef.current = null; setRt(null); setStage('unlock'); };
     useIdleLock(stage === 'main', lock);
-    // SOLO sviluppo: salta accesso e collegamento con dati finti (import.meta.env.DEV è falso nella versione pubblicata)
-    const skip = () => { setRt(createDemoRuntime({ onChange: bump })); setView({ name: 'home' }); setStage('demo'); };
 
     if (stage === 'boot') return <div className="pt-app" />;
-    const showSkip = import.meta.env.DEV && ['welcome', 'consent', 'setup', 'unlock'].includes(stage);
     return (
         <main className="pt-app">
             <Backdrop light={stage !== 'main' && stage !== 'demo' && stage !== 'boot'} />
@@ -67,7 +64,6 @@ export default function App() {
             {stage === 'main' && rt && ((!rt.status().linked && rt.docs.list().length === 0) || view.name === 'pair' ? <Pair rt={rt} onDone={() => { setView({ name: 'home' }); bump(); }} /> : (
                 <Shell rt={rt} initial={resume.current} onWhere={(x) => { resume.current = x; }} onRefresh={() => rt.sync().then(bump)} onReconnect={() => setView({ name: 'pair' })} onLock={lock} onForget={async () => { resume.current = null; await rt.forgetAll(); rtRef.current = null; setRt(null); setStage('welcome'); }} />
             ))}
-            {showSkip && <button type="button" className="pt-skip" onClick={skip}>Salta (solo prova)</button>}
         </main>
     );
 }

@@ -14,10 +14,34 @@ function inTelefono() {
   tel.className = 'pt-iphone';
   const app = document.createElement('iframe');
   app.src = window.location.href;
+  const inDemo = /demo\.html$/.test(window.location.pathname);
   app.title = 'App paziente URBIOS';
   app.allow = 'camera; clipboard-read; clipboard-write; screen-wake-lock';
   tel.append(app);
-  document.getElementById('root').append(tel);
+
+  // accanto al telefono: guardare com'è fatta (dati finti) oppure usarla davvero
+  const scelta = document.createElement('nav');
+  scelta.className = 'pt-scelta';
+  const voci = [
+    ['demo.html', 'Voglio solo vedere com’è fatta', 'Dati finti, niente viene salvato'],
+    ['patient.html', 'Voglio usare davvero l’app', 'Ti colleghi col tuo professionista'],
+  ].map(([pagina, titolo, sotto]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    const t = document.createElement('b');
+    t.textContent = titolo;
+    const d = document.createElement('span');
+    d.textContent = sotto;
+    b.append(t, d);
+    b.setAttribute('aria-pressed', String(inDemo === (pagina === 'demo.html')));
+    b.onclick = () => {
+      voci.forEach((v) => v.setAttribute('aria-pressed', String(v === b)));
+      app.src = new URL(pagina, window.location.href).href;
+    };
+    return b;
+  });
+  scelta.append(...voci);
+  document.getElementById('root').append(scelta, tel);
 }
 
 if (window.top !== window) document.documentElement.classList.add('pt-nel-tel');
