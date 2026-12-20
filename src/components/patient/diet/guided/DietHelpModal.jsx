@@ -212,6 +212,7 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
                         )}
                     </>
                 )}
+                <button type="button" className="nv-aitalk" onClick={() => setTalking(0)}>{answered ? `Intervista: ${answered} risposte` : 'Intervista'}</button>
                 {!dietDays.some((d) => d.meals.some((m) => m.items.length)) && !noData && (
                     <>
                         <b>Quanti pasti?</b>
@@ -233,7 +234,6 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
                     </>
                 )}
                 {onFile.length > 0 && <p className="nv-aifile">{onFile.map(([label, v]) => <span key={label}><em>{label} in scheda:</em> {v}</span>)}</p>}
-                <button type="button" className="nv-aitalk" onClick={() => setTalking(0)}>{answered ? `Intervista: ${answered} risposte` : 'Intervista'}</button>
                 {free !== null && <p>Le kcal le stima l'AI da quello che scrivi.</p>}
                 {free === null && kcal > 0 && <p><strong>{kcal.toLocaleString('it-IT')}</strong> kcal al giorno, {calcData.distribution.length} pasti</p>}
             </div>
