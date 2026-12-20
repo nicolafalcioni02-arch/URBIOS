@@ -10,8 +10,8 @@ export const SubMenu = ({ items, value, onPick }) => {
     const slot = useContext(SubSlot);
     if (!slot) return null;
     return createPortal(
-        items.map(([id, label]) => (
-            <button key={id} type="button" className={`pn-item nv-sub ${value === id ? 'on' : ''}`} onClick={() => onPick(id)}>{label}</button>
+        items.map(([id, label], i) => (
+            <button key={id} type="button" className={`pn-sub ${value === id ? 'on' : ''} ${i === items.length - 1 ? 'last' : ''}`} onClick={() => onPick(id)}>{label}</button>
         )),
         slot,
     );

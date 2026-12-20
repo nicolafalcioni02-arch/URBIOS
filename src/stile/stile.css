@@ -1267,8 +1267,6 @@ html .ex-badge { background: var(--soft); color: var(--muted); border-color: var
 html[data-look="nuovo"] .nv-app { height: 100%; padding-left: 220px; box-sizing: border-box; }
 html[data-look="nuovo"] .nv-app-main { height: 100%; min-width: 0; }
 html[data-look="nuovo"] .nv-subs { flex: none; display: flex; flex-direction: column; }
-html[data-look="nuovo"] .nv-homenav .nv-sub { padding-left: 36px; font-size: 13px; }
-html[data-look="nuovo"] .nv-homenav .nv-sub.on { background: transparent; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 html[data-look="nuovo"] .nv-app :is(.ag-views, .ch-tabs, .rs-tabs, .nv-subsrc),
 html[data-look="nuovo"] .nv-app :is(.ag-top, .ch-top, .rs-top) [aria-label="Indietro"],
 html[data-look="nuovo"] .nv-app .home-quiet:has(.ph-arrow-left) { display: none !important; }
