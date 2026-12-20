@@ -40,6 +40,80 @@ const muscleAt = (x, u, front) => {
     return !front && u > 0.08 && u < 0.255 ? 'Polpacci' : '';
 };
 
+// Le zone si disegnano pixel per pixel (bordi lisci, non legati ai triangoli del modello):
+// una mappa |x| x altezza, davanti a destra e dietro a sinistra, letta dallo shader.
+const ZW = 512;
+const ZH = 1024;
+let zoneMap;
+const getZoneMap = () => {
+    if (zoneMap) return zoneMap;
+    const data = new Uint8Array(ZW * 2 * ZH * 4);
+    for (let j = 0; j < ZH; j++) {
+        for (let i = 0; i < ZW * 2; i++) {
+            const m = muscleAt((((i % ZW) + 0.5) / ZW) * 0.5, (j + 0.5) / ZH, i >= ZW);
+            data[(j * ZW * 2 + i) * 4] = MUSCLE_NAMES.indexOf(m) + 1;
+        }
+    }
+    zoneMap = new THREE.DataTexture(data, ZW * 2, ZH);
+    zoneMap.needsUpdate = true;
+    return zoneMap;
+};
+
+// Davanti/dietro: la normale "lisciata" sui vicini, così il confine sui fianchi è una curva pulita
+const smoothSide = (geo) => {
+    const idx = geo.index.array;
+    const nor = geo.attributes.normal;
+    let side = Float32Array.from({ length: nor.count }, (_, i) => nor.getZ(i));
+    for (let it = 0; it < 30; it++) {
+        const sum = Float32Array.from(side);
+        const n = new Float32Array(side.length).fill(1);
+        for (let t = 0; t < idx.length; t += 3) {
+            for (let k = 0; k < 3; k++) {
+                const a = idx[t + k];
+                const b = idx[t + ((k + 1) % 3)];
+                sum[a] += side[b];
+                n[a] += 1;
+                sum[b] += side[a];
+                n[b] += 1;
+            }
+        }
+        side = sum.map((v, i) => v / n[i]);
+    }
+    geo.setAttribute('side', new THREE.BufferAttribute(side, 1));
+};
+
+const zoneMaterial = (uniforms) => {
+    const mat = new THREE.MeshLambertMaterial();
+    mat.onBeforeCompile = (sh) => {
+        Object.assign(sh.uniforms, uniforms);
+        sh.vertexShader = 'attribute float side;\nvarying vec3 vBody;\nvarying float vFace;\n' + sh.vertexShader.replace(
+            '#include <begin_vertex>',
+            '#include <begin_vertex>\nvBody = position / 1.75;\nvFace = side;'
+        );
+        sh.fragmentShader = `varying vec3 vBody;
+varying float vFace;
+uniform sampler2D zones;
+uniform vec3 pal[${MUSCLE_NAMES.length + 1}];
+vec3 zoneColor(vec3 p, float face) {
+    float u = (min(abs(p.x), 0.499) * 2.0 + step(0.0, face)) * 0.5;
+    int i = int(texture2D(zones, vec2(u, p.y)).r * 255.0 + 0.5);
+    return pal[i];
+}
+` + sh.fragmentShader.replace(
+            '#include <color_fragment>',
+            `vec3 sum = vec3(0.0);
+for (int a = 0; a < 4; a++) {
+    for (int b = 0; b < 4; b++) {
+        vec2 o = (vec2(float(a), float(b)) + 0.5) / 4.0 - 0.5;
+        sum += zoneColor(vBody + dFdx(vBody) * o.x + dFdy(vBody) * o.y, vFace + dFdx(vFace) * o.x + dFdy(vFace) * o.y);
+    }
+}
+diffuseColor.rgb = sum / 16.0;`
+        );
+    };
+    return mat;
+};
+
 const Figure = ({ sex, values, selected, onPick }) => {
     const host = useRef(null);
     const api = useRef(null);
@@ -56,20 +130,16 @@ const Figure = ({ sex, values, selected, onPick }) => {
         }
         const W = el.clientWidth;
         const H = el.clientHeight;
-        renderer.setPixelRatio(window.devicePixelRatio || 1);
+        renderer.setPixelRatio(Math.max(window.devicePixelRatio || 1, 2));
         renderer.setSize(W, H);
         el.appendChild(renderer.domElement);
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(24, W / H, 0.1, 50);
         camera.position.set(0, 0.9, 4.6);
         const { geo } = buildHumanGeometry({ sesso: sex, altezza: 175 });
-        geo.scale(1 / 1.75, 1 / 1.75, 1 / 1.75);
-        const pos = geo.attributes.position;
-        const nor = geo.attributes.normal;
-        const zone = Array.from({ length: pos.count }, (_, i) => muscleAt(pos.getX(i), pos.getY(i), nor.getZ(i) >= 0));
-        geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3));
-        geo.scale(1.75, 1.75, 1.75);
-        const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
+        smoothSide(geo);
+        const uniforms = { zones: { value: getZoneMap() }, pal: { value: Array.from({ length: MUSCLE_NAMES.length + 1 }, () => new THREE.Color(EMPTY)) } };
+        const mesh = new THREE.Mesh(geo, zoneMaterial(uniforms));
         scene.add(mesh);
         scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9a9a, 2.4));
         const light = new THREE.DirectionalLight(0xffffff, 1.1);
@@ -93,19 +163,14 @@ const Figure = ({ sex, values, selected, onPick }) => {
             const ray = new THREE.Raycaster();
             ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
             const hit = ray.intersectObject(mesh)[0];
-            if (hit && zone[hit.face.a]) pick.current(zone[hit.face.a]);
+            const m = hit && muscleAt(hit.point.x / 1.75, hit.point.y / 1.75, geo.attributes.side.getX(hit.face.a) >= 0);
+            if (m) pick.current(m);
         };
         renderer.domElement.addEventListener('pointerdown', onDown);
         renderer.domElement.addEventListener('pointerup', onUp);
         api.current = {
             paint: (vals, sel) => {
-                const col = geo.attributes.color;
-                const c = new THREE.Color();
-                zone.forEach((m, i) => {
-                    c.set(sel && m === sel ? '#111820' : colorOf(vals[m] || 0));
-                    col.setXYZ(i, c.r, c.g, c.b);
-                });
-                col.needsUpdate = true;
+                MUSCLE_NAMES.forEach((m, i) => uniforms.pal.value[i + 1].set(m === sel ? '#111820' : colorOf(vals[m] || 0)));
                 render();
             },
             turn: (back) => {
