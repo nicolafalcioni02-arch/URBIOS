@@ -72,14 +72,7 @@ const followLight = (e) => {
     e.currentTarget.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
 };
 
-export const HistoryStatsCards = ({ stats, visits = [] }) => {
-    if (useContext(NavSlot)) return (
-        <dl className="nv-stats">
-            <div><dt>Peso attuale</dt><dd>{stats.currentWeight ? `${fmtKg(stats.currentWeight)} kg` : 'Non rilevato'}</dd></div>
-            <div><dt>Dalla prima visita</dt><dd>{stats.currentWeight ? `${fmtDelta(stats.deltaPeso)} kg` : 'Non rilevato'}</dd></div>
-            <div><dt>Visite</dt><dd>{stats.totalVisits}</dd></div>
-        </dl>
-    );
+const Cards = ({ stats, visits = [] }) => {
     const delta = Number(stats.deltaPeso);
     const weight = useCountUp(stats.currentWeight);
     const deltaAnim = useCountUp(delta);
@@ -128,3 +121,16 @@ export const HistoryStatsCards = ({ stats, visits = [] }) => {
         </section>
     );
 };
+
+// aspetto Nuovo: tre valori in riga; il resto usa il riquadro di sempre
+const Stats = ({ stats }) => {
+    return (
+        <dl className="nv-stats">
+            <div><dt>Peso attuale</dt><dd>{stats.currentWeight ? `${fmtKg(stats.currentWeight)} kg` : 'Non rilevato'}</dd></div>
+            <div><dt>Dalla prima visita</dt><dd>{stats.currentWeight ? `${fmtDelta(stats.deltaPeso)} kg` : 'Non rilevato'}</dd></div>
+            <div><dt>Visite</dt><dd>{stats.totalVisits}</dd></div>
+        </dl>
+    );
+};
+
+export const HistoryStatsCards = (props) => (useContext(NavSlot) ? <Stats {...props} /> : <Cards {...props} />);

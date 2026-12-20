@@ -176,3 +176,10 @@ html[data-look="nuovo"] .nv-headrow { display: flex; justify-content: space-betw
 html[data-look="nuovo"] .nv-table td:is(:nth-child(6), :last-child), html[data-look="nuovo"] .nv-table thead th { white-space: nowrap; }
 html[data-look="nuovo"] .nv-table .nv-alt > td[colspan] { text-align: left; }
 html[data-look="nuovo"] .nv-choose { border: 1px solid var(--line); padding: 4px 10px; color: var(--ink); }
+/* anagrafica: testata piatta, campi in una colonna */
+html[data-look="nuovo"] .an-hero { background: #fff !important; color: var(--ink) !important; min-height: 0; padding: 16px; }
+html[data-look="nuovo"] .an-hero * { color: var(--ink) !important; }
+html[data-look="nuovo"] .an-hero :is(.an-glass, .an-avatar) { background: #fff !important; border: 1px solid var(--line); }
+html[data-look="nuovo"] .an-hero::before, html[data-look="nuovo"] .an-hero::after, html[data-look="nuovo"] .an-hero > canvas { display: none !important; }
+html[data-look="nuovo"] .an-fields, html[data-look="nuovo"] .pn-main .grid:has(> div > .fld-label) { grid-template-columns: minmax(0, 1fr) !important; row-gap: 0; }
+html[data-look="nuovo"] .pn-main .grid:has(> div > .fld-label) > * { grid-column: 1 / -1 !important; }
