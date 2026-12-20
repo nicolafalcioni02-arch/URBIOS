@@ -9,34 +9,34 @@ import { ask } from '../components/ui/ask';
 export const MicroCtx = createContext(null); // { drvDB, patient }
 export const SuppCtx = createContext(null); // { patient, visit, onUpdateDb }
 
-// Gli stessi integratori della Consegna, aggiungibili anche dal Menù
-const Supplements = () => {
+// Integratori dentro il pasto (righe della tabella del Menù): stessa lista della Consegna, con "prima" o "dopo" mangiato
+export const MealSupplements = ({ meal }) => {
     const ctx = useContext(SuppCtx);
-    const [edit, setEdit] = useState(null); // indice, -1 = nuovo
+    const [edit, setEdit] = useState(null); // indice nella lista, -1 = nuovo
     if (!ctx?.visit) return null;
     const det = ctx.visit.dettagli || {};
     const list = Array.isArray(det.diet_supplements) ? det.diet_supplements : [];
     const save = (next) => patchVisit(ctx.onUpdateDb, ctx.patient.id, ctx.visit.id, (v) => ({ ...v, dettagli: { ...v.dettagli, diet_supplements: next } }));
     return (
         <>
-            <table className="nv-grid nv-supp">
-                <thead><tr><th>Integratori</th><th>Dose e momento</th><th aria-label="Azioni"></th></tr></thead>
-                <tbody>
-                    {list.map((s, i) => (
-                        <tr key={s.id || `${s.name}-${i}`}>
-                            <td><button className="nv-link" onClick={() => setEdit(i)} title={[s.when, s.why].filter(Boolean).join(', ') || 'Modifica'}>{s.name}</button></td>
-                            <td>{[s.dose, s.when].filter(Boolean).join(', ')}</td>
-                            <td><button aria-label={`Elimina ${s.name}`} onClick={() => ask(`Togliere ${s.name} dal piano?`).then((ok) => ok && save(list.filter((_, j) => j !== i)))}><i className="ph ph-x"></i></button></td>
-                        </tr>
-                    ))}
-                    <tr><td colSpan={3}><button className="nv-add" onClick={() => setEdit(-1)}>+ Aggiungi integratore</button></td></tr>
-                </tbody>
-            </table>
+            {list.map((s, i) => (s.meal !== meal ? null : (
+                <tr key={s.id} className="nv-supp">
+                    <td colSpan={6}>
+                        <button className="nv-food" onClick={() => setEdit(i)} title={s.why || 'Modifica'}>{s.name}</button>
+                        <small>{['integratore', s.dose, String(s.when || '').split(', ')[0].toLowerCase()].filter((x) => x && x !== meal.toLowerCase()).join(', ')}</small>
+                    </td>
+                    <td><button className="mt-btn" aria-label={`Elimina ${s.name}`} onClick={() => ask(`Togliere ${s.name} dal piano?`).then((ok) => ok && save(list.filter((_, j) => j !== i)))}><i className="ph ph-x"></i></button></td>
+                </tr>
+            )))}
+            <tr><td colSpan={7}><button className="nv-add" onClick={() => setEdit(-1)}>+ Aggiungi integratore</button></td></tr>
             {edit !== null && (
                 <SupplementSheet
-                    meals
+                    meal={meal}
                     initial={edit >= 0 ? list[edit] : null}
-                    onSubmit={(val) => save(edit >= 0 ? list.map((x, j) => (j === edit ? { ...x, ...val } : x)) : [...list, { id: 'sup-' + Date.now(), ...val }])}
+                    onSubmit={(val) => {
+                        const x = { ...val, meal, when: val.when || meal };
+                        save(edit >= 0 ? list.map((y, j) => (j === edit ? { ...y, ...x } : y)) : [...list, { id: 'sup-' + Date.now(), ...x }]);
+                    }}
                     onClose={() => setEdit(null)}
                 />
             )}
@@ -54,11 +54,8 @@ export const MicroPanel = ({ day, calcData, targets, foodDB }) => {
         profile: { sex: calcData?.sex, age: calcData?.age, weight: calcData?.weight, menopause: inMenopausa(ctx.patient) },
         mode: { gravidanza: 'pregnant', allattamento: 'lactating' }[situazione(ctx.patient)] || 'standard',
     }), [ctx, day, calcData, targets, foodDB]);
-    // gli integratori stanno fuori dall'elenco che scorre: il tasto si vede sempre
-    if (!a?.ready) return <div className="nv-suppbox"><Supplements /></div>;
+    if (!a?.ready) return null;
     return (
-        <>
-        <div className="nv-suppbox"><Supplements /></div>
         <div className="nv-micro">
             {info && (
                 <p className="nv-micro-info">
@@ -96,6 +93,5 @@ export const MicroPanel = ({ day, calcData, targets, foodDB }) => {
                 </table>
             ))}
         </div>
-        </>
     );
 };

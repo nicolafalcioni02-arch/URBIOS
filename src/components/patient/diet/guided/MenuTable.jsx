@@ -1,3 +1,4 @@
+import { MealSupplements } from '../../../../stile/MicroPanel';
 import { NavSlot } from '../../../../stile/PatientNav';
 import React, { useContext, useState } from 'react';
 import { mealKcal, dayTotals, removeItem, setGrams, removeSub, swapSub } from './guidedLogic';
@@ -86,6 +87,7 @@ export const MenuTable = ({ day, update, budgetFor, onMealMenu, onRecipe, onSear
                                 </React.Fragment>
                             ))}
                             <tr><td colSpan={7}><button className="nv-add" onClick={() => onSearch(meal.id)}>+ Aggiungi alimento</button></td></tr>
+                            <MealSupplements meal={meal.title} />
                         </tbody>
                     );
                 })}
