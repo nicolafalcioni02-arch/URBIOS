@@ -8,7 +8,7 @@ import { buildEncryptedText, buildPlainText, parseArchiveText, openEncrypted } f
 import { createEmptyDb, normalizeDb } from './schema';
 import { saveWorking, loadWorking, clearWorking } from './workingCopy';
 import { saveTextFile } from './fileIO';
-import { allow, folderSupported, pickFolder, readFolder, rememberFolder, savedFolder, writeFolder, writeText, MAIN } from './folder';
+import { allow, folderSupported, pickFolder, pickNewFolder, readFolder, rememberFolder, savedFolder, writeFolder, writeText, MAIN } from './folder';
 import { hasLegacyData, readLegacyDb, wipeLegacy } from './legacy';
 import { freshExample, splitExample, stripExample, withExample } from './example/example';
 
@@ -199,18 +199,6 @@ export const ArchiveProvider = ({ children }) => {
         rememberFolder(dir);
     };
 
-    // Cartella per un archivio nuovo o già aperto: mai scrivere sopra un archivio che non è il nostro.
-    const pickEmptyFolder = async () => {
-        const dir = await pickFolder();
-        try {
-            await readFolder(dir);
-        } catch (e) {
-            if (e.code === 'VUOTA') return dir;
-            throw e;
-        }
-        throw Object.assign(new Error('ALTRO_ARCHIVIO'), { code: 'ALTRO_ARCHIVIO' });
-    };
-
     // Legge dalla cartella ricordata (o da una scelta ora). Va chiamata subito dopo un clic.
     const readFromFolder = async (choose) => {
         let dir = choose ? null : await savedFolder();
@@ -296,7 +284,7 @@ export const ArchiveProvider = ({ children }) => {
     };
 
     const adoptFolder = async () => {
-        const dir = await pickEmptyFolder();
+        const dir = await pickNewFolder();
         attachFolder(dir, null);
         setFolderWelcome(true);
         await writeToFolder();
@@ -537,7 +525,7 @@ export const ArchiveProvider = ({ children }) => {
         closeFolderWelcome: () => setFolderWelcome(false),
         offerFolder: () => setFolderOffer(true),
         dismissFolderOffer: () => setFolderOffer(false),
-        pickEmptyFolder,
+        pickEmptyFolder: pickNewFolder,
         readFromFolder,
         openFromFolder,
         attachFolder,

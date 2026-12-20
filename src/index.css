@@ -1287,7 +1287,7 @@ html[data-look] body .dg-overlay .dg-modal { background: #fff !important; }
 .st-scelta b { display: block; font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
 .st-testo { display: block; font-size: 13.5px; color: var(--muted); }
 .st-scelta.is-first { background: var(--ink); border-color: var(--ink); color: #fff; } .st-scelta.is-first .st-testo { color: rgba(255, 255, 255, .65); }
-.st-riprendi { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 12px; padding: 18px 28px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 18px; text-align: left; }
+.st-riprendi { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 12px; padding: 18px 28px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 18px; text-align: left; }
 .st-riprendi b, .st-riprendi span span { display: block; } .st-riprendi span span { font-size: 13px; opacity: .65; }
 .st-altro { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 26px; margin-top: 22px; }
 .st-altro :is(button, a) { padding: 8px 0; font-size: 14px; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
@@ -1316,8 +1316,11 @@ html[data-look] body .dg-overlay .dg-modal { background: #fff !important; }
 .fn-box h2 { margin: 0 0 12px; font-size: 24px; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; }
 .fn-box p, .fn-box li { font-size: 15.5px; line-height: 1.5; }
 .fn-box ul { list-style: none; padding: 0; margin: 14px 0 0; } .fn-box li { padding: 12px 0; border-top: 1px solid #e6e6e9; }
-.fn-box .fn-err { margin-top: 10px; color: var(--bad); }
+.fn-box .fn-err { margin-top: 10px; font-weight: 700; }
 .fn-si { width: 100%; min-height: 52px; margin-top: 20px; border-radius: 99px; background: #111216; color: #fff; font-size: 16px; font-weight: 700; }
 .fn-no { display: block; margin: 10px auto 0; padding: 8px; font-size: 14px; color: var(--muted); text-decoration: underline; }
 .fn-striscia { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 950; width: max-content; max-width: calc(100% - 24px); padding: 11px 20px; border-radius: 99px; background: #111216; color: #fff; font-size: 13.5px; text-align: center; pointer-events: none; }
 @media print { .fn-striscia { display: none; } }
+
+/* schermata d'ingresso: fondo neutro, senza le macchie colorate (anche con l'aspetto Vetro) */
+html body .start-wrap.start-wrap { background: var(--paper) !important; }

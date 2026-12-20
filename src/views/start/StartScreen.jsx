@@ -15,7 +15,7 @@ const errText = (e) =>
         NOT_ENCRYPTED: "L'archivio non è cifrato: non serve il codice di recupero.",
         MANCA: 'Non trovo più la cartella Archivio URBIOS. Premi "Cerca un’altra cartella" e indica dov’è.',
         VUOTA: 'In quella cartella non c’è un archivio URBIOS.',
-        ALTRO_ARCHIVIO: 'In quella cartella c’è già un archivio: torna indietro e apri quello.',
+        ALTRO_ARCHIVIO: 'Quella è già la cartella di un archivio. Per crearne un altro scegli, per esempio, Documenti.',
         PERMESSO: 'Senza il tuo consenso non posso usare la cartella.',
     }[e && (e.code && typeof e.code === 'string' ? e.code : e.message)] || 'Errore imprevisto: ' + ((e && e.message) || e));
 
@@ -178,7 +178,7 @@ export const StartScreen = () => {
     };
 
     // ---- viste ----
-    const Err = () => (error ? <p className="text-[13px] mb-3" style={{ color: 'var(--bad)' }}>{error}</p> : null);
+    const Err = () => (error ? <p className="text-[13px] mb-3" style={{ color: 'var(--ink)', fontWeight: 600 }}>{error}</p> : null);
 
     let body;
     if (mode === 'home') {
@@ -210,7 +210,7 @@ export const StartScreen = () => {
                 )}
                 <div className="st-due rise">
                     {scelta(r ? '' : 'is-first', 'ph-folder-open', 'Apri il mio archivio', 'Ho già usato URBIOS', () => (a.folderSupported ? onFolder(false) : fileInput.current.click()))}
-                    {scelta('', 'ph-plus', 'Comincio da zero', 'È la prima volta', () => go('new'))}
+                    {scelta('', 'ph-plus', 'Comincio da zero', r || a.hasFolder ? 'Un archivio nuovo' : 'È la prima volta', () => go('new'))}
                 </div>
                 <div className="st-altro">
                     {ALLOW_DEMO_ENTRY && (
@@ -265,7 +265,7 @@ export const StartScreen = () => {
                         <Field label="Ripeti la password" type="password" value={pwd2} onChange={(e) => setPwd2(e.target.value)} autoComplete="new-password" />
                     </>
                 )}
-                {!encrypt && <p className="text-xs text-gray-900 bg-yellow-50 border border-yellow-200 rounded-xl p-3 mb-3">Senza password chiunque abbia il file può leggerlo. Potrai attivare la cifratura più tardi dalle Impostazioni.</p>}
+                {!encrypt && <p className="text-xs text-gray-900 border-2 border-black rounded-xl p-3 mb-3">Senza password chiunque abbia il file può leggerlo. Potrai attivare la cifratura più tardi dalle Impostazioni.</p>}
                 <Err />
                 <Btn onClick={onCreate} disabled={busy}>
                     {busy ? 'Creazione…' : a.folderSupported ? 'Scegli la cartella e crea' : 'Crea archivio'}

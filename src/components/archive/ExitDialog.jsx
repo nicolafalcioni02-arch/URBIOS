@@ -24,7 +24,7 @@ export const ExitDialog = () => {
     return ReactDOM.createPortal(
         <div className="fixed inset-0 z-[20000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
             <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 md:p-8">
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center mb-4 ${dirty && !ephemeral ? 'bg-yellow-100 text-gray-900' : 'bg-gray-100 text-gray-600'}`}>
+                <div className={`w-12 h-12 rounded-full flex items-center justify-center mb-4 ${dirty && !ephemeral ? 'bg-black text-white' : 'bg-gray-100 text-gray-600'}`}>
                     <i className={`ph-fill ${dirty && !ephemeral ? 'ph-warning' : 'ph-sign-out'} text-2xl`}></i>
                 </div>
                 {ephemeral ? (
@@ -44,7 +44,7 @@ export const ExitDialog = () => {
                                 ? 'Salva il file aggiornato prima di uscire: i dati verranno poi rimossi da questo browser e restano solo nel file.'
                                 : 'I dati verranno rimossi da questo browser e resteranno solo nel tuo file archivio.'}
                         </p>
-                        {msg && <p className="text-sm text-red-600 mb-3">{msg}</p>}
+                        {msg && <p className="text-sm font-bold mb-3">{msg}</p>}
                         <div className="flex flex-col gap-2">
                             {dirty ? (
                                 <>
@@ -54,7 +54,7 @@ export const ExitDialog = () => {
                                     <button
                                         disabled={busy}
                                         onClick={() => confirm('Le modifiche non salvate andranno perse per sempre. Uscire comunque?') && logout()}
-                                        className="w-full py-3 rounded-xl border border-red-200 text-red-600 font-bold text-sm hover:bg-red-50"
+                                        className="w-full py-3 rounded-xl border border-gray-200 text-gray-600 font-bold text-sm hover:bg-gray-50"
                                     >
                                         Esci senza salvare
                                     </button>

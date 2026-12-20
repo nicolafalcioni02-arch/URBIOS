@@ -10,7 +10,7 @@ export const ArchiveStatusChip = ({ orb = false }) => {
     if (ephemeral) {
         if (orb || import.meta.env.DEV) return null; // in sviluppo la pastiglia demo non serve
         return (
-            <div className="archive-chip fixed bottom-3 left-3 z-[900] bg-yellow-50 border border-yellow-200 text-gray-900 rounded-full px-3 py-1.5 text-[11px] font-bold shadow-sm">
+            <div className="archive-chip fixed bottom-3 left-3 z-[900] bg-white border border-gray-200 text-gray-900 rounded-full px-3 py-1.5 text-[11px] font-bold shadow-sm">
                 Demo · nulla viene salvato
             </div>
         );
@@ -33,7 +33,7 @@ export const ArchiveStatusChip = ({ orb = false }) => {
         return (
             <button className="save-orb vw-chip relative !px-0 w-10 !h-10 justify-center flex-none" onClick={onSave} disabled={busy} title={label} aria-label={label}>
                 <i className={`ph ${busy ? 'ph-circle-notch animate-spin' : 'ph-floppy-disk'}`}></i>
-                <span className="absolute top-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[color:var(--surface)]" style={{ background: dirty ? 'var(--bad)' : 'var(--ok)' }}></span>
+                <span className="absolute top-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[color:var(--surface)]" style={{ background: dirty ? 'var(--ink)' : 'var(--ok)' }}></span>
             </button>
         );
     }
@@ -44,10 +44,10 @@ export const ArchiveStatusChip = ({ orb = false }) => {
             disabled={busy}
             title={dirty ? 'Modifiche non salvate nel file: clicca per salvare' : 'Tutto salvato nel file'}
             className={`archive-chip fixed bottom-3 left-3 z-[900] flex items-center gap-2 rounded-full px-3 py-2 text-[11px] font-bold shadow-md border transition-all print:hidden ${
-                dirty ? 'bg-red-50 border-red-200 text-red-700 animate-pulse' : 'bg-white border-gray-200 text-gray-500'
+                dirty ? 'bg-black border-black text-white' : 'bg-white border-gray-200 text-gray-500'
             }`}
         >
-            <span className={`w-2 h-2 rounded-full ${dirty ? 'bg-red-500' : 'bg-green-500'}`}></span>
+            <span className={`w-2 h-2 rounded-full ${dirty ? 'bg-white' : 'bg-green-500'}`}></span>
             {encrypted && <i className="ph-fill ph-lock-key text-sm"></i>}
             {busy ? 'Salvataggio…' : dirty ? (folderActive ? 'Salvo da solo…' : 'Non salvato · Salva ora') : `Salvato${time ? ' alle ' + time : ''}${folderActive ? ', solo sul tuo computer' : ''}`}
         </button>

@@ -49,12 +49,36 @@ const exists = async (dir) => {
     }
 };
 
-// Va chiamata subito dopo un clic. Se si sceglie una cartella qualsiasi (es. Documenti), dentro si crea "Archivio URBIOS".
-export const pickFolder = async () => {
+const NAME = 'Archivio URBIOS';
+const hasArchive = async (dir) => !!((await getFile(dir, MAIN)) || (await getFile(dir, BACKUP)));
+
+// Vanno chiamate subito dopo un clic.
+const ask = async () => {
     const dir = await window.showDirectoryPicker({ mode: 'readwrite', id: 'urbios' });
     await allow(dir);
-    if (dir.name === 'Archivio URBIOS' || (await getFile(dir, MAIN)) || (await getFile(dir, BACKUP))) return dir;
-    return dir.getDirectoryHandle('Archivio URBIOS', { create: true });
+    return dir;
+};
+
+// Per APRIRE: va bene sia la cartella dell'archivio sia quella che la contiene.
+export const pickFolder = async () => {
+    const dir = await ask();
+    if (await hasArchive(dir)) return dir;
+    try {
+        return await dir.getDirectoryHandle(NAME);
+    } catch (e) {
+        if (e && e.name === 'NotFoundError') return dir;
+        throw e;
+    }
+};
+
+// Per un archivio NUOVO: sempre una cartella senza archivio ("Archivio URBIOS", poi "Archivio URBIOS 2"...).
+export const pickNewFolder = async () => {
+    const dir = await ask();
+    if (await hasArchive(dir)) throw err('ALTRO_ARCHIVIO');
+    for (let n = 1; ; n++) {
+        const sub = await dir.getDirectoryHandle(n === 1 ? NAME : `${NAME} ${n}`, { create: true });
+        if (!(await hasArchive(sub))) return sub;
+    }
 };
 
 export const readFolder = async (dir) => {
