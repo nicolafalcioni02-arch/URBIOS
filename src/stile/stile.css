@@ -21,9 +21,9 @@ html[data-look="nuovo"]:not([data-area="lab"]) .pc-overlay {
 }
 
 /* forme: tutto squadrato, niente ombre, vetro o aloni */
-html:root:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *),
-html:root:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *)::before,
-html:root:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *)::after {
+html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *),
+html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *)::before,
+html[data-look="nuovo"]:not([data-area="lab"]) *:not(.pc-overlay, .pc-overlay *, .nv-show, .nv-show *)::after {
     border-radius: 0 !important;
     box-shadow: none !important;
     text-shadow: none !important;
