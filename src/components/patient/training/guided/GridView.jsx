@@ -60,6 +60,31 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
         return (w && w.days[i].title) || `Seduta ${i + 1}`;
     };
 
+    // Nuovo: guida in tre passi per chi non sa da dove cominciare
+    const [sure, setSure] = useState(false);
+    const filled = (e) => e.sets.some((s) => String(s.reps || '').trim() || String(s.load || '').trim());
+    const first = (weeks[0]?.days[d]?.exercises || []).filter((e) => e.name);
+    const rest = weeks.slice(1).filter((w) => w.kind !== 'deload');
+    const done1 = rows.length > 0;
+    const done2 = done1 && first.length > 0 && first.every(filled);
+    const done3 = done2 && rest.every((w) => first.every((e) => w.days[d]?.exercises.some((x) => norm(x.name) === norm(e.name) && filled(x))));
+    const step = !done1 ? 1 : !done2 ? 2 : !done3 ? 3 : 0;
+    const restHasData = rest.some((w) => w.days[d]?.exercises.some(filled));
+    const copyFirst = () => {
+        if (restHasData && !sure) return setSure(true);
+        setSure(false);
+        setWeeks((prev) =>
+            prev.map((w, wi) => {
+                if (wi === 0 || w.kind === 'deload' || !w.days[d]) return w;
+                const exercises = prev[0].days[d].exercises.map((e) => {
+                    const old = w.days[d].exercises.find((x) => norm(x.name) === norm(e.name));
+                    return { ...e, id: old?.id || `id-${Math.random().toString(36).slice(2, 11)}`, sets: e.sets.map((s) => ({ ...s, id: `id-${Math.random().toString(36).slice(2, 11)}` })) };
+                });
+                return { ...w, days: w.days.map((x, i) => (i === d ? { ...x, exercises } : x)) };
+            })
+        );
+    };
+
     // Nuovo: un secondo clic sulla seduta aperta la rinomina, in tutte le settimane
     const [renaming, setRenaming] = useState(false);
     const renameDay = (value) => {
@@ -70,6 +95,38 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
 
     return (
         <div className={nuovo ? `dg-in ${muscles ? 'nv-withmuscle' : ''}` : 'max-w-3xl mx-auto dg-in'}>
+            {nuovo && (
+                <ol className="nv-guide" aria-label="Come si compila la scheda">
+                    <li className={step === 1 ? 'now' : done1 ? 'done' : ''}>
+                        <b>1</b>
+                        <div>
+                            <p>Scegli gli esercizi</p>
+                            <span>Di questa seduta</span>
+                        </div>
+                        <button type="button" onClick={() => { setName(''); setAsk('ex'); }}>Aggiungi</button>
+                    </li>
+                    <li className={step === 2 ? 'now' : done2 ? 'done' : ''}>
+                        <b>2</b>
+                        <div>
+                            <p>Compila la settimana 1</p>
+                            <span>Ripetizioni e kg, nella tabella qui sotto</span>
+                        </div>
+                    </li>
+                    <li className={step === 3 ? 'now' : done3 && weeks.length > 1 ? 'done' : ''}>
+                        <b>3</b>
+                        <div>
+                            <p>Compila le altre settimane</p>
+                            <span>{weeks.length > 1 ? 'Si riempiono dalla prima' : 'Aggiungine una con “+ Settimana”'}</span>
+                        </div>
+                        {weeks.length > 1 && (
+                            <>
+                                <button type="button" disabled={!done2} onClick={copyFirst} onBlur={() => setSure(false)}>{sure ? 'Sovrascrivo?' : 'Uguali'}</button>
+                                <button type="button" disabled={!done2} onClick={onTools.progression}>Con aumento</button>
+                            </>
+                        )}
+                    </li>
+                </ol>
+            )}
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 t-bleed t-fade">
                 {Array.from({ length: maxDays }, (_, i) => (
                     nuovo && renaming && i === d ? (
