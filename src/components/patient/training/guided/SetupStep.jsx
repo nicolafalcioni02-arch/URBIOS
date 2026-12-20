@@ -13,6 +13,8 @@ const Chip = ({ on, children, onClick, sub }) => (
     </button>
 );
 
+const sep = () => (document.documentElement.dataset.look === 'nuovo' ? ', ' : ' · ');
+
 export const SetupStep = ({ header, setHeader, weeks, setWeeks, onDone }) => {
     const blank = isBlankPlan(weeks);
     const [sessions, setSessions] = useState(3);
@@ -45,14 +47,14 @@ export const SetupStep = ({ header, setHeader, weeks, setWeeks, onDone }) => {
                 <p className="dg-q">2 · Che tipo di obiettivo?</p>
                 <div className="flex flex-wrap gap-2">
                     {GOALS.map((g) => (
-                        <Chip key={g.id} on={header.tipo === g.id} sub={`${g.reps[0]}-${g.reps[1]} rip. · RPE ${g.rpe[0]}-${g.rpe[1]}`} onClick={() => set({ tipo: g.id })}>
+                        <Chip key={g.id} on={header.tipo === g.id} sub={`${g.reps[0]}-${g.reps[1]} rip.${sep()}RPE ${g.rpe[0]}-${g.rpe[1]}`} onClick={() => set({ tipo: g.id })}>
                             {goalShort(g.id)}
                         </Chip>
                     ))}
                 </div>
                 {goal && (
                     <p className="dg-hint">
-                        <b>{goal.label}:</b> {goal.reps[0]}-{goal.reps[1]} ripetizioni · {goal.pct[0]}-{goal.pct[1]}% del massimale · recupero {goal.rest[0]}-{goal.rest[1]} s. {goal.hint}
+                        <b>{goal.label}:</b> {goal.reps[0]}-{goal.reps[1]} ripetizioni{sep()}{goal.pct[0]}-{goal.pct[1]}% del massimale{sep()}recupero {goal.rest[0]}-{goal.rest[1]} s. {goal.hint}
                     </p>
                 )}
             </section>

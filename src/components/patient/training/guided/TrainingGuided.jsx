@@ -1,3 +1,5 @@
+import { NavSlot, StepBack } from '../../../../stile/PatientNav';
+import { getSchede } from '../logic/trainingModel';
 import React, { useEffect, useRef, useState } from 'react';
 import { stepDir, GuidedBar } from '../../shared/GuidedParts';
 import { guidedCss } from '../../shared/guidedStyles';
@@ -63,6 +65,25 @@ export const TrainingGuided = ({
     const compact = useCompact(639);
     const [menuOpen, setMenuOpen] = useState(false);
 
+    // Nuovo: le schede del paziente nel menu a sinistra, e la freccia in alto torna al passo prima
+    const nuovo = !!useContext(NavSlot);
+    const schede = nuovo && !blank
+        ? [...getSchede(patient)].sort((a, b) => String(b.data).localeCompare(String(a.data))).map((x) => ({
+              id: x.id,
+              on: x.id === schedaId,
+              label: x.data ? new Date(x.data).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Senza data',
+              note: x.titolo || statusById(x.stato).label.toLowerCase(),
+              onPick: () => openScheda(x.id),
+          }))
+        : undefined;
+    const stepBack = useContext(StepBack);
+    useEffect(() => {
+        if (!stepBack) return;
+        const prev = { deliver: 'program', program: 'setup' }[step];
+        stepBack.current = prev ? () => setStep(prev) : null;
+        return () => { stepBack.current = null; };
+    });
+
     // cambiando scheda si riparte dal passo giusto
     useEffect(() => {
         setStep(isBlankPlan(weeks) ? 'setup' : 'program');
@@ -98,7 +119,7 @@ export const TrainingGuided = ({
         <div className="dg-root">
             <style>{guidedCss}</style>
 
-            <GuidedBar current={step} onGo={setStep} steps={STEPS} onMore={() => setMenuOpen(true)} />
+            <GuidedBar current={step} onGo={setStep} steps={STEPS} groups={schede?.some((g) => g.on) ? schede : undefined} onMore={() => setMenuOpen(true)} />
 
             <div className="dg-body" data-step={step}>
                 <div key={step} className={dir}>

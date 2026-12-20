@@ -670,3 +670,19 @@ html[data-look="nuovo"] .pn-main .dg-body .gs-meals .gm-confirm > button { width
 @media (min-width: 1100px) {
     html[data-look="nuovo"] .pn-main .dg-body .gs-meals > .gm-line { max-height: 200px; overflow-y: auto; }
 }
+/* Allenamento, come la Dieta */
+@media (min-width: 1100px) {
+    /* obiettivo: un riquadro, una riga per domanda, titolo a sinistra */
+    html[data-look="nuovo"] .pn-main .dg-body[data-step="setup"] > div > div { display: block; max-width: 940px !important; margin: 0; border: 1px solid var(--line); }
+    html[data-look="nuovo"] .pn-main .dg-body[data-step="setup"] > div > div > :is(section, details).dg-card { position: relative; margin: 0; border: 0; border-bottom: 1px solid var(--line); padding: 8px 12px 8px 180px; min-height: 40px; }
+    html[data-look="nuovo"] .pn-main .dg-body[data-step="setup"] section.dg-card > .dg-q { position: absolute; left: 12px; top: 10px; width: 160px; margin: 0; font-size: 13px; line-height: 18px; }
+    html[data-look="nuovo"] .pn-main .dg-body[data-step="setup"] .dg-chip { min-height: 0; padding: 4px 10px; font-size: 12.5px; }
+    html[data-look="nuovo"] .pn-main .dg-body[data-step="setup"] .dg-chip small { font-size: 11px; }
+    html[data-look="nuovo"] .pn-main .dg-body[data-step="setup"] .fld { height: 32px; min-height: 0; font-size: 13px; margin: 0 0 4px; }
+    html[data-look="nuovo"] .pn-main .dg-body[data-step="setup"] section .dg-hint { display: none; }
+    html[data-look="nuovo"] .pn-main .dg-body[data-step="setup"] section.dg-card p:not(.dg-q) { margin: 0 0 4px; font-size: 12px; }
+    html[data-look="nuovo"] .pn-main .dg-body[data-step="setup"] section.dg-card label { margin-top: 6px; }
+    html[data-look="nuovo"] .pn-main .dg-body[data-step="setup"] .dg-foot { margin: 0; padding: 10px 12px; justify-content: flex-end; }
+}
+/* scheda: niente doppioni dei passi e dei suggerimenti */
+html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] :is(.dg-foot, .dg-hint) { display: none; }

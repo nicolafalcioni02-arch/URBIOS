@@ -24,6 +24,7 @@ export const DeliverStep = ({ db, patient, schedaId, onUpdateDb, weeks, header, 
     const warn = warnings.filter((w) => w.level === 'warn');
     const emptyDays = weeks.reduce((n, w) => n + w.days.filter((d) => !d.exercises.some((e) => e.name)).length, 0);
     const problems = warn.length + (emptyDays ? 1 : 0);
+    const sep = document.documentElement.dataset.look === 'nuovo' ? ', ' : ' · ';
 
     return (
         <div className="max-w-3xl mx-auto dg-in">
@@ -45,7 +46,7 @@ export const DeliverStep = ({ db, patient, schedaId, onUpdateDb, weeks, header, 
                                     {src.kind === 'deload' && <span className="dg-badge">scarico</span>}
                                 </p>
                                 <p className="text-[12.5px] text-[color:var(--muted)]">
-                                    {src.days.length} sedute · {exs} esercizi{avg ? ` · circa ${avg} min a seduta` : ''}
+                                    {src.days.length} sedute{sep}{exs} esercizi{avg ? `${sep}circa ${avg} min a seduta` : ''}
                                 </p>
                             </div>
                         </div>
