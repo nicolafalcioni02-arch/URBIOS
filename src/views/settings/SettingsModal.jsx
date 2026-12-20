@@ -12,15 +12,27 @@ import './settings.css';
 // Dal Laboratorio (scope 'lab') compaiono solo le schede che servono lì: niente studio, fatturazione, orari, formule, esportazioni di pazienti
 const LAB_IDS = ['aspetto', 'sicurezza', 'cita', 'info'];
 
+// Cambiando aspetto l'app ridisegna la schermata e il riquadro si rimonta: la scheda aperta si ricorda qui
+let lastTab = null;
+
 export const SettingsModal = ({ db, onUpdateDb, onClose, scope }) => {
     const GROUPS = scope === 'lab' ? ALL_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => LAB_IDS.includes(i.id)) })).filter((g) => g.items.length) : ALL_GROUPS;
     const SECTIONS = GROUPS.flatMap((g) => g.items);
     const compact = useCompact(639);
     // su telefono si parte dall'elenco (tab = null) e si entra con un tocco
-    const [tab, setTab] = useState(compact ? null : SECTIONS[0].id);
+    const [tab, setTabState] = useState(() => (SECTIONS.some((s) => s.id === lastTab) ? lastTab : compact ? null : SECTIONS[0].id));
+    const setTab = (id) => {
+        lastTab = id;
+        setTabState(id);
+    };
+    // chiuso di proposito: la prossima volta si riparte dall'inizio
+    const close = () => {
+        lastTab = null;
+        onClose();
+    };
     const current = sectionById(tab);
     const Body = current ? current.Component : null;
-    const body = Body ? <Body key={tab} db={db} onUpdateDb={onUpdateDb} onClose={onClose} /> : null;
+    const body = Body ? <Body key={tab} db={db} onUpdateDb={onUpdateDb} onClose={close} /> : null;
 
     if (compact)
         return ReactDOM.createPortal(
@@ -33,7 +45,7 @@ export const SettingsModal = ({ db, onUpdateDb, onClose, scope }) => {
                     </div>
                     <span className="m-nav-title is-on">{current ? current.label : 'Impostazioni'}</span>
                     <div className="m-nav-side end">
-                        <Button className="m-gbtn-text" onClick={onClose}>Fine</Button>
+                        <Button className="m-gbtn-text" onClick={close}>Fine</Button>
                     </div>
                 </header>
                 <div className="m-scroll">
@@ -111,7 +123,7 @@ export const SettingsModal = ({ db, onUpdateDb, onClose, scope }) => {
                 </aside>
 
                 <main key={tab} className="flex-1 min-w-0 overflow-y-auto relative p-5 md:p-8">
-                    <IconBtn icon="close" label="Chiudi" onClick={onClose} className="is-close absolute top-4 right-4 z-10" />
+                    <IconBtn icon="close" label="Chiudi" onClick={close} className="is-close absolute top-4 right-4 z-10" />
                     {body}
                 </main>
             </div>
