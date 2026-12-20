@@ -29,13 +29,13 @@ const STEPS = [
 const ORDER = ['goals', 'menu', 'deliver'];
 
 // Riquadro accanto a "Dieta": la stessa visita da cui gli Obiettivi prendono i dati; cliccando si cambia lì.
-const VisitBox = ({ patient, visitId, onPick }) => {
+const VisitBox = ({ patient, visitId, none, onPick }) => {
     const visits = visiteConMisure(patient.visite);
     if (!visits.length) return null;
     const v = visits.find((x) => x.id === visitId);
     return (
         <button className="nv-visit" title="Scegli la visita da cui prendere i dati" onClick={onPick}>
-            {v ? `Visita del ${new Date(v.data).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' })}` : 'Scegli la visita'}
+            {v ? `Visita del ${new Date(v.data).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' })}` : none ? 'Senza visita associata' : 'Scegli la visita'}
         </button>
     );
 };
@@ -184,7 +184,7 @@ export const DietGuided = ({
                 current={step}
                 onGo={go}
                 groups={diete}
-                extra={nuovo && visitaAttiva ? <VisitBox patient={patient} visitId={calcData.dataVisitId} onPick={() => { go('goals'); setPickVisit(true); }} /> : null}
+                extra={nuovo && visitaAttiva ? <VisitBox patient={patient} visitId={calcData.dataVisitId} none={!!calcData.dataScelta} onPick={() => { go('goals'); setPickVisit(true); }} /> : null}
                 onMore={() => setMenuOpen(true)}
                 steps={visitaAttiva ? STEPS.map((s) => ({ ...s, locked: s.id !== 'goals' && !configured && !ready })) : []}
             />

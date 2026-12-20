@@ -151,7 +151,7 @@ export const GoalsStep = ({ patient, calcData, setCalcData, setTargets, dietDays
                 {visite.length > 0 && (
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                         <span className="text-[14px] text-[color:var(--muted)]">
-                            {agganciata ? `Dati dalla visita del ${fmtLong(agganciata.data)}` : 'Nessuna visita agganciata'}
+                            {agganciata ? `Dati dalla visita del ${fmtLong(agganciata.data)}` : calcData.dataScelta && document.documentElement.dataset.look === 'nuovo' ? 'Senza visita associata' : 'Nessuna visita agganciata'}
                         </span>
                         <button type="button" className="vw-chip !h-9 text-[13px]" onClick={() => setScegli(true)}>
                             <i className="ph ph-link"></i> {agganciata ? 'Cambia' : 'Scegli'}
@@ -169,6 +169,22 @@ export const GoalsStep = ({ patient, calcData, setCalcData, setTargets, dietDays
                                     </button>
                                 </div>
                                 <div className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-2">
+                                    {document.documentElement.dataset.look === 'nuovo' && (
+                                        // le misure restano quelle già scritte, cambia solo il collegamento
+                                        <button
+                                            type="button"
+                                            aria-pressed={!agganciata && !!calcData.dataScelta}
+                                            className="w-full flex items-center gap-3 text-left rounded-2xl border p-4"
+                                            style={{ borderColor: !agganciata && calcData.dataScelta ? 'var(--ink)' : 'var(--line)', background: 'var(--surface)' }}
+                                            onClick={() => {
+                                                set({ dataVisitId: null, dataScelta: true });
+                                                setScegli(false);
+                                            }}
+                                        >
+                                            <span className="flex-1 text-[15px] font-semibold text-[color:var(--ink)]">Senza visita associata</span>
+                                            {!agganciata && calcData.dataScelta && <i className="ph-bold ph-check flex-none"></i>}
+                                        </button>
+                                    )}
                                     {visite.map((v, idx) => {
                                         const d = datiDaVisita(patient.visite, v.id);
                                         const on = v.id === calcData.dataVisitId;
