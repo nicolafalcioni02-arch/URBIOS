@@ -1,0 +1,17 @@
+/* avviso AI esterne: uguale in tutti gli aspetti (i !important vincono sulle regole .nv-aiask dell'aspetto Nuovo) */
+html .av.av { display: flex; flex-direction: column; align-items: stretch; gap: 16px; text-align: left; }
+html .av.av .av-testa { text-align: center; }
+html .av.av h3 { margin: 0; font-size: 27px; font-weight: 700; letter-spacing: -.03em !important; line-height: 1.15; }
+html .av.av .av-testa p { margin: 6px 0 0; font-size: 15px; color: #6e6e73; }
+.av .av-perche { margin: 0; padding: 0; list-style: none; }
+.av .av-perche li { display: flex; gap: 14px; align-items: flex-start; padding: 10px 2px; }
+.av .av-perche i { font-size: 26px; color: #1d1d1f; flex: none; }
+.av .av-perche span { font-size: 14px; line-height: 1.4; color: #6e6e73; }
+.av .av-perche b { display: block; font-size: 15.5px; color: #1d1d1f; }
+.av .av-fare { padding: 14px 18px; border-radius: 18px; background: #f5f5f7; }
+.av .av-fare b { font-size: 15.5px; }
+.av .av-fare p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.45; color: #515154; }
+html .av.av .av-si { width: 100%; height: 54px; min-height: 54px; margin: 0; border: 0; border-radius: 999px; background: #1d1d1f; color: #fff; font-size: 17px; font-weight: 600; }
+html .av.av .av-no { align-self: center; border: 0; background: none; height: auto; padding: 0; font-size: 15px; color: #6e6e73; cursor: pointer; }
+html .av.av .av-nota { margin: 0; text-align: center; font-size: 12px; line-height: 1.4; color: #86868b; }
+html .av.av .nv-aiwit { padding-top: 10px; border-top: 1px solid #e8e8ed; font-style: italic; }
