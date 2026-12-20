@@ -427,3 +427,4 @@ html[data-look="nuovo"] .nv-table td:nth-child(n+3):nth-child(-n+6) input { widt
     html[data-look="nuovo"] .pn-main .dg-body .gs-nut > .grid input { width: 64px; }
     html[data-look="nuovo"] .pn-main .dg-body .gs-meals > .gm-line { flex: 1 1 100%; }
 }
+html[data-look="nuovo"] .pn-main .dg-body .gs-days .dg-seg button { white-space: nowrap; }
