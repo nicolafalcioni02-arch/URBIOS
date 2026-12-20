@@ -164,7 +164,7 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
                     ) : (
                         <>
                             <button type="button" onClick={() => { setWeeks((w) => [...w, ...cloneWeeks(entry.weeks).map((x, i) => (/^settimana \d+/i.test(x.title) ? { ...x, title: `Settimana ${w.length + i + 1}${x.kind === 'deload' ? ' (scarico)' : ''}` } : x))]); onClose(); }}>
-                                Aggiungi dopo: diventano le settimane {weeks.length + 1}–{weeks.length + entry.weeks.length}
+                                Aggiungi dopo: diventano le settimane da {weeks.length + 1} a {weeks.length + entry.weeks.length}
                             </button>
                             <button type="button" className="dark" onClick={confirmThen('use', () => { loadScheda(schedaFromBook(entry, patient)); onClose(); })}>
                                 {sure === 'use' ? 'Confermi?' : `Nuova scheda per ${who} (quella aperta resta)`}
