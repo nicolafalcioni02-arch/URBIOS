@@ -395,3 +395,11 @@ html[data-look="nuovo"] body:has(.wd-dock.patient) .pn-main div:has(> .nv-sum) {
 html[data-look="nuovo"] .pn-main .dg-body .gs-grid .dg-card { padding-left: 12px; position: relative; }
 html[data-look="nuovo"] .pn-main .dg-body .gs-grid .dg-card::before { position: absolute; left: 12px; top: 10px; transform: none; width: auto; height: auto; margin: 0; background: none; border: 0; color: var(--ink); font-size: 14px; font-weight: 700; line-height: 20px; }
 html[data-look="nuovo"] .pn-main .dg-body .gs-grid .dg-card .dg-q:first-of-type, html[data-look="nuovo"] .pn-main .dg-body .gs-grid .gs-who .gs-who-title { padding-left: 18px; }
+/* consegna: giorni e integratori affiancati, sotto lo stato e le tre azioni in riga */
+html[data-look="nuovo"] .pn-main .dg-body[data-step="deliver"] > div > div > section:has(.dg-mini),
+html[data-look="nuovo"] .pn-main .dg-body[data-step="deliver"] > div > div > .grid { grid-column: 1 / -1; }
+html[data-look="nuovo"] .pn-main .dg-body[data-step="deliver"] > div > div > .grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px; }
+html[data-look="nuovo"] .pn-main .dg-body[data-step="deliver"] > div > div > .grid > * { margin: 0; height: 100%; }
+html[data-look="nuovo"] .pn-main .dg-body[data-step="deliver"] > div > div > .dg-sub { grid-column: 1 / -1; }
+html[data-look="nuovo"] .pn-main .dg-body[data-step="deliver"] > div > div > p.dg-hint { display: none; }
+html[data-look="nuovo"] .pn-main .dg-body[data-step="deliver"] .dg-add { border-style: solid; }

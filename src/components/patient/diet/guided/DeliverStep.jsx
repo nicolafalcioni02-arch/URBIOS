@@ -30,6 +30,7 @@ export const DeliverStep = ({ db, patient, targets, dietDays, visitaAttiva, onUp
     const [suppSheet, setSuppSheet] = useState(null); // { index | -1 (nuovo), kind: 'form' | 'del' }
     const saveSupps = (list) => patchVisit(onUpdateDb, patient.id, visitaAttiva.id, (v) => ({ ...v, dettagli: { ...v.dettagli, diet_supplements: list } }));
 
+    const sep = document.documentElement.dataset.look === 'nuovo' ? ', ' : ' · ';
     return (
         <div className="max-w-3xl mx-auto dg-in">
             <p className="dg-sub">{problems === 0 ? 'Tutto in ordine: puoi consegnare il piano.' : `${problems} ${problems === 1 ? 'giorno merita' : 'giorni meritano'} un’occhiata prima della consegna.`}</p>
@@ -46,7 +47,7 @@ export const DeliverStep = ({ db, patient, targets, dietDays, visitaAttiva, onUp
                                 {dayTypeOf(d) && d.targets && <em className="dg-badge-type">{dayTypeOf(d).short || dayTypeOf(d).label}</em>}
                             </p>
                             <p className="text-[12.5px] text-[color:var(--muted)]">
-                                {Math.round(tot.kcal)}{tdeeOf(d) ? ` / ${Math.round(tdeeOf(d))}` : ''} kcal · C {Math.round(tot.c)} g · P {Math.round(tot.p)} g · G {Math.round(tot.f)} g
+                                {Math.round(tot.kcal)}{tdeeOf(d) ? ` / ${Math.round(tdeeOf(d))}` : ''} kcal{sep}C {Math.round(tot.c)} g{sep}P {Math.round(tot.p)} g{sep}G {Math.round(tot.f)} g
                                 {emptyMeals > 0 && st.id !== 'empty' ? ` · ${emptyMeals} ${emptyMeals === 1 ? 'pasto vuoto' : 'pasti vuoti'}` : ''}
                             </p>
                         </div>

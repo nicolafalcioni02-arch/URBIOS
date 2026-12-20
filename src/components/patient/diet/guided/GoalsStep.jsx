@@ -211,7 +211,7 @@ export const GoalsStep = ({ patient, calcData, setCalcData, setTargets, dietDays
                 {!editP && missing.length === 0 ? (
                     <div className="gm-sum">
                         <span>
-                            {[calcData.sex === 'F' ? 'Donna' : 'Uomo', `${calcData.age} anni`, `${calcData.weight} kg`, `${calcData.height} cm`, bmi && `BMI ${bmi.toFixed(1)}`].filter(Boolean).join(', ')}
+                            {[calcData.sex === 'F' ? 'Donna' : 'Uomo', `${calcData.age} anni`, `${calcData.weight} kg`, `${calcData.height} cm`, bmi && `BMI ${bmi.toFixed(1)}`].filter(Boolean).join(document.documentElement.dataset.look === 'nuovo' ? ', ' : ' · ')}
                         </span>
                         <button className="text-[18px]" onClick={() => setEditP(true)} aria-label="Modifica i dati del paziente" title="Modifica"><i className="ph ph-pencil-simple"></i></button>
                     </div>
