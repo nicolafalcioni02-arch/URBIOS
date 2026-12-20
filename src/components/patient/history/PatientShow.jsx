@@ -22,13 +22,44 @@ const diff = (now, then, unit) => {
     return d === 0 ? 'invariato' : `${fmt(Math.abs(d))}${unit ? ` ${unit}` : ' punti'} in ${d < 0 ? 'meno' : 'più'}`;
 };
 
-const Spark = ({ values }) => {
-    const min = Math.min(...values);
-    const range = Math.max(...values) - min;
-    const pts = values.map((v, i) => `${values.length === 1 ? 50 : (i * 100) / (values.length - 1)},${range ? 27 - ((v - min) / range) * 24 : 15}`).join(' ');
+// tutte le misure sullo stesso grafico: unità diverse, quindi si confronta la variazione % dalla partenza
+const AllChart = ({ series, pick, onPick }) => {
+    const W = 1000;
+    const H = 560;
+    const RIGHT = 700;
+    const dates = [...new Set(series.flatMap((m) => m.points.map((p) => p.date)))].sort((a, b) => new Date(a) - new Date(b));
+    const lines = series.map((m) => ({ ...m, pct: m.points.map((p) => ({ date: p.date, v: ((p.v - m.points[0].v) / m.points[0].v) * 100 })) }));
+    const top = Math.max(1, ...lines.flatMap((l) => l.pct.map((p) => Math.abs(p.v)))) * 1.1;
+    const x = (d) => (dates.length === 1 ? 60 : 60 + (dates.indexOf(d) * (RIGHT - 60)) / (dates.length - 1));
+    const y = (v) => 20 + ((top - v) / (2 * top)) * (H - 70);
+    // le scritte a destra non si sovrappongono: in ordine di altezza, distanziate di almeno 24
+    let prev = -Infinity;
+    const labels = [...lines].sort((a, b) => b.pct.at(-1).v - a.pct.at(-1).v).map((l) => {
+        prev = Math.max(y(l.pct.at(-1).v), prev + 24);
+        return { l, at: prev };
+    });
+    const over = Math.max(0, prev - (H - 40));
+    const signed = (v) => `${v > 0 ? '+' : ''}${fmt(v)}%`;
+    const every = Math.ceil(dates.length / 6);
+    const ordered = [...lines].sort((a) => (a.id === pick ? 1 : -1));
     return (
-        <svg className="spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
-            <polyline points={pts} vectorEffect="non-scaling-stroke" />
+        <svg className="all" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Variazione di tutte le misure">
+            {[top / 1.1, 0, -top / 1.1].map((v) => (
+                <g key={v}>
+                    <line x1="60" x2={RIGHT} y1={y(v)} y2={y(v)} className={v ? 'axis' : 'zero'} />
+                    <text x="30" y={y(v) + 4}>{signed(v)}</text>
+                </g>
+            ))}
+            {dates.map((d, i) => i % every === 0 && <text key={d} x={x(d)} y={H - 14}>{day(d)}</text>)}
+            {ordered.map((l) => (
+                <polyline key={l.id} className={l.id === pick ? 'sel' : ''} points={l.pct.map((p) => `${x(p.date)},${y(p.v)}`).join(' ')} onClick={() => onPick(l.id)} />
+            ))}
+            {labels.map(({ l, at }) => (
+                <g key={l.id} className={`label ${l.id === pick ? 'sel' : ''}`} onClick={() => onPick(l.id)}>
+                    <line x1={x(l.pct.at(-1).date)} y1={y(l.pct.at(-1).v)} x2={RIGHT + 30} y2={at - over} />
+                    <text x={RIGHT + 36} y={at - over + 5}>{l.label} {signed(l.pct.at(-1).v)}</text>
+                </g>
+            ))}
         </svg>
     );
 };
@@ -111,18 +142,13 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
                 <button type="button" className="close" onClick={onClose}>Chiudi</button>
             </header>
             {metric && all ? (
-                <ul style={{ gridTemplateColumns: `repeat(${Math.ceil(Math.sqrt(metrics.length * 1.6))}, minmax(0, 1fr))` }}>
-                    {metrics.map((m) => (
-                        <li key={m.id}>
-                            <button type="button" onClick={() => { setSel(m.id); setAll(false); }}>
-                                <span>{m.label}</span>
-                                <b>{fmt(now(m).v)} <small>{m.unit}</small></b>
-                                <em>{change(m)}</em>
-                                {m.points.length > 2 ? <Spark values={m.points.map((p) => p.v)} /> : m.points.length > 1 && <i>Prima {fmt(base(m).v)} {m.unit}</i>}
-                            </button>
-                        </li>
-                    ))}
-                </ul>
+                <main className="all">
+                    <p>
+                        <b>{metric.label}: {change(metric)}</b>
+                        <span>Quanto è cambiata ogni misura, in percentuale, {since === 'first' ? 'dall’inizio' : 'dall’ultima visita'}. Clicca un nome per evidenziarlo.</span>
+                    </p>
+                    <AllChart series={since === 'first' ? metrics : metrics.map((m) => ({ ...m, points: m.points.slice(-2) }))} pick={metric.id} onPick={setSel} />
+                </main>
             ) : metric ? (
                 <>
                     <nav>
