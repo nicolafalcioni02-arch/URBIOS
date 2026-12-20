@@ -733,4 +733,4 @@ html[data-look="nuovo"] .nv-full thead tr:first-child > th:nth-child(-n+2), html
 html[data-look="nuovo"] .nv-full thead tr:first-child > th:nth-child(2), html[data-look="nuovo"] .nv-full td.num { position: sticky; left: 130px; z-index: 2; background: #fff; }
 /* cestino in alto a destra nella cella dell'esercizio */
 html[data-look="nuovo"] .nv-full tbody th .name { padding-right: 24px; }
-html[data-look="nuovo"] .nv-full tbody th .count [aria-label^="Togli"] { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; display: grid; place-items: center; font-size: 15px; }
+html[data-look="nuovo"] .nv-full tbody th .count [aria-label^="Togli"] { position: absolute; top: 6px; right: 4px; width: 22px; height: 22px; display: grid; place-items: center; font-size: 15px; }
