@@ -1373,3 +1373,6 @@ html[data-look="nuovo"] .nv-aiback .nv-aimore .nv-aichips { display: flex; flex-
 html[data-look="nuovo"] .nv-aimore .seg-nv { display: flex; align-items: center; gap: 14px; border: 0; }
 html[data-look="nuovo"] .nv-aimore .seg-nv > * { border: 0; }
 html[data-look="nuovo"] .nv-aimore .nv-ainote-in { border: 0; border-bottom: 1px solid var(--line); text-align: center; }
+html[data-look="nuovo"] .nv-aiback .nv-aipage:not(.is-wide) .nv-aiask { padding-top: 0; }
+html[data-look="nuovo"] .nv-aiback .nv-aipage:not(.is-wide) header .nv-link { text-decoration: none; font-size: 20px; }
+html[data-look="nuovo"] .nv-aihint { margin: 0; font-size: 16px; color: var(--muted); }

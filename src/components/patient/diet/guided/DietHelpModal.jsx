@@ -65,12 +65,15 @@ export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db
         if (problem.fillsPlan) {
             const fixed = configured ? { kcal: tdee, laf: Number(calcData.laf), macro: calcData.macroTargets, meals: calcData.distribution } : null;
             const pat = { ...patient, sesso: calcData.sex };
+            // Nuovo: la richiesta porta con sé anche i dati di salute in scheda (buildPrompt toglie nome e contatti)
+            const health = page ? [['allergie', 'Allergie e intolleranze'], ['patologie', 'Patologie'], ['farmaci', 'Farmaci'], ['obiettivo', 'Obiettivo']]
+                .map(([k, label]) => [label, [].concat(patient[k] || []).join(', ').trim()]).filter(([, v]) => v).map(([label, v]) => `${label}: ${v}`).join('. ') : '';
             return buildPrompt({
                 patient: pat,
                 visitDraft: { peso: calcData.weight, altezza: calcData.height },
                 db,
-                answers: { help: detail },
-                questions: [{ id: 'help', q: 'Indicazioni del professionista per il menù (preferenze, vincoli, obiettivo, intolleranze):' }],
+                answers: { help: detail, health },
+                questions: [{ id: 'health', q: 'Dati di salute in scheda:' }, { id: 'help', q: 'Indicazioni del professionista per il menù (preferenze, vincoli, obiettivo, intolleranze):' }],
                 sections: ['dieta'],
                 requestId,
                 foodDB,
@@ -90,7 +93,7 @@ ${plan}
 
 PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim() ? `\nDettagli del professionista: ${redactText(detail.trim(), patient)}` : ''}
 `;
-    }, [problem, detail, days, patient, calcData, configured, tdee, dietDays, foodDB, db, ctx, requestId, sex]);
+    }, [problem, detail, days, patient, calcData, configured, tdee, dietDays, foodDB, db, ctx, requestId, sex, page]);
 
     const doCopy = async () => {
         const ok = await copyText(prompt);

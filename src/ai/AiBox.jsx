@@ -1,5 +1,5 @@
 // Nuovo: il riquadro "URBIOS AI" sopra la schermata di lavoro, uguale per Dieta e Allenamento.
-// Un tasto solo: "Copia e apri ChatGPT", che poi diventa "Incolla la risposta". Le opzioni stanno dietro "Cambia".
+// Titolo e un tasto: "Chiedi a ChatGPT", che poi diventa "Incolla la risposta". Tutto il resto sta in "Opzioni".
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -11,7 +11,7 @@ export const AiBox = ({ area, question, placeholder, chips, kind, onKind, detail
     const [more, setMore] = useState(false); // scelte e note, chiuse finché non servono
     const [ai, setAi] = useState(() => localStorage.getItem('urbios_ai') || 'ChatGPT'); // l'AI usata l'ultima volta
     const restart = () => { setSent(false); setManual(false); };
-    useEffect(restart, [kind, detail, optionsKey]); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(restart, [kind, detail, optionsKey, ai]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Esc e un clic su un'altra voce della barra chiudono
     useEffect(() => {
@@ -46,8 +46,8 @@ export const AiBox = ({ area, question, placeholder, chips, kind, onKind, detail
         <div className="nv-aiback" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
             <div className={`nv-aipage ${review ? 'is-wide' : ''}`} role="dialog" aria-label="URBIOS AI">
                 <header>
-                    <h2>URBIOS AI <span>{area}</span></h2>
-                    <button type="button" className="nv-link" onClick={onClose}>Chiudi</button>
+                    <h2>{review ? <>URBIOS AI <span>{area}</span></> : ''}</h2>
+                    <button type="button" className="nv-link" aria-label="Chiudi" onClick={onClose}>{review ? 'Chiudi' : '✕'}</button>
                 </header>
                 {review ? (
                     <>
@@ -62,38 +62,32 @@ export const AiBox = ({ area, question, placeholder, chips, kind, onKind, detail
                     </>
                 ) : (
                     <div className="nv-aiask">
-                        <div className="nv-aiwhat">
-                            <h3>{question}</h3>
-                            {chips.length > 0 && (
-                                <p>{chips.find(([id]) => id === kind)?.[1]} <button type="button" className="nv-link" aria-expanded={more} onClick={() => setMore(!more)}>{more ? 'Fatto' : 'Cambia'}</button></p>
-                            )}
-                        </div>
-                        {(more || kind === 'other') && chips.length > 0 && (
-                            <div className="nv-aimore">
-                                <div className="nv-aichips">
-                                    {chips.map(([id, label]) => (
-                                        <button key={id} type="button" className={kind === id ? 'on' : ''} aria-pressed={kind === id} onClick={() => onKind(id)}>{label}</button>
-                                    ))}
-                                </div>
-                                {fillsPlan && options && <div className="nv-aichips is-small">{options}</div>}
-                                {placeholder && <input className="nv-ainote-in" aria-label="Note" placeholder={placeholder} value={detail} onChange={(e) => onDetail(e.target.value)} />}
-                            </div>
-                        )}
-                        <p className="nv-ainow">
-                            {!sent ? 'Poi incollala nella chat.' : fillsPlan ? 'Incolla là, copia la risposta e torna qui.' : 'Incolla là e leggi la risposta.'}
-                            {chips.length === 0 && <small>{options}</small>}
-                        </p>
+                        <h3>{question}</h3>
+                        {chips.length === 0 && <p className="nv-aihint">{options}</p>}
                         {manual && <textarea autoFocus aria-label="Risposta dell'AI" rows={4} placeholder="Incolla qui la risposta" value={pasted} onChange={(e) => onPasted(e.target.value)} />}
                         {!sent ? (
-                            <button type="button" className="nv-aibig" onClick={send}>Copia e apri {ai}</button>
-                        ) : fillsPlan && (
+                            <button type="button" className="nv-aibig" onClick={send}>Chiedi a {ai}</button>
+                        ) : fillsPlan ? (
                             <button type="button" className="nv-aibig" disabled={manual && !pasted.trim()} onClick={manual ? () => onRead(pasted) : paste}>{manual ? 'Controlla' : 'Incolla la risposta'}</button>
+                        ) : <p className="nv-aihint">La risposta è in {ai}.</p>}
+                        {sent && <p className="nv-aihint">Incolla in {ai}, poi copia la sua risposta.</p>}
+                        <p className="nv-aialt"><button type="button" aria-expanded={more} onClick={() => setMore(!more)}>{more ? 'Chiudi opzioni' : 'Opzioni'}</button></p>
+                        {(more || kind === 'other') && (
+                            <div className="nv-aimore">
+                                {chips.length > 0 && (
+                                    <div className="nv-aichips">
+                                        {chips.map(([id, label]) => (
+                                            <button key={id} type="button" className={kind === id ? 'on' : ''} aria-pressed={kind === id} onClick={() => onKind(id)}>{label}</button>
+                                        ))}
+                                    </div>
+                                )}
+                                {chips.length > 0 && fillsPlan && options && <div className="nv-aichips is-small">{options}</div>}
+                                {placeholder && <input className="nv-ainote-in" aria-label="Note" placeholder={placeholder} value={detail} onChange={(e) => onDetail(e.target.value)} />}
+                                <div className="nv-aichips">
+                                    {ASSISTANTS.map(([name]) => <button key={name} type="button" className={ai === name ? 'on' : ''} aria-pressed={ai === name} onClick={() => useAi(name)}>{name}</button>)}
+                                </div>
+                            </div>
                         )}
-                        <p className="nv-aialt">
-                            {sent ? (
-                                <button type="button" onClick={restart}>Ricomincia</button>
-                            ) : ASSISTANTS.map(([name]) => <button key={name} type="button" className={ai === name ? 'on' : ''} aria-pressed={ai === name} onClick={() => useAi(name)}>{name}</button>)}
-                        </p>
                         {result && !result.ok && <p className="nv-ainote" role="alert">{result.fatal}</p>}
                     </div>
                 )}

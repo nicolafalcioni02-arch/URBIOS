@@ -83,7 +83,7 @@ export const HelpModal = ({ patient, db, header, weeks, massimali, profile, exer
 Rispondi in italiano semplice, con passi numerati brevi e concreti, con numeri (serie, ripetizioni, RPE). Se non sei sicuro di una funzione del software, dillo invece di inventarla.
 
 CLIENTE (anonimo): ${sex}${profile?.age ? `, ${profile.age} anni` : ''}${profile?.weightKg ? `, ${profile.weightKg} kg` : ''}.
-${patient.patologie ? `Patologie: ${redactText(Array.isArray(patient.patologie) ? patient.patologie.join(', ') : patient.patologie, patient)}.\n` : ''}${patient.obiettivo ? `Obiettivo del cliente: ${redactText(patient.obiettivo, patient)}.\n` : ''}
+${patient.patologie ? `Patologie: ${redactText(Array.isArray(patient.patologie) ? patient.patologie.join(', ') : patient.patologie, patient)}.\n` : ''}${page && patient.farmaci ? `Farmaci: ${redactText(patient.farmaci, patient)}.\n` : ''}${patient.obiettivo ? `Obiettivo del cliente: ${redactText(patient.obiettivo, patient)}.\n` : ''}
 SCHEDA: ${header.titolo || '(senza nome)'} · obiettivo ${goal ? goal.label : 'non impostato'}${header.livello ? ` · livello ${levelShort(header.livello).toLowerCase()}` : ''}.
 
 CONTENUTO ATTUALE:
@@ -91,7 +91,7 @@ ${schedaText(weeks)}
 ${warn ? `\nAVVISI DEL SOFTWARE:\n${warn}\n` : ''}
 PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim() ? `\nDettagli del professionista: ${redactText(detail.trim(), patient)}` : ''}
 `;
-    }, [problem, detail, nWeeks, patient, weeks, header, massimali, profile, db, exerciseDB, requestId]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [problem, detail, nWeeks, patient, weeks, header, massimali, profile, db, exerciseDB, requestId, page]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const doCopy = async () => {
         const ok = await copyText(prompt);
