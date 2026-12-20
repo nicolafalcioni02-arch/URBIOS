@@ -1235,3 +1235,5 @@ html[data-look="nuovo"] .nv-show text.value { font-size: 52px; font-weight: 700;
 html[data-look="nuovo"] .nv-show text.mid { font-size: 22px; text-anchor: middle; fill: var(--muted); }
 /* solo il primo e l'ultimo valore del grafico, più grandi */
 html[data-look="nuovo"] .nv-show text.value { font-size: 84px; }
+html[data-look="nuovo"] .nv-show line.guide { stroke: #e8e8ed; stroke-width: 1; }
+html[data-look="nuovo"] .nv-show text.mid { font-size: 24px; fill: var(--ink); }

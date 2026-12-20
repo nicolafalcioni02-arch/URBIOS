@@ -93,22 +93,21 @@ const Chart = ({ points, unit }) => {
     // ai due lati c'è una colonna per i numeri grandi: la linea non ci passa mai sopra
     const side = 210;
     const x = (i) => (points.length === 1 ? W / 2 : side + (i * (W - 2 * side)) / (points.length - 1));
-    const y = (v) => (range ? 60 + (1 - (v - min) / range) * (H - 140) : H / 2);
+    const y = (v) => (range ? 40 + (1 - (v - min) / range) * (H - 160) : H / 2);
     const first = points[0];
     const last = points.at(-1);
     return (
         <div className="plot" ref={box}>
             <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={points.map((p) => `${day(p.date)}: ${fmt(p.v)} ${unit}`).join('; ')}>
                 <polyline points={points.map((p, i) => `${x(i)},${y(p.v)}`).join(' ')} />
-                {/* intermedi più piccoli; sotto il punto se è un avvallamento. Con tante visite se ne salta qualcuno */}
+                {/* i valori intermedi stanno tutti in riga sotto il grafico: la linea non può tagliarli. Con tante visite se ne salta qualcuno */}
                 {points.map((p, i) => {
-                    const step = Math.ceil(points.length / 14);
-                    if (i === 0 || i === points.length - 1 || i % step) return null;
-                    const low = y(p.v) > (y(points[i - 1].v) + y(points[i + 1].v)) / 2;
+                    if (i === 0 || i === points.length - 1 || i % Math.ceil(points.length / 14)) return null;
                     return (
                         <g key={i}>
+                            <line x1={x(i)} x2={x(i)} y1={y(p.v)} y2={H - 74} className="guide" />
                             <circle cx={x(i)} cy={y(p.v)} r="5" />
-                            <text x={x(i)} y={y(p.v) + (low ? 34 : -18)} className="mid">{fmt(p.v)}</text>
+                            <text x={x(i)} y={H - 46} className="mid">{fmt(p.v)}</text>
                         </g>
                     );
                 })}
