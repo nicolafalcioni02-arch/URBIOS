@@ -492,3 +492,9 @@ html[data-look="nuovo"] .pn-main .dg-body .gs-days .dg-seg button { white-space:
     html[data-look="nuovo"] .pn-main .dg-body .gs-nut > .dg-oneline > button:not(:last-child) { flex-direction: row; align-items: center; justify-content: space-between; }
     html[data-look="nuovo"] .pn-main .dg-body .gs-meals .gm-meal { padding-top: 1px !important; padding-bottom: 1px !important; }
 }
+/* pasti: i pulsanti restano su una riga anche con 7 o più; percentuali e kcal incolonnate */
+@media (min-width: 1100px) {
+    html[data-look="nuovo"] .pn-main .dg-body .gs-meals > :nth-child(2) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    html[data-look="nuovo"] .pn-main .dg-body .gs-meals > :nth-child(2) > * { white-space: nowrap; justify-content: center; }
+    html[data-look="nuovo"] .pn-main .dg-body .gs-meals .gm-val em { display: inline-block; width: 60px; text-align: right; }
+}
