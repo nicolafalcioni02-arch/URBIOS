@@ -49,6 +49,19 @@ const ART = {
             <path d="M60 52H24m0 0 12-12M24 52l12 12" />
         </Art>
     ),
+    save: (
+        <Art>
+            <path d="M30 12h80l24 24v52H30z" />
+            <path d="M50 12v26h50V12" />
+            <rect x="48" y="58" width="64" height="30" />
+        </Art>
+    ),
+    door: (
+        <Art>
+            <path d="M50 90V16h60v74M30 90h100" />
+            <circle cx="98" cy="54" r="4" fill="currentColor" />
+        </Art>
+    ),
     food: (
         <Art>
             <circle cx="88" cy="52" r="38" />
@@ -66,6 +79,8 @@ const CARDS = [
     ['#39FF14', '#0B2A05', 'w2', 'visit', 'La visita in ordine', 'Si scorre molto meno', ['Formule pliche nuove', 'BIVA affiancata', 'Esami a gruppi']],
     ['#FF6A00', '#2A1000', 'w2', 'gym', 'Allenamento', 'Il libro schede, rifatto', ['Una settimana alla volta', 'Riscaldamento', 'Avvertenze']],
     ['#111820', '#fff', '', 'food', 'Studio e cucina', 'E pure il resto', ['Ricette in elenco', 'Cestino diete', 'PDF fatture']],
+    ['#00F0D0', '#032A26', 'w2', 'save', 'Salvataggio', 'Non perdi più il lavoro', ['Salvataggio automatico', 'Promemoria ogni 20 minuti', 'File con data e ora', 'Impostazioni, Salvataggio']],
+    ['#8ECDF2', '#08263A', '', 'door', 'Ingresso', 'Ti riconosce', ['Ciao col tuo nome', 'Si ricorda l’area', 'Vai al sito dal menù']],
     ['#8A2BE2', '#fff', 'w3', 'before', 'Già arrivate prima', 'Salute femminile e terapie', ['Salute femminile dopo l’anamnesi', 'Il controllo parte dall’anamnesi', '«Salva visita» torna alla scelta', 'La dieta usa l’ultima visita', 'La situazione guida riferimenti, AI ed esami', 'Ciclo e valori nel tempo', 'Integratori e farmaci con dose e date', 'Circonferenze sempre visibili']],
 ];
 
@@ -103,7 +118,7 @@ export const UpdateBanner = () => {
                 <span aria-hidden="true" className="up-big">NOVITÀ</span>
                 <div className="relative">
                     <h3 className="text-[24px] font-bold tracking-[-.03em] leading-tight">URBIOS si è rifatto il look</h3>
-                    <p className="text-[13.5px] mt-1">Nuovo aspetto, Mostra al paziente, URBIOS AI e molto altro.</p>
+                    <p className="text-[13.5px] mt-1">Nuovo aspetto, salvataggio automatico, Mostra al paziente e molto altro.</p>
                 </div>
                 <div className="relative flex gap-2">
                     <button type="button" onClick={() => setOpen(true)} className="px-4 py-2 text-[13px] font-bold" style={{ background: '#fff', color: '#111820' }}>Scopri le novità</button>
