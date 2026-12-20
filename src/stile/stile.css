@@ -391,3 +391,7 @@ html[data-look="nuovo"] .nv-kv th { width: 130px; color: var(--muted); }
 html[data-look="nuovo"] .nv-kv td.is-void { color: var(--muted); }
 html[data-look="nuovo"] .nv-sum .pn-btn { margin-top: 8px; }
 html[data-look="nuovo"] body:has(.wd-dock.patient) .pn-main div:has(> .nv-sum) { padding-right: calc(clamp(190px, 14.5vw, 270px) + 18px); }
+/* obiettivi: il numero del passo è testo davanti al titolo, non un quadrato che sporge */
+html[data-look="nuovo"] .pn-main .dg-body .gs-grid .dg-card { padding-left: 12px; position: relative; }
+html[data-look="nuovo"] .pn-main .dg-body .gs-grid .dg-card::before { position: absolute; left: 12px; top: 10px; transform: none; width: auto; height: auto; margin: 0; background: none; border: 0; color: var(--ink); font-size: 14px; font-weight: 700; line-height: 20px; }
+html[data-look="nuovo"] .pn-main .dg-body .gs-grid .dg-card .dg-q:first-of-type, html[data-look="nuovo"] .pn-main .dg-body .gs-grid .gs-who .gs-who-title { padding-left: 18px; }
