@@ -4,7 +4,7 @@ import { useArchive } from '../../storage/ArchiveProvider';
 import { readFileAsText } from '../../storage/fileIO';
 import { ALLOW_DEMO_ENTRY } from '../../config';
 import { canInstall, install, howTo } from '../../install';
-import { LabIcon } from '../../lab/LabIcon';
+import { AreaList } from '../ModeSelect';
 
 const errText = (e) =>
     ({
@@ -350,15 +350,6 @@ export const StartScreen = () => {
             if (a.resumeInfo && a.resumeInfo.dirty) onResume();
             else onFolder(false);
         };
-        const carta = (id, icona, titolo, testo) => (
-            <button type="button" className="st-carta" onClick={() => scegliArea(id)} disabled={busy}>
-                {icona}
-                <span>
-                    <b>{titolo}</b>
-                    <small>{testo}</small>
-                </span>
-            </button>
-        );
         return (
             <div className="start-wrap st-home">
                 <div className="st-testa">
@@ -378,9 +369,8 @@ export const StartScreen = () => {
                 ) : (
                     <div className="w-full">
                         <input type="file" ref={fileInput} onChange={onFile} accept=".json,application/json" className="hidden" />
-                        <div className="st-due st-aree rise">
-                            {carta('sport', <i className="ph ph-heartbeat" aria-hidden="true"></i>, 'Sport e Nutrizione', 'Pazienti, diete, allenamenti')}
-                            {carta('lab', <LabIcon size="36px" />, 'Laboratorio', 'Protocolli ed esperimenti')}
+                        <div className="st-aree rise">
+                            <AreaList onSelect={scegliArea} disabled={busy} />
                         </div>
                         <Err />
                         <div className="st-altro">
