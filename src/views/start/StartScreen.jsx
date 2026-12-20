@@ -151,57 +151,53 @@ export const StartScreen = () => {
     let body;
     if (mode === 'home') {
         const r = a.resumeInfo;
+        const scelta = (cls, icon, occhiello, titolo, testo, azione, onClick) => (
+            <button type="button" className={`st-scelta ${cls}`} onClick={onClick} disabled={busy}>
+                <i className={`ph ${icon}`} aria-hidden="true"></i>
+                <span className="st-occhiello">{occhiello}</span>
+                <b>{titolo}</b>
+                <span className="st-testo">{testo}</span>
+                <span className="st-tasto">{azione} <i className="ph ph-arrow-right" aria-hidden="true"></i></span>
+            </button>
+        );
         body = (
-            <div className="start-actions">
+            <div className="w-full">
                 <input type="file" ref={fileInput} onChange={onFile} accept=".json,application/json" className="hidden" />
                 {r && (
-                    <button className="start-primary rise" onClick={onResume} disabled={busy}>
+                    <button type="button" className="st-riprendi rise" onClick={onResume} disabled={busy}>
                         <span className="min-w-0 text-left">
-                            <span className="start-title">Riprendi il lavoro</span>
-                            <span className="start-sub">
-                                {r.encrypted ? 'Protetto da password · ' : ''}ultima modifica {new Date(r.savedAt).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}
-                                {r.dirty ? ' · non ancora salvato nel file' : ''}
+                            <b>Continua da dove eri</b>
+                            <span>
+                                Ultima modifica {new Date(r.savedAt).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}
+                                {r.encrypted ? ', con password' : ''}
+                                {r.dirty ? ', non ancora salvata nel file' : ''}
                             </span>
                         </span>
-                        <i className="ph-bold ph-arrow-right"></i>
+                        <i className="ph-bold ph-arrow-right" aria-hidden="true"></i>
                     </button>
                 )}
-                <button className={r ? 'start-row rise' : 'start-primary rise'} style={{ animationDelay: '.06s' }} onClick={() => fileInput.current.click()} disabled={busy}>
-                    <i className="ph ph-folder-open start-ico"></i>
-                    <span className="min-w-0 text-left flex-1">
-                        <span className="start-title">Apri il mio archivio</span>
-                        <span className="start-sub">Scegli il file .json che hai salvato</span>
-                    </span>
-                    <i className="ph ph-arrow-right start-go"></i>
-                </button>
-                <button className="start-row rise" style={{ animationDelay: '.12s' }} onClick={() => go('new')}>
-                    <i className="ph ph-plus-circle start-ico"></i>
-                    <span className="min-w-0 text-left flex-1">
-                        <span className="start-title">Inizia da zero</span>
-                        <span className="start-sub">Crea un nuovo archivio, con password se vuoi</span>
-                    </span>
-                    <i className="ph ph-arrow-right start-go"></i>
-                </button>
-                {a.legacyFound && (
-                    <button className="start-link" onClick={() => run(a.importLegacy)} disabled={busy}>
-                        Recupera i dati della versione precedente
-                    </button>
-                )}
-                {canInstall() && (
-                    <button className="start-row rise" style={{ animationDelay: '.18s' }} onClick={async () => { if (!(await install())) setHelp(true); }}>
-                        <i className="ph ph-download-simple start-ico"></i>
-                        <span className="min-w-0 text-left flex-1">
-                            <span className="start-title">Installa sul computer</span>
-                            <span className="start-sub" style={help ? { whiteSpace: 'normal' } : undefined}>{help ? howTo() : 'Avrai l’icona di URBIOS, come un programma'}</span>
-                        </span>
-                        <i className="ph ph-arrow-right start-go"></i>
-                    </button>
-                )}
-                {ALLOW_DEMO_ENTRY && (
-                    <button onClick={a.enterDemo} className="start-link">
-                        Entra in modalità demo
-                    </button>
-                )}
+                <div className="st-due rise">
+                    {scelta(r ? '' : 'is-first', 'ph-user-plus', 'È la prima volta', 'Comincio ora', 'Crei il tuo archivio: è il file dove restano pazienti e visite.', 'Crea il mio archivio', () => go('new'))}
+                    {scelta('', 'ph-folder-open', 'Uso già URBIOS', 'Ho il mio file', 'Scegli il file che hai salvato l’ultima volta. Finisce con .json', 'Apri il mio file', () => fileInput.current.click())}
+                </div>
+                <div className="st-altro">
+                    {ALLOW_DEMO_ENTRY && (
+                        <button type="button" onClick={a.enterDemo}>
+                            <i className="ph ph-eye" aria-hidden="true"></i> Entra in modalità demo <small>pazienti finti, per provare</small>
+                        </button>
+                    )}
+                    {canInstall() && (
+                        <button type="button" onClick={async () => { if (!(await install())) setHelp(true); }}>
+                            <i className="ph ph-download-simple" aria-hidden="true"></i> Installa sul computer <small>con la sua icona</small>
+                        </button>
+                    )}
+                    {a.legacyFound && (
+                        <button type="button" onClick={() => run(a.importLegacy)} disabled={busy}>
+                            <i className="ph ph-clock-counter-clockwise" aria-hidden="true"></i> Recupera i dati della versione precedente
+                        </button>
+                    )}
+                </div>
+                {help && <p className="st-aiuto">{howTo()}</p>}
                 <Err />
             </div>
         );
@@ -275,6 +271,19 @@ export const StartScreen = () => {
     }
 
     const small = mode !== 'home';
+    if (mode === 'home') {
+        return (
+            <div className="start-wrap st-home">
+                <div className="st-testa">
+                    <ShaderCanvas size={84} className="rounded-full" />
+                    <p className="start-brand">U R B I O S</p>
+                    <h1>Benvenuto. Da dove partiamo?</h1>
+                </div>
+                {body}
+                <p className="start-foot">I dati restano solo su questo dispositivo</p>
+            </div>
+        );
+    }
     return (
         <div className="start-wrap">
             {/* La sfera e' il centro della schermata: il saluto sta DENTRO, le azioni sotto. Nelle schermate con campi si rimpicciolisce. */}
