@@ -652,3 +652,12 @@ html[data-look="nuovo"] .sheet.t-cellsheet .fld-label { display: block; margin-b
     html[data-look="nuovo"] .pn-main .dg-body[data-step="deliver"] .dg-action small { display: none; }
     html[data-look="nuovo"] .pn-main .dg-body[data-step="deliver"] .dg-action b { font-size: 13px; }
 }
+/* niente verde: ciò che va bene è scritto in nero, il rosso resta solo per ciò che non va */
+html[data-look="nuovo"]:not([data-area="lab"]) { --ok: #111820 !important; }
+html[data-look="nuovo"]:not([data-area="lab"]) :is([style*="color: rgb(31, 138, 91)"], [style*="color:#1F8A5B"], [style*="color: #1F8A5B"]) { color: #111820 !important; }
+html[data-look="nuovo"]:not([data-area="lab"]) [style*="background: rgb(31, 138, 91)"] { background: #111820 !important; border-color: #111820 !important; }
+html[data-look="nuovo"]:not([data-area="lab"]) :is([style*="background: rgb(220, 233, 225)"], .an-chip[style*="220, 233, 225"]) { background: #fff !important; border: 1px solid var(--line); }
+/* consegna: le voci una sotto l'altra */
+@media (min-width: 1100px) {
+    html[data-look="nuovo"] .pn-main .dg-body[data-step="deliver"] > div > div { display: flex !important; flex-direction: column; gap: 0; align-items: stretch !important; }
+}
