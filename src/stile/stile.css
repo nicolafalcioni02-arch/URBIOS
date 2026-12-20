@@ -564,3 +564,14 @@ html[data-look="nuovo"] .fp-subs .fp-sub { border: solid var(--ink); border-widt
 html[data-look="nuovo"] .fp-subs .fp-title + .fp-sub { border-top: 1px solid var(--ink); }
 html[data-look="nuovo"] .fp-subs .fp-sub:not(:has(+ .fp-sub)) { border-bottom: 1px solid var(--ink); }
 html[data-look="nuovo"] .fp-subs .fp-list > .fp-sub:last-of-type + .fp-title { margin-top: 14px; }
+/* mini istogramma sotto la tabella: nero = nel piano, colore del menu = sostituto */
+html[data-look="nuovo"] .fp-subs .fp-cmp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; height: auto; flex: none; margin-top: 14px; border: 0; padding: 0; }
+html[data-look="nuovo"] .fp-subs .fp-cmp > div { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; padding: 0; }
+html[data-look="nuovo"] .fp-subs .fp-cmp p { margin: 0; order: 2; font-size: 11.5px; }
+html[data-look="nuovo"] .fp-subs .fp-cmp > div > b { display: none; }
+html[data-look="nuovo"] .fp-subs .fp-cmp .fp-bars { height: 70px; flex: none; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 4px; border-bottom: 1px solid var(--ink); }
+html[data-look="nuovo"] .fp-subs .fp-cmp .fp-bars i { width: 16px; min-height: 1px; background: var(--ink); border-radius: 0; }
+html[data-look="nuovo"] .fp-subs .fp-cmp .fp-bars i.alt { background: var(--c, #8ecdf0); }
+html[data-look="nuovo"] .fp-subs .fp-cmp .fp-bars em { display: none; }
+html[data-look="nuovo"] .fp-subs .nv-cmp thead th:nth-child(2)::before, html[data-look="nuovo"] .fp-subs .nv-cmp thead th:nth-child(3)::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 5px; background: var(--ink); }
+html[data-look="nuovo"] .fp-subs .nv-cmp thead th:nth-child(3)::before { background: var(--c, #8ecdf0); }
