@@ -242,13 +242,6 @@ html[data-look="nuovo"] .pn-main .panel .grid > div:nth-child(n):has(> .fld-labe
 html[data-look="nuovo"] .pn-main .panel .grid .fld-label { align-self: stretch; display: flex; align-items: center; padding: 0 10px; font-weight: 400; color: var(--muted); border-right: 1px solid var(--line); margin: 0; }
 html[data-look="nuovo"] .pn-main .panel .grid .fld { border-color: transparent; background: #fff; }
 html[data-look="nuovo"] .pn-main .panel .grid .fld:is(:hover, :focus) { border-color: var(--ink); }
-/* Dieta e Allenamento sotto Visita */
-html[data-look="nuovo"] .pn-plan { font-size: 14px; padding-top: 9px; padding-bottom: 9px; }
-html[data-look="nuovo"] .pn-phases .pn-sub.last::before { bottom: 0; }
-html[data-look="nuovo"] .pn-deep .pn-sub { padding-left: 58px; }
-html[data-look="nuovo"] .pn-deep .pn-sub::before, html[data-look="nuovo"] .pn-deep .pn-sub::after { left: 40px; }
-html[data-look="nuovo"] .pn-deep .pn-sub2 { padding-left: 76px; }
-html[data-look="nuovo"] .pn-deep .pn-sub2::before, html[data-look="nuovo"] .pn-deep .pn-sub2::after { left: 58px; }
 html[data-look="nuovo"] .pn { overflow-y: auto; }
 html[data-look="nuovo"] .nv-new { margin-left: auto; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; padding: 7px 14px; }
 html[data-look="nuovo"] .nv-page > header + .nv-grid { margin-top: 16px; }
