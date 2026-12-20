@@ -98,7 +98,7 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
         setView(v);
         localStorage.setItem('urbios_menu_view', v);
     };
-    const table = view === 'tabella' && !compact; // sul telefono la tabella non ci sta
+    const table = (nuovo || view === 'tabella') && !compact; // in Nuovo c'è solo la tabella // sul telefono la tabella non ci sta
 
     const day = dietDays[Math.min(dayIdx, dietDays.length - 1)];
     // ogni giorno ha il suo obiettivo se gli è stato dato un tipo (riposo, lavoro...), altrimenti vale quello del piano
@@ -201,7 +201,7 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
                         );
                     })}
                 </div>
-                {!compact && (
+                {!compact && !nuovo && (
                     <div className="mt-view" role="group" aria-label="Visualizzazione">
                         {[['tabella', 'ph-table', 'Tabella'], ['schede', 'ph-cards', 'Schede']].map(([id, icon, label]) => (
                             <button key={id} aria-pressed={view === id} className={view === id ? 'on' : ''} onClick={() => chooseView(id)}>
