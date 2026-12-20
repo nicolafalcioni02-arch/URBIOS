@@ -191,7 +191,7 @@ export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDeta
                             const rows = list.filter((e) => phaseOf(e) === phase);
                             return (
                                 <React.Fragment key={title}>
-                                    <tr className="block">
+                                    <tr className="nv-phase">
                                         <td colSpan={FIELDS.length + 3}>
                                             {title}
                                             {phase && <button type="button" onClick={() => setAdding(phase)}>+ Scegli esercizio</button>}
