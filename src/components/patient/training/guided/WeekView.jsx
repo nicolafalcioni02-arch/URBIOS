@@ -96,7 +96,6 @@ export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDeta
                     ))}
                     <button type="button" onClick={onAddWeek}>+ Settimana</button>
                 </div>
-                <button type="button" className="nv-allweeks" onClick={onAll}>Tutte le settimane</button>
             </div>
             <div className="nv-week-help">
                 {wi === 0 ? (
@@ -111,6 +110,7 @@ export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDeta
                 {week.days[d]?.note && (
                     <span className="nv-weekwarn">Avvertenze <Info label="Avvertenze di questa seduta" text={week.days[d].note} /></span>
                 )}
+                <button type="button" className="link" onClick={onAll}>Tutte le settimane</button>
                 <button type="button" className="link" onClick={() => onDetail(week.id)}>Opzioni settimana</button>
             </div>
             <div className="nv-full nv-week-table">
