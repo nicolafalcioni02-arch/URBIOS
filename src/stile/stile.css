@@ -734,3 +734,7 @@ html[data-look="nuovo"] .nv-full thead tr:first-child > th:nth-child(2), html[da
 /* cestino in alto a destra nella cella dell'esercizio */
 html[data-look="nuovo"] .nv-full tbody th .name { padding-right: 24px; }
 html[data-look="nuovo"] .nv-full tbody th .count [aria-label^="Togli"] { position: absolute; top: 6px; right: 4px; width: 22px; height: 22px; display: grid; place-items: center; font-size: 15px; }
+/* %1RM intero dentro la sua cella */
+html[data-look="nuovo"] .nv-full col.c-pct { width: 48px; }
+html[data-look="nuovo"] .pn-main .nv-full thead th { font-size: 11px; letter-spacing: 0; white-space: nowrap; }
+html[data-look="nuovo"] .nv-full thead th.wk { font-size: 12.5px; }
