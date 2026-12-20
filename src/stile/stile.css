@@ -971,3 +971,6 @@ html[data-look="nuovo"] .nv-out { font-size: 13.5px; color: var(--muted); }
 html[data-look="nuovo"] .nv-out strong { font-size: 20px; color: var(--ink); margin-right: 6px; }
 html[data-look="nuovo"] .nv-tool-table { margin-top: 12px; }
 html[data-look="nuovo"] .nv-tool-note { margin-top: 10px; font-size: 13px; color: var(--muted); }
+/* riga dei comandi sotto la scheda in azzurro (segue il colore scelto) */
+html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid-actions > .dg-sm { background: color-mix(in srgb, var(--c, #bde1f8) 60%, #fff) !important; border-color: var(--c, #bde1f8) !important; color: var(--ink) !important; }
+html[data-look="nuovo"] .pn-main .dg-body[data-step="program"] .t-grid-actions > .dg-sm:hover:not(:disabled) { background: var(--c, #bde1f8) !important; }
