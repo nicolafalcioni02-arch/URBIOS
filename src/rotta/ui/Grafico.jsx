@@ -52,7 +52,7 @@ export const Grafico = ({ l, oggi, inizio, fino = 0, da, al, lato, stretta, alto
         if (!z.mosso && Math.hypot(px - z.px, py - z.py) < 4) return;
         z.mosso = true;
         const [chi, pid] = z.id.split('|'), dec = 10 ** Math.min(1, l.dec);
-        on.traccia?.(chi, pid, Math.max(1 / dec, Math.round(V(py) * dec) / dec), clamp(alGiorno(oggi + (px - X) / k), oggi + SETTIMANA, oggi + Math.max(SETTIMANA * 2, (D - 24) / k)));
+        on.traccia?.(chi, pid, Math.max(1 / dec, Math.round(V(clamp(py, 8, H - 8)) * dec) / dec) /* il dito fuori dal grafico non manda il valore a zero */, clamp(alGiorno(oggi + (px - X) / k), oggi + SETTIMANA, oggi + Math.max(SETTIMANA * 2, (D - 24) / k)));
     };
     const lascia = (e) => { const z = mossa.current; mossa.current = null; setTira(null); if (!z) return; if (z.id) { if (z.mosso) on.posa?.(); else if (z.id.startsWith('nuovo')) on.nuovo?.(); else on.scegli?.(z.id.split('|')[0]); return; } const [px, py] = dove(e); if (px < X && py < ASSE + 14 && Math.hypot(px - z.px, py - z.py) < 10) on.punto?.(alGiorno(oggi + (px - X) / k)); };
     const tasti = (chi, pid, v, t) => (e) => { const passo = l.dec ? 0.5 : 25, d = { ArrowUp: [passo, 0], ArrowDown: [-passo, 0], ArrowRight: [0, 1], ArrowLeft: [0, -1] }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); fuoco.current = chi === 'nuovo'; on.traccia?.(chi, pid, Math.round((v + d[0]) * 10) / 10, Math.max(oggi + SETTIMANA, t + d[1] * SETTIMANA)); on.posa?.(); };
@@ -78,8 +78,9 @@ export const Grafico = ({ l, oggi, inizio, fino = 0, da, al, lato, stretta, alto
                     </>
                 )}
                 {vivi.map(({ sc, r, pid, v }) => {
-                    const px = x(r.t), py = clamp(y(v), 16, H - 8), qui = sc.id === scelto || vivi.length === 1, sotto = py < 64, a = px > W - 50 ? 'end' : 'middle', tx = a === 'end' ? W - 12 : px, id = `${sc.id}|${pid}`;
-                    return <g key={sc.id}><path className={`futuro ${qui ? 'qui' : ''}`} d={`M${X} ${y(ora?.v ?? v)}L${px} ${py}`} /><Maniglia id={id} px={px} py={py} attiva={qui} nome={`Obiettivo ${sc.nome}: ${l.nome}`} v={v} testo={`${it(v, l.dec)}${uV}, ${giornoBreve(r.t)}`} onKeyDown={tasti(sc.id, pid, v, r.t)}>{vivi.length > 1 && <text className="lettera" y="5" textAnchor="middle">{sc.nome}</text>}</Maniglia>{qui && <><text className="valore" x={tx} y={sotto ? py + 36 : py - 42} textAnchor={a}>{it(v, l.dec)}{uV}</text><text x={tx} y={sotto ? py + 55 : py - 23} textAnchor={a}>{giornoBreve(r.t, annoDi(r.t) !== annoOra)}</text></>}</g>;
+                    const px = x(r.t), py = clamp(y(v), 16, H - 8), qui = sc.id === scelto || vivi.length === 1, sotto = py < 64, a = px > W - 50 ? 'end' : px < X + 46 ? 'start' : 'middle', tx = a === 'end' ? W - 12 : a === 'start' ? X + 8 : px, // con una data vicina l'etichetta resta tutta nel verde
+                         id = `${sc.id}|${pid}`;
+                    return <g key={sc.id}><path className={`futuro ${qui ? 'qui' : ''}`} d={`M${X} ${y(ora?.v ?? v)}L${px} ${py}`} /><Maniglia id={id} px={px} py={py} attiva={qui} nome={`Obiettivo ${sc.nome}: ${l.nome}`} v={v} testo={`${it(v, l.dec)}${uV}, ${giornoBreve(r.t)}`} onKeyDown={tasti(sc.id, pid, v, r.t)}>{vivi.length > 1 && <text className="lettera" y="5" textAnchor="middle">{sc.nome}</text>}</Maniglia>{qui && <><text className="valore meta" x={tx} y={sotto ? py + 36 : py - 42} textAnchor={a}>{it(v, l.dec)}{uV}</text><text className="meta" x={tx} y={sotto ? py + 55 : py - 23} textAnchor={a}>{giornoBreve(r.t, annoDi(r.t) !== annoOra)}</text></>}</g>;
                 })}
 
                 {punti.filter((p) => scritti.has(p)).map((p) => <text key={p.t} className={`valore ${da && Math.abs((p.g ?? p.t) - da) < GIORNO ? 'da' : ''}`} x={p.x < 40 ? Math.max(6, p.x - 6) : p.x} y={posto(p)} textAnchor={ancora(p.x)}>{it(p.v, l.dec)}</text>)}

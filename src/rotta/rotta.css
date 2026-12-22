@@ -203,6 +203,7 @@ html[data-look='rotta'] .fld.fld { background-color: #EDF2F6; }
 .rt-grafico .dopo { fill: var(--verde); }
 .rt-grafico :is(.valore, .cursore) { pointer-events: none; }
 .rt-grafico .alone { paint-order: stroke; stroke: #FFFFFF; stroke-width: 6px; }
+.rt-grafico .meta { paint-order: stroke; stroke: var(--verde); stroke-width: 6px; }
 .rt-grafico .scelta { stroke: #B7C4CE; stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; }
 .rt-grafico .cursore circle { fill: none; stroke: var(--inc); stroke-width: 1.5; }
 .rt-grafico .date .oggi { font-weight: 600; fill: var(--inc); }

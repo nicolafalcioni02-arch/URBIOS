@@ -12,7 +12,7 @@ import { corpi } from '../logic/visita';
 import { ORIGINI } from '../logic/quadro';
 import { GIORNO, giornoBreve, isoDi, it, ms, num, segno, SETTIMANA } from '../logic/base';
 import { Grafico } from '../ui/Grafico';
-import { Menu, Num, Sel } from '../ui/parti';
+import { DataDopo, Menu, Num, Sel } from '../ui/parti';
 import { Avanti, Piu } from '../ui/icone';
 
 const breve = (n) => String(n).split(',')[0];
@@ -85,12 +85,13 @@ const Storia = ({ p, a, b, apri, togliNota }) => {
 export const Conto = ({ p, traccia, scelto, oggi, scegli, scrivi, togli, conferma, nuovo }) => {
     const [grammi, setGrammi] = useState(true), x = traccia.find((y) => y.sc.id === scelto) || traccia[0];
     if (!x) return null;
-    const { sc, r } = x, u = r.l.unita ? ` ${r.l.unita}` : '', menu = r.kcal > 0 && r.base.piano?.giorni.some((g) => g.meals.some((m) => m.items.length));
+    const { sc, r } = x, u = r.l.unita ? ` ${r.l.unita}` : '', menu = r.kcal > 0 && r.base.piano?.giorni.some((g) => g.meals.some((m) => m.items.length)), zero = r.kcal !== undefined && r.kcal <= 0; // sotto zero non è un numero di kcal: non si mostra
     return (
         <section className="rt-conto" aria-label="Obiettivo">
             <h2>Obiettivo{traccia.length > 1 && <span className="rt-strade" role="group" aria-label="Strade a confronto">{traccia.map((y) => <button key={y.sc.id} aria-pressed={y.sc.id === sc.id} onClick={() => scegli(y.sc.id)}>{y.sc.nome}</button>)}</span>}</h2>
-            <p className="frase">{r.l.nome}, da {it(r.da.v, r.l.dec)} a <Num key={`v${sc.id}`} nome="Valore dell’obiettivo" u={r.l.unita} value={r.valore} onChange={(v) => v > 0 && scrivi({ ...sc, valore: v })} /> entro il <input type="date" aria-label="Data dell’obiettivo" value={sc.entro} min={isoDi(oggi + 7 * GIORNO)} onChange={(e) => e.target.value && scrivi({ ...sc, entro: e.target.value })} /></p>
-            {r.kcal !== undefined ? <><p className="grande"><Num largo key={`k${sc.id}`} nome="Energia del piano" value={r.kcal} onChange={(v) => v > 0 && scrivi(daKcal(p, sc, v, oggi))} /><span>kcal al giorno</span></p><p>{segno(r.kcal - r.base.kcal, 0)} rispetto al piano in uso</p></>
+            <p className="frase">{r.l.nome}, da {it(r.da.v, r.l.dec)} a <Num alFondo key={`v${sc.id}`} nome="Valore dell’obiettivo" u={r.l.unita} value={Number(r.valore.toFixed(Math.max(1, r.l.dec)))} onChange={(v) => v > 0 && scrivi({ ...sc, valore: v })} /> entro il <DataDopo key={`d${sc.id}`} nome="Data dell’obiettivo" value={sc.entro} dopo={isoDi(oggi)} onChange={(entro) => scrivi({ ...sc, entro })} /></p>
+            {zero ? <p role="alert"><b>Il conto va sotto zero kcal.</b> La differenza è troppa per il tempo che manca: sposta la data più avanti o cambia il valore.</p>
+                : r.kcal !== undefined ? <><p className="grande"><Num alFondo largo key={`k${sc.id}`} nome="Energia del piano" value={r.kcal} onChange={(v) => v > 0 && scrivi(daKcal(p, sc, v, oggi))} /><span>kcal al giorno</span></p><p>{segno(r.kcal - r.base.kcal, 0)} rispetto al piano in uso</p></>
                 : r.energia !== undefined ? <><p className="grande">{segno(r.energia, 0)}<span>kcal al giorno</span></p><p>rispetto a ora. Senza un piano con le kcal si vede solo la differenza.</p></>
                     : <><p className="grande">{segno(r.aSettimana, 1)}<span>{r.l.unita} a settimana</span></p>{r.carichi && <p>{r.carichi.map((z) => it(z, 1)).join(', ')} kg</p>}</>}
             {r.grammi && <p>proteine {it(r.grammi.p)} g, carboidrati {it(r.grammi.c)} g, grassi {it(r.grammi.f)} g</p>}
@@ -100,7 +101,7 @@ export const Conto = ({ p, traccia, scelto, oggi, scegli, scrivi, togli, conferm
                 <dl>
                     <div><dt>Differenza</dt><dd>{segno(r.delta, r.l.dec)}{uDelta(r.l)} in {it(r.settimane, 0)} settimane</dd></div>
                     <div><dt>A settimana</dt><dd>{segno(r.aSettimana, 2)}{uDelta(r.l)}</dd></div>
-                    {r.energia !== undefined && <div><dt>Al giorno</dt><dd>{segno(r.energia, 0)} kcal</dd></div>}
+                    {r.energia !== undefined && !zero && <div><dt>Al giorno</dt><dd>{segno(r.energia, 0)} kcal</dd></div>}
                     {r.grammi && <div><dt>Ripartizione</dt><dd><Sel nome="Come si ripartiscono i macro" value={sc.macro || 'pct'} onChange={(v) => scrivi({ ...sc, macro: v })} voci={[['pct', 'stesse percentuali'], ['proteine', 'proteine ferme']]} /></dd></div>}
                 </dl>
                 {menu && <label className="rt-spunta"><input type="checkbox" checked={grammi} onChange={(e) => setGrammi(e.target.checked)} /><span>Porta in proporzione anche i grammi del menù</span></label>}

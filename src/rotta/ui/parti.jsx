@@ -6,17 +6,27 @@ import { Chiudi } from './icone';
 export const testoNum = (v) => (v === null || v === undefined || v === '' ? '' : String(v).replace('.', ','));
 
 // Numero scritto all'italiana. Il testo resta com'è mentre si scrive; fuori passa il numero (o null se vuoto).
-export const Num = ({ value, onChange, nome, u, largo, className = '', dec, ...x }) => {
+// `alFondo`: passa solo con Invio o uscendo dal campo. Serve quando dal numero se ne ricalcolano altri: «1» non è ancora 1600.
+export const Num = ({ value, onChange, nome, u, largo, className = '', dec, alFondo, ...x }) => {
     const [t, setT] = useState(testoNum(value));
-    const dentro = useRef(false);
-    useEffect(() => { if (!dentro.current || num(t) !== num(value)) setT(testoNum(value)); }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
-    const scrivi = (e) => { const s = e.target.value.replace(/[^\d.,\-−]/g, '').replace('−', '-'); setT(s); onChange(s.trim() === '' ? null : num(s)); };
+    const dentro = useRef(false), mio = useRef(false), cambiato = useRef(false);
+    // un valore che torna diverso da ciò che si sta scrivendo (grammi → percentuali → grammi) non deve riscrivere il campo
+    useEffect(() => { if (dentro.current && mio.current) { mio.current = false; return; } if (!dentro.current || num(t) !== num(value)) setT(testoNum(value)); }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+    const manda = (s) => { mio.current = true; onChange(s.trim() === '' ? null : num(s)); };
+    const scrivi = (e) => { const s = e.target.value.replace(/[^\d.,\-−]/g, '').replace('−', '-'); setT(s); if (alFondo) cambiato.current = true; else manda(s); };
+    const chiudi = () => { if (cambiato.current) { cambiato.current = false; manda(t); } };
     return (
         <span className={`rt-num ${largo ? 'largo' : ''} ${className}`} style={{ '--n': Math.max(largo ? 1 : 2, String(t || x.placeholder || '').length) }}>
-            <input {...x} inputMode="decimal" aria-label={x['aria-label'] || (nome ? `${nome}${u ? `, ${u}` : ''}` : undefined)} value={t} onFocus={(e) => { dentro.current = true; e.target.select(); x.onFocus?.(e); }} onBlur={() => { dentro.current = false; setT(testoNum(value)); }} onChange={scrivi} />
+            <input {...x} inputMode="decimal" aria-label={x['aria-label'] || (nome ? `${nome}${u ? `, ${u}` : ''}` : undefined)} value={t} onFocus={(e) => { dentro.current = true; mio.current = false; e.target.select(); x.onFocus?.(e); }} onBlur={() => { chiudi(); dentro.current = false; mio.current = false; setT(testoNum(value)); }} onChange={scrivi} onKeyDown={(e) => { if (e.key === 'Enter' && alFondo) { e.preventDefault(); e.currentTarget.blur(); } x.onKeyDown?.(e); }} />
             {u && <span aria-hidden="true">{u}</span>}
         </span>
     );
+};
+// Una data che deve venire dopo `dopo`: mentre si batte l'anno («0002», «0020»…) non passa niente.
+export const DataDopo = ({ value, dopo, onChange, nome }) => {
+    const [t, setT] = useState(value);
+    useEffect(() => setT(value), [value]);
+    return <input type="date" aria-label={nome} value={t} min={dopo} onChange={(e) => { setT(e.target.value); if (e.target.value > dopo) onChange(e.target.value); }} onBlur={() => setT(value)} />;
 };
 export const Campo = ({ nome, sotto, children, className = '' }) => <label className={`rt-campo ${className}`}><span>{nome}</span>{children}{sotto && <small>{sotto}</small>}</label>;
 export const Scelta = ({ voci, value, onChange, nome }) => (

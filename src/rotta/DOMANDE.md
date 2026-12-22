@@ -179,6 +179,8 @@ Le prove sono state fatte sui sette pazienti di `test/pazienti.js` e su 301 copi
 ## Obiettivi
 **76. «Vorrei arrivare a 78 chili per aprile».** Si trascina la maniglia nel verde: valore in verticale, data in orizzontale. Sotto si legge la frase «da 84,6 a 78 kg entro il 1 aprile» e le kcal al giorno. *C'è*
 
+**76 bis. Ho scritto le kcal e il conto è impazzito (-19.020).** Il campo si riscriveva a ogni cifra: battendo «1» ricalcolava un piano da 1 kcal, e le cifre seguenti si attaccavano a un numero negativo. Ora valore e kcal dell'obiettivo si calcolano con Invio o uscendo dal campo. Quando data e valore danno meno di zero, al posto del numero c'è scritto che il conto va sotto zero. Sopra lo zero nessun limite: decidi tu. *Corretto*
+
 **77. È una previsione?** No, ed è scritto. È la divisione fra chili, giorni e 7.700 kcal per chilo, con la fonte. Il corpo non segue una retta. *C'è*
 
 **78. Trascinare è impreciso: voglio 80,5 esatti.** Nella frase valore e data sono due campi. Con la tastiera le frecce muovono la maniglia. *Corretto*

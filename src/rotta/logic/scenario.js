@@ -59,13 +59,13 @@ export const calcola = (p, s, oggi) => {
     return out;
 };
 // il verso contrario: dall'energia scritta al valore a quella data (solo per il peso)
-export const daKcal = (p, s, kcal, oggi) => { const r = calcola(p, s, oggi); return r?.base?.kcal && s.ind === 'peso' ? { ...s, valore: Math.round((r.da.v + daEnergia(kcal - r.base.kcal, r.settimane)) * 10) / 10 } : s; };
+export const daKcal = (p, s, kcal, oggi) => { const r = calcola(p, s, oggi); return r?.base?.kcal && s.ind === 'peso' ? { ...s, valore: Math.round((r.da.v + daEnergia(kcal - r.base.kcal, r.settimane)) * 1000) / 1000 } /* tre decimali: le kcal scritte tornano uguali */ : s; };
 
 // Confermare: l'obiettivo resta scritto e nasce una versione nuova, in bozza. Il piano in uso non cambia. → [paziente, { vista, id } | null]
 export const conferma = (p, s, oggi, { grammi = true } = {}) => {
     const r = calcola(p, s, oggi);
     if (!r) return [p, null];
-    let n = conMemoria(salvaObiettivo(p, { ind: s.ind, valore: r.valore, entro: s.entro }), () => ({ scenari: [] })), vista = null;
+    let n = conMemoria(salvaObiettivo(p, { ind: s.ind, valore: Math.round(r.valore * 10) / 10, entro: s.entro }), () => ({ scenari: [] })), vista = null;
     if (r.kcal > 0) {
         const macro = r.grammi ? percentualiDa(r.grammi).macro : r.base.macro;
         let id;
