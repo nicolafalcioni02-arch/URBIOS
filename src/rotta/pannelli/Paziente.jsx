@@ -8,7 +8,7 @@ export const Paziente = ({ p, onChiudi, onSalva }) => {
     const ok = d.nome.trim() || d.cognome.trim();
     const invia = (e) => { e.preventDefault(); if (ok) onSalva(p ? { ...d } : { id: Math.random().toString().slice(2, 8), ...d, nome: d.nome.trim(), cognome: d.cognome.trim(), sesso: d.sesso || 'M', status: 'Attivo', visite: [] }); };
     return (
-        <Pannello titolo={p ? 'Dati del paziente' : 'Nuovo paziente'} sotto="Bastano il nome o il cognome. Sesso e data di nascita servono alle formule." onChiudi={onChiudi} piede={<button className="rt-b" form="rt-paz" disabled={!ok}>{p ? 'Salva' : 'Crea'}</button>}>
+        <Pannello titolo={p ? 'Dati della persona' : 'Nuova persona'} sotto="Bastano il nome o il cognome. Sesso e data di nascita servono alle formule." onChiudi={onChiudi} piede={<button className="rt-b" form="rt-paz" disabled={!ok}>{p ? 'Salva' : 'Crea'}</button>}>
             <form id="rt-paz" onSubmit={invia} className="rt-modulo">
                 <Campo nome="Nome"><input data-inizio value={d.nome} onChange={set('nome')} autoComplete="off" /></Campo>
                 <Campo nome="Cognome"><input value={d.cognome} onChange={set('cognome')} autoComplete="off" /></Campo>

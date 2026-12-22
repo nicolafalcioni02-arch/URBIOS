@@ -49,7 +49,7 @@ export const Tempo = ({ p, oggi, inds, v, setV, vai, apri, togliAppunto }) => {
         if (giorni.length) { const t = Math.min(...giorni); per.set(t, [...(per.get(t) || []), { id: 'diario', tipo: 'diario', titolo: 'Diario', testo: plurale(giorni.length, 'giorno', 'giorni') }]); }
         return [...per.entries()].map(([t, l]) => ({ t, l })).sort((a, b) => a.t - b.t);
     }, [p]);
-    const ob = memoria(p).obiettivi, prime = visibili(inds).sort((a, b) => posto(a) - posto(b)).slice(0, 5), viste = inds.filter((x) => scelte[x.id] ?? prime.includes(x)), gradini = barre(p, oggi).length;
+    const ob = memoria(p).obiettivi, prime = visibili(inds).sort((a, b) => posto(a) - posto(b)).slice(0, m.w < 720 ? 5 : Math.max(3, Math.min(5, Math.floor((m.w - 330) / 170)))), viste = inds.filter((x) => scelte[x.id] ?? prime.includes(x)), gradini = barre(p, oggi).length;
     if (!righe.length) return <div className="rt-tempo vuota"><p className="rt-invito">La storia comincia con la prima cosa scritta qui sotto.</p></div>;
     const date = [...new Set([...righe.map((r) => r.t), Math.max(...inds.flatMap((x) => x.punti.map((q) => q.t)), righe[righe.length - 1].t)])].sort((a, b) => a - b), { di, tot } = scalaDate(date, Math.max(0, (m.h || 600) - (m.w < 720 ? 320 : 236)), m.w < 720 ? 58 : 40);
     const primo = Math.min(...inds.flatMap((x) => x.punti.map((q) => q.t)), Infinity), da = v.da || (Number.isFinite(primo) ? primo : righe[0].t);

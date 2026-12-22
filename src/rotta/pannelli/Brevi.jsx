@@ -51,6 +51,5 @@ const TASTI = [['una lettera', 'da qualsiasi punto si comincia a scrivere nella 
 export const Tasti = ({ onChiudi }) => (
     <Pannello titolo="Si scrive così" sotto="Ogni cosa ha anche il suo comando visibile." onChiudi={onChiudi}>
         <dl className="rt-tasti">{TASTI.map(([k, t]) => <div key={k}><dt><kbd>{k}</kbd></dt><dd>{t}</dd></div>)}</dl>
-        <p className="rt-g">{FONDO}</p>
     </Pannello>
 );

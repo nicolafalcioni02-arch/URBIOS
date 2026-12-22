@@ -6,6 +6,7 @@ import { Lato, macro, Tratto } from '../ui/tratti';
 import { Area, Menu, Num } from '../ui/parti';
 import { Altro } from '../ui/icone';
 import { useMisura } from '../ui/moto';
+import { useCompact } from '../../hooks/useCompact';
 import { biaDi, corpi, metodoDi, plicheDi, scriviVisita, togliVisita, visitaDiOggi } from '../logic/visita';
 import { campo, controlla, indici, METODI, misura, siti, tacche } from '../logic/corpo';
 import { variazione } from '../logic/quadro';
@@ -25,7 +26,7 @@ const Giornata = ({ p, oggi, vai }) => {
     return (
         <button className="rt-mini sx" onClick={() => vai('cibo', x.id)}>
             <span className="d">{pasti.length ? pasti.map((t, i) => <Tratto key={i} parti={macro(t)} max={max} />) : <Tratto parti={x.macro ? [{ v: x.macro.p, tono: 'p' }, { v: x.macro.c, tono: 'c' }, { v: x.macro.f, tono: 'f' }] : [{ v: 1 }]} max={100} />}</span>
-            <b>{x.kcal ? <>{it(x.kcal)} <small>kcal</small></> : 'Piano'}</b><small>{x.nome || 'Piano alimentare'}{x.bozza ? ', da finire' : `, dal ${giornoBreve(x.t, false)}`}</small>
+            <b>{x.kcal ? <>{it(x.kcal)} <small>kcal</small></> : 'Piano'}</b><small>{x.nome || 'Piano alimentare'}</small><small>{x.bozza ? 'da finire' : `dal ${giornoBreve(x.t, false)}`}</small>
         </button>
     );
 };
@@ -36,12 +37,12 @@ const Seduta = ({ p, oggi, vai }) => {
         const n = Math.min(7, Math.round(num(est.sedute) || 1));
         return <button className="rt-mini dx" onClick={() => vai('esterno', est.id)}><span className="d">{Array.from({ length: n }, (_, i) => <Tratto key={i} v={1} max={1} tipo="tratt" />)}</span><b>{num(est.sedute) > 0 ? <>{it(num(est.sedute), 1)} <small>{num(est.sedute) === 1 ? 'seduta' : 'sedute'}</small></> : est.tipo || 'Allenamento'}</b><small>dato esterno, dal {giornoBreve(est.da, false)}</small></button>;
     }
-    const i = Math.max(0, Math.min(x.weeks.length - 1, Math.floor((oggi - x.t) / SETTIMANA))), w = x.weeks[i], g = w.days.find((d) => d.exercises.some((e) => e.name)) || w.days[0];
+    const qui = Math.floor((oggi - x.t) / SETTIMANA), i = Math.max(0, Math.min(x.weeks.length - 1, qui)), w = x.weeks[i], g = w.days.find((d) => d.exercises.some((e) => e.name)) || w.days[0];
     const serie = (g?.exercises || []).flatMap((e, j) => e.sets.filter(isWorkSet).map((s) => ({ j, kg: num(s.load) || 0 }))).slice(0, 18), max = Math.max(...serie.map((s) => s.kg), 1);
     return (
         <button className="rt-mini dx" onClick={() => vai('lavoro', x.id)}>
             <span className="d serie">{serie.map((s, k) => <span key={k} className={k && serie[k - 1].j !== s.j ? 'stacco' : ''}><Tratto v={s.kg || max * 0.16} max={max} fino={!s.kg} /></span>)}</span>
-            <b>{w.days.length} <small>{w.days.length === 1 ? 'seduta' : 'sedute'}</small></b><small>{nomeScheda(x)}{x.weeks.length > 1 ? `, settimana ${i + 1} di ${x.weeks.length}` : ''}</small>
+            <b>{w.days.length} <small>{w.days.length === 1 ? 'seduta' : 'sedute'}</small></b><small>{nomeScheda(x)}</small><small>{x.weeks.length > 1 && qui === i ? `settimana ${i + 1} di ${x.weeks.length}` : `dal ${giornoBreve(x.t, false)}`}</small>
         </button>
     );
 };
@@ -66,7 +67,7 @@ const Indici = ({ c, p }) => {
 };
 
 export const Persona = ({ p, oggi, inds, v, setV, bozza, modifica, vai, avvisa }) => {
-    const [box, m] = useMisura(), sesso = sessoDi(p), l = corpi(p), ult = l[l.length - 1] || null, vuoto = { id: null, v: null, sue: {}, note: ult?.note || {}, statura: ult?.statura || null, peso: null, mg: null };
+    const stretta = useCompact(767), [box, m] = useMisura(), sesso = sessoDi(p), l = corpi(p), ult = l[l.length - 1] || null, vuoto = { id: null, v: null, sue: {}, note: ult?.note || {}, statura: ult?.statura || null, peso: null, mg: null };
     const aperta = !!v.aperta, scelta = aperta && v.visita ? (v.visita === 'nuova' ? null : l.find((x) => x.id === v.visita) || ult) : aperta && !l.length ? null : ult;
     const base = scelta || vuoto, set = v.set || 'circ', [corr, setCorr] = useState(false);
     // ciò che si sta scrivendo nella riga si vede subito sulla figura
@@ -76,7 +77,7 @@ export const Persona = ({ p, oggi, inds, v, setV, bozza, modifica, vai, avvisa }
         return { ...da, sue: { ...da.sue, ...sue }, note: { ...da.note, ...sue }, statura: lati.altezza || da.statura, peso: lati.peso || da.peso || ult?.peso || null, mg: lati.peso ? null : da.mg || ult?.mg };
     })() : null;
     const c = live || base, i = l.indexOf(scelta), rif = l.find((x) => x.t === v.da) || l[0] || null, conRif = rif && (rif.t < (c.t ?? Infinity)) ? rif : null;
-    const stretta = m.w > 0 && m.w < 480, h = stretta && aperta ? 380 : Math.max(200, Math.min(m.h || 520, stretta ? 420 : 640)), W = Math.max(150, h * 0.4);
+    const h = stretta && aperta ? 380 : Math.max(200, Math.min(m.h || 520, stretta ? 420 : 720, stretta ? 420 : (m.w || 620) * 1.45)), su = Math.max(0, (m.h || h) - h), W = Math.max(150, h * 0.4);
 
     const peso = inds.find((x) => x.id === 'peso'), mis = peso && { ...peso, punti: peso.punti.filter((x) => x.origine !== 'paziente') }, soloRip = !c.peso && peso?.punti[peso.punti.length - 1];
     const vp = mis?.punti.length && c.t ? variazione(mis, conRif?.t ?? c.t, c.t) : null, delta = live ? (ult?.peso && c.peso ? c.peso - ult.peso : null) : vp?.delta ?? null;
@@ -111,13 +112,13 @@ export const Persona = ({ p, oggi, inds, v, setV, bozza, modifica, vai, avvisa }
                             {aperta && set === 'pliche' && Object.entries(POSTI.pliche).map(([k, [, , x, y]]) => num(d[k]) > 0 && <path key={k} className="plica" d={`M${x * h - (num(d[k]) / 20 / (c.statura || STATURA)) * h} ${y * h}h${(num(d[k]) / 10 / (c.statura || STATURA)) * h}`} />)}
                         </Figura>
                     </button>
-                    {vita && <p className="rt-voce" style={{ top: h * 0.385, left: `calc(50% + ${h * 0.215}px)` }}><b>{it(vita, 1)}</b> vita{dv && Math.abs(dv) > 0.04 ? <em>{segno(dv, 1)}</em> : ''}</p>}
+                    {vita && <p className="rt-voce" style={{ top: su + h * 0.385, left: `calc(50% + ${h * 0.215}px)` }}><b>{it(vita, 1)}</b> vita{dv && Math.abs(dv) > 0.04 ? <em>{segno(dv, 1)}</em> : ''}</p>}
                     {aperta && POSTI[set] && Object.entries(POSTI[set]).map(([k, [lato, y]]) => { const f = campo(k), lati = f.lati && (num(d[`${k}_sx`]) || num(d[`${k}_dx`])); return (
-                        <label key={k} className={`rt-eti ${lato}`} style={{ top: h * y, [lato === 'dx' ? 'left' : 'right']: `calc(50% + ${h * 0.2}px)` }}>
+                        <label key={k} className={`rt-eti ${lato}`} style={{ top: su + h * y, [lato === 'dx' ? 'left' : 'right']: `calc(50% + ${h * 0.2}px)` }}>
                             {lati ? <span className="due">{casella(`${k}_sx`, `${f.nome} sinistro`)}{casella(`${k}_dx`, `${f.nome} destro`)}</span> : casella(k, `${set === 'pliche' ? 'Plica ' : ''}${f.nome}`)}<span>{f.nome.replace('Sottoscapolare', 'Sottoscap.').replace(stretta ? 'Avambraccio' : '~', 'Avambr.').replace(stretta ? ' media' : '~', '').toLowerCase()}{diff(k)}</span>
                         </label>
                     ); })}
-                    {aperta && <label className="rt-eti alto" style={{ left: `calc(50% + ${h * 0.09}px)` }}>{casella('altezza', 'Altezza')}<span>altezza</span></label>}
+                    {aperta && <label className="rt-eti alto" style={{ top: su + 6, left: `calc(50% + ${h * 0.09}px)` }}>{casella('altezza', 'Altezza')}<span>altezza</span></label>}
                 </div>
                 <div className="rt-suolo">
                     {c.peso ? <Tratto parti={magra ? [{ v: magra }, { v: c.peso - magra, tono: 'f' }] : null} v={c.peso} max={Math.max(c.peso, conRif?.peso || 0)} rif={magra ? null : conRif?.peso} /> : <span className="rt-attesa" />}

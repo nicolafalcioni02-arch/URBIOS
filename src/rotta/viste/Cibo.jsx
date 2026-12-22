@@ -59,7 +59,7 @@ const Nutrienti = ({ x, p, db }) => {
     if (!l.length) return <p className="rt-g">Nessun valore: i nutrienti si leggono dagli alimenti dell’archivio.</p>;
     return (
         <>
-            {l.map((n) => { const u = Number.isFinite(n.target) && n.target ? n.target : 0; return <RigaT key={n.def.key || n.def.id || n.def.label} className="voce" sinistra={n.def.label} destra={<><b>{it(n.value, n.value < 10 ? 1 : 0)} {n.def.unit}</b>{u > 0 && <small>riferimento {it(u, u < 10 ? 1 : 0)}{n.basis ? `, ${n.basis}` : ''}</small>}</>}><Tratto v={n.value} max={Math.max(n.value, u)} meta={u} fino /></RigaT>; })}
+            {l.map((n) => { const parz = n.status === 'partial' || n.status === 'nodata', u = !parz && Number.isFinite(n.target) && n.target ? n.target : 0; return <RigaT key={n.def.key || n.def.id || n.def.label} className="voce" sinistra={n.def.label} destra={<><b>{it(n.value, n.value < 10 ? 1 : 0)} {n.def.unit}</b>{parz && <small>valore noto per il {it((n.knownShare || 0) * 100)}% del peso</small>}{u > 0 && <small>riferimento {it(u, u < 10 ? 1 : 0)}{n.basis ? `, ${n.basis}` : ''}</small>}</>}>{!parz && <Tratto v={n.value} max={Math.max(n.value, u)} meta={u} fino />}</RigaT>; })}
             <p className="rt-g">Media dei giorni scritti. Le tacche sono riferimenti di popolazione per sesso ed età, dalla tabella dell’app (EFSA, LARN).</p>
         </>
     );

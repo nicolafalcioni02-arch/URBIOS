@@ -41,6 +41,13 @@ const ricordo = { pid: null, viste: {}, scorri: {} };
 
 const Stampante = ({ porta }) => { const c = usePrintCenter(); useEffect(() => { porta.current = c?.open; }, [c, porta]); return null; };
 
+// cosa c'è per una persona: quali viste hanno qualcosa da mostrare
+const contenuti = (p) => {
+    if (!p) return {};
+    const m = memoria(p);
+    return { cibo: pianiDieta(p).length > 0 || m.esterni.some((e) => e.ambito === 'dieta'), lavoro: schedeDi(p).some((s) => !s.vuota || s.bozza) || m.esterni.some((e) => e.ambito === 'allenamento') || Object.keys(p.allenamento?.massimali || {}).length > 0, diario: m.diario.voci.length > 0, tempo: corpi(p).length + pianiDieta(p).length + schedeDi(p).length + m.esterni.length + m.appunti.length + m.diario.voci.length > 0 };
+};
+
 export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
     const stretta = useCompact(767);
     const [oggi, setOggi] = useState(mezzogiorno);
@@ -109,15 +116,12 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
 
     // ---- cosa c'è per questa persona: decidono i dati, non un ruolo ----
     const inds = useMemo(() => (p ? indicatori(p, oggi) : []), [p, oggi]);
-    const ci = useMemo(() => {
-        if (!p) return {};
-        const m = memoria(p);
-        return { cibo: pianiDieta(p).length > 0 || m.esterni.some((e) => e.ambito === 'dieta'), lavoro: schedeDi(p).some((s) => !s.vuota || s.bozza) || m.esterni.some((e) => e.ambito === 'allenamento') || Object.keys(p.allenamento?.massimali || {}).length > 0, diario: m.diario.voci.length > 0, tempo: corpi(p).length + pianiDieta(p).length + schedeDi(p).length + m.esterni.length + m.appunti.length + m.diario.voci.length > 0 };
-    }, [p]);
+    const ci = useMemo(() => contenuti(p), [p]);
 
-    const apriPersona = useCallback((id) => { setPid(id); setPannello(null); setImporta(null); setTesto(''); }, []);
+    // dall'elenco si arriva sempre al quadro; passando alla persona accanto resta la vista in uso
+    const apriPersona = useCallback((id, d = 'persona') => { setPid(id); setViste((x) => ({ ...x, [id]: { ...x[id], dove: d, aperta: false } })); setPannello(null); setImporta(null); setTesto(''); }, []);
     const gente = () => { setPid(null); setPannello(null); setImporta(null); setTesto(''); };
-    const passo = (d) => { const i = elenco.findIndex((x) => x.id === p?.id), n = elenco[(i + d + elenco.length) % elenco.length]; if (n) apriPersona(n.id); };
+    const passo = (d) => { const i = elenco.findIndex((x) => x.id === p?.id), n = elenco[(i + d + elenco.length) % elenco.length]; if (n) apriPersona(n.id, contenuti(n)[dove] ? dove : 'persona'); };
     const vai = (t, rif) => {
         setImporta(null);
         if (t === 'esterno') return setPannello({ tipo: 'esterno', id: rif, k: Date.now() });

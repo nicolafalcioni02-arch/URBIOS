@@ -57,7 +57,7 @@ export const Diario = ({ p, scelto, setScelto, importa, togliImportazione, togli
             </div>
             <div className="dx">
                 <div className="rt-lato dx"><div className="rt-lato-az">
-                    {fatti.slice(0, tutto ? 9 : 1).map((f) => <p key={f} className="rt-g">{f}</p>)}
+                    {tutto && fatti.slice(0, 9).map((f) => <p key={f} className="rt-g">{f}</p>)}
                     <button className="rt-p" onClick={importa}>Importa altri giorni</button>
                     <button className="rt-p" aria-expanded={tutto} onClick={() => setTutto(!tutto)}>{tutto ? 'Meno' : 'Fatti e importazioni'}</button>
                     {tutto && imp.map((i) => <p key={i.id} className="rt-g">{giornoBreve(i.quando)}, da {i.formato}{i.file ? ` («${i.file}»)` : ''}, {plurale(i.voci, 'voce', 'voci')} <button className="rt-p" onClick={() => togliImportazione(i)}>Annulla in blocco</button></p>)}
