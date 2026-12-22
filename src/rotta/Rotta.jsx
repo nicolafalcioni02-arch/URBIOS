@@ -1,258 +1,257 @@
-// Rotta: la quarta schermata. Una linea, il suo futuro si tira, il piano si riscrive. Mappa dei file: README.md
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+// Rotta: quadro del paziente, piano alimentare, scheda, diario e calcoli in una schermata sola. Mappa dei file: README.md
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './rotta.css';
-import { Linea } from './ui/Linea';
-import { Peso } from './Peso';
-import { Carico } from './Carico';
-import { Comando } from './ui/Comando';
-import { Ponte } from './ui/Ponte';
-import { NuovoPaziente, Tasti } from './ui/Pannelli';
-import { Altro, Cerca, Indietro, Piu } from './ui/icone';
-import { statoPeso } from './logic/peso';
-import { statoCarico } from './logic/carico';
-import { giro, proposteCarico, proposteDieta, verdettoCarico, verdettoPeso, base as fiducia } from './logic/proposte';
-import { applicaLeva } from './logic/ponte';
+import { Quadro } from './viste/Quadro';
+import { Alimentazione } from './viste/Alimentazione';
+import { Allenamento } from './viste/Allenamento';
+import { Diario } from './viste/Diario';
+import { Importa } from './viste/Importa';
+import { Visita } from './pannelli/Visita';
+import { Esterno } from './pannelli/Esterno';
+import { Calcoli } from './pannelli/Calcoli';
+import { Paziente } from './pannelli/Paziente';
+import { AiEsterna, Appunto, Obiettivo, Tasti } from './pannelli/Brevi';
+import { Cerca } from './ui/Cerca';
+import { FONDO, Menu } from './ui/parti';
+import { Altro, Calcola, Giu, Indietro, Linea, Peso, Piatto, Piu, Stampa, Testo } from './ui/icone';
+import { indicatori } from './logic/quadro';
+import { memoria, kcalEsterno, salvaAppunto, salvaEsterno, salvaImportazione, salvaObiettivo, togliAppunto, togliEsterno, togliImportazione, togliObiettivo, togliVoce } from './logic/memoria';
+import { aggiornaDettagli, nomePiano, nuovaVersione, nuovoPiano, percentualiDa, pianiDieta, scriviObiettivi, togliPiano } from './logic/dieta';
+import { esercizioDa, archivioEsercizi, aggiornaScheda, nomeScheda, nuovaScheda, salvaMassimale, schedaScelta as scelta, schedeDi, togliScheda, versioneScheda } from './logic/scheda';
+import { nomePaziente } from './logic/comando';
+import { giornoBreve, num, plurale } from './logic/base';
 import { isExample } from '../storage/example/example';
+import { applyLook, lookOf } from '../looks/looks';
 import { useCompact } from '../hooks/useCompact';
-import { fmtTime, minutesOf } from '../components/agenda/agendaLogic';
-import { ActionSheet } from '../components/mobile/MobileChrome';
+import { isActive, sameDay, startOf } from '../components/agenda/agendaLogic';
 import { ArchiveStatusChip } from '../components/archive/ArchiveStatusChip';
 import { SettingsModal } from '../views/settings/SettingsModal';
-import { PatientDetail } from '../views/patientDetail/PatientDetail';
 import { ProfessionalSuite } from '../views/ProfessionalSuite';
-import { PrintCenterProvider } from '../components/reports/printCenter/PrintCenterProvider';
-import { DietPlan } from '../components/patient/diet/DietPlan';
-import { TrainingPlan } from '../components/patient/training/TrainingPlan';
-import { newDiet } from '../stile/PlanHome';
+import { PrintCenterProvider, usePrintCenter } from '../components/reports/printCenter/PrintCenterProvider';
 
 const mezzogiorno = () => new Date().setHours(12, 0, 0, 0);
+const TAB = [['quadro', 'Quadro', Linea], ['alimentazione', 'Alimentazione', Piatto], ['allenamento', 'Allenamento', Peso], ['diario', 'Diario', Testo]];
+// dove si era rimasti, paziente per paziente, finché l'app è aperta
+const ricordo = { pid: null, viste: {}, scorri: {} };
+
+const Stampante = ({ porta }) => { const c = usePrintCenter(); useEffect(() => { porta.current = c?.open; }, [c, porta]); return null; };
 
 export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
     const stretta = useCompact(767);
     const [oggi, setOggi] = useState(mezzogiorno);
     useEffect(() => { const id = setInterval(() => setOggi(mezzogiorno()), 60000); return () => clearInterval(id); }, []);
 
-    // l'ordine si decide all'ingresso: non deve saltare sotto le dita mentre si lavora
-    const [ordine] = useState(() => giro(db, mezzogiorno()).map((x) => x.p.id));
-    const elenco = useMemo(() => {
-        const per = new Map(giro(db, oggi).map((x) => [x.p.id, x]));
-        return [...ordine.filter((id) => per.has(id)), ...[...per.keys()].filter((id) => !ordine.includes(id))].map((id) => per.get(id));
-    }, [db.pazienti, db.agenda, oggi, ordine]); // eslint-disable-line react-hooks/exhaustive-deps
-    const [pid, setPid] = useState(() => ordine[0] ?? null);
-    const p = db.pazienti.find((x) => x.id === pid) || elenco[0]?.p || null;
+    // qui i colori sono quelli di Rotta anche se l'aspetto scelto per il resto dell'app è un altro
+    const vivo = useRef(db); vivo.current = db;
+    useLayoutEffect(() => {
+        const r = document.documentElement, tieni = () => { if (r.dataset.look !== 'rotta') r.dataset.look = 'rotta'; };
+        tieni();
+        const o = new MutationObserver(tieni);
+        o.observe(r, { attributes: true, attributeFilter: ['data-look'] });
+        return () => { o.disconnect(); applyLook(lookOf(vivo.current)); };
+    }, []);
 
-    const [faccia, setFaccia] = useState('peso');
-    const [bozze, setBozze] = useState({}); // { [paziente]: { peso, carico } }: cambiando paziente non si perde niente
-    const [tenute, setTenute] = useState({});
-    const [scelto, setScelto] = useState(null); // momento del passato che si sta guardando
-    const [prova, setProva] = useState(null); // anteprima dal comando rapido
-    const [comando, setComando] = useState(null);
-    const [pannello, setPannello] = useState(null); // ponte | tasti | nuovo | altro | impostazioni
-    const [fuori, setFuori] = useState(null); // moduli esistenti a tutto schermo: scheda | menu | allenamento | tutto
-    const [nota, setNota] = useState(null);
-    const [giri, setGiri] = useState([]);
-    const [inUso, setInUso] = useState(null);
-    const [scartateQui, setScartateQui] = useState([]);
-    const storia = useRef([]);
+    const ore = useMemo(() => { const m = new Map(); (db.agenda || []).filter((a) => a.pid && isActive(a) && sameDay(startOf(a), new Date(oggi))).sort((a, b) => startOf(a) - startOf(b)).forEach((a) => { if (!m.has(a.pid)) m.set(a.pid, startOf(a).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })); }); return m; }, [db.agenda, oggi]);
+    const elenco = useMemo(() => [...(db.pazienti || [])].sort((a, b) => (ore.get(a.id) || '~').localeCompare(ore.get(b.id) || '~')), [db.pazienti, ore]);
+    const [pid, setPid] = useState(() => (db.pazienti.some((x) => x.id === ricordo.pid) ? ricordo.pid : elenco[0]?.id ?? null));
+    const p = db.pazienti.find((x) => x.id === pid) || elenco[0] || null;
+    const [viste, setViste] = useState(ricordo.viste);
+    const v = (p && viste[p.id]) || {}, tab = v.tab || 'quadro';
+    useEffect(() => { ricordo.pid = p?.id ?? null; ricordo.viste = viste; }, [p?.id, viste]);
+    const setV = useCallback((patch, id = p?.id) => setViste((x) => ({ ...x, [id]: { ...x[id], ...patch } })), [p?.id]);
 
-    const sp = useMemo(() => p && statoPeso(p, oggi), [p, oggi]);
-    const sc = useMemo(() => p && statoCarico(p, oggi), [p, oggi]);
-    const chiave = `${p?.id}|${faccia}`;
-    const bozza = bozze[p?.id]?.[faccia] || null;
-    const setBozza = useCallback((b, f = faccia) => { if (b) setNota(null); setBozze((x) => ({ ...x, [p.id]: { ...x[p.id], [f]: b } })); }, [p?.id, faccia]);
+    const [pannello, setPannello] = useState(null); // { tipo, ... }
+    const [cerco, setCerco] = useState(false);
+    const [fuori, setFuori] = useState(false);
+    const [avviso, setAvviso] = useState(null);
+    const [importa, setImporta] = useState(null);
+    const storia = useRef([]), stampaRef = useRef(null), corpo = useRef(null);
+    const chiudi = useCallback(() => setPannello(null), []);
+    useEffect(() => { if (!avviso) return undefined; const id = setTimeout(() => setAvviso(null), avviso.annulla ? 8000 : 4000); return () => clearTimeout(id); }, [avviso]);
 
-    const impostazioni = db.rotta || {};
-    const scrivi = (patch) => onUpdateDb((prev) => ({ ...prev, rotta: { ...prev.rotta, ...patch } }));
-    const scartate = [...scartateQui, ...(impostazioni.scartate?.[p?.id] || [])];
-    const proposte = useMemo(() => (!p ? [] : faccia === 'peso' ? proposteDieta(sp) : proposteCarico(sc)), [p, faccia, sp, sc]);
-    const proposta = proposte.find((x) => !scartate.includes(x.id)) || null;
-    const scarta = (x) => {
-        setScartateQui((l) => [...l, x.id]);
-        // si ricorda nel file, tranne che per il paziente di esempio (non deve creare modifiche da salvare)
-        if (!isExample(p)) scrivi({ scartate: { ...impostazioni.scartate, [p.id]: [...(impostazioni.scartate?.[p.id] || []), x.id].slice(-12) } });
+    // la posizione di lettura si ritrova tornando su un paziente o su una scheda
+    const luogo = `${p?.id}|${importa ? 'importa' : tab}`;
+    useLayoutEffect(() => { const el = corpo.current; if (el) el.scrollTop = ricordo.scorri[luogo] || 0; }, [luogo]);
+
+    // ---- modifiche: una sola porta, tutto si annulla ----
+    const modifica = useCallback((fn, testo, chiave) => {
+        const d = vivo.current, id = p?.id, prima = d.pazienti.find((x) => x.id === id);
+        if (!prima) return;
+        const dopo = fn(prima);
+        if (dopo === prima) return;
+        const n = { ...d, pazienti: d.pazienti.map((x) => (x.id === id ? dopo : x)) };
+        vivo.current = n;
+        onUpdateDb((prev) => ({ ...prev, pazienti: prev.pazienti.map((x) => (x.id === id ? dopo : x)) }));
+        const u = storia.current[storia.current.length - 1];
+        // la battitura nello stesso campo è una modifica sola
+        if (chiave && u?.chiave === chiave && u.id === id && u.dopo === prima && Date.now() - u.t < 4000) { u.dopo = dopo; u.t = Date.now(); return; }
+        storia.current = [...storia.current.slice(-39), { id, prima, dopo, testo, chiave, t: Date.now() }];
+        if (!chiave) setAvviso({ testo, annulla: true, k: Date.now() });
+    }, [p?.id, onUpdateDb]);
+    const annulla = useCallback(() => {
+        const u = storia.current.pop();
+        if (!u) { setAvviso({ testo: 'Non c’è altro da annullare', k: Date.now() }); return; }
+        const ora = vivo.current.pazienti.find((x) => x.id === u.id);
+        if (ora !== u.dopo) { storia.current = []; setAvviso({ testo: 'La cartella è cambiata altrove: non si può annullare', k: Date.now() }); return; }
+        vivo.current = { ...vivo.current, pazienti: vivo.current.pazienti.map((x) => (x.id === u.id ? u.prima : x)) };
+        onUpdateDb((prev) => ({ ...prev, pazienti: prev.pazienti.map((x) => (x.id === u.id ? u.prima : x)) }));
+        // la modifica precedente deve combaciare con ciò che è appena tornato
+        const s = storia.current[storia.current.length - 1]; if (s && s.id === u.id) s.dopo = u.prima;
+        setAvviso({ testo: `Annullato: ${u.testo.charAt(0).toLowerCase()}${u.testo.slice(1)}`, k: Date.now() });
+    }, [onUpdateDb]);
+
+    // ---- cosa c'è per questo paziente: decide i dati, non un ruolo ----
+    const inds = useMemo(() => (p ? indicatori(p, oggi) : []), [p, oggi]);
+    const ci = useMemo(() => {
+        if (!p) return {};
+        const m = memoria(p);
+        return { alimentazione: pianiDieta(p).length > 0 || m.esterni.some((e) => e.ambito === 'dieta'), allenamento: schedeDi(p).some((s) => !s.vuota || s.bozza) || m.esterni.some((e) => e.ambito === 'allenamento') || Object.keys(p.allenamento?.massimali || {}).length > 0, diario: m.diario.voci.length > 0 };
+    }, [p]);
+    const linguette = TAB.filter(([id]) => id === 'quadro' || ci[id] || tab === id);
+
+    const vai = (id) => { setPid(id); setPannello(null); setImporta(null); setCerco(false); };
+    const passo = (d) => { const i = elenco.findIndex((x) => x.id === p?.id), n = elenco[(i + d + elenco.length) % elenco.length]; if (n) vai(n.id); };
+    const apriTab = (t, rif) => { setImporta(null); setV({ tab: t, ...(rif !== undefined ? { [t]: rif } : {}) }); };
+
+    // ---- piani e schede ----
+    const creaPiano = (opz = {}, testo = 'Piano nuovo') => { const [n, id] = nuovoPiano(p, opz); modifica(() => n, testo); apriTab('alimentazione', id); };
+    const creaScheda = (nome = '', esercizi = []) => {
+        let [n, id] = nuovaScheda(p);
+        if (nome || esercizi.length) n = aggiornaScheda(n, id, (s) => ({ ...s, titolo: nome || s.titolo, weeks: esercizi.length ? s.weeks.map((w) => ({ ...w, days: w.days.map((d, i) => (i ? d : { ...d, exercises: esercizi })) })) : s.weeks }));
+        modifica(() => n, 'Scheda nuova'); apriTab('allenamento', id);
+    };
+    const costruisci = (e) => {
+        chiudi();
+        if (e.ambito === 'dieta') {
+            const g = { c: num(e.c), p: num(e.p), f: num(e.f) }, k = kcalEsterno(e).kcal, macro = Object.values(g).every((x) => x !== null) ? percentualiDa(g).macro : null;
+            creaPiano({ kcal: k, macro, nome: e.regime && e.regime !== 'Altro' ? e.regime : '' }, 'Piano nuovo dai valori esterni');
+        } else creaScheda(e.tipo && e.tipo !== 'Altro' ? e.tipo : '', (e.carichi || []).map((c) => esercizioDa({ nome: c.nome, serie: Array.from({ length: 3 }, () => ({ kg: num(c.kg) })), nota: '' }, archivioEsercizi(db))));
+    };
+    const usaNelPiano = ({ kcal, macro, calc }) => {
+        const l = pianiDieta(p), b = l.find((x) => x.id === v.alimentazione && x.bozza) || [...l].reverse().find((x) => x.bozza);
+        if (b) { modifica((q) => aggiornaDettagli(q, b.id, (d) => scriviObiettivi(d, { kcal, macro, calc })), `${Math.round(kcal)} kcal scritte in «${nomePiano(b)}»`); apriTab('alimentazione', b.id); } else creaPiano({ kcal, macro, calc }, `Piano nuovo da ${Math.round(kcal)} kcal`);
+        if (stretta) chiudi();
+    };
+    const salvaVisita = (x, nuova) => {
+        modifica((q) => {
+            const altre = (q.visite || []).filter((y) => y.id !== x.id);
+            if (!nuova) return { ...q, visite: q.visite.map((y) => (y.id === x.id ? x : y)) };
+            // le altre schermate leggono la prima visita come la più recente: si inserisce al suo posto nel tempo
+            const i = altre.findIndex((y) => String(y.data) <= String(x.data));
+            return { ...q, bozza: undefined, bozzaAt: undefined, visite: i < 0 ? [...altre, x] : [...altre.slice(0, i), x, ...altre.slice(i)] };
+        }, nuova ? 'Visita salvata' : 'Visita corretta');
+        chiudi(); if (tab !== 'quadro') apriTab('quadro');
+        setV({ quadro: { ...v.quadro, al: undefined } });
+    };
+    // una visita con un piano dentro resta come contenitore del piano: si tolgono le misure? No: si elimina solo se è sola
+    const eliminaVisita = (x) => { if ((x.dettagli?.diet_plan_data || []).length) { setAvviso({ testo: 'Questa visita contiene un piano alimentare: prima si elimina il piano', k: Date.now() }); return; } modifica((q) => ({ ...q, visite: q.visite.filter((y) => y.id !== x.id) }), 'Visita eliminata'); chiudi(); };
+
+    // la stampa parte da ciò che si sta guardando
+    const pianoAperto = p && tab === 'alimentazione' ? (pianiDieta(p).find((x) => x.id === v.alimentazione) || pianiDieta(p).slice(-1)[0]) : null, schedaAperta = p && tab === 'allenamento' ? scelta(p, v.allenamento) : null;
+    const aperto = pianoAperto?.giorni.length ? [{ type: 'dieta', visitId: pianoAperto.id }] : schedaAperta && !schedaAperta.vuota ? [{ type: 'training', schedaId: schedaAperta.id }] : null;
+    const apri = (tipo, dati = {}) => {
+        if (tipo === 'dieta') return creaPiano();
+        if (tipo === 'scheda') return creaScheda();
+        if (tipo === 'importa') { chiudi(); return setImporta({ k: Date.now() }); }
+        if (tipo === 'stampa') { chiudi(); return stampaRef.current?.(aperto || null); }
+        return setPannello({ tipo, ...dati, k: Date.now() });
+    };
+    const aggiungi = [
+        { id: 'visita', nome: 'Visita e misure', tasto: 'V', altri: ['nuova visita', 'peso', 'pliche', 'bia', 'circonferenze'], fai: () => apri('visita') },
+        { id: 'dieta', nome: 'Piano alimentare', altri: ['dieta', 'nuovo piano', 'menù'], fai: () => apri('dieta') },
+        { id: 'scheda', nome: 'Scheda di allenamento', altri: ['nuova scheda', 'programma'], fai: () => apri('scheda') },
+        { id: 'esterno', nome: 'Dato di un professionista esterno', sotto: 'alimentazione o allenamento', tasto: 'E', altri: ['esterno', 'altro professionista'], fai: () => apri('esterno', { ambito: ci.alimentazione && !ci.allenamento ? 'allenamento' : ci.allenamento && !ci.alimentazione ? 'dieta' : 'allenamento' }) },
+        { id: 'importa', nome: 'Diario del paziente', sotto: 'da testo o da file', tasto: 'I', altri: ['importa', 'incolla'], fai: () => apri('importa') },
+        { id: 'obiettivo', nome: 'Obiettivo', altri: ['traguardo'], fai: () => apri('obiettivo') },
+        { id: 'appunto', nome: 'Appunto', altri: ['nota'], fai: () => apri('appunto') },
+    ];
+    const altroVoci = [
+        ...(p ? [{ id: 'paziente', nome: 'Dati del paziente', altri: ['anagrafica', 'sesso', 'nascita'], fai: () => apri('paziente') }] : []),
+        { id: 'nuovo', nome: 'Nuovo paziente', fai: () => apri('nuovo') },
+        ...(p ? [{ id: 'ai', nome: 'AI esterna', altri: ['ponte', 'chat'], fai: () => apri('ai') }] : []),
+        { id: 'tasti', nome: 'Scorciatoie', tasto: '?', fai: () => apri('tasti') },
+        { id: 'imp', nome: 'Impostazioni', fai: () => apri('impostazioni') },
+        { id: 'studio', nome: 'Agenda, Chef e contabilità', altri: ['agenda', 'chef', 'fatture'], fai: () => setFuori(true) },
+        ...(onSwitchArea ? [{ id: 'area', nome: 'Cambia area', fai: onSwitchArea }] : []),
+        ...(onExit ? [{ id: 'esci', nome: 'Esci', fai: onExit }] : []),
+    ];
+    const voci = [...(p ? [...linguette.map(([id, nome]) => ({ id: `t-${id}`, nome, sotto: 'apri', fai: () => apriTab(id) })), ...aggiungi.map((x) => ({ ...x, sotto: x.sotto || 'aggiungi' }))] : []), { id: 'calcoli', nome: 'Calcoli', tasto: 'C', altri: ['fabbisogno', 'mifflin', 'macro', 'massimale', 'laf', 'imc', 'idratazione', 'equivalenze'], fai: () => apri('calcoli') }, ...(p ? [{ id: 'stampa', nome: 'Stampa', tasto: 'P', altri: ['consegna', 'pdf'], fai: () => apri('stampa') }] : []), ...altroVoci];
+    const scegli = (x) => {
+        setCerco(false);
+        if (x.tipo === 'paziente') return vai(x.pid);
+        if (x.tipo === 'misura') return p && apri('visita', { inizio: { [x.campo]: x.valore } });
+        if (x.tipo === 'massimale') return apri('calcoli', { quale: 'massimale', esercizio: x.esercizio, kg: x.kg, reps: x.reps });
+        return x.fai();
     };
 
-    const vai = (id) => { setPid(id); setScelto(null); setProva(null); setGiri([]); setInUso(null); setNota(null); };
-    const passo = (d) => { const i = elenco.findIndex((x) => x.p.id === p?.id); const n = elenco[(i + d + elenco.length) % elenco.length]; if (n) vai(n.p.id); };
-    const cambiaFaccia = (f) => { setFaccia(f); setScelto(null); setProva(null); setInUso(null); };
-
-    const fatto = (testo, annulla, azione = null) => { if (annulla) storia.current.push({ annulla, testo }); setNota({ testo, annulla: !!annulla, azione, k: Date.now() }); };
-    const annulla = () => { const u = storia.current.pop(); if (!u) return; u.annulla(); setNota({ testo: 'Annullato', k: Date.now() }); };
-    useEffect(() => { if (!nota) return undefined; const id = setTimeout(() => setNota(null), 9000); return () => clearTimeout(id); }, [nota]);
-
-    const suPaziente = (fn) => onUpdateDb((prev) => ({ ...prev, pazienti: prev.pazienti.map((x) => (x.id === p.id ? fn(x) : x)) }));
-    // le misure prese qui entrano nella visita in sospeso, la stessa che poi si completa in "Nuova visita"
-    const misura = (campi, testo) => {
-        const { bozza: b0, bozzaAt: t0 } = p;
-        const id = p.id;
-        suPaziente((x) => ({ ...x, bozza: { ...x.bozza, ...campi }, bozzaAt: new Date().toISOString() }));
-        fatto(testo, () => onUpdateDb((prev) => ({ ...prev, pazienti: prev.pazienti.map((x) => (x.id === id ? { ...x, bozza: b0, bozzaAt: t0 } : x)) })), { testo: 'Completa la visita', fai: () => setFuori({ tipo: 'scheda' }) });
-    };
-    const pesa = (kg) => { setBozza(null, 'peso'); misura({ peso: String(kg) }, `${String(kg).replace('.', ',')} kg segnati nella visita di oggi`); };
-
-    const confermata = (testo, r, azione) => {
-        if (inUso) { setGiri((g) => [...g, { leva: inUso.leva, valore: inUso.valore, esito: 'accettata' }]); setInUso(null); }
-        setBozza(null);
-        setTenute((t) => ({ ...t, [chiave]: [] }));
-        fatto(testo, r.annulla, azione);
-    };
-
-    const azioni = {
-        scheda: () => setFuori({ tipo: 'scheda' }),
-        menu: () => setFuori({ tipo: 'menu', visita: sp.attuale?.id ?? newDiet(p, onUpdateDb) }),
-        allenamento: () => setFuori({ tipo: 'allenamento' }),
-        tutto: () => setFuori({ tipo: 'tutto' }),
-        nuovo: () => setPannello('nuovo'),
-        impostazioni: () => setPannello('impostazioni'),
-        ponte: () => setPannello('ponte'),
-        tasti: () => setPannello('tasti'),
-        peso: () => cambiaFaccia('peso'),
-        carico: () => cambiaFaccia('carico'),
-    };
-    const chiudiComando = () => { setComando(null); setProva(null); };
-    const esegui = (v) => {
-        chiudiComando();
-        if (v.peso) { cambiaFaccia('peso'); return pesa(v.peso); }
-        if (v.bozza) { cambiaFaccia(v.faccia); return setBozza(v.bozza, v.faccia); }
-        if (v.paziente) return vai(v.paziente);
-        return azioni[v.azione]?.();
-    };
-    const contestoComando = useMemo(() => ({ peso: sp, carico: sc, bozzaPeso: bozze[p?.id]?.peso, bozzaCarico: bozze[p?.id]?.carico, pazienti: db.pazienti, faccia }), [sp, sc, bozze, p, db.pazienti, faccia]);
-
-    // tastiera: la schermata attiva espone qui i suoi gesti
-    const gesti = useRef({});
+    // ---- tastiera ----
     const stato = useRef({});
-    stato.current = { libero: comando === null && !pannello && !fuori, scelto };
+    stato.current = { cerco, pannello, importa, fuori };
     useEffect(() => {
-        const tasto = (e) => {
+        const giu = (e) => {
             const s = stato.current;
-            if (fuori || pannello === 'impostazioni') return;
-            if (e.key === 'Escape') {
-                if (pannello) return setPannello(null);
-                if (s.scelto != null) return setScelto(null);
-                setInUso(null);
-                return gesti.current.scarta?.();
-            }
-            if (!s.libero || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return undefined;
-            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return annulla(); }
-            if (e.metaKey || e.ctrlKey) return undefined;
-            const bottone = e.target.closest?.('button,[role="spinbutton"]');
-            if (e.key === 'PageDown' || (e.altKey && e.key === 'ArrowDown')) { e.preventDefault(); return passo(1); }
-            if (e.key === 'PageUp' || (e.altKey && e.key === 'ArrowUp')) { e.preventDefault(); return passo(-1); }
-            if (e.altKey) return undefined;
-            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); return gesti.current.sposta?.(e.key === 'ArrowUp' ? 1 : -1); }
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); return gesti.current.sfoglia?.(e.key === 'ArrowLeft' ? -1 : 1); }
-            if (bottone && (e.key === 'Enter' || e.key === ' ')) return undefined;
-            if (e.key === 'Enter') return gesti.current.avanti?.();
-            if (e.key === ' ') { e.preventDefault(); return cambiaFaccia(faccia === 'peso' ? 'carico' : 'peso'); }
-            if (e.key === '?') return setPannello('tasti');
-            if (e.key.length === 1 && /[\p{L}\d+\-−/]/u.test(e.key)) { e.preventDefault(); return setComando(e.key === '/' ? '' : e.key); }
-            return undefined;
+            if (s.fuori || s.pannello?.tipo === 'impostazioni' || document.querySelector('.pc-main, .report-overlay')) return;
+            const cmd = e.metaKey || e.ctrlKey, scrive = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+            if (cmd && e.key.toLowerCase() === 'k') { e.preventDefault(); setCerco(true); return; }
+            if (e.key === 'Escape' && !e.defaultPrevented) { if (s.pannello) chiudi(); return; }
+            if (cmd && e.key.toLowerCase() === 'z' && !e.shiftKey && !(scrive && s.importa)) { e.preventDefault(); if (scrive) e.target.blur(); annulla(); return; }
+            if (e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); passo(e.key === 'ArrowDown' ? 1 : -1); return; }
+            if (scrive || cmd || e.altKey || s.cerco) return;
+            const k = e.key.toLowerCase(), t = linguette[Number(k) - 1];
+            if (t && p) { e.preventDefault(); apriTab(t[0]); return; }
+            const a = { v: 'visita', e: 'esterno', i: 'importa', c: 'calcoli', p: 'stampa', '?': 'tasti' }[k];
+            if (a && (p || a === 'calcoli' || a === 'tasti')) { e.preventDefault(); (voci.find((x) => x.id === a) || { fai: () => apri(a) }).fai(); }
         };
-        window.addEventListener('keydown', tasto);
-        return () => window.removeEventListener('keydown', tasto);
+        window.addEventListener('keydown', giu);
+        return () => window.removeEventListener('keydown', giu);
     });
 
-    // ---------- moduli esistenti, così come sono ----------
-    if (fuori?.tipo === 'scheda' && p) return <PatientDetail key={p.id} patient={p} db={db} onUpdateDb={onUpdateDb} onBack={() => setFuori(null)} onOpenAgenda={() => setFuori({ tipo: 'tutto' })} onOpenChef={() => setFuori({ tipo: 'tutto' })} />;
-    if (fuori && fuori.tipo !== 'tutto' && p)
-        return (
-            <PrintCenterProvider patient={p} db={db} onUpdateDb={onUpdateDb}>
-                <div className="rt-fuori">
-                    <div className="rt-ritorno"><button onClick={() => setFuori(null)}><Indietro /> Rotta di {p.nome}</button></div>
-                    <div className="rt-modulo">{fuori.tipo === 'menu' ? <DietPlan patient={p} db={db} onUpdateDb={onUpdateDb} initialVisitId={fuori.visita} /> : <TrainingPlan patient={p} db={db} onUpdateDb={onUpdateDb} />}</div>
-                </div>
-            </PrintCenterProvider>
-        );
-    if (fuori) return <div className="rt-tutto"><ProfessionalSuite data={db} onUpdateDb={onUpdateDb} onSwitchArea={onSwitchArea} /><button className="rt-torna" onClick={() => setFuori(null)}><Indietro /> Rotta</button></div>;
+    // Agenda, Chef e contabilità non sono lavoro sul paziente: restano dove sono, con il ritorno in vista
+    if (fuori) return <div className="rt-tutto"><ProfessionalSuite data={db} onUpdateDb={onUpdateDb} onSwitchArea={onSwitchArea} /><button className="rt-torna" onClick={() => setFuori(false)}><Indietro size={16} />Rotta</button></div>;
 
-    const comune = p && {
-        chiave, p, oggi, stretta, bozza: prova?.faccia === faccia ? prova.bozza : bozza, setBozza, proposta, scarta, scelto, setScelto, gesti, onUpdateDb, confermata,
-        inProva: !!prova, invito: !impostazioni.tirato, onTirato: () => { if (!impostazioni.tirato) scrivi({ tirato: true }); },
-        tenute: tenute[chiave] || [], setTenute: (l) => setTenute((t) => ({ ...t, [chiave]: l })), esterna: inUso?.faccia === faccia ? inUso : null, scordaEsterna: () => setInUso(null), Linea,
-    };
-
+    const T = pannello?.tipo;
     return (
-        <div className={`rt ${pannello === 'ponte' ? 'con-ponte' : ''}`}>
-            <header className="rt-testa">
-                <div className="rt-chi">
-                    {p ? (
-                        <>
-                            <h1><button onClick={() => setComando('')} title="Cambia paziente o scrivi un comando">{p.nome} {p.cognome}</button></h1>
-                            <p className="rt-verdetto" title={faccia === 'peso' ? fiducia(sp) : undefined}>{faccia === 'peso' ? verdettoPeso(sp) : verdettoCarico(sc)}</p>
-                            {faccia === 'peso' && <p className="rt-fiducia">{fiducia(sp)}</p>}
-                        </>
-                    ) : <h1>Rotta</h1>}
-                </div>
-                <div className="rt-strumenti">
-                    {p && <div className="rt-facce" role="group" aria-label="Linea">
-                        {[['peso', 'Peso'], ['carico', 'Carico']].map(([id, t]) => <button key={id} aria-pressed={faccia === id} className={faccia === id ? 'on' : ''} onClick={() => cambiaFaccia(id)}>{t}</button>)}
-                    </div>}
-                    <button className="rt-icona" onClick={() => setComando('')} aria-label="Cerca o scrivi un comando" title="Basta iniziare a scrivere"><Cerca /></button>
-                    <ArchiveStatusChip orb />
-                    <button className="rt-icona" onClick={() => setPannello('altro')} aria-label="Altro"><Altro /></button>
-                </div>
-            </header>
+        <PrintCenterProvider patient={p} db={db} onUpdateDb={onUpdateDb}>
+            <Stampante porta={stampaRef} />
+            <div className={`rt ${pannello && T !== 'impostazioni' ? 'con-pannello' : ''}`}>
+                <header className="rt-testata">
+                    <button className="rt-chi" onClick={() => setCerco(true)} title="Cambia paziente (⌘K)" aria-label={p ? `${nomePaziente(p)}, cambia paziente` : 'Cerca un paziente'}><b>{p ? nomePaziente(p) : 'Rotta'}</b><Giu size={17} /></button>
+                    {p && !importa && linguette.length > 1 && <nav aria-label="Sezioni">{linguette.map(([id, t, I]) => <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => apriTab(id)}><I size={19} /><span>{t}</span></button>)}</nav>}
+                    <div className="rt-strumenti">
+                        {p && <Menu destra classe="rt-b pieno" titolo="Aggiungi" voci={aggiungi}><Piu size={17} /><span>Aggiungi</span></Menu>}
+                        <button className="rt-b" aria-pressed={T === 'calcoli'} onClick={() => (T === 'calcoli' ? chiudi() : apri('calcoli'))} title="Calcoli (C)" aria-label="Calcoli"><Calcola size={17} /><span>Calcoli</span></button>
+                        {p && <button className="rt-b" onClick={() => apri('stampa')} title="Stampa e consegna (P)" aria-label="Stampa"><Stampa size={17} /><span>Stampa</span></button>}
+                        <ArchiveStatusChip orb />
+                        <Menu destra classe="rt-ic" titolo="Altro" voci={altroVoci.map((x) => ({ ...x, grave: x.id === 'esci' }))}><Altro /></Menu>
+                    </div>
+                </header>
 
-            {!p ? (
-                <main className="rt-inizio"><p>La linea comincia dalla prima persona che segui.</p><button className="rt-si" onClick={() => setPannello('nuovo')}>Nuovo paziente</button></main>
-            ) : faccia === 'peso' ? (
-                <Peso key={chiave} {...comune} st={sp} pesa={pesa} misura={misura} suPaziente={suPaziente} apriMenu={azioni.menu} />
-            ) : (
-                <Carico key={chiave} {...comune} st={sc} apri={azioni.allenamento} />
-            )}
+                <main ref={corpo} className="rt-corpo" onScroll={(e) => { ricordo.scorri[luogo] = e.currentTarget.scrollTop; }}>
+                    <div className="rt-pagina" key={luogo}>
+                        {!p ? <div className="rt-vuoto"><h1>Il primo paziente.</h1><p className="rt-sottof">Bastano il nome o il cognome.</p><button className="rt-b pieno" onClick={() => apri('nuovo')}>Nuovo paziente</button></div>
+                            : importa ? <Importa key={importa.k} p={p} db={db} demo={isExample(p) || import.meta.env.DEV} onChiudi={() => setImporta(null)} onImporta={(x) => { modifica((q) => salvaImportazione(q, x).p, `${plurale(x.voci.length, 'voce importata', 'voci importate')}`); setImporta(null); setV({ tab: 'diario', diario: undefined }); }} />
+                                : tab === 'alimentazione' ? <Alimentazione p={p} db={db} scelto={v.alimentazione} setScelto={(id) => setV({ alimentazione: id })} modifica={modifica} nuovo={() => creaPiano()} versione={(x) => { const [n, id] = nuovaVersione(p, x); modifica(() => n, 'Nuova versione del piano'); setV({ alimentazione: id }); }} apri={apri} elimina={(x) => { modifica((q) => togliPiano(q, x), `«${nomePiano(x)}» eliminato`); setV({ alimentazione: undefined }); }} />
+                                    : tab === 'allenamento' ? <Allenamento p={p} db={db} scelto={v.allenamento} setScelto={(id) => setV({ allenamento: id })} modifica={modifica} nuova={() => creaScheda()} versione={(x) => { const [n, id] = versioneScheda(p, x.id); modifica(() => n, 'Nuova versione della scheda'); setV({ allenamento: id }); }} apri={apri} elimina={(x) => { modifica((q) => togliScheda(q, x.id), `«${nomeScheda(x)}» eliminata`); setV({ allenamento: undefined }); }} />
+                                        : tab === 'diario' ? <Diario p={p} scelto={v.diario} importa={() => apri('importa')} togliImportazione={(i) => modifica((q) => togliImportazione(q, i.id), `Importazione del ${giornoBreve(i.quando)} annullata`)} togliVoce={(id) => modifica((q) => togliVoce(q, id), 'Voce tolta')} />
+                                            : <Quadro p={p} oggi={oggi} stato={v.quadro || {}} setStato={(x) => setV({ quadro: { ...v.quadro, ...x } })} apri={apri} vai={apriTab} togliAppunto={(id) => modifica((q) => togliAppunto(q, id), 'Appunto tolto')} />}
+                        {p && <p className="rt-fondo">{FONDO}</p>}
+                    </div>
+                </main>
 
-            <nav className="rt-giro" aria-label="Pazienti">
-                {elenco.map((x) => (
-                    <button key={x.p.id} ref={x.p.id === p?.id ? (el) => el?.scrollIntoView({ block: 'nearest', inline: 'nearest' }) : null} className={x.p.id === p?.id ? 'on' : ''} aria-current={x.p.id === p?.id || undefined} onClick={() => vai(x.p.id)}>
-                        {x.ora && <time>{fmtTime(minutesOf({ start: `${x.ora.getFullYear()}-1-1T${x.ora.getHours()}:${x.ora.getMinutes()}` }))}</time>}
-                        {x.p.nome} {x.p.cognome}
-                        {x.bisogno >= 3 && <i title="C’è una proposta importante" aria-label="proposta importante" />}
-                    </button>
-                ))}
-                <button className="rt-piu" onClick={() => setPannello('nuovo')} aria-label="Nuovo paziente"><Piu size={16} /></button>
-            </nav>
+                {T === 'visita' && <Visita key={pannello.k} p={p} visitaId={pannello.visita} inizio={pannello.inizio} onChiudi={chiudi} onSalva={salvaVisita} onElimina={eliminaVisita} onBozza={(d) => modifica((q) => ({ ...q, bozza: d, bozzaAt: new Date().toISOString() }), 'Misure in sospeso modificate', 'bozza')} />}
+                {T === 'esterno' && <Esterno key={pannello.k} p={p} id={pannello.id} ambito={pannello.ambito} onChiudi={chiudi} onSalva={(e) => { modifica((q) => salvaEsterno(q, e), 'Dato esterno salvato'); chiudi(); }} onElimina={(e) => { modifica((q) => togliEsterno(q, e.id), 'Dato esterno tolto'); chiudi(); }} onCostruisci={costruisci} />}
+                {T === 'calcoli' && <Calcoli key={`${pannello.k}${p?.id}`} p={p} db={db} vista={tab} inizio={pannello} onChiudi={chiudi} onUsa={usaNelPiano} onMassimale={p ? (n, kg, m) => modifica((q) => salvaMassimale(q, n, kg, m), `Massimale di ${n} salvato`) : null} />}
+                {T === 'obiettivo' && <Obiettivo key={pannello.k} p={p} inds={inds} ind={pannello.ind} onChiudi={chiudi} onSalva={(o) => { modifica((q) => salvaObiettivo(q, o), 'Obiettivo salvato'); chiudi(); }} onTogli={(k) => { modifica((q) => togliObiettivo(q, k), 'Obiettivo tolto'); chiudi(); }} />}
+                {T === 'appunto' && <Appunto key={pannello.k} onChiudi={chiudi} onSalva={(t, o) => { modifica((q) => salvaAppunto(q, t, o), 'Appunto salvato'); chiudi(); }} />}
+                {T === 'ai' && <AiEsterna key={pannello.k} p={p} db={db} attivo={!!db.rotta?.ponte} onAttiva={(x) => onUpdateDb((prev) => ({ ...prev, rotta: { ...prev.rotta, ponte: x } }))} onChiudi={chiudi} onNota={(t, o) => { modifica((q) => salvaAppunto(q, t, o), 'Risposta salvata come appunto'); chiudi(); setV({ tab: 'quadro', quadro: { ...v.quadro, modo: 'storico' } }); }} />}
+                {T === 'tasti' && <Tasti onChiudi={chiudi} />}
+                {T === 'nuovo' && <Paziente onChiudi={chiudi} onSalva={(n) => { onUpdateDb((prev) => ({ ...prev, pazienti: [...prev.pazienti, n] })); vai(n.id); }} />}
+                {T === 'paziente' && <Paziente key={p.id} p={p} onChiudi={chiudi} onSalva={(d) => { modifica((q) => ({ ...q, ...d }), 'Dati del paziente modificati'); chiudi(); }} />}
+                {T === 'impostazioni' && <SettingsModal db={db} onUpdateDb={onUpdateDb} onClose={chiudi} />}
 
-            {comando !== null && <Comando iniziale={comando} contesto={contestoComando} onAnteprima={(v) => { if (v && v.faccia !== faccia) cambiaFaccia(v.faccia); setProva(v); }} onEsegui={esegui} onChiudi={chiudiComando} />}
-            {pannello === 'ponte' && p && (
-                <Ponte
-                    key={`ponte|${chiave}`} attivo={!!impostazioni.ponte} onAttiva={(v) => scrivi({ ponte: v })} faccia={faccia} giri={giri} inUso={inUso} onChiudi={() => setPannello(null)}
-                    contesto={{ peso: sp, carico: sc, paziente: p, db }}
-                    onProva={(x) => { const b = applicaLeva(x, { peso: sp, carico: sc, bozzaPeso: bozze[p.id]?.peso, bozzaCarico: bozze[p.id]?.carico }); if (b) { setInUso(x); setScelto(null); setBozza(b, x.faccia); if (x.faccia !== faccia) setFaccia(x.faccia); if (stretta) setPannello(null); } }}
-                    onEsito={(x, esito) => { setGiri((g) => [...g, { leva: x.leva, valore: x.valore, esito }]); if (inUso === x) { setInUso(null); setBozza(null); } }}
-                />
-            )}
-            {pannello === 'altro' && (
-                <ActionSheet
-                    title={p ? `${p.nome} ${p.cognome}` : 'Rotta'} subtitle="Il resto di URBIOS" onClose={() => setPannello((x) => (x === 'altro' ? null : x))}
-                    groups={[
-                        p ? [
-                            { label: 'Scheda completa', icon: 'ph-user', onClick: azioni.scheda },
-                            { label: 'Menù', icon: 'ph-fork-knife', onClick: azioni.menu },
-                            { label: 'Allenamento', icon: 'ph-barbell', onClick: azioni.allenamento },
-                            { label: 'Consulta un’altra AI', icon: 'ph-arrows-left-right', onClick: azioni.ponte },
-                        ] : [],
-                        [
-                            { label: 'Agenda, Chef, contabilità', icon: 'ph-squares-four', onClick: azioni.tutto },
-                            { label: 'Impostazioni', icon: 'ph-gear', onClick: azioni.impostazioni },
-                            { label: 'Scorciatoie da tastiera', icon: 'ph-keyboard', onClick: azioni.tasti },
-                            ...(onSwitchArea ? [{ label: 'Cambia area', icon: 'ph-swap', onClick: onSwitchArea }] : []),
-                            ...(onExit ? [{ label: 'Esci', icon: 'ph-sign-out', tone: 'danger', onClick: onExit }] : []),
-                        ],
-                    ].filter((g) => g.length)}
-                />
-            )}
-            {pannello === 'impostazioni' && <SettingsModal db={db} onUpdateDb={onUpdateDb} onClose={() => setPannello(null)} />}
-            {pannello === 'tasti' && <Tasti onChiudi={() => setPannello(null)} />}
-            {pannello === 'nuovo' && <NuovoPaziente onChiudi={() => setPannello(null)} onCrea={(n) => { onUpdateDb((prev) => ({ ...prev, pazienti: [...prev.pazienti, n] })); setPannello(null); vai(n.id); }} />}
-
-            {nota && (
-                <div className="rt-nota-giu" role="status" key={nota.k}>
-                    <span>{nota.testo}</span>
-                    {nota.azione && <button onClick={nota.azione.fai}>{nota.azione.testo}</button>}
-                    {nota.annulla && <button onClick={annulla}>Annulla</button>}
-                </div>
-            )}
-        </div>
+                {cerco && <Cerca pazienti={elenco} voci={voci} ore={ore} onScegli={scegli} onChiudi={() => setCerco(false)} />}
+                {avviso && <div className="rt-avviso" role="status" key={avviso.k}><span>{avviso.testo}</span>{avviso.annulla && <button onClick={annulla}>Annulla</button>}</div>}
+            </div>
+        </PrintCenterProvider>
     );
 };

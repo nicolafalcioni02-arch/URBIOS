@@ -24,8 +24,8 @@ export const LOOKS = [
     {
         id: 'rotta', // schermata a sé: src/rotta/
         name: 'Rotta',
-        sub: 'Tiri la linea dove vuoi arrivare e il piano si riscrive da solo',
-        swatches: ['#F6F5F2', '#FFFFFF', '#121317', '#2F54EB'],
+        sub: 'Paziente, piani, diario e calcoli in una schermata sola',
+        swatches: ['#FFFFFF', '#F3F6F9', '#0F151D', '#2F54EB'],
     },
 ];
 

@@ -55,7 +55,7 @@ const AppShell = () => {
                 <Lab db={a.db} onUpdateDb={a.setDb} onBack={() => setMode(null)} />
             </div>
         );
-    else if (lookOf(a.db) === 'rotta') content = <Rotta db={a.db} onUpdateDb={a.setDb} onSwitchArea={() => setMode(null)} onExit={a.openExitDialog} />;
+    else if (mode === 'rotta' || lookOf(a.db) === 'rotta') content = <Rotta db={a.db} onUpdateDb={a.setDb} onSwitchArea={() => setMode(null)} onExit={a.openExitDialog} />;
     else
         content = (
             <div className="h-screen overflow-hidden">

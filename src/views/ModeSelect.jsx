@@ -8,6 +8,7 @@ import { nomeProf } from '../logic/titolo';
 const AREAS = [
     { id: 'lab', title: 'Laboratorio', icon: <LabIcon size="1.2em" /> },
     { id: 'sport', title: 'Sport & Nutrizione', icon: <i className="ph ph-heartbeat"></i> },
+    { id: 'rotta', title: 'Rotta', icon: <i className="ph ph-path"></i> },
 ];
 
 export const ModeSelect = ({ data, onSelect, onExit }) => {
