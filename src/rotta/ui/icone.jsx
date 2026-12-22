@@ -9,3 +9,4 @@ export const Altro = (p) => <S {...p}><path d="M5 12h.01M12 12h.01M19 12h.01" st
 export const Indietro = (p) => <S {...p}><path d="M19 12H5M11 6l-6 6 6 6" /></S>;
 export const Unisci = (p) => <S {...p}><path d="M12 19V6M7 11l5-5 5 5M5 3h14" /></S>;
 export const Lente = (p) => <S {...p}><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" /></S>;
+export const Avanti = (p) => <S {...p}><path d="M9 6l6 6-6 6" /></S>;

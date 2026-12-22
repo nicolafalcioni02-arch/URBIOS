@@ -20,16 +20,13 @@ import { ACCETTA, leggiFile, leggiTesto } from '../lettori/index';
 import { abbina, voceDaRiga } from '../lettori/abbina';
 import { leggiEsercizio } from '../lettori/esercizi';
 import { Pazienti } from '../viste/Pazienti';
-import { Accanto, Cartella, CARTELLA, Tabella } from '../viste/Confronto';
-import { Scenari } from '../viste/Scenari';
-import { Misure } from '../viste/Misure';
+import { Cartella, CARTELLA, Percorso, Tabella, tappe } from '../viste/Percorso';
+import { Visite } from '../viste/Visite';
 import { Piano } from '../viste/Piano';
 import { Scheda } from '../viste/Scheda';
-import { Grafico } from '../ui/Grafico';
-import { corsie, differenza, estensione, eventi, iniziali, leggi, livelli, primoGiorno } from '../logic/livelli';
+import { differenza, estensione, leggi, livelli, primoGiorno } from '../logic/livelli';
 import { calcola, conferma, daKcal, salvaScenario, scenari, togliScenario } from '../logic/scenario';
 import { appuntamenti, ORDINI, seleziona, VISTE } from '../logic/elenco';
-import { finestra } from '../logic/tempo';
 import { capisci, leggiMisure } from '../logic/riga';
 import { corpi, scriviVisita, togliVisita } from '../logic/visita';
 import { leggiSerie, testoSerie } from '../logic/scheda';
@@ -114,12 +111,13 @@ test('dati esterni e diario non cambiano di una virgola le stampe', () => {
 test('ogni vista regge con un ambito solo, dati esterni, diario parziale, niente', () => {
     const f = () => {};
     [...tutti, vuoto(), { id: 'y', nome: 'Solo' }, salvaEsterno(vuoto(), { id: 'e', ambito: 'allenamento', da: '2026-12-01', tipo: 'Corsa', sedute: 2 }), salvaAppunto(vuoto(), 'ciao'), nuovoPiano(vuoto())[0], nuovaScheda(vuoto())[0]].forEach((p) => {
-        const livs = livelli(p, oggi), A = primoGiorno(p, livs, oggi), date = ['prima', 'oggi'], sotto = corsie(p, oggi), q = livs.some((l) => l.id === 'peso') ? salvaScenario(p, { id: 's', nome: 'A', ind: 'peso', valore: 78, entro: '2027-03-01' }) : p, traccia = scenari(q).map((sc) => ({ sc, r: calcola(q, sc, oggi) })).filter((x) => x.r);
+        const livs = livelli(p, oggi), A = tappe(p, livs, oggi)[0] || oggi, q = livs.some((l) => l.id === 'peso') ? salvaScenario(p, { id: 's', nome: 'A', ind: 'peso', valore: 78, entro: '2027-03-01' }) : p, traccia = scenari(q).map((sc) => ({ sc, r: calcola(q, sc, oggi) })).filter((x) => x.r);
+        const percorso = (v, t, stretta) => <Percorso p={q} livs={livs} oggi={oggi} v={v} setV={f} stretta={stretta} unaColonna={stretta} lato={344} periodo={0} app={null} traccia={t} scelto="s" on={{ apri: f, traccia: f }} conto={{ scegli: f, scrivi: f, togli: f, conferma: f, nuovo: f }} daFare={[{ id: 'visita', nome: 'Scrivi la visita', primo: true, fai: f }]} altre={[]} />;
         const html = [
-            <Pazienti righe={seleziona([p], new Map(), {}, oggi)} totale={1} oggi={oggi} stato={{ filtri: {}, ordine: 'nome', linea: 'peso' }} setStato={f} salvate={[]} salva={f} togli={f} testo="" scelta={0} setScelta={f} onApri={f} periodo={365} nuovo={f} memoria={{ current: 0 }} />,
-            ...[false, true].map((insieme) => <Grafico oggi={oggi} livs={livs} attivi={iniziali(livs)} insieme={insieme} dom={finestra(oggi, 365, { primo: A })} inizio={A} ultima={0} da={null} al={null} corsie={sotto} eventi={eventi(p)} pause={[]} app={null} obiettivi={memoria(p).obiettivi} traccia={traccia} scelto="s" on={{}} />),
-            <Accanto p={p} livs={livs} date={date} a={A} b={oggi} apri={f} togliNota={f} />, <Tabella livs={livs} a={A} b={oggi} date={date} ultima={0} />, <Cartella p={p} quali={CARTELLA.map(([k]) => k)} apri={f} />,
-            <Scenari traccia={traccia} scelto="s" scegli={f} scrivi={f} togli={f} conferma={f} oggi={oggi} />, <Misure p={p} scegli={f} modifica={f} avvisa={f} />, <Misure p={p} scelta="nuova" scegli={f} modifica={f} avvisa={f} />,
+            <Pazienti righe={seleziona([p], new Map(), {}, oggi)} totale={1} oggi={oggi} stato={{ filtri: {}, ordine: 'nome', linea: 'peso' }} setStato={f} salvate={[]} salva={f} togli={f} testo="" scelta={0} setScelta={f} onApri={f} nuovo={f} memoria={{ current: 0 }} />,
+            percorso({}, traccia), percorso({}, [], true), ...livs.map((l) => percorso({ mis: l.id, due: livs[0].id }, traccia)),
+            <Tabella livs={livs} a={A} b={oggi} date={['prima', 'oggi']} />, <Cartella p={p} quali={CARTELLA.map(([k]) => k)} apri={f} />,
+            <Visite p={p} scegli={f} modifica={f} avvisa={f} />, <Visite p={p} scelta="nuova" scegli={f} modifica={f} avvisa={f} />,
             <Piano p={p} db={db} modifica={f} nuovo={f} versione={f} apri={f} elimina={f} cartella={f} />, <Scheda p={p} db={db} modifica={f} nuova={f} versione={f} apri={f} elimina={f} />, <Diario p={p} scegli={f} importa={f} togliImportazione={f} togliVoce={f} />,
         ].map((x) => renderToStaticMarkup(x)).join('');
         assert.ok(!/NaN|undefined|Infinity|\[object/.test(html), `${p.cognome || p.id}: ${html.match(/.{60}(?:NaN|undefined|Infinity|\[object).{40}/)?.[0]}`);
@@ -148,12 +146,12 @@ test('allora, oggi e differenza escono dalla stessa serie di misure', () => {
         const a = primoGiorno(p, livelli(p, oggi), oggi), d = differenza(l, a, oggi), v = leggi(l, oggi);
         if (d.b && v) vicino(d.b.v, v.v, 1e-9, `${p.cognome} ${l.id}`);
         if (d.a && d.b && d.delta !== null) vicino(d.delta, d.b.v - d.a.v, 1e-9, `${p.cognome} ${l.id}`);
-        const e = estensione(l, finestra(oggi, 365, { primo: a })); assert.ok(!e || (Number.isFinite(e.a) && e.b > e.a));
+        const e = estensione(l, { da: a, a: oggi + 90 * 864e5 }); assert.ok(!e || (Number.isFinite(e.a) && e.b > e.a));
     }));
 });
-test('la finestra del tempo non mostra mesi vuoti e lascia vedere ciò che è scritto più avanti', () => {
-    const G = 864e5, d = finestra(oggi, 730, { primo: oggi - 90 * G }); assert.ok(oggi - d.da < 100 * G); assert.ok(d.a - oggi > 0 && d.a - oggi < 90 * G);
-    assert.ok(finestra(oggi, 365, { primo: oggi - 300 * G, fino: oggi + 200 * G }).a >= oggi + 200 * G);
+test('le date del confronto sono solo quelle in cui è successo qualcosa, in ordine e prima di oggi', () => {
+    tutti.forEach((p) => { const t = tappe(p, livelli(p, oggi), oggi); assert.deepEqual(t, [...new Set(t)].sort((a, b) => a - b)); assert.ok(t.every((x) => x < oggi)); });
+    assert.deepEqual(tappe(vuoto(), livelli(vuoto(), oggi), oggi), []);
 });
 test('uno scenario è aritmetica, va nei due versi, e confermarlo non tocca il piano in uso', () => {
     const s = { id: 's', nome: 'A', ind: 'peso', valore: 81, entro: '2027-03-02' }, p = salvaScenario(tutti[0], s), r = calcola(p, s, oggi);

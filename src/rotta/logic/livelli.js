@@ -1,4 +1,4 @@
-// Rotta — i livelli del grafico: indicatori come linee, energia e macro dei piani come gradini, volume come barre; sotto, le corsie di ciò che era in uso e gli eventi.
+// Rotta — i livelli del grafico: indicatori come linee, energia e macro dei piani come gradini, volume come barre; sotto, le corsie di ciò che era in uso.
 // Un livello esiste solo se ha dati. Qui si legge, non si interpreta.
 import { barre, indicatori, punto, variazione } from './quadro';
 import { grammiDi, nomePiano, pianiDieta } from './dieta';
@@ -81,5 +81,4 @@ export const corsie = (p, oggi) => {
     });
     return out;
 };
-export const eventi = (p) => cronaca(p).filter((x) => ['visita', 'diario', 'appunto'].includes(x.tipo));
 export const primoGiorno = (p, livs, oggi) => Math.min(oggi, ...livs.flatMap((l) => [...l.punti.map((x) => x.t), ...(l.gradini || []).map((g) => g.da)]), ...cronaca(p).map((x) => x.t));

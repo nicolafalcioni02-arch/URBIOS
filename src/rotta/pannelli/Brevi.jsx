@@ -62,9 +62,9 @@ export const AiEsterna = ({ p, db, attivo, onAttiva, onChiudi, onNota }) => {
 };
 
 const TASTI = [
-    ['Sul grafico', [['un tocco', 'sceglie «allora»: ogni riga mostra allora, oggi e la differenza'], ['trascinare', 'sceglie un intervallo'], ['la maniglia dopo oggi', 'traccia uno scenario: valore in verticale, data in orizzontale'], ['la maniglia sulle kcal', 'il conto al contrario, dall’energia al valore'], ['le barre in basso', 'aprono il piano o la scheda di allora'], ['il nome di una riga', 'la porta in primo piano, in grande'], ['due dita di lato', 'scorrono il tempo; con Ctrl o pizzicando cambia il periodo']]],
+    ['Sul grafico', [['un tocco sulla linea', 'porta quella data nella prima colonna del confronto'], ['la maniglia nel verde', 'fissa un obiettivo: valore in verticale, data in orizzontale'], ['le barre sotto la linea', 'aprono il piano o la scheda di quel periodo'], ['il nome di una riga', 'mostra quella misura nel grafico']]],
     ['Scrivendo', [['peso 81,2 vita 88', 'la visita di oggi, anche intera'], ['plica addome 18', 'una plica, in millimetri'], ['2100 kcal', 'un dato di un altro professionista'], ['corsa 3 volte 45 min', 'lo stesso, per l’allenamento'], ['un testo incollato', 'il diario del paziente, da confermare']]],
-    ['Tasti', [['↑ ↓ Invio', 'nella lista, scegliere e aprire'], ['← →', 'sul paziente, «allora» alla data prima o dopo'], ['Alt ← →', 'paziente precedente o successivo'], ['Alt 1 … 5', 'andamento, misure, piano, scheda, diario'], ['⌘K', 'cercare o scrivere'], ['⌘Z', 'annullare'], ['⌘P', 'stampare ciò che si guarda'], ['Esc', 'tornare indietro, fino alla lista']]],
+    ['Tasti', [['↑ ↓ Invio', 'nella lista, scegliere e aprire'], ['← →', 'nel percorso, la data prima o dopo'], ['frecce sulla maniglia', 'valore e data dell’obiettivo'], ['Alt ← →', 'paziente precedente o successivo'], ['Alt 1 … 5', 'percorso, visite, piano, scheda, diario'], ['⌘K', 'cercare o scrivere'], ['⌘Z', 'annullare'], ['⌘P', 'stampare ciò che si guarda'], ['Esc', 'tornare indietro, fino alla lista']]],
 ];
 export const Tasti = ({ onChiudi }) => (
     <Pannello titolo="Gesti e tasti" sotto="Ogni cosa ha anche il suo comando visibile." onChiudi={onChiudi}>

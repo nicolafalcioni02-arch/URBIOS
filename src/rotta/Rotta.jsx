@@ -1,10 +1,9 @@
-// Rotta: il tempo del paziente su un grafico su cui si lavora. In alto la linea del tempo, sotto il foglio di ciò che si è toccato. Idea e regole: PROGETTO.md; mappa dei file: README.md
+// Rotta: prima, oggi, dopo. A sinistra, sul bianco, ciò che è stato; a destra, sul verde, ciò che si fa. Idea e regole: PROGETTO.md; mappa dei file: README.md
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './rotta.css';
 import { Pazienti } from './viste/Pazienti';
-import { Accanto, Tabella } from './viste/Confronto';
-import { Scenari } from './viste/Scenari';
-import { Misure } from './viste/Misure';
+import { Percorso, tappe } from './viste/Percorso';
+import { Visite } from './viste/Visite';
 import { Piano } from './viste/Piano';
 import { Scheda } from './viste/Scheda';
 import { Diario } from './viste/Diario';
@@ -13,22 +12,21 @@ import { Esterno } from './pannelli/Esterno';
 import { Calcoli } from './pannelli/Calcoli';
 import { Paziente } from './pannelli/Paziente';
 import { AiEsterna, Obiettivo, Pausa, Tasti } from './pannelli/Brevi';
-import { Grafico } from './ui/Grafico';
 import { Barra } from './ui/Barra';
-import { FONDO, FONDO_BREVE, Menu, Scelta, Sel } from './ui/parti';
+import { FONDO, FONDO_BREVE, Menu, Sel } from './ui/parti';
 import { Altro, Indietro } from './ui/icone';
-import { corsie, eventi, GRUPPI, iniziali, leggi, livelli, primoGiorno } from './logic/livelli';
-import { finestra, passatoDi, PERIODI } from './logic/tempo';
+import { leggi, livelli, primoGiorno } from './logic/livelli';
+import { PERIODI } from './logic/tempo';
 import { calcola, conferma, daKcal, nomeLibero, salvaScenario, scenari, togliScenario, tracciabile } from './logic/scenario';
 import { appuntamenti, seleziona } from './logic/elenco';
 import { capisci } from './logic/riga';
 import { corpi, scriviVisita, visitaDiOggi } from './logic/visita';
 import { controlla } from './logic/corpo';
 import { memoria, kcalEsterno, salvaAppunto, salvaEsterno, salvaImportazione, salvaObiettivo, salvaPausa, togliAppunto, togliEsterno, togliImportazione, togliObiettivo, togliPausa, togliVoce } from './logic/memoria';
-import { aggiornaDettagli, inVigore, nomePiano, nuovaVersione, nuovoPiano, percentualiDa, pianiDieta, scriviObiettivi, togliPiano } from './logic/dieta';
+import { aggiornaDettagli, nomePiano, nuovaVersione, nuovoPiano, percentualiDa, pianiDieta, scriviObiettivi, togliPiano } from './logic/dieta';
 import { esercizioDa, archivioEsercizi, aggiornaScheda, nomeScheda, nuovaScheda, salvaMassimale, schedaScelta, schedeDi, togliScheda, versioneScheda } from './logic/scheda';
 import { nomePaziente } from './logic/comando';
-import { etaAl, GIORNO, giornoBreve, isoDi, it, ms, num, plurale, uid } from './logic/base';
+import { etaAl, GIORNO, giornoBreve, isoDi, ms, num, plurale, uid } from './logic/base';
 import { isExample } from '../storage/example/example';
 import { applyLook, lookOf } from '../looks/looks';
 import { useCompact } from '../hooks/useCompact';
@@ -41,10 +39,9 @@ import { InvoicesView } from '../invoices/InvoicesView';
 import { PrintCenterProvider, usePrintCenter } from '../components/reports/printCenter/PrintCenterProvider';
 
 const mezzogiorno = () => new Date().setHours(12, 0, 0, 0);
-const FOGLI = [['confronto', 'Andamento'], ['misure', 'Misure'], ['piano', 'Piano'], ['scheda', 'Scheda'], ['diario', 'Diario']];
-const MAX_LIVELLI = 10;
+const FOGLI = [['confronto', 'Percorso'], ['misure', 'Visite'], ['piano', 'Piano'], ['scheda', 'Scheda'], ['diario', 'Diario']];
 // dove si era rimasti, paziente per paziente, finché l'app è aperta
-const ricordo = { pid: null, viste: {}, scorri: {}, lista: { filtri: {}, ordine: 'appuntamento', linea: 'peso' }, periodo: 365, cima: { current: 0 }, scelta: 0 };
+const ricordo = { pid: null, viste: {}, scorri: {}, lista: { filtri: {}, ordine: 'appuntamento', linea: 'peso' }, periodo: 0, cima: { current: 0 }, scelta: 0 };
 
 const Stampante = ({ porta }) => { const c = usePrintCenter(); useEffect(() => { porta.current = c?.open; }, [c, porta]); return null; };
 
@@ -52,7 +49,7 @@ const Stampante = ({ porta }) => { const c = usePrintCenter(); useEffect(() => {
 const contenuti = (p) => (p ? { confronto: true, misure: corpi(p).length > 0, piano: pianiDieta(p).length > 0, scheda: schedeDi(p).some((s) => !s.vuota || s.bozza) || Object.keys(p.allenamento?.massimali || {}).length > 0, diario: memoria(p).diario.voci.length > 0 } : {});
 
 export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
-    const stretta = useCompact(767);
+    const stretta = useCompact(767), unaColonna = useCompact(999), normale = useCompact(1599), lato = stretta ? 132 : unaColonna ? 260 : normale ? 344 : 400;
     const [oggi, setOggi] = useState(mezzogiorno);
     useEffect(() => { const id = setInterval(() => setOggi(mezzogiorno()), 60000); return () => clearInterval(id); }, []);
 
@@ -124,13 +121,8 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
 
     // ---- il tempo di questo paziente ----
     const livs = useMemo(() => livelli(p, oggi), [p, oggi]), ci = useMemo(() => contenuti(p), [p]);
-    const sotto = useMemo(() => (p ? corsie(p, oggi) : []), [p, oggi]), fatti = useMemo(() => (p ? eventi(p) : []), [p]), primo = useMemo(() => (p ? primoGiorno(p, livs, oggi) : oggi), [p, livs, oggi]);
-    const attivi = (v.attivi || iniziali(livs, stretta ? 3 : window.innerHeight >= 1000 ? 10 : 7)).filter((id) => livs.some((l) => l.id === id));
-    const passato = passatoDi(oggi, periodo, primo), sposta = v.sposta || 0, lista_sc = p ? scenari(p) : [];
-    const fino = p ? Math.max(0, ...[...lista_sc, ...memoria(p).obiettivi].map((x) => ms(x.entro) || 0), app.get(p.id) || 0) : 0;
-    const dom = useMemo(() => finestra(oggi, periodo, { primo, sposta, fino }), [oggi, periodo, primo, sposta, fino]);
-    const inizio = Math.max(primo, dom.da), A = Math.min(v.da ?? inizio, v.al ?? oggi), B = v.al ?? oggi, date = [giornoBreve(A, false), v.al ? giornoBreve(v.al, false) : 'oggi'], ultimaMisura = Math.max(0, ...livs.filter((l) => l.gruppo === 'corpo').flatMap((l) => l.punti.filter((x) => x.origine !== 'paziente' && x.t <= B).map((x) => x.t)));
-    const  tutti = tiro ? [...lista_sc.filter((x) => x.id !== tiro.id), tiro].sort((a, b) => a.nome.localeCompare(b.nome)) : lista_sc;
+    const primo = useMemo(() => (p ? primoGiorno(p, livs, oggi) : oggi), [p, livs, oggi]), lista_sc = p ? scenari(p) : [];
+    const tutti = tiro ? [...lista_sc.filter((x) => x.id !== tiro.id), tiro].sort((a, b) => a.nome.localeCompare(b.nome)) : lista_sc;
     const traccia = p ? tutti.map((sc) => ({ sc, r: calcola(p, sc, oggi) })).filter((x) => x.r) : [], sc = traccia.some((x) => x.sc.id === v.scenario) ? v.scenario : traccia[0]?.sc.id;
 
     const apriPaziente = useCallback((id, da) => { apertura.current = da ? { ...da, id, t: Date.now() } : null; ricordo.scorri[`${id}|confronto`] = 0; setPid(id); setPannello(null); setImporta(null); setTesto(''); }, []);
@@ -146,17 +138,6 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
         const f = { visita: 'misure', dieta: 'piano' }[tipo] || tipo, campo = { misure: 'visita', piano: 'piano', scheda: 'scheda', diario: 'diario' }[f];
         return setV({ foglio: f, ...(campo && rif !== undefined ? { [campo]: rif } : {}), accanto: typeof x === 'string' ? x : undefined });
     };
-    // un tocco sul grafico: nel confronto sceglie «allora», negli altri fogli apre ciò che valeva quel giorno
-    const tocca = (t) => {
-        if (t === null) return setV({ da: null, al: null });
-        const vicino = (l, d) => l.reduce((a, b) => (!a || Math.abs(d(b) - t) < Math.abs(d(a) - t) ? b : a), null);
-        if (foglio === 'piano') return setV({ piano: (inVigore(pianiDieta(p), t) || pianiDieta(p)[0])?.id, accanto: undefined });
-        if (foglio === 'scheda') { const l = schedeDi(p).filter((x) => !x.vuota && !x.bozza); return setV({ scheda: ([...l].reverse().find((x) => x.t <= t) || l[0])?.id }); }
-        if (foglio === 'diario') return setV({ diario: vicino(fatti.filter((x) => x.tipo === 'diario'), (x) => x.t)?.rif });
-        if (foglio === 'misure') return setV({ visita: vicino(corpi(p), (x) => x.t)?.id });
-        return setV({ da: t, ...(v.al && v.al <= t ? { al: null } : {}) });
-    };
-
     // ---- scenari: si trascinano, si scrivono, se ne conferma uno ----
     const nuovoScenario = (ind, valore, t) => ({ id: uid('sc'), nome: nomeLibero(p), ind, valore, entro: isoDi(t), macro: 'pct' });
     const trascina = (chi, ind, valore, t) => {
@@ -168,17 +149,19 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
         tiroRef.current = s; setTiro(s);
         if (v.scenario !== s.id) setV({ scenario: s.id });
     };
-    const posa = () => { const s = tiroRef.current; tiroRef.current = null; setTiro(null); if (s) modifica((q) => salvaScenario(q, s), `Scenario ${s.nome}`, `sc${s.id}`); };
+    const posa = () => { const s = tiroRef.current; tiroRef.current = null; setTiro(null); if (s) modifica((q) => salvaScenario(q, s), 'Obiettivo modificato', `sc${s.id}`); };
     const inPiu = () => {
-        const base = traccia.find((x) => x.sc.id === sc)?.sc, l = livs.find((x) => x.id === attivi[0] && tracciabile(x)) || livs.find((x) => x.id === 'peso') || livs.find(tracciabile);
-        if (!nomeLibero(p)) return avvisa('Gli scenari sono già tre: togline uno');
-        if (!base && !(l && leggi(l, oggi))) return avvisa('Per uno scenario serve almeno una misura o un carico');
-        const s = base ? { ...base, id: uid('sc'), nome: nomeLibero(p), entro: isoDi(ms(base.entro) + 28 * GIORNO) } : nuovoScenario(l.id, leggi(l, oggi).v, oggi + 84 * GIORNO);
-        modifica((q) => salvaScenario(q, s), `Scenario ${s.nome}`, `sc${s.id}`);
+        const base = traccia.find((x) => x.sc.id === sc)?.sc, l = livs.find((x) => x.id === v.mis && tracciabile(x)) || livs.find((x) => x.id === 'peso') || livs.find(tracciabile);
+        // se un obiettivo è già scritto si parte da lì
+        const scritto = memoria(p).obiettivi.filter((o) => ms(o.entro) > oggi + 6 * GIORNO && livs.some((x) => x.id === o.ind && tracciabile(x))).sort((a, b) => (b.ind === v.mis) - (a.ind === v.mis))[0];
+        if (!nomeLibero(p)) return avvisa('Le strade sono già tre: togline una');
+        if (!base && !(l && leggi(l, oggi))) return avvisa('Per un obiettivo serve almeno una misura o un carico');
+        const s = base ? { ...base, id: uid('sc'), nome: nomeLibero(p), entro: isoDi(ms(base.entro) + 28 * GIORNO) } : scritto ? nuovoScenario(scritto.ind, +scritto.valore, ms(scritto.entro)) : nuovoScenario(l.id, leggi(l, oggi).v, oggi + 84 * GIORNO);
+        modifica((q) => salvaScenario(q, s), 'Obiettivo modificato', `sc${s.id}`);
         setImporta(null);
-        return setV({ foglio: 'confronto', insieme: false, scenario: s.id, attivi: [s.ind, ...attivi.filter((x) => x !== s.ind)].slice(0, MAX_LIVELLI) });
+        return setV({ foglio: 'confronto', scenario: s.id, mis: s.ind });
     };
-    const confermaSc = (s, opz) => { const [n, dove] = conferma(p, s, oggi, opz); if (n === p) return; modifica(() => n, `Scenario ${s.nome} confermato`); if (dove) vai(dove.foglio, dove.id); };
+    const confermaSc = (s, opz) => { const [n, dove] = conferma(p, s, oggi, opz); if (n === p) return; modifica(() => n, 'Creato dall’obiettivo'); if (dove) vai(dove.foglio, dove.id); };
 
     // ---- piani e schede ----
     const creaPiano = (opz = {}, nome = 'Piano nuovo') => { const [n, id] = nuovoPiano(p, opz); modifica(() => n, nome); vai('piano', id); };
@@ -216,7 +199,7 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
         { id: 'visita', nome: 'Visita di oggi', sotto: 'peso, circonferenze, pliche, BIA', subito: true, altri: ['nuova visita', 'misure', 'pliche', 'bia', 'circonferenze'], fai: () => { const o = visitaDiOggi(p); setImporta(null); setV({ foglio: 'misure', visita: o && corpi(p).some((x) => x.id === o.id) ? o.id : 'nuova', nasce: Date.now() }); } },
         { id: 'dieta', nome: 'Piano alimentare', sotto: 'una giornata da riempire', subito: true, altri: ['dieta', 'nuovo piano', 'menù'], fai: () => creaPiano() },
         { id: 'scheda', nome: 'Scheda di allenamento', sotto: 'una seduta da riempire', subito: true, altri: ['nuova scheda', 'programma'], fai: () => creaScheda() },
-        livs.some((l) => tracciabile(l) && leggi(l, oggi)) && { id: 'scenario', nome: 'Scenario', sotto: 'un valore e una data, tracciati sulla linea', subito: true, altri: ['obiettivo', 'traccia'], fai: inPiu },
+        livs.some((l) => tracciabile(l) && leggi(l, oggi)) && { id: 'scenario', nome: 'Obiettivo', sotto: 'un valore e una data, con il conto delle kcal', subito: true, altri: ['scenario', 'traguardo', 'traccia'], fai: inPiu },
         { id: 'esterno', nome: 'Dato di un altro professionista', sotto: 'alimentazione o allenamento', subito: true, altri: ['esterno', 'professionista esterno'], fai: () => apri('esterno', { ambito: ci.scheda && !ci.piano ? 'dieta' : 'allenamento' }) },
         { id: 'importa', nome: 'Diario del paziente', sotto: 'da testo o da file', subito: true, altri: ['importa', 'incolla', 'diario'], fai: () => apri('importa') },
         { id: 'pausa', nome: 'Interruzione', sotto: 'un periodo da segnare sulla linea', altri: ['pausa', 'vacanza', 'infortunio', 'stop'], fai: () => apri('pausa') },
@@ -224,8 +207,7 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
     const voci = [
         ...nuovi,
         ...(p ? [
-            ...fogli.map(([k, n]) => ({ id: `v-${k}`, nome: n, sotto: 'apri', altri: { piano: ['alimentazione', 'dieta'], scheda: ['allenamento'], confronto: ['storico', 'andamento', 'allora e oggi'] }[k] || [], fai: () => vai(k) })),
-            { id: 'obiettivo', nome: 'Obiettivo', sotto: 'un valore scritto da te', altri: ['traguardo'], fai: () => apri('obiettivo') },
+            ...fogli.map(([k, n]) => ({ id: `v-${k}`, nome: n, sotto: 'apri', altri: { piano: ['alimentazione', 'dieta'], scheda: ['allenamento'], misure: ['misure'], confronto: ['storico', 'andamento', 'prima e oggi'] }[k] || [], fai: () => vai(k) })),
             { id: 'stampa', nome: 'Stampa', altri: ['consegna', 'pdf'], fai: () => apri('stampa') },
             { id: 'paziente', nome: 'Dati del paziente', altri: ['anagrafica', 'sesso', 'nascita'], fai: () => apri('paziente') },
             { id: 'ai', nome: 'AI esterna', altri: ['ponte', 'chat'], fai: () => apri('ai') },
@@ -280,8 +262,8 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
             if (e.altKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && p) { e.preventDefault(); passo(e.key === 'ArrowRight' ? 1 : -1); return; }
             if (e.altKey && /^Digit[1-5]$/.test(e.code) && p) { const k = FOGLI[+e.code.slice(5) - 1][0]; e.preventDefault(); if (ci[k]) vai(k); return; }
             if (scrive || cmd || e.altKey || s.pannello || s.importa) return;
-            // sul paziente: ← e → portano «allora» alla data segnata prima o dopo
-            if (p && s.foglio === 'confronto' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.target.closest?.('[role=menu]')) { const g = [...new Set([...fatti.map((x) => x.t), ...sotto.flatMap((c) => c.voci.map((x) => x.t))])].filter((t) => t < oggi - GIORNO / 2).sort((a, b) => a - b), ora = s.v.da ?? oggi, n = e.key === 'ArrowLeft' ? g.filter((t) => t < ora - 1).pop() : g.find((t) => t > ora + 1); e.preventDefault(); setV({ da: n ?? (e.key === 'ArrowLeft' ? s.v.da ?? null : null) }); return; }
+            // sul percorso: ← e → portano «Dal» alla data prima o dopo
+            if (p && s.foglio === 'confronto' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.target.closest?.('[role=menu], [role=slider]')) { const g = tappe(p, livs, oggi), i = Math.max(0, g.indexOf(s.v.da)), n = g[i + (e.key === 'ArrowLeft' ? -1 : 1)]; e.preventDefault(); if (n) setV({ da: n, ...(s.v.al && n >= s.v.al ? { al: null } : {}) }); return; }
             if (e.key.length !== 1 || e.key === ' ') return;
             barra.current?.focus();
         };
@@ -302,72 +284,48 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
         );
     }
 
-    const T = pannello?.tipo, eta = p && etaAl(p), statura = p && corpi(p).slice(-1)[0]?.statura, menu = (ids) => ids.map((id) => voci.find((x) => x.id === id)).filter(Boolean).map((x) => ({ nome: x.nome, fai: x.fai }));
-    const durate = PERIODI.some(([g]) => g === periodo) ? PERIODI : [...PERIODI, [periodo, plurale(Math.max(1, Math.round(periodo / 30.4)), 'mese', 'mesi')]];
-    const corto = p && (!periodo || passato < periodo * GIORNO), offerti = p ? durate.filter(([g]) => !g || g * GIORNO < (oggi - primo) * 1.06) : durate.filter(([g]) => g);
-    const quanto = <Sel nome="Periodo" value={corto ? '0' : String(periodo)} onChange={(x) => { setPeriodo(+x); if (p) setV({ sposta: 0 }); }} voci={offerti.map(([g, n]) => [String(g), n])} />;
-    const accendi = (id) => setV({ attivi: attivi.includes(id) ? (attivi.length > 1 ? attivi.filter((x) => x !== id) : attivi) : [...attivi.slice(0, MAX_LIVELLI - 1), id] });
-    const compatto = foglio !== 'confronto', grande = !compatto && livs.length > 0, partita = p && apertura.current?.id === p.id && Date.now() - apertura.current.t < 1500 ? apertura.current : null;
-    // sui fogli resta solo il nastro del tempo, con ciò che li riguarda: si tocca una versione e si apre
-    const nastro = { piano: (c) => c.id.startsWith('dieta'), scheda: (c) => c.id.startsWith('allenamento') }[foglio] || (() => false), segnati = compatto ? fatti.filter((x) => x.tipo === 'visita' || (foglio === 'diario' && x.tipo === 'diario')) : fatti;
-    const mano = {
-        fuoco: (id) => setV({ attivi: [id, ...attivi.filter((x) => x !== id)] }), togli: accendi, punto: tocca, intervallo: (a, b) => (compatto ? tocca(b ?? oggi) : setV({ da: a, al: b })), oggi: () => setV({ al: null, sposta: 0 }),
-        sposta: (d) => setV({ sposta: Math.max(Math.min(0, primo - oggi + passato * 0.4), Math.min(passato * 0.8, sposta + d)) }), zoom: (k) => setPeriodo((x) => Math.round(Math.max(45, Math.min(3650, (x || passato / GIORNO) * k)))),
-        apri: vai, scegli: (id) => setV({ scenario: id }), traccia: trascina, posa,
-    };
+    const T = pannello?.tipo, eta = p && etaAl(p), statura = p && corpi(p).slice(-1)[0]?.statura, voce = (id) => voci.find((x) => x.id === id), menu = (ids) => ids.map(voce).filter(Boolean).map((x) => ({ nome: x.nome, fai: x.fai }));
+    // un periodo si sceglie solo se la storia è più lunga di così
+    const offerti = p ? PERIODI.filter(([g]) => !g || g * GIORNO < (oggi - primo) * 0.9) : [], tempo = offerti.some(([g]) => g === periodo) ? periodo : 0;
+    const scelteP = offerti.length > 1 ? <Sel className="periodo" nome="Quanto passato si vede" value={String(tempo)} onChange={(x) => setPeriodo(+x)} voci={offerti.map(([g, n]) => [String(g), n])} /> : null;
+    const partita = p && apertura.current?.id === p.id && Date.now() - apertura.current.t < 1500 ? apertura.current : null;
+    // cosa si può fare adesso: verbi. La prima è sempre la visita, il resto dipende da ciò che c'è già
+    const meta = p && memoria(p).obiettivi.some((o) => ms(o.entro) > oggi + 6 * GIORNO), daFare = p ? [
+        { ...voce('visita'), nome: visitaDiOggi(p) ? 'Continua la visita di oggi' : 'Scrivi la visita di oggi', primo: true, sotto: undefined },
+        voce('scenario') && { ...voce('scenario'), nome: meta ? 'Fai il conto per l’obiettivo' : 'Fissa un obiettivo', sotto: undefined },
+        ...[['dieta', ci.piano, 'Apri il piano alimentare', 'Crea un piano alimentare', 'piano'], ['scheda', ci.scheda, 'Apri la scheda di allenamento', 'Crea una scheda di allenamento', 'scheda']].filter(([, c]) => c || (!ci.piano && !ci.scheda)).map(([id, c, a, b, f]) => ({ id, nome: c ? a : b, apre: !!c, fai: c ? () => vai(f) : voce(id).fai })),
+        !ci.diario && !ci.piano && !ci.scheda && { ...voce('importa'), nome: 'Leggi un diario', sotto: undefined },
+    ].filter(Boolean) : [];
+    const altre = p ? [...['dieta', 'scheda'].filter((id) => !daFare.some((x) => x.id === id)).map(voce), voce('importa'), voce('esterno'), voce('pausa'), voce('calcoli'), voce('stampa')].filter(Boolean).map((x) => ({ nome: x.nome, sotto: x.sotto === 'una giornata da riempire' || x.sotto === 'una seduta da riempire' ? 'nuovo' : x.sotto, fai: x.fai })) : [];
+    const mano = { apri: vai, scegli: (id) => setV({ scenario: id }), traccia: trascina, posa, nuovo: inPiu, obiettivo: (ind) => apri('obiettivo', { ind }), togliNota: (id) => modifica((q) => togliAppunto(q, id), 'Nota tolta') };
+    const conto = { scegli: mano.scegli, scrivi: (s) => modifica((q) => salvaScenario(q, s), 'Obiettivo modificato', `sc${s.id}`), togli: (id) => modifica((q) => togliScenario(q, id), 'Obiettivo tolto'), conferma: confermaSc, nuovo: inPiu };
+    const schede = <nav className="rt-fogli" aria-label="Fogli">{fogli.map(([k, n]) => <button key={k} aria-current={foglio === k && !importa ? 'page' : undefined} onClick={() => vai(k)}>{n}</button>)}</nav>;
+    const casella = <Barra ref={barra} testo={testo} setTesto={(t) => { setTesto(t); if (!p) { setScelta(0); ricordo.cima.current = 0; } }} voci={capite} lista={p ? null : { k: scelta }} segnaposto={p ? 'Scrivi: peso 81,2' : 'Cerca un paziente'} onScegli={fai} onIncolla={incolla} onFile={(f) => (p ? apri('importa', { file: f }) : avvisa('Prima apri il paziente a cui appartiene questo file'))} />;
     return (
         <PrintCenterProvider patient={p} db={db} onUpdateDb={onUpdateDb}>
             <Stampante porta={stampaRef} />
-            <div className={`rt ${pannello && T !== 'impostazioni' ? 'con-pannello' : ''}`} data-dove={!p ? 'lista' : importa ? 'importa' : foglio}>
+            <div className={`rt ${pannello && T !== 'impostazioni' ? 'con-pannello' : ''}`} ref={corpo} onScroll={(e) => { if (e.target === e.currentTarget) ricordo.scorri[luogo] = e.currentTarget.scrollTop; }} data-dove={!p ? 'lista' : importa ? 'importa' : foglio} style={{ '--D': unaColonna ? '0px' : `${lato}px` }}>
                 <header className="rt-testata">
                     {p ? (
-                        <div className="chi"><button className="torna" onClick={pazienti} title="Tutti i pazienti (Esc)"><Indietro size={18} /><span>Pazienti</span></button><button className="nome" onClick={() => apri('paziente')} title="Dati del paziente">{nomePaziente(p)}<small>{[eta !== null && `${eta} anni`, statura && `${it(statura, 1)} cm`].filter(Boolean).join(', ') || 'aggiungi età e sesso'}</small></button></div>
-                    ) : <div className="chi"><h1 className="nome">Pazienti<small>{righe.length === db.pazienti.length ? it(righe.length) : `${it(righe.length)} di ${it(db.pazienti.length)}`}</small></h1></div>}
-                    <Barra ref={barra} testo={testo} setTesto={(t) => { setTesto(t); if (!p) { setScelta(0); ricordo.cima.current = 0; } }} voci={capite} lista={p ? null : { k: scelta }} segnaposto={p ? (stretta ? 'peso 81,2 vita 88' : 'Scrivi peso 81,2 vita 88, una nota, un nome') : 'Cerca un paziente'} onScegli={fai} onIncolla={incolla} onFile={(f) => (p ? apri('importa', { file: f }) : avvisa('Prima apri il paziente a cui appartiene questo file'))} />
+                        <div className="chi"><button className="rt-ic torna" onClick={pazienti} aria-label="Tutti i pazienti" title="Tutti i pazienti (Esc)"><Indietro size={20} /></button><button className="nome" onClick={() => apri('paziente')} title={[eta !== null && `${eta} anni`, statura && `${Math.round(statura)} cm`, 'apri i dati'].filter(Boolean).join(', ')}>{nomePaziente(p)}</button>{schede}</div>
+                    ) : <div className="chi">{casella}</div>}
                     <div className="oltre">
-                        {p ? <><Menu destra classe="rt-b" etichetta="Nuovo" titolo="Aggiungi a questo paziente" voci={nuovi.map((x) => ({ nome: x.nome, sotto: x.sotto, fai: x.fai }))} />{!stretta && <button className="rt-b chiaro" onClick={() => apri('stampa')}>Stampa</button>}</> : <><button className="rt-b" onClick={() => apri('nuovo')}>{stretta ? 'Nuovo' : 'Nuovo paziente'}</button>{!stretta && <button className="rt-b chiaro" onClick={() => setFuori('agenda')}>Agenda</button>}</>}
+                        {p ? casella : <button className="rt-b" onClick={() => apri('nuovo')}>Nuovo paziente</button>}
                         <ArchiveStatusChip orb />
-                        <Menu destra classe="rt-ic" titolo="Studio e impostazioni" voci={menu([p && stretta && 'stampa', p && 'paziente', p && 'obiettivo', 'calcoli', 'nuovo', 'agenda', 'chef', 'fatture', 'ai', 'tasti', 'imp', 'area', 'esci'])}><Altro /></Menu>
+                        <Menu destra classe="rt-ic" titolo="Studio e impostazioni" voci={menu([p && 'stampa', p && 'paziente', 'calcoli', 'nuovo', 'agenda', 'chef', 'fatture', 'ai', 'tasti', 'imp', 'area', 'esci'])}><Altro /></Menu>
                     </div>
                 </header>
 
                 {!p ? (
-                    <main className="rt-corpo fermo"><Pazienti righe={righe} totale={db.pazienti.length} oggi={oggi} stretta={stretta} stato={lista} setStato={cambiaLista} salvate={salvate} salva={() => salvaViste([...salvate, { id: uid('vi'), mia: true, filtri: lista.filtri, ordine: lista.ordine }])} togli={(id) => salvaViste(salvate.filter((x) => x.id !== id))} testo={testo} scelta={scelta} setScelta={setScelta} onApri={apriPaziente} periodo={periodo} comandi={stretta ? null : quanto} nuovo={() => apri('nuovo')} memoria={ricordo.cima} /></main>
+                    <main className="rt-corpo"><Pazienti righe={righe} totale={db.pazienti.length} oggi={oggi} stretta={stretta} unaColonna={unaColonna} lato={unaColonna ? 0 : lato} stato={lista} setStato={cambiaLista} salvate={salvate} salva={() => salvaViste([...salvate, { id: uid('vi'), mia: true, filtri: lista.filtri, ordine: lista.ordine }])} togli={(id) => salvaViste(salvate.filter((x) => x.id !== id))} testo={testo} scelta={scelta} setScelta={setScelta} onApri={apriPaziente} nuovo={() => apri('nuovo')} memoria={ricordo.cima} /></main>
                 ) : (
-                    <main ref={corpo} className="rt-corpo" onScroll={(e) => { ricordo.scorri[luogo] = e.currentTarget.scrollTop; }}>
+                    <main className="rt-corpo rt-griglia" key={importa ? 'importa' : foglio}>
                         {importa ? <Importa key={importa.k} p={p} db={db} inizio={importa.inizio} file={importa.file} demo={isExample(p) || import.meta.env?.DEV} onChiudi={() => setImporta(null)} onImporta={(x) => { modifica((q) => salvaImportazione(q, x).p, `${plurale(x.voci.length, 'voce importata', 'voci importate')}`); setImporta(null); setV({ foglio: 'diario', diario: undefined }); }} />
-                            : (
-                                <>
-                                    <nav className="rt-fogli" aria-label="Fogli">{fogli.map(([k, n]) => <button key={k} aria-current={foglio === k ? 'page' : undefined} onClick={() => vai(k)}>{n}</button>)}<button className="calc" aria-pressed={T === 'calcoli'} onClick={() => (T === 'calcoli' ? chiudi() : apri('calcoli'))}>Calcoli</button></nav>
-                                    <div className={compatto || !(livs.length || sotto.length || fatti.length) ? '' : 'rt-tavolo'}>
-                                    {(livs.length > 0 || sotto.length > 0 || fatti.length > 0) && (
-                                        <section className={`rt-tempo ${compatto ? 'compatto' : ''}`} aria-label="Il tempo del paziente">
-                                            <Grafico key={p.id} oggi={oggi} livs={livs} attivi={attivi} insieme={!!v.insieme && attivi.length > 1} dom={dom} inizio={inizio} ultima={ultimaMisura} da={compatto ? null : v.da ?? null} al={compatto ? null : v.al ?? null} corsie={compatto ? sotto.filter(nastro) : sotto} eventi={segnati} pause={memoria(p).pause} app={app.get(p.id) || null} obiettivi={memoria(p).obiettivi} traccia={traccia} scelto={sc} compatto={compatto} stretta={stretta} partenza={partita} aperto={compatto ? `${{ misure: 'visita' }[foglio] || foglio}|${{ piano: pianoAperto?.id, scheda: schedaAperta?.id, misure: visitaAperta?.id, diario: v.diario ?? fatti.find((x) => x.tipo === 'diario')?.rif }[foglio]}` : null} comandi={stretta ? null : quanto} on={mano} />
-                                            {grande && (
-                                                <div className="rt-livelli">
-                                                    {stretta && quanto}
-                                                    {attivi.length > 1 && <Scelta nome="Come si leggono i livelli" voci={[['no', 'Corsie'], ['si', 'Insieme']]} value={v.insieme ? 'si' : 'no'} onChange={(x) => setV({ insieme: x === 'si' })} />}
-                                                    {livs.length > 1 && <Menu classe="rt-b chiaro" etichetta={stretta ? 'Righe' : 'Scegli le righe'} titolo="Righe del grafico" voci={GRUPPI.flatMap(([g]) => livs.filter((l) => l.gruppo === g)).map((l) => ({ nome: l.nome, sotto: l.unita, spunta: attivi.includes(l.id), resta: true, fai: () => accendi(l.id) }))} />}
-                                                    {!stretta && livs.length > attivi.length && <button className="rt-p" aria-expanded={!!v.tutte} onClick={() => setV({ tutte: !v.tutte })}>{v.tutte ? 'Chiudi la tabella' : `Tutte le misure (${livs.length})`}</button>}
-                                                    {(v.da || v.al) && <button className="rt-p" onClick={() => setV({ da: null, al: null })}>Dall’inizio a oggi</button>}
-                                                    {sposta !== 0 && <button className="rt-p" onClick={mano.oggi}>Torna a oggi</button>}
-                                                </div>
-                                            )}
-                                            {grande && v.tutte && <Tabella livs={livs} a={A} b={B} date={date} ultima={ultimaMisura} />}
-                                        </section>
-                                    )}
-                                    <div className={`rt-foglio ${compatto ? '' : 'accanto'}`} key={foglio}>
-                                        {foglio === 'piano' ? <Piano p={p} db={db} cartella={() => apri('paziente')} scelto={v.piano} accanto={v.accanto} modifica={modifica} nuovo={() => creaPiano()} versione={(x) => { const [n, id] = nuovaVersione(p, x); modifica(() => n, 'Nuova versione del piano'); setV({ piano: id, accanto: undefined }); }} apri={apri} elimina={(x) => { modifica((q) => togliPiano(q, x), `«${nomePiano(x)}» eliminato`); setV({ piano: undefined }); }} />
-                                            : foglio === 'scheda' ? <Scheda p={p} db={db} scelto={v.scheda} modifica={modifica} nuova={() => creaScheda()} versione={(x) => { const [n, id] = versioneScheda(p, x.id); modifica(() => n, 'Nuova versione della scheda'); setV({ scheda: id }); }} apri={apri} elimina={(x) => { modifica((q) => togliScheda(q, x.id), `«${nomeScheda(x)}» eliminata`); setV({ scheda: undefined }); }} />
-                                                : foglio === 'diario' ? <Diario p={p} scelto={v.diario} scegli={(d) => setV({ diario: d })} importa={() => apri('importa')} togliImportazione={(i) => modifica((q) => togliImportazione(q, i.id), `Importazione del ${giornoBreve(i.quando)} annullata`)} togliVoce={(id) => modifica((q) => togliVoce(q, id), 'Voce tolta')} />
-                                                    : foglio === 'misure' ? <Misure p={p} scelta={v.visita} scegli={(id) => setV({ visita: id })} da={v.da} modifica={modifica} avvisa={avvisa} nasce={v.nasce} stretta={stretta} />
-                                                        : livs.length || sotto.length || fatti.length ? (
-                                                            <><Scenari traccia={traccia} scelto={sc} scegli={(id) => setV({ scenario: id })} scrivi={(s) => modifica((q) => salvaScenario(q, s), `Scenario ${s.nome}`, `sc${s.id}`)} togli={(id) => modifica((q) => togliScenario(q, id), 'Scenario tolto')} conferma={confermaSc} nuovo={inPiu} oggi={oggi} /><Accanto p={p} livs={livs} date={date} a={A} b={B} apri={vai} togliNota={(id) => modifica((q) => togliAppunto(q, id), 'Nota tolta')} /></>
-                                                        ) : <div className="rt-vuoto"><p>La linea di {p.nome || 'questo paziente'} comincia dal primo dato: una misura, un piano, una scheda o un diario.</p><p><button className="rt-b" onClick={nuovi[0].fai}>Visita di oggi</button> <button className="rt-b chiaro" onClick={() => creaPiano()}>Piano alimentare</button> <button className="rt-b chiaro" onClick={() => creaScheda()}>Scheda</button> <button className="rt-b chiaro" onClick={() => apri('importa')}>Diario</button></p></div>}
-                                    </div>
-                                    </div>
-                                </>
-                            )}
+                            : foglio === 'piano' ? <Piano p={p} db={db} cartella={() => apri('paziente')} scelto={v.piano} scegli={(id) => setV({ piano: id, accanto: undefined })} accanto={v.accanto} modifica={modifica} nuovo={() => creaPiano()} versione={(x) => { const [n, id] = nuovaVersione(p, x); modifica(() => n, 'Nuova versione del piano'); setV({ piano: id, accanto: undefined }); }} apri={apri} elimina={(x) => { modifica((q) => togliPiano(q, x), `«${nomePiano(x)}» eliminato`); setV({ piano: undefined }); }} />
+                                : foglio === 'scheda' ? <Scheda p={p} db={db} scelto={v.scheda} scegli={(id) => setV({ scheda: id })} modifica={modifica} nuova={() => creaScheda()} versione={(x) => { const [n, id] = versioneScheda(p, x.id); modifica(() => n, 'Nuova versione della scheda'); setV({ scheda: id }); }} apri={apri} elimina={(x) => { modifica((q) => togliScheda(q, x.id), `«${nomeScheda(x)}» eliminata`); setV({ scheda: undefined }); }} />
+                                    : foglio === 'diario' ? <Diario p={p} scelto={v.diario} scegli={(d) => setV({ diario: d })} importa={() => apri('importa')} togliImportazione={(i) => modifica((q) => togliImportazione(q, i.id), `Importazione del ${giornoBreve(i.quando)} annullata`)} togliVoce={(id) => modifica((q) => togliVoce(q, id), 'Voce tolta')} />
+                                        : foglio === 'misure' ? <Visite p={p} scelta={v.visita} scegli={(id) => setV({ visita: id })} modifica={modifica} avvisa={avvisa} nasce={v.nasce} stretta={stretta} />
+                                            : <Percorso key={p.id} p={p} livs={livs} oggi={oggi} v={v} setV={setV} stretta={stretta} unaColonna={unaColonna} lato={lato} periodo={tempo} scelteP={scelteP} app={app.get(p.id) || null} traccia={traccia} scelto={sc} on={mano} conto={conto} daFare={daFare} altre={altre} partenza={partita} />}
                     </main>
                 )}
                 <p className="rt-fondo">{stretta ? FONDO_BREVE : FONDO}</p>

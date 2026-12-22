@@ -35,7 +35,7 @@ export const Area = ({ value, onChange, righe = 1, ...x }) => {
     return <textarea ref={ref} rows={righe} value={value || ''} onChange={(e) => onChange(e.target.value)} {...x} />;
 };
 
-// Pannello a destra (foglio dal basso su telefono). Non copre il quadro: si continua a leggerlo.
+// Pannello: prende il posto della colonna verde (sul telefono sale dal basso). Il resto non si sposta.
 export const Pannello = ({ titolo, sotto, onChiudi, children, piede }) => {
     const ref = useRef(null), id = useId();
     useEffect(() => {
@@ -54,7 +54,7 @@ export const Pannello = ({ titolo, sotto, onChiudi, children, piede }) => {
 };
 
 // Menu a tendina: bottone + voci. Frecce, Invio, Esc.
-const fondoDi = (el) => (el.closest('.rt-corpo, .rt-p-corpo')?.getBoundingClientRect().bottom ?? window.innerHeight) - 8;
+const fondoDi = (el) => Math.min(window.innerHeight, el.closest('.rt-p-corpo')?.getBoundingClientRect().bottom ?? Infinity) - 8;
 export const Menu = ({ etichetta, voci, classe = 'rt-p', destra, su: sopra, titolo, children }) => {
     const [su, setSu] = useState(false), ref = useRef(null);
     useEffect(() => {
@@ -79,7 +79,7 @@ export const Menu = ({ etichetta, voci, classe = 'rt-p', destra, su: sopra, tito
             <button type="button" className={classe} aria-haspopup="menu" aria-expanded={su} aria-label={titolo} title={titolo} onClick={() => setSu((x) => !x)}>{children || etichetta}</button>
             {su && (
                 <div className={`rt-tendina ${destra ? 'destra' : ''} ${sopra ? 'sopra' : ''}`} role="menu">
-                    {voci.filter(Boolean).map((v) => <button type="button" key={v.nome} role={v.spunta === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={v.spunta} onClick={() => { if (!v.resta) setSu(false); v.fai(); }}><span>{v.nome}{v.sotto && <small>{v.sotto}</small>}</span></button>)}
+                    {voci.filter(Boolean).map((v) => v.titolo ? <p key={v.titolo}>{v.titolo}</p> : <button type="button" key={v.chiave || v.nome} role={v.spunta === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={v.spunta} onClick={() => { if (!v.resta) setSu(false); v.fai(); }}><span>{v.nome}{v.sotto && <small>{v.sotto}</small>}</span></button>)}
                 </div>
             )}
         </span>

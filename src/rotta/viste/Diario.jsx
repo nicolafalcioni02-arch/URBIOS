@@ -1,10 +1,11 @@
 // Il diario del paziente: per ogni giorno ciò che ha riportato accanto a ciò che era in uso. Solo fatti affiancati; le sue parole restano com'erano.
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { descriviSerie, fattiDiario, giorniDiario, valoriVoce } from '../logic/diario';
 import { memoria } from '../logic/memoria';
 import { dayTotals, nomePiano } from '../logic/dieta';
 import { nomeScheda } from '../logic/scheda';
-import { giornoBreve, giornoLungo, it, plurale } from '../logic/base';
+import { giornoBreve, giornoLungo, it, ms, plurale } from '../logic/base';
+import { Tappe } from '../ui/Tappe';
 import { Chiudi } from '../ui/icone';
 
 const vicino = (a, b) => { const n = (x) => String(x).toLowerCase(); return n(a) === n(b) || n(a).startsWith(n(b)) || n(b).startsWith(n(a)); };
@@ -38,26 +39,26 @@ const Sala = ({ a, togli }) => (
 
 export const Diario = ({ p, scelto, scegli, importa, togliImportazione, togliVoce }) => {
     const giorni = useMemo(() => giorniDiario(p), [p]), fatti = useMemo(() => fattiDiario(p, giorni), [p, giorni]), imp = memoria(p).diario.importazioni;
-    if (!giorni.length) return <div className="rt-vuoto"><p>Il diario di {p.nome || 'questa persona'} è vuoto. Incolla il testo in un punto qualsiasi, così com’è scritto.</p><button className="rt-b" onClick={importa}>Apri un file o guarda il modello</button></div>;
-    const g = giorni.find((x) => x.data === scelto) || giorni[0], t = g.alimenti?.tot, c = g.alimenti?.confronto, i = giorni.indexOf(g), [passato, dopo] = [giorni[i + 1], giorni[i - 1]];
+    if (!giorni.length) return <div className="sx rt-vuoto"><h2>Il diario è vuoto</h2><p>Incolla il testo del paziente così com’è: si controlla riga per riga prima di salvarlo.</p><button className="rt-b" onClick={importa}>Leggi un diario</button></div>;
+    const g = giorni.find((x) => x.data === scelto) || giorni[0], t = g.alimenti?.tot, c = g.alimenti?.confronto;
     return (
-        <div className="rt-piano rt-diario">
-            <header className="rt-testa"><h1>{giornoLungo(g.data)}</h1><button className="rt-p" disabled={!passato} onClick={() => scegli(passato.data)}>Giorno prima</button><button className="rt-p" disabled={!dopo} onClick={() => scegli(dopo.data)}>Giorno dopo</button><span className="az"><button className="rt-b chiaro" onClick={importa}>Importa altri giorni</button></span></header>
-            <div className="rt-due">
-                <div className="corpo">
-                    {g.note.map((n) => <blockquote key={n.id}>«{n.nota || n.nota_testo}»<cite>{[n.pasto || n.seduta, 'scritto dal paziente', n.tipo === 'grezzo' && 'riga non capita'].filter(Boolean).join(', ').toLowerCase()}</cite></blockquote>)}
-                    {g.alimenti && <Cibo key={g.data} a={g.alimenti} togli={togliVoce} />}
-                    {g.allenamento && <Sala a={g.allenamento} togli={togliVoce} />}
-                </div>
-                <aside>
-                    {t?.calcolate > 0 && <><h2>Energia riportata</h2><p className="rt-grande">{it(t.kcal)}<small>kcal</small></p><p className="rt-g">{t.completo ? 'tutte le voci calcolate' : `somma parziale, ${t.calcolate} voci su ${t.voci}`}{c?.kcal ? `; il piano ne scrive ${it(c.kcal)}` : ''}</p></>}
-                    {g.peso && <p>peso riportato {it(g.peso, 1)} kg</p>}
-                    <h2>Tutto il diario, {plurale(giorni.length, 'giorno', 'giorni')}</h2>
-                    <div className="rt-fatti">{fatti.slice(0, 6).map((f) => <p key={f}>{f}</p>)}</div>
-                    <h2>Importazioni</h2>
-                    <div className="rt-fatti">{imp.map((x) => <p key={x.id}>{giornoBreve(x.quando)}, da {x.formato}{x.file ? ` («${x.file}»)` : ''}, {plurale(x.voci, 'voce', 'voci')} <button className="rt-p" onClick={() => togliImportazione(x)}>Annulla in blocco</button></p>)}</div>
-                </aside>
+        <>
+            <Tappe nome="Giorni di diario" voci={[...giorni].reverse().map((x) => ({ id: x.data, t: ms(x.data), nota: x.alimenti?.tot.calcolate ? `${it(x.alimenti.tot.kcal)} kcal` : x.allenamento ? 'allenamento' : x.peso ? `${it(x.peso, 1)} kg` : 'nota' }))} scelta={g.data} scegli={scegli} nuovo={{ nome: 'Altri giorni', sotto: 'leggi un diario', fai: importa }} />
+            <div className="sx rt-piano">
+                <header className="rt-testa"><h1>{giornoLungo(g.data).replace(/^./, (x) => x.toUpperCase())}</h1></header>
+                {g.note.map((n) => <blockquote key={n.id}>«{n.nota || n.nota_testo}»<cite>{[n.pasto || n.seduta, 'scritto dal paziente', n.tipo === 'grezzo' && 'riga non capita'].filter(Boolean).join(', ').toLowerCase()}</cite></blockquote>)}
+                {g.alimenti && <Cibo key={g.data} a={g.alimenti} togli={togliVoce} />}
+                {g.allenamento && <Sala a={g.allenamento} togli={togliVoce} />}
             </div>
-        </div>
+            <aside className="dx rt-lato">
+                <section className="rt-dafare"><button className="rt-b largo" onClick={importa}>Leggi altri giorni</button></section>
+                {(t?.calcolate > 0 || g.peso) && <section>
+                    {t?.calcolate > 0 ? <><h2>Energia riportata</h2><p className="grande">{it(t.kcal)}<span>kcal</span></p><p>{c?.kcal ? `Il piano ne scrive ${it(c.kcal)}. ` : ''}{t.completo ? 'Tutte le voci sono calcolate.' : `Somma parziale: ${t.calcolate} voci su ${t.voci}.`}</p></> : null}
+                    {g.peso && <p>Peso riportato {it(g.peso, 1)} kg</p>}
+                </section>}
+                <section><details><summary>Tutto il diario, {plurale(giorni.length, 'giorno', 'giorni')}</summary>{fatti.slice(0, 6).map((f) => <p key={f}>{f}</p>)}</details>
+                    <details><summary>Importazioni ({imp.length})</summary>{imp.map((x) => <p key={x.id}>{giornoBreve(x.quando)}, da {x.formato}{x.file ? ` («${x.file}»)` : ''}, {plurale(x.voci, 'voce', 'voci')}. <button className="rt-p" onClick={() => togliImportazione(x)}>Annulla in blocco</button></p>)}</details></section>
+            </aside>
+        </>
     );
 };

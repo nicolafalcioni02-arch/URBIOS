@@ -1,4 +1,4 @@
-// La scheda della versione scelta sulla linea del tempo: le sedute della settimana in tabella, un esercizio si scrive e si corregge in una riga di testo.
+// La scheda: a sinistra le sedute, un esercizio è una riga di testo che si legge e si corregge; nel verde la settimana in numeri e ciò che si può fare.
 // Stesso formato di sempre (paziente.allenamento): archivio, centro stampa e app paziente non cambiano.
 import React, { useEffect, useMemo, useState } from 'react';
 import { GOALS, LEVELS } from '../../components/patient/training/logic/science/guidelines';
@@ -9,7 +9,8 @@ import { giornoBreve, it, num, plurale, segno } from '../logic/base';
 import { leggiEsercizio } from '../lettori/esercizi';
 import { Area, Campo, Menu, Num, Ricerca, Scelta, Sel } from '../ui/parti';
 import { Barretta } from '../ui/linea';
-import { Altro, Chiudi } from '../ui/icone';
+import { Tappe } from '../ui/Tappe';
+import { Altro, Avanti, Chiudi, Indietro } from '../ui/icone';
 import { nomeStato } from './Piano';
 
 const copia = (x) => JSON.parse(JSON.stringify(x));
@@ -91,12 +92,12 @@ const Massimali = ({ p, modifica, exDB, apri }) => {
     );
 };
 
-export const Scheda = ({ p, db, scelto, modifica, nuova, versione, apri, elimina }) => {
+export const Scheda = ({ p, db, scelto, scegli, modifica, nuova, versione, apri, elimina }) => {
     const schede = useMemo(() => schedeDi(p), [p]), exDB = archivioEsercizi(db), massimali = getMassimali(p), x = schedaScelta(p, scelto);
-    const [wid, setWid] = useState(null), [su, setSu] = useState(null), [sotto, setSotto] = useState(null), [conf, setConf] = useState(null), [corr, setCorr] = useState(null), [chiedi, setChiedi] = useState(false);
+    const [wid, setWid] = useState(null), [su, setSu] = useState(null), [sotto, setSotto] = useState(null), [conf, setConf] = useState(null), [corr, setCorr] = useState(null), [chiedi, setChiedi] = useState(false), [volumeSu, setVolumeSu] = useState(false);
     useEffect(() => { setConf(null); setSu(null); setSotto(null); setChiedi(false); setWid(null); }, [x?.id]);
     const an = useMemo(() => (x ? analisi(p, x) : null), [x?.weeks, p.allenamento?.massimali]); // eslint-disable-line react-hooks/exhaustive-deps
-    if (!x) return <div className="rt-vuoto">{Object.keys(massimali).length > 0 ? <Massimali p={p} modifica={modifica} exDB={exDB} apri={apri} /> : <p>Nessuna scheda costruita qui.</p>}<button className="rt-b" onClick={nuova}>Inizia da una seduta</button></div>;
+    if (!x) return <div className="sx rt-vuoto">{Object.keys(massimali).length > 0 ? <Massimali p={p} modifica={modifica} exDB={exDB} apri={apri} /> : <h2>Qui non c’è ancora una scheda</h2>}<button className="rt-b" onClick={nuova}>Inizia da una seduta</button></div>;
 
     const chiuso = !x.bozza && corr !== x.id, iw = Math.max(0, x.weeks.findIndex((w) => w.id === wid)), w = x.weeks[iw], aw = an?.weeks?.[iw], misuraW = (i) => an?.weeks?.[i]?.volumeLoad || an?.weeks?.[i]?.workSets || 0, maxW = Math.max(...x.weeks.map((_, i) => misuraW(i)), 1);
     const sch = (fn, testo, k) => modifica((q) => aggiornaScheda(q, x.id, fn), testo, k && `${x.id}-${k}`);
@@ -107,34 +108,27 @@ export const Scheda = ({ p, db, scelto, modifica, nuova, versione, apri, elimina
     const sP = iw > 0 ? x.weeks[iw - 1] : altre.filter((s) => s.t < x.t && !s.bozza).pop()?.weeks.slice(-1)[0], prima = new Map((sP?.days || []).flatMap((d) => d.exercises.filter((e) => e.name).map((e) => [normName(e.name), carico(e)])));
     const aggiungi = (d) => (v, t) => { const letto = leggiEsercizio(t, { scheda: true }) || { nome: t, serie: [] }, e = esercizioDa(v ? { ...letto, nome: v.name } : letto, exDB); inSed(d.id, (y) => ({ ...y, exercises: [...y.exercises.filter((z) => z.name), v ? { ...e, name: v.name, group: v.group || e.group } : e] }), `${v?.name || letto.nome} aggiunto`); };
 
+    const usa = () => sch((s) => ({ ...s, stato: 'active' }), `«${nomeScheda(x)}» è in uso`);
     return (
-        <div className="rt-piano scheda">
-            <header className="rt-testa">
-                <input className="rt-nome" aria-label="Nome della scheda" value={x.titolo || ''} placeholder={x.bozza ? 'Nome della scheda' : 'Scheda di allenamento'} readOnly={chiuso} onChange={(e) => sch((s) => ({ ...s, titolo: e.target.value }), 'Nome modificato', 'nome')} />
-                {chiuso ? <span className="rt-g">{nomeStato(x.stato || 'active').toLowerCase()}, dal {giornoBreve(x.t)}</span> : <><Sel nome="Stato della scheda" value={x.stato === 'created' ? 'active' : x.stato || 'active'} onChange={(v) => { sch((s) => ({ ...s, stato: v }), `Scheda: ${nomeStato(v).toLowerCase()}`); setCorr(null); }} voci={STATUSES.filter((s) => s.id !== 'todo' || x.stato === 'todo').map((s) => [s.id, s.label])} /><label className="rt-inriga">dal <input type="date" aria-label="In uso dal" value={x.iso} onChange={(e) => e.target.value && sch((s) => ({ ...s, data: e.target.value }), 'Data modificata', 'data')} /></label></>}
-                <span className="az">
-                    {vs || sotto ? <button className="rt-b chiaro" onClick={() => { setConf(null); setSotto(null); }}>Torna alle sedute</button> : <>{altre.length > 0 && <button className="rt-b chiaro affianca" onClick={() => setConf((altre.filter((y) => y.t <= x.t).pop() || altre[0]).id)}>Accanto a un’altra</button>}{chiuso ? <button className="rt-b" onClick={() => versione(x)}>Nuova versione</button> : <button className="rt-b chiaro" onClick={() => setSotto('progressione')}>Scrivi le settimane dopo</button>}</>}
-                    <Menu destra classe="rt-ic" titolo="Altro sulla scheda" voci={[
-                        { nome: 'Massimali', fai: () => { setConf(null); setSotto('massimali'); } },
-                        !chiuso && { nome: `Copia «${w.title || `Settimana ${iw + 1}`}»`, fai: () => sch((s) => duplicaSettimana(s, w.id), 'Settimana copiata') }, !chiuso && { nome: w.kind === 'deload' ? 'Non è più di scarico' : 'Segna come scarico', fai: () => sett((y) => ({ ...y, kind: y.kind === 'deload' ? '' : 'deload' }), 'Settimana modificata') },
-                        !chiuso && x.weeks.length > 1 && { nome: 'Elimina la settimana', grave: true, fai: () => sch((s) => ({ ...s, weeks: s.weeks.filter((y) => y.id !== w.id) }), 'Settimana eliminata') },
-                        { nome: 'Scheda nuova da zero', fai: nuova }, !chiuso && { nome: 'Nuova versione', fai: () => versione(x) }, chiuso && { nome: 'Correggi questa scheda', sotto: 'senza creare una versione', fai: () => setCorr(x.id) }, { nome: 'Elimina la scheda', grave: true, fai: () => setChiedi(true) },
-                    ]}><Altro /></Menu>
-                </span>
-                {chiedi && <p className="rt-chiedi" role="alert">Eliminare «{nomeScheda(x)}»? <button className="rt-p" onClick={() => elimina(x)}>Sì, elimina</button><button className="rt-p" onClick={() => setChiedi(false)}>No</button></p>}
-            </header>
-            <div className="rt-due">
-                <div className="corpo">
+        <>
+            <Tappe nome="Versioni della scheda" voci={schede.filter((s) => !s.vuota || s.bozza).map((s) => ({ id: s.id, t: s.t, bozza: s.bozza, nota: s.bozza ? 'bozza' : plurale(s.weeks.length, 'settimana', 'settimane') }))} scelta={x.id} scegli={scegli} nuovo={{ nome: 'Nuova', sotto: 'copia di questa', fai: () => versione(x) }} />
+            <div className={`sx rt-piano scheda ${volumeSu ? 'con-macro' : ''}`}>
+                <header className="rt-testa">
+                    <input className="rt-nome" aria-label="Nome della scheda" value={x.titolo || ''} placeholder={x.bozza ? 'Dai un nome alla scheda' : 'Scheda di allenamento'} readOnly={chiuso} onChange={(e) => sch((s) => ({ ...s, titolo: e.target.value }), 'Nome modificato', 'nome')} />
+                    <p className="rt-g">{vs ? `accanto a «${nomeScheda(vs)}»` : sotto === 'progressione' ? 'le settimane successive' : sotto === 'massimali' ? 'massimali' : x.bozza ? 'Bozza: non è ancora in uso.' : `${nomeStato(x.stato || 'active')}, dal ${giornoBreve(x.t)}`}</p>
+                </header>
+                {vs || sotto ? <button className="rt-p rt-ritorno" onClick={() => { setConf(null); setSotto(null); }}><Indietro size={16} />Torna alle sedute</button> : null}
+                {chiedi && <p className="rt-chiedi" role="alert">Eliminare «{nomeScheda(x)}»? <button className="rt-b" onClick={() => elimina(x)}>Elimina</button><button className="rt-p" onClick={() => setChiedi(false)}>No, tienila</button></p>}
                     {vs ? <>{altre.length > 1 && <p className="rt-inriga">Accanto a <Sel nome="Confronta con" value={conf} onChange={setConf} voci={altre.map((s) => [s.id, `${giornoBreve(s.t)}, ${nomeScheda(s)}`])} /></p>}<Accanto key={conf} p={p} a={vs.t <= x.t ? vs : x} b={vs.t <= x.t ? x : vs} /></>
                         : sotto === 'progressione' ? <Progressione settimana={w} onFai={(o) => { sch((s) => progressione(s, w.id, o, massimali), `${o.settimane} settimane scritte`); setSotto(null); }} />
                             : sotto === 'massimali' ? <Massimali p={p} modifica={modifica} exDB={exDB} apri={apri} />
                                 : (
                                     <>
                                         {x.weeks.length > 1 && <nav className="rt-giorni sett" aria-label="Settimane">{x.weeks.map((y, i) => <button key={y.id} aria-current={y.id === w.id ? 'true' : undefined} onClick={() => { setWid(y.id); setSu(null); }}><i style={{ height: `${4 + (misuraW(i) / maxW) * 24}px` }} />{y.title || `Settimana ${i + 1}`}{y.kind === 'deload' && !/scarico/i.test(y.title || '') && <small>scarico</small>}</button>)}</nav>}
-                                        <table className="rt-pasti sedute"><thead><tr><th>Esercizio</th><th>serie, carico, recupero</th><th className="mn">{iw > 0 ? 'dalla sett. prima' : sP ? 'da prima' : ''}</th><th className="mn">volume, kg</th></tr></thead>
+                                        <table className={`rt-pasti sedute ${volumeSu ? 'vol' : ''}`}><thead><tr><th><button className="rt-p" aria-pressed={volumeSu} onClick={() => setVolumeSu(!volumeSu)}>{volumeSu ? 'Nascondi i volumi' : 'Mostra i volumi'}</button></th><th>serie, carico, recupero</th><th className="mn">{iw > 0 ? 'dalla sett. prima' : sP ? 'da prima' : ''}</th><th className="mn">volume, kg</th></tr></thead>
                                             {w.days.map((d, di) => { const es = d.exercises.filter((e) => e.name), nome = d.title || `Seduta ${di + 1}`; return (
                                                 <tbody key={d.id}>
-                                                    <tr className="pasto"><th scope="rowgroup">{chiuso ? nome : <><input aria-label="Nome della seduta" value={d.title} placeholder={nome} onChange={(e) => inSed(d.id, (y) => ({ ...y, title: e.target.value }), 'Nome modificato', `s${d.id}`)} /><Menu classe="rt-ic" titolo={`Azioni su ${nome}`} voci={[{ nome: 'Copia la seduta', fai: () => sett((y) => ({ ...y, days: [...y.days, riId(d)] }), 'Seduta copiata') }, di > 0 && { nome: 'Sposta su', fai: () => sett((y) => { const l = [...y.days]; [l[di - 1], l[di]] = [l[di], l[di - 1]]; return { ...y, days: l }; }, 'Seduta spostata') }, w.days.length > 1 && { nome: 'Elimina la seduta', grave: true, fai: () => sett((y) => ({ ...y, days: y.days.filter((z) => z.id !== d.id) }), 'Seduta eliminata') }]}><Altro size={17} /></Menu></>}</th><td>{es.length ? plurale(es.reduce((a, e) => a + e.sets.filter(isWorkSet).length, 0), 'serie', 'serie') : ''}</td><td /><td className="mn">{es.length ? it(es.reduce((a, e) => a + inVolume(e), 0)) : ''}</td></tr>
+                                                    <tr className="pasto"><th scope="rowgroup" colSpan={volumeSu ? 2 : 1}>{chiuso ? nome : <><input aria-label="Nome della seduta" value={d.title} placeholder={nome} onChange={(e) => inSed(d.id, (y) => ({ ...y, title: e.target.value }), 'Nome modificato', `s${d.id}`)} /><Menu classe="rt-ic" titolo={`Azioni su ${nome}`} voci={[{ nome: 'Copia la seduta', fai: () => sett((y) => ({ ...y, days: [...y.days, riId(d)] }), 'Seduta copiata') }, di > 0 && { nome: 'Sposta su', fai: () => sett((y) => { const l = [...y.days]; [l[di - 1], l[di]] = [l[di], l[di - 1]]; return { ...y, days: l }; }, 'Seduta spostata') }, w.days.length > 1 && { nome: 'Elimina la seduta', grave: true, fai: () => sett((y) => ({ ...y, days: y.days.filter((z) => z.id !== d.id) }), 'Seduta eliminata') }]}><Altro size={17} /></Menu></>}</th>{!volumeSu && <td>{es.length ? plurale(es.reduce((a, e) => a + e.sets.filter(isWorkSet).length, 0), 'serie', 'serie') : ''}</td>}<td /><td className="mn">{es.length ? it(es.reduce((a, e) => a + inVolume(e), 0)) : ''}</td></tr>
                                                     {es.map((e, i) => <Esercizio key={e.id} e={e} chiuso={chiuso} prima={prima.get(normName(e.name))} su={su === e.id} setSu={(v) => setSu(v ? e.id : null)} exDB={exDB} primo={i === 0} ultimo={i === es.length - 1} scrivi={(n) => inSed(d.id, (y) => ({ ...y, exercises: y.exercises.map((z) => (z.id === e.id ? n : z)) }), 'Esercizio modificato', `e${e.id}`)}
                                                         azioni={{ togli: () => inSed(d.id, (y) => ({ ...y, exercises: y.exercises.filter((z) => z.id !== e.id) }), `${e.name} tolto`), sposta: (v) => inSed(d.id, (y) => { const a = y.exercises.filter((z) => z.name), j = a.findIndex((z) => z.id === e.id); [a[j], a[j + v]] = [a[j + v], a[j]]; return { ...y, exercises: a }; }, 'Esercizio spostato'), ss: () => inSed(d.id, (y) => { const a = y.exercises.filter((z) => z.name), j = a.findIndex((z) => z.id === e.id); if (e.ss) return { ...y, exercises: a.map((z) => (z.ss === e.ss ? { ...z, ss: '' } : z)) }; const s = a[j + 1].ss || 'ABCDEFGH'.split('').find((c) => !a.some((z) => z.ss === c)) || 'A'; a[j] = { ...a[j], ss: s }; a[j + 1] = { ...a[j + 1], ss: s }; return { ...y, exercises: a }; }, 'Superserie modificata') }} />)}
                                                     {!chiuso && <tr className="nuova"><td colSpan={4}><Ricerca nome={`Aggiungi un esercizio a ${nome}`} segnaposto="aggiungi: panca 4x8 60 rec 90" libero cerca={(t) => cercaEsercizi(leggiEsercizio(t, { scheda: true })?.nome || t, exDB, 7)} dettaglio={(v) => v.group} onScegli={aggiungi(d)} /></td></tr>}
@@ -144,16 +138,31 @@ export const Scheda = ({ p, db, scelto, modifica, nuova, versione, apri, elimina
                                         {!chiuso && <button className="rt-p" onClick={() => sett((y) => ({ ...y, days: [...y.days, { ...blankDay(), title: `Seduta ${'ABCDEFG'[w.days.length] || w.days.length + 1}`, exercises: [] }] }), 'Seduta aggiunta')}>Aggiungi una seduta</button>}
                                     </>
                                 )}
-                </div>
-                <aside>
-                    <h2>{w.title || 'Settimana'}</h2>
-                    <p className="rt-grande">{aw?.volumeLoad > 0 ? <>{it(aw.volumeLoad)}<small>kg, volume</small></> : <>{it(aw?.workSets || 0)}<small>serie</small></>}</p>
-                    <p className="rt-g">{[aw?.volumeLoad > 0 && `${it(aw.workSets)} serie`, aw?.minutes > 0 && `circa ${it(aw.minutes)} min in ${plurale(aw.trainingDays, 'seduta', 'sedute')}`, aw?.kcal > 0 && `dispendio da MET circa ${it(aw.kcal)} kcal`].filter(Boolean).join(', ') || 'Si scrive una riga per esercizio.'}</p>
-                    {muscoli.length > 0 && <table className="rt-tab"><thead><tr><th>Serie per gruppo</th><th /><th /></tr></thead><tbody>{muscoli.slice(0, 9).map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td>{it(v, 1)}</td><td className="b"><Barretta v={v} max={muscoli[0][1]} /></td></tr>)}</tbody></table>}
-                    {muscoli.length > 0 && <p className="rt-g">Serie dirette più mezza serie per il lavoro indiretto.</p>}
-                    {!chiuso && <div className="rt-parole"><Sel nome="Obiettivo della scheda" value={GOALS.some((g) => g.id === x.tipo) ? x.tipo : ''} onChange={(v) => sch((s) => ({ ...s, tipo: v }), 'Obiettivo della scheda modificato')} voci={[['', 'Obiettivo'], ...GOALS.map((g) => [g.id, g.label])]} /><Sel nome="Livello" value={LEVELS.some((g) => g.id === x.livello) ? x.livello : ''} onChange={(v) => sch((s) => ({ ...s, livello: v }), 'Livello modificato')} voci={[['', 'Livello'], ...LEVELS.map((g) => [g.id, g.label])]} /></div>}
-                </aside>
             </div>
-        </div>
+            <aside className="dx rt-lato">
+                <section>
+                    {chiuso ? <button className="rt-b largo" onClick={() => versione(x)}>Cambia la scheda</button> : x.bozza ? <button className="rt-b largo" onClick={usa}>Metti in uso</button> : <button className="rt-b largo" onClick={() => setCorr(null)}>Fine della correzione</button>}
+                    {chiuso && <p className="piccolo">Ne nasce una copia da modificare. Questa resta com’è.</p>}
+                </section>
+                <section>
+                    <h2>{w.title || 'Settimana'}</h2>
+                    <p className="grande">{it(aw?.workSets || 0)}<span>serie</span></p>
+                    <p>{[aw?.volumeLoad > 0 && `${it(aw.volumeLoad)} kg di volume`, aw?.minutes > 0 && `circa ${it(aw.minutes)} minuti in ${plurale(aw.trainingDays, 'seduta', 'sedute')}`, aw?.kcal > 0 && `circa ${it(aw.kcal)} kcal da MET`].filter(Boolean).join(', ') || 'Si scrive una riga per esercizio.'}</p>
+                    {muscoli.length > 0 && <details><summary>Serie per gruppo muscolare</summary><table className="rt-macro"><tbody>{muscoli.slice(0, 9).map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td className="b"><Barretta v={v} max={muscoli[0][1]} /></td><td>{it(v, 1)}</td></tr>)}</tbody></table><p className="piccolo">Serie dirette più mezza serie per il lavoro indiretto.</p></details>}
+                </section>
+                <section className="rt-dafare">
+                    {!chiuso && <button className="voce" onClick={() => setSotto('progressione')}><Avanti size={18} /><span>Scrivi le settimane dopo</span></button>}
+                    <button className="voce" onClick={() => apri('stampa')}><Avanti size={18} /><span>Stampa</span></button>
+                    <button className="voce" onClick={() => { setConf(null); setSotto('massimali'); }}><Avanti size={18} /><span>Massimali{Object.keys(massimali).length > 0 && <small>{Object.keys(massimali).length}</small>}</span></button>
+                    <Menu classe="voce" titolo="Altro sulla scheda" voci={[
+                        altre.length > 0 && { nome: 'Metti accanto a un’altra scheda', fai: () => { setSotto(null); setConf((altre.filter((y) => y.t <= x.t).pop() || altre[0]).id); } },
+                        !chiuso && { nome: `Copia «${w.title || `Settimana ${iw + 1}`}»`, fai: () => sch((s) => duplicaSettimana(s, w.id), 'Settimana copiata') }, !chiuso && { nome: w.kind === 'deload' ? 'Non è più di scarico' : 'Segna come scarico', fai: () => sett((y) => ({ ...y, kind: y.kind === 'deload' ? '' : 'deload' }), 'Settimana modificata') },
+                        !chiuso && x.weeks.length > 1 && { nome: 'Elimina la settimana', fai: () => sch((s) => ({ ...s, weeks: s.weeks.filter((y) => y.id !== w.id) }), 'Settimana eliminata') },
+                        { nome: 'Scheda nuova da zero', fai: nuova }, chiuso && { nome: 'Correggi questa', sotto: 'senza farne una copia', fai: () => setCorr(x.id) }, { nome: 'Elimina la scheda', fai: () => setChiedi(true) },
+                    ]}><Avanti size={18} /><span>Altro</span></Menu>
+                    {!chiuso && <div className="rt-stato"><label>In uso dal <input type="date" aria-label="In uso dal" value={x.iso} onChange={(e) => e.target.value && sch((s) => ({ ...s, data: e.target.value }), 'Data modificata', 'data')} /></label><label>Stato <Sel nome="Stato della scheda" value={x.stato === 'created' ? 'active' : x.stato || 'active'} onChange={(v) => { sch((s) => ({ ...s, stato: v }), `Scheda: ${nomeStato(v).toLowerCase()}`); setCorr(null); }} voci={STATUSES.filter((s) => s.id !== 'todo' || x.stato === 'todo').map((s) => [s.id, s.label])} /></label><label>Obiettivo <Sel nome="Obiettivo della scheda" value={GOALS.some((g) => g.id === x.tipo) ? x.tipo : ''} onChange={(v) => sch((s) => ({ ...s, tipo: v }), 'Obiettivo della scheda modificato')} voci={[['', 'nessuno'], ...GOALS.map((g) => [g.id, g.label])]} /></label><label>Livello <Sel nome="Livello" value={LEVELS.some((g) => g.id === x.livello) ? x.livello : ''} onChange={(v) => sch((s) => ({ ...s, livello: v }), 'Livello modificato')} voci={[['', 'nessuno'], ...LEVELS.map((g) => [g.id, g.label])]} /></label></div>}
+                </section>
+            </aside>
+        </>
     );
 };
