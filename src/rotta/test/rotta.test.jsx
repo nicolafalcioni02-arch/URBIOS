@@ -102,7 +102,7 @@ test('una scheda creata in Rotta si apre e si stampa nel centro stampa esistente
     assert.equal(schedeDi(p2).length, 2);
 });
 test('dati esterni e diario non cambiano di una virgola le stampe', () => {
-    const p = db.pazienti[0], con = importa(importa(salvaEsterno(salvaAppunto(p, 'x'), { id: 'e', ambito: 'dieta', da: '2026-01-01', kcal: 2100 }), cibo, db), sala, db), id = String(pianiDieta(p)[0].id), s = schedeDi(p)[0].id;
+    const p = db.pazienti[0], con = importa(importa(salvaEsterno(salvaScenario(salvaAppunto(p, 'x'), { id: 's', nome: 'A', ind: 'peso', valore: 78, entro: '2027-03-01' }), { id: 'e', ambito: 'dieta', da: '2026-01-01', kcal: 2100 }), cibo, db), sala, db), id = String(pianiDieta(p)[0].id), s = schedeDi(p)[0].id;
     assert.equal(stampa('dieta', con, { visitId: id }), stampa('dieta', p, { visitId: id }));
     assert.equal(stampa('training', con, { schedaId: s }), stampa('training', p, { schedaId: s }));
     assert.equal(stampa('visita', con, {}), stampa('visita', p, {}));

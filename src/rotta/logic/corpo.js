@@ -90,7 +90,7 @@ export const controlla = (d, prima = {}) =>
             if (v === null || /[^\d.,\s]/.test(testo)) return { k: c.chiave, testo: `${c.nome}: «${testo}» non è un numero` };
             if (v < c.min || v > c.max) return { k: c.chiave, testo: `${c.nome} ${testo} ${c.u}: fuori dall’intervallo di battitura ${c.min}–${c.max}` };
             const x = num(prima?.[c.chiave]);
-            if (x > 0 && Math.abs(v - x) / x > (c.gruppo === 'pliche' ? 0.8 : c.k === 'altezza' ? 0.03 : 0.25)) return { k: c.chiave, testo: `${c.nome} ${testo} ${c.u}: la misura precedente era ${String(x).replace('.', ',')}` };
+            if (x > 0 && Math.abs(v - x) / x > (c.gruppo === 'pliche' ? 0.8 : c.k === 'altezza' ? 0.03 : 0.25)) return { k: c.chiave, testo: `${c.nome} ${testo.replace(".", ",")} ${c.u}: la misura precedente era ${String(x).replace('.', ',')}` };
             return null;
         })
         .filter(Boolean);

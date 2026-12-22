@@ -29,10 +29,10 @@ const testoDi = (x) => (Array.isArray(x) ? x.map((y) => y?.nome || y).join(', ')
 export const CARTELLA = [['allergie', 'Allergie e intolleranze'], ['patologie', 'Patologie'], ['farmaci', 'Farmaci e integratori'], ['obiettivo', 'Cosa chiede'], ['note', 'Note']];
 export const Cartella = ({ p, quali, apri }) => {
     const [tutto, setTutto] = useState(false), l = CARTELLA.filter(([k]) => (!quali || quali.includes(k)) && testoDi(p[k])), mostra = quali || tutto ? l : l.slice(0, 2);
-    if (!l.length) return quali ? null : <section className="rt-col"><h2>In cartella</h2><button className="rt-p" onClick={apri}>Scrivi allergie, patologie, note</button></section>;
+    if (!l.length && (quali || !p.cellulare)) return quali ? null : <section className="rt-col"><h2>In cartella</h2><button className="rt-p" onClick={apri}>Scrivi allergie, patologie, note</button></section>;
     return (
         <section className="rt-col cartella"><h2>In cartella<button className="rt-p" onClick={apri}>Modifica</button></h2>
-            <dl>{mostra.map(([k, n]) => <div key={k}><dt>{n}</dt><dd>{testoDi(p[k])}</dd></div>)}</dl>
+            <dl>{!quali && p.cellulare && <div><dt>Telefono</dt><dd><a href={`tel:${String(p.cellulare).replace(/[^\d+]/g, '')}`}>{p.cellulare}</a></dd></div>}{mostra.map(([k, n]) => <div key={k}><dt>{n}</dt><dd>{testoDi(p[k])}</dd></div>)}</dl>
             {l.length > mostra.length && <button className="rt-p" onClick={() => setTutto(true)}>Leggi anche {l.slice(2).map(([, n]) => n.toLowerCase()).join(', ')}</button>}
         </section>
     );

@@ -23,6 +23,7 @@ import { calcola, conferma, daKcal, nomeLibero, salvaScenario, scenari, togliSce
 import { appuntamenti, seleziona } from './logic/elenco';
 import { capisci } from './logic/riga';
 import { corpi, scriviVisita, visitaDiOggi } from './logic/visita';
+import { controlla } from './logic/corpo';
 import { memoria, kcalEsterno, salvaAppunto, salvaEsterno, salvaImportazione, salvaObiettivo, salvaPausa, togliAppunto, togliEsterno, togliImportazione, togliObiettivo, togliPausa, togliVoce } from './logic/memoria';
 import { aggiornaDettagli, inVigore, nomePiano, nuovaVersione, nuovoPiano, percentualiDa, pianiDieta, scriviObiettivi, togliPiano } from './logic/dieta';
 import { esercizioDa, archivioEsercizi, aggiornaScheda, nomeScheda, nuovaScheda, salvaMassimale, schedaScelta, schedeDi, togliScheda, versioneScheda } from './logic/scheda';
@@ -245,7 +246,9 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
         if (x.tipo === 'paziente') return apriPaziente(x.pid);
         if (x.tipo === 'misure') {
             const o = visitaDiOggi(p), nota = x.resto ? { note: [o?.note, x.resto].filter(Boolean).join('\n') } : {};
-            let id; modifica((q) => { const r = scriviVisita(q, null, { ...x.misure, ...nota }); id = r[1]; return r[0]; }, 'Scritto nella visita di oggi');
+            // un numero battuto male si vede subito: si ricorda la misura di prima, accanto ad Annulla
+            const prec = corpi(p).filter((y) => y.id !== o?.id).pop(), strano = controlla(x.misure, prec ? { ...prec.v.dettagli, peso: prec.v.peso } : {})[0];
+            let id; modifica((q) => { const r = scriviVisita(q, null, { ...x.misure, ...nota }); id = r[1]; return r[0]; }, strano ? `Scritto. ${strano.testo}` : 'Scritto nella visita di oggi');
             setV({ visita: id }); return setImporta(null);
         }
         if (x.tipo === 'nota') return modifica((q) => salvaAppunto(q, x.nome.slice(1, -1)), 'Nota scritta sulla linea');
@@ -273,7 +276,7 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
                 if (e.key === 'Enter' && righe[scelta] && (inBarra || e.target === document.body)) { e.preventDefault(); document.getElementById(`rt-p-${scelta}`)?.click(); return; }
                 if (e.key === 'Escape' && s.testo) { setTesto(''); return; }
             }
-            if (e.key === 'Escape' && !e.defaultPrevented) { if (s.pannello) chiudi(); else if (scrive) e.target.blur(); else if (s.importa) setImporta(null); else if (s.foglio !== 'confronto') vai('confronto'); else if (p) pazienti(); return; }
+            if (e.key === 'Escape' && !e.defaultPrevented) { if (s.pannello) chiudi(); else if (scrive) e.target.blur(); else if (s.importa) setImporta(null); else if (s.foglio !== 'confronto') vai('confronto'); else if (s.v?.da || s.v?.al) setV({ da: null, al: null }); else if (p) pazienti(); return; }
             if (e.altKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && p) { e.preventDefault(); passo(e.key === 'ArrowRight' ? 1 : -1); return; }
             if (e.altKey && /^Digit[1-5]$/.test(e.code) && p) { const k = FOGLI[+e.code.slice(5) - 1][0]; e.preventDefault(); if (ci[k]) vai(k); return; }
             if (scrive || cmd || e.altKey || s.pannello || s.importa) return;

@@ -44,7 +44,7 @@ export const capisci = (testo, { pazienti, voci, conPaziente }) => {
     const out = [], { misure, resto } = leggiMisure(t), est = conPaziente ? leggiEsterno(t) : null;
     if (conPaziente && Object.keys(misure).length) out.push({ id: 'misure', tipo: 'misure', nome: diciMisure(misure), sotto: resto ? `nella visita di oggi, con la nota «${resto}»` : 'nella visita di oggi', misure, resto });
     if (est) out.push({ id: 'esterno-letto', tipo: 'esterno', nome: est.ambito === 'dieta' ? `${it(est.kcal)} kcal` : `${est.tipo ? `${est.tipo}, ` : ''}${est.sedute} sedute a settimana`, sotto: 'dato di un professionista esterno', dati: est });
-    const altri = cerca(t, { pazienti, voci }).filter((x) => x.tipo !== 'misura').map((x) => (x.tipo === 'paziente' ? { ...x, sotto: 'apri' } : x));
+    const altri = cerca(t, { pazienti, voci }).filter((x) => x.tipo !== 'misura').map((x) => (x.tipo === 'paziente' ? { ...x, sotto: ['apri', String(pazienti.find((y) => y.id === x.pid)?.dataNascita || '').slice(0, 4)].filter(Boolean).join(', ') } : x));
     const nota = conPaziente && t.length > 2 ? [{ id: 'nota', tipo: 'nota', nome: `«${t}»`, sotto: 'scrivi come nota' }] : [];
     // una frase è una nota, non la ricerca di un nome che le somiglia
     const frase = t.split(/\s+/).length > 3;
