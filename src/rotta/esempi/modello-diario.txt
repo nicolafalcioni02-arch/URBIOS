@@ -1,0 +1,20 @@
+IL TUO DIARIO
+Scrivi come ti viene: bastano la data e il pasto. Se non sai i grammi scrivi "un piatto", "2 cucchiai", "a occhio".
+Le righe che cominciano con "Nota:" arrivano così come le scrivi.
+
+Lunedì 5 gennaio
+Colazione (7:30): yogurt 125 g, avena 40 g, una mela
+Spuntino:
+Pranzo (13:00):
+Merenda:
+Cena:
+Nota:
+Allenamento:
+panca 4x8 60 kg
+squat 3x10 80 kg
+durata 60 min
+
+Martedì 6 gennaio
+Colazione:
+Pranzo:
+Cena:
