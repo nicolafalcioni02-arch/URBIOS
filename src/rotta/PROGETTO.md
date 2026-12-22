@@ -64,31 +64,49 @@ La lunghezza parte sempre da zero: una differenza piccola appare piccola. Il num
 **Icone** cinque: più, chiudi, altro, indietro, unisci. Dove basta una parola, c'è la parola.
 
 ## Viste
-| Vista | Punto focale | Si arriva |
-|---|---|---|
-| Gente | le figure in piedi | tocco sul nome |
-| Persona | la figura e il peso | tocco su una figura, o il nome nella riga |
-| Misure | la figura con i valori accanto ai tratti | tocco sulla figura |
-| Alimentazione | l'energia del piano, poi i pasti | tocco sulla giornata |
-| Allenamento | il volume della settimana, poi le sedute | tocco sulla seduta |
-| Nel tempo | le colonne di tratti sulla stessa scala | parola in basso |
-| Diario | il giorno riportato sopra quello scritto | parola in basso |
-| Importa | le righe da confermare | testo incollato nella riga |
+| Vista | Punto focale | Cosa si vede (elementi) | Si arriva |
+|---|---|---|---|
+| Gente | le figure in piedi; più sono poche, più sono grandi | giorno, figure, riga (3) | tocco sul nome |
+| Persona | la figura e il peso | nome, figura, vita, peso, giornata, seduta, riga (7) | tocco su una figura, o il nome nella riga |
+| Misure | la figura con i valori accanto ai tratti | visite, figura, peso, tipo di misura, nota, riga (6) | tocco sulla figura |
+| Piano | l'energia, poi i pasti | versioni, energia, macro, pasti, azione, riga (6) | tocco sulla giornata |
+| Scheda | il volume della settimana, poi le sedute | versioni, volume, sedute, settimane, azione, riga (6) | tocco sulla seduta |
+| Tempo | le colonne di tratti sulla stessa scala | date, da 3 a 5 colonne secondo lo spazio, riga (5–7) | parola in basso |
+| Diario | il giorno riportato sopra quello scritto | giorni, giorno, pasti o esercizi, azioni, riga (5) | parola in basso |
+| Importa | le righe da confermare | riassunto, filtro, righe, conferma (4) | testo incollato nella riga |
 
-Pannello a destra, uno alla volta: calcoli, dato esterno, obiettivo, dati del paziente, AI esterna.
+Pannello a destra, uno alla volta: calcoli, dato esterno, obiettivo, dati della persona, AI esterna.
 
 ## Gesti
 | Cosa | Gesti |
 |---|---|
-| Aprire una persona e vedere il quadro | 1 |
-| Passare alla prossima di oggi | 1 |
-| Scrivere una misura (o una visita intera) | digitare, Invio |
-| Scrivere una nota | digitare, Invio |
+| Aprire una persona e vedere il quadro | 1 (dall'elenco si arriva sempre alla figura) |
+| Passare alla prossima di oggi | 1 (la vista in uso resta, se anche lei ha quei dati) |
+| Scrivere una misura, o una visita intera | 2: digitare, Invio |
+| Scrivere una nota | 2: digitare, Invio |
 | Confrontare tutto con una data | 1 (tocco sulla data) |
 | Aprire piano o scheda | 1 |
 | Cambiare i grammi di un alimento | 2 (pasto, numero) |
-| Importare un diario | incollare, confermare |
+| Importare un diario | 2: incollare, confermare |
 | Stampare ciò che si guarda | 1 |
+
+## Critica e taglio
+Tre giri, ognuno con le viste guardate a schermo su telefono, tablet e computer.
+
+1. **È denso? Quante cose si vedono?** Tolti: elenco dei calcoli sotto il titolo (il titolo è la scelta), note di spiegazione nella conferma del diario, percentuali modificabili dei macro, stato e data del piano (ora a richiesta), oltre le cinque colonne in Tempo.
+2. **Potrebbe stare in un'app qualsiasi? Dov'è la firma?** Con poche persone l'elenco era una fila di icone piccole: ora le figure sono grandi e in piedi a metà pagina. Etichette ancorate alla figura a qualsiasi altezza.
+3. **Togli e semplifica.** Tolti: paragrafo dei fatti nel diario (a richiesta), dicitura ripetuta nei pannelli, terza riga di testo sotto giornata e seduta, ritorno doppio dopo l'importazione.
+
+Conteggio sullo stesso paziente, cinque viste (quadro, storico, piano, scheda, diario), versione precedente → questa:
+
+| | Prima | Ora |
+|---|---|---|
+| Comandi in pagina | 143 | 59 (−59%) |
+| Parole in pagina | 2.037 | 431 (−79%) |
+
+Il codice dell'interfaccia non è invece diminuito in peso: circa 220 KB, come prima.
+
+Dello stile proposto dalle guide di design non è stato seguito ciò che vale solo per pagine promozionali (fotografie, animazioni d'ingresso). I fili sottili sotto i campi restano: dicono dove si scrive.
 
 ## Indicatori, calcoli, diario
 Gli indicatori vengono da `logic/quadro.js`: ognuno esiste se ha almeno un punto. I calcoli da `logic/calcoli.js`, con formula e fonte sotto il risultato. Il diario entra da testo incollato, .txt, .csv o PDF dell'app paziente; si conferma riga per riga e si annulla in blocco. Le voci senza grammi o senza abbinamento restano testo e sono «non calcolate».

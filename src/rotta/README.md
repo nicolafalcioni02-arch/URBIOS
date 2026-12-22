@@ -5,16 +5,19 @@ Ingressi: una voce in `src/views/ModeSelect.jsx`, la voce `rotta` in `src/looks/
 
 | Cartella / file | Cosa contiene |
 |---|---|
-| `Rotta.jsx` | contenitore: paziente, linguette, modifiche con annulla (`modifica`), tastiera, pannelli, stampa, agenda/Chef/fatture |
+| `Rotta.jsx` | contenitore: persona, viste, riga in fondo, modifiche con annulla (`modifica`), tastiera, incolla, pannelli, stampa, agenda/Chef/fatture |
 | `rotta.css` | palette fredda e stile, tutto sotto `.rt` (più i token di `html[data-look='rotta']`) |
-| `viste/` | `Quadro` (frase, partitura, storico), `Alimentazione`, `Allenamento`, `Diario`, `Importa` (lettura e conferma) |
-| `pannelli/` | `Visita`, `Esterno`, `Calcoli`, `Paziente`, `Brevi` (obiettivo, appunto, AI esterna, scorciatoie) |
-| `ui/` | `Partitura` (grafico), `Cerca` (⌘K), `parti` (campi, menu, pannello), `icone`, `moto` |
-| `logic/quadro.js`, `fatti.js` | indicatori, barre, variazioni; frasi di soli fatti |
-| `logic/corpo.js`, `calcoli.js` | composizione corporea; fabbisogno, macro, scenari, massimale, zone. Formula e fonte stanno accanto al calcolo |
+| `viste/` | `Gente` (elenco), `Persona` (figura, quadro, misure), `Cibo` (piano), `Lavoro` (scheda), `Tempo` (storico e confronto), `Diario`, `Importa` (lettura e conferma) |
+| `pannelli/` | `Calcoli`, `Esterno`, `Paziente`, `Brevi` (obiettivo, AI esterna, «Come si scrive») |
+| `ui/` | `Figura` (la persona disegnata, intera e in piccolo), `tratti` (il tratto: unico modo di mostrare un dato), `Riga` (dove si scrive), `parti` (campi, menu, pannello, dicitura fissa), `icone`, `moto` |
+| `logic/figura.js` | geometria della figura: sagoma comune, punti di misura, interpolazione |
+| `logic/riga.js`, `comando.js` | da testo scritto ad azione: misure, nomi, note, dati esterni, comandi |
+| `logic/visita.js`, `corpo.js` | visite e misure; composizione corporea |
+| `logic/quadro.js`, `fatti.js` | indicatori, variazioni; frasi di soli fatti |
+| `logic/calcoli.js` | fabbisogno, macro, scenari, massimale, zone. Formula e fonte stanno accanto al calcolo |
 | `logic/dieta.js`, `scheda.js`, `confronto.js` | piani e schede **negli stessi campi di sempre**, versioni, differenze |
 | `logic/diario.js`, `memoria.js` | diario accanto a ciò che era in vigore; lettura e scrittura di `paziente.rotta` |
-| `logic/ponte.js`, `comando.js`, `base.js` | AI esterna a mano; ricerca e comandi scritti; numeri e date |
+| `logic/ponte.js`, `base.js` | AI esterna a mano; numeri e date |
 | `lettori/` | formati del diario (sotto) |
 | `esempi/` | modello per il paziente e due diari di prova, scritti male apposta |
 | `test/` | `rotta.test.jsx` (il comando è in testa al file), `linguaggio.test.js` (`node --test`), `anteprima.jsx` + `pazienti.js` (sette pazienti di prova, solo in sviluppo) |
@@ -39,7 +42,9 @@ Altri strumenti (es. MyFitnessPal) hanno formati propri non documentati qui: se 
 
 ## Regole
 - Un'azione nuova passa da `modifica(fn, testo)`: così si annulla.
-- Colore: un solo accento, blu, per ciò su cui si agisce. Nessun colore sui valori del paziente.
+- Colore: un solo accento, blu, e vuol dire solo «differenza dalla data di confronto». Mai bene o male.
+- Un dato nuovo si mostra con `Tratto` (`ui/tratti.jsx`): lunghezza da zero, centrato. Niente altri tipi di grafico.
+- Prima di aggiungere qualcosa a una vista, guarda il conteggio in `PROGETTO.md`: al massimo sette elementi.
 - Pieno = misurato o costruito qui; tratteggiato = professionista esterno; vuoto = riportato dal paziente.
 - Nessuna rete in questa cartella. Se cambi `ponte.js` o `lettori/`, aggiorna il registro in `docs/sicurezza/audit.md`.
 - Prima di chiudere: i due test, che cercano anche parole vietate, colori caldi e vecchi moduli.
