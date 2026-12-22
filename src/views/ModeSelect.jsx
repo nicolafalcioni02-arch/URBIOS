@@ -6,7 +6,7 @@ import { nomeProf } from '../logic/titolo';
 
 // Scelta dell'area dopo il login: Laboratorio oppure Sport & Nutrizione (la suite con pazienti, agenda, ecc.)
 const AREAS = [
-    { id: 'lab', title: 'Laboratorio', icon: <LabIcon size="1.2em" /> },
+    { id: 'lab', title: 'Laboratorio', icon: <LabIcon size="1.2em" />, nota: 'Work in progress' },
     { id: 'sport', title: 'Sport & Nutrizione', icon: <i className="ph ph-heartbeat"></i> },
 ];
 
@@ -27,7 +27,7 @@ export const ModeSelect = ({ data, onSelect, onExit }) => {
                         {AREAS.map((a) => (
                             <button key={a.id} type="button" onClick={() => onSelect(a.id)} className="patient-row group">
                                 <span className="patient-avatar">{a.icon}</span>
-                                <span className="min-w-0 flex-1 text-left font-semibold text-[16px] text-[color:var(--ink)] truncate">{a.title}</span>
+                                <span className="min-w-0 flex-1 text-left font-semibold text-[16px] text-[color:var(--ink)] truncate">{a.title}{a.nota && <small className="block text-[13px] font-normal text-[color:var(--muted)] truncate">{a.nota}</small>}</span>
                                 <i className="ph ph-arrow-right text-[color:var(--muted)] transition-transform duration-300 group-hover:translate-x-1 group-hover:text-[color:var(--ink)]"></i>
                             </button>
                         ))}
