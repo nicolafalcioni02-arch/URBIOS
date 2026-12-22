@@ -23,7 +23,7 @@ export const Peso = ({ chiave, p, oggi, st, stretta, bozza, setBozza, proposta, 
         const f = corsa(b, b.settimane * 7);
         const incerto = st.cal.sigma;
         // incertezza: quella accumulata dall'ultima pesata più quella dei giorni a venire
-        const s0 = (incerto * Math.max(0, oggi - st.ultima.t)) / GIORNO / 7700;
+        const s0 = st.cal.tratti ? (incerto * Math.max(0, oggi - st.ultima.t)) / GIORNO / 7700 : 0;
         return {
             linea: f,
             rif: cambia ? corsa(st.base, b.settimane * 7) : null,
@@ -53,7 +53,7 @@ export const Peso = ({ chiave, p, oggi, st, stretta, bozza, setBozza, proposta, 
     const conferma = () => {
         const kg = Math.round(fine(b, b.settimane) * 10) / 10;
         const r = salvaPiano({ st, bozza: b, giorni, arrivo: { t: oggi + b.settimane * 7 * GIORNO, kg }, onUpdateDb });
-        confermata(`Nuovo piano da ${it(b.kcal, 0)} kcal, pronto da inviare. Quello di prima resta nello storico`, r, { testo: 'Apri il menù', fai: apriMenu });
+        confermata(`Nuovo piano da ${it(b.kcal, 0)} kcal pronto da inviare`, r, { testo: 'Apri il menù', fai: apriMenu });
     };
 
     useEffect(() => {
@@ -94,7 +94,7 @@ export const Peso = ({ chiave, p, oggi, st, stretta, bozza, setBozza, proposta, 
                 piani={st.vs.map((v) => ({ id: v.id, t: v.t, nome: `${it(v.kcal, 0)} kcal` }))} scelto={scelto} onScorri={setScelto} orizzonte={ORIZZONTE}
                 manico={{ t: oggi + b.settimane * 7 * GIORNO, y: kgFine }}
                 onTira={({ t, y }) => { versoMeta(y, clamp(Math.round((t - oggi) / GIORNO / 7), 2, 26)); onTirato(); }}
-                fmt={(v) => it(v)} capo={`${it(kgFine)} kg`} sottoCapo={`${dataBreve(oggi + b.settimane * 7 * GIORNO)}, ${segno(ritmo, 2)} kg a settimana`} invito={invito && !cambia ? 'Tira la linea dove vuoi arrivare' : ''}
+                fmt={(v) => it(v)} capo={`${it(kgFine)} kg`} sottoCapo={`${dataBreve(oggi + b.settimane * 7 * GIORNO)}, ${Math.abs(ritmo) < 0.01 ? 'peso stabile' : `${segno(ritmo, 2)} kg a settimana`}`} invito={invito && !cambia ? 'Tira la linea dove vuoi arrivare' : ''}
                 numero={<Bilancia st={st} pesa={pesa} />}
             />
             {versioneScelta || scelto != null ? (
@@ -110,7 +110,7 @@ export const Peso = ({ chiave, p, oggi, st, stretta, bozza, setBozza, proposta, 
             )}
             <Barra
                 proposta={inProva ? null : proposta} onProva={provaProposta} onScarta={() => scarta(proposta)}
-                bozza={cambia && !inProva} avviso={avviso} conferma={st.attuale ? 'Conferma il nuovo piano' : 'Conferma il piano'} onConferma={conferma} onAnnulla={scartaBozza}
+                bozza={(cambia || !st.attuale) && !inProva} avviso={avviso} conferma={st.attuale ? 'Conferma il nuovo piano' : 'Conferma il piano'} onConferma={conferma} onAnnulla={scartaBozza}
                 origine={esterna ? `Proposta dell’altra AI: ${esterna.motivo || esterna.nome}` : b.riallinea ? `Il menù passa da ${it(kcalMenu(st.attuale?.giorni), 0)} a ${it(kcalMenu(giorni), 0)} kcal.` : soloMoto ? `Il menù non cambia. Senza più movimento: ${it(fine(st.base, b.settimane))} kg.` : giorni.length && kcalMenu(giorni) ? `Il menù riscritto vale ${it(kcalMenu(giorni), 0)} kcal. Senza cambiare: ${it(fine(st.base, b.settimane))} kg.` : `Mantenimento stimato ${it(mantenimento(st, st.kgOggi, b.laf), 0)} kcal.`}
                 tenute={tenute} onTieni={() => { setTenute([...tenute, { nome: `${it(b.kcal, 0)} kcal, ${it(kgFine)} kg`, bozza: b }]); scartaBozza(); }} onRiprendi={(i) => { setBozza(tenute[i].bozza); setTenute(tenute.filter((_, k) => k !== i)); }}
                 passato={scelto != null ? (versioneScelta ? `Il piano del ${dataBreve(versioneScelta.t, true)}${versioneScelta.id === st.attuale?.id ? ', ancora in vigore' : ''}.` : 'In quel periodo non c’era un piano.') : null}

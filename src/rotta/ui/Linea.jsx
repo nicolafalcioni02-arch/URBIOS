@@ -30,14 +30,14 @@ const morbida = (l) => {
     return d;
 };
 
-export const Linea = ({ chiave, oggi, passato, gruppi = null, stima, oraY, futuro, bozza, riferimento, fantasma, altre = [], banda, ventaglio, bordi, coda, codaRif, incerto, piani = [], scelto, onScorri, onTira, orizzonte, manico, fmt, capo, sottoCapo, invito, numero, stretta, etichetta }) => {
+export const Linea = ({ chiave, oggi, passato, gruppi = null, stima, oraY, futuro, bozza, riferimento, fantasma, altre = [], banda, ventaglio, bordi, fisso, coda, codaRif, incerto, piani = [], scelto, onScorri, onTira, orizzonte, manico, fmt, capo, sottoCapo, invito, numero, stretta, etichetta }) => {
     const [ref, { w, h }] = useMisura();
     const [tira, setTira] = useState(false);
     const [punta, setPunta] = useState(null); // tempo sotto il puntatore, nel passato
     const gesto = useRef(null);
 
     const alto = stretta ? 92 : 118;
-    const basso = 46;
+    const basso = stretta ? 84 : 46;
     const lato = stretta ? 18 : 56;
     const primo = passato.length ? Math.max(passato[0].t, oggi - 730 * 864e5) : oggi;
     const xOra = Math.round(w * (oggi - primo < 21 * 864e5 ? 0.3 : stretta ? 0.42 : 0.54));
@@ -48,7 +48,7 @@ export const Linea = ({ chiave, oggi, passato, gruppi = null, stima, oraY, futur
     const vis = passato.filter((p) => p.t >= primo);
     // la scala verticale resta ferma mentre si tira: cambia solo con il paziente o se il manico ne esce
     const dominio = useMemo(() => {
-        const ys = [...vis.map((p) => p.y), oraY, ...(ventaglio ? [ventaglio.su, ventaglio.giu].map((l) => l[Math.floor(l.length / 2)].y) : []), ...(banda ? banda.flatMap((b) => [b.lo, b.hi]) : []), ...(coda ? [coda.y * 0.97] : []), ...(codaRif ? [codaRif.y * 0.97] : [])].filter(Number.isFinite);
+        const ys = [...vis.map((p) => p.y), oraY, ...(ventaglio ? [ventaglio.su, ventaglio.giu].map((l) => l[Math.floor(l.length / 2)].y) : []), ...(banda ? banda.flatMap((b) => [b.lo, b.hi]) : []), ...(fisso || []).map((p) => p.y), ...(coda ? [coda.y * 0.97] : []), ...(codaRif ? [codaRif.y * 0.97] : [])].filter(Number.isFinite);
         const [a, z] = [Math.min(...ys), Math.max(...ys)];
         const m = Math.max((z - a) * 0.08, Math.abs(oraY) * 0.012);
         return [a - m, z + m];
@@ -103,7 +103,10 @@ export const Linea = ({ chiave, oggi, passato, gruppi = null, stima, oraY, futur
     const xs = vis.map((p) => [X(p.t), Y(p.y)]);
     const pezzi = gruppi ? [...new Set(gruppi)].map((g) => xs.filter((_, i) => gruppi[i + passato.length - vis.length] === g)) : [xs];
     let ultimoX = -999;
+    const fitto = vis.length > (stretta ? 12 : 28); // tante pesate: parla la linea, non i punti
     const capoDx = mx + 170 < w;
+    // sul telefono l'etichetta sta dalla parte dove la linea non passa
+    const sottoMano = my >= Y(oraY) - 4;
 
     return (
         <div ref={ref} className={`rt-linea ${tira ? 'tira' : ''}`}>
@@ -111,14 +114,14 @@ export const Linea = ({ chiave, oggi, passato, gruppi = null, stima, oraY, futur
                 <svg key={chiave} width={w} height={h} onPointerDown={giu} onPointerMove={mossa} onPointerUp={su} onPointerCancel={su} onPointerLeave={() => setPunta(null)} aria-hidden="true">
                     {ventaglio && <path className="rt-ventaglio" d={`${spezzata(ventaglio.su.map((p) => [X(p.t), Y(p.y)]))}${spezzata([...ventaglio.giu].reverse().map((p) => [X(p.t), Y(p.y)])).replace('M', 'L')}Z`} />}
                     {banda && <path className="rt-ventaglio" d={`${spezzata(banda.map((p) => [X(p.t), Y(p.hi)]))}${spezzata([...banda].reverse().map((p) => [X(p.t), Y(p.lo)])).replace('M', 'L')}Z`} />}
-                    {bordi && [['su', 1], ['giu', -1]].map(([k, v]) => {
+                    {bordi && [['su', 1], ['giu', -1]].filter(([k]) => !stretta || (ventaglio && (k === 'su' ? sottoMano : !sottoMano || my < h - 165))).map(([k, v]) => {
                         const l = ventaglio ? ventaglio[k] : banda.map((q) => ({ t: q.t, y: v > 0 ? q.hi : q.lo }));
                         const q = l[l.length - 1];
                         const [x, y] = [X(q.t), Y(q.y)];
                         const fuori = ventaglio ? { x: x - 6, textAnchor: 'end' } : { x: x + 8 };
                         return <text key={k} className="rt-bordo" {...fuori} y={ventaglio ? Math.min(h - 6, Math.max(alto - 20, y + (v > 0 ? -8 : 18))) : y + 4}>{bordi[k]}</text>;
                     })}
-                    <line className="rt-oggi" x1={xOra} x2={xOra} y1={alto - 22} y2={h - basso + 12} />
+                    <line className="rt-oggi" x1={xOra} x2={xOra} y1={alto - 22} y2={h - 34} />
 
                     {/* cosa era prescritto, quando */}
                     {piani.map((p, i) => {
@@ -139,12 +142,12 @@ export const Linea = ({ chiave, oggi, passato, gruppi = null, stima, oraY, futur
                     {pezzi.map((l, i) => <path key={i} className="rt-vissuto" pathLength="1" d={morbida(l)} />)}
                     {vis.map((p, i) => {
                         const x = X(p.t);
-                        const mostra = i === vis.length - 1 || (x - ultimoX > 62 && X(vis[vis.length - 1].t) - x > 50);
+                        const mostra = i === vis.length - 1 || (x - ultimoX > (fitto ? 96 : 62) && X(vis[vis.length - 1].t) - x > 50);
                         if (mostra) ultimoX = x;
                         return (
                             <g key={p.t + ':' + i}>
-                                <circle className={`rt-punto ${p.scarico ? 'vuoto' : ''}`} cx={x} cy={Y(p.y)} r="3.5" />
-                                {mostra && tv == null && (gruppi || xOra - x > 24) && <text className="rt-val" x={x} y={Y(p.y) - 14} textAnchor={i === 0 ? 'start' : 'middle'}>{fmt(p.y)}</text>}
+                                {(!fitto || mostra) && <circle className={`rt-punto ${p.scarico ? 'vuoto' : ''}`} cx={x} cy={Y(p.y)} r="3.5" />}
+                                {mostra && tv == null && xOra - x > 24 && <text className="rt-val" x={x} y={Y(p.y) - 14} textAnchor={i === 0 ? 'start' : 'middle'}>{fmt(p.y)}</text>}
                             </g>
                         );
                     })}
@@ -154,8 +157,12 @@ export const Linea = ({ chiave, oggi, passato, gruppi = null, stima, oraY, futur
                     ))}
                     {riferimento && <path className="rt-rif" d={spezzata(campiona(riferimento).map((p) => [X(p.t), Y(p.y)]))} />}
                     {fantasma && <path className="rt-fantasma" d={spezzata(campiona(fantasma).map((p) => [X(p.t), Y(p.y)]))} />}
+                    {fisso && <g className="rt-fisso"><path d={spezzata([[xOra, Y(oraY)], ...fisso.map((p) => [X(p.t), Y(p.y)])])} />{fisso.map((p) => <circle key={p.t} className={`rt-punto ${p.scarico ? 'vuoto' : ''}`} cx={X(p.t)} cy={Y(p.y)} r="3" />)}{futuro[0] && <><line x1={X(futuro[0].t) - 14} x2={X(futuro[0].t) - 14} y1={alto - 6} y2={h - 34} /><text x={X(futuro[0].t) - 8} y={h - 12}>ciclo dopo</text></>}</g>}
                     {coda && <g className={`rt-coda ${bozza ? 'bozza' : ''}`}><line x1={linea[N][0]} y1={linea[N][1]} x2={X(coda.t)} y2={Y(coda.y)} /><circle cx={X(coda.t)} cy={Y(coda.y)} r="4" />{!stretta && <text x={X(coda.t) + 10} y={Y(coda.y) + 4}>scarico</text>}</g>}
-                    {incerto > 0 && <path className={`rt-incerto ${bozza ? 'bozza' : ''}`} d={`M${mx} ${Y(mano[1] + incerto)}V${Y(mano[1] - incerto)}M${mx - 5} ${Y(mano[1] + incerto)}h10M${mx - 5} ${Y(mano[1] - incerto)}h10`} />}
+                    {incerto > 0 && [mano[1] + incerto, mano[1] - incerto].map((v) => {
+                        const y = Math.min(h - 40, Math.max(alto - 4, Y(v)));
+                        return <path key={v > mano[1] ? 's' : 'g'} className={`rt-incerto ${bozza ? 'bozza' : ''}`} d={`M${mx} ${my}V${y}${Math.abs(y - Y(v)) < 1 ? `M${mx - 5} ${y}h10` : ''}`} />;
+                    })}
                     {linea.length > 0 && <path className={`rt-futuro ${bozza ? 'bozza' : ''}`} d={spezzata(linea)} />}
                     {futuro.length < 12 && futuro.map((p) => <circle key={p.t} className={`rt-tappa ${p.scarico ? 'vuoto' : ''} ${bozza ? 'bozza' : ''}`} cx={X(p.t)} cy={Y(p.y)} r="3" />)}
 
@@ -173,7 +180,7 @@ export const Linea = ({ chiave, oggi, passato, gruppi = null, stima, oraY, futur
                     <div className="rt-numero" style={{ left: xOra, maxWidth: w - xOra }}>{numero}</div>
                     {tv != null && <div className="rt-allora" style={{ left: Math.min(Math.max(X(tv), 70), xOra - 10), top: alto - 54 }}><b>{fmt(valoreA(tv))}</b> {dataBreve(tv, true)}</div>}
                     {manico && (
-                        <div className={`rt-capo ${bozza ? 'bozza' : ''} ${capoDx ? '' : 'sx'}`} style={{ left: capoDx ? mx + 26 : mx + 14, top: capoDx ? my - 22 : my + (my > h * 0.55 ? -84 : 22) }} role="slider" tabIndex={0} aria-label={etichetta} aria-valuenow={Math.round(manico.y * 10) / 10} aria-valuetext={`${capo}, ${sottoCapo}`}>
+                        <div className={`rt-capo ${bozza ? 'bozza' : ''} ${stretta ? 'st' : capoDx ? '' : 'sx'}`} style={stretta ? { right: 18, maxWidth: w - xOra - 26, top: sottoMano ? my + 24 : my - (invito ? 104 : 82) } : { left: capoDx ? mx + 26 : mx + 14, top: capoDx ? my - 22 : my + (my > h * 0.55 ? -84 : 22) }} role="slider" tabIndex={0} aria-label={etichetta} aria-valuenow={Math.round(manico.y * 10) / 10} aria-valuetext={`${capo}, ${sottoCapo}`}>
                             <b>{capo}</b><span>{sottoCapo}</span>{invito && <em>{invito}</em>}
                         </div>
                     )}

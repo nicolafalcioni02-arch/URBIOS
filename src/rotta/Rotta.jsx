@@ -59,7 +59,7 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
     const sc = useMemo(() => p && statoCarico(p, oggi), [p, oggi]);
     const chiave = `${p?.id}|${faccia}`;
     const bozza = bozze[p?.id]?.[faccia] || null;
-    const setBozza = useCallback((b, f = faccia) => setBozze((x) => ({ ...x, [p.id]: { ...x[p.id], [f]: b } })), [p?.id, faccia]);
+    const setBozza = useCallback((b, f = faccia) => { if (b) setNota(null); setBozze((x) => ({ ...x, [p.id]: { ...x[p.id], [f]: b } })); }, [p?.id, faccia]);
 
     const impostazioni = db.rotta || {};
     const scrivi = (patch) => onUpdateDb((prev) => ({ ...prev, rotta: { ...prev.rotta, ...patch } }));
@@ -216,7 +216,7 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
             {comando !== null && <Comando iniziale={comando} contesto={contestoComando} onAnteprima={(v) => { if (v && v.faccia !== faccia) cambiaFaccia(v.faccia); setProva(v); }} onEsegui={esegui} onChiudi={chiudiComando} />}
             {pannello === 'ponte' && p && (
                 <Ponte
-                    key={chiave} attivo={!!impostazioni.ponte} onAttiva={(v) => scrivi({ ponte: v })} faccia={faccia} giri={giri} inUso={inUso} onChiudi={() => setPannello(null)}
+                    key={`ponte|${chiave}`} attivo={!!impostazioni.ponte} onAttiva={(v) => scrivi({ ponte: v })} faccia={faccia} giri={giri} inUso={inUso} onChiudi={() => setPannello(null)}
                     contesto={{ peso: sp, carico: sc, paziente: p, db }}
                     onProva={(x) => { const b = applicaLeva(x, { peso: sp, carico: sc, bozzaPeso: bozze[p.id]?.peso, bozzaCarico: bozze[p.id]?.carico }); if (b) { setInUso(x); setScelto(null); setBozza(b, x.faccia); if (x.faccia !== faccia) setFaccia(x.faccia); if (stretta) setPannello(null); } }}
                     onEsito={(x, esito) => { setGiri((g) => [...g, { leva: x.leva, valore: x.valore, esito }]); if (inUso === x) { setInUso(null); setBozza(null); } }}

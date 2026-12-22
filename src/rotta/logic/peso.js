@@ -63,7 +63,7 @@ export const calibra = (calc, ps, vs) => {
         const reale = piano.kcal - ((b.kg - a.kg) * KCAL_KG) / giorni;
         tratti.push({ scarto: reale - mantenimentoFormula(calc, (a.kg + b.kg) / 2, piano.laf || LAF_BASE), w: Math.min(giorni, 90) * 0.5 ** ((ps[ps.length - 1].t - b.t) / (120 * GIORNO)) });
     }
-    if (!tratti.length) return { scarto: 0, sigma: 350, tratti: 0 };
+    if (!tratti.length) return { scarto: 0, sigma: 300, tratti: 0 };
     const W = tratti.reduce((s, x) => s + x.w, 0);
     const scarto = tratti.reduce((s, x) => s + x.scarto * x.w, 0) / W;
     const sd = Math.sqrt(tratti.reduce((s, x) => s + x.w * (x.scarto - scarto) ** 2, 0) / W);
@@ -90,10 +90,11 @@ export const statoPeso = (p, oggi = Date.now()) => {
     if (manca.length) return st;
     st.cal = calibra(calc, ps, vs);
     st.rmr = Math.round(calculateRMR(calc));
-    // da ultima pesata a oggi: si stima con i piani in vigore giorno per giorno (senza piano il peso resta quello)
-    st.stima = finoAOggi(st);
+    // da ultima pesata a oggi: si stima con i piani in vigore giorno per giorno. Senza taratura sulla bilancia non si inventa niente:
+    // vale l'ultima pesata.
+    st.stima = st.cal.tratti ? finoAOggi(st) : [{ t: Math.min(ultima.t, oggi), y: ultima.kg }, { t: oggi, y: ultima.kg }];
     st.kgOggi = st.stima[st.stima.length - 1].y;
-    st.stimato = oggi - ultima.t > 4 * GIORNO && !!attuale;
+    st.stimato = oggi - ultima.t > 4 * GIORNO && !!attuale && !!st.cal.tratti;
     st.mant = mantenimento(st, st.kgOggi, laf);
     st.imc = st.kgOggi / (altezza / 100) ** 2;
     st.protetto = st.imc < 18.5 ? 'sottopeso' : ['gravidanza', 'allattamento'].includes(st.situazione) ? st.situazione : eta < 18 ? 'minorenne' : '';

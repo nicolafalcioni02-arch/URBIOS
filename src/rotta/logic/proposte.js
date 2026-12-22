@@ -7,7 +7,7 @@ import { conKcal, grammi, kcalMenu, spostaMacro } from './piatto';
 import { proietta, statoCarico } from './carico';
 
 export const it = (n, d = 1) => Number(n).toLocaleString('it-IT', { maximumFractionDigits: d, useGrouping: 'always' });
-export const segno = (n, d = 1) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${it(Math.abs(n), d)}`;
+export const segno = (n, d = 1) => (Math.abs(n) < 0.5 / 10 ** d ? '0' : `${n > 0 ? '+' : n < 0 ? '−' : ''}${it(Math.abs(n), d)}`);
 export const dataBreve = (t, anno = false) => new Date(t).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', ...(anno && { year: 'numeric' }) });
 export const daQuanto = (giorni) => (giorni < 14 ? `${Math.round(giorni)} giorni` : giorni < 90 ? `${Math.round(giorni / 7)} settimane` : `${Math.round(giorni / 30.4)} mesi`);
 
@@ -107,10 +107,11 @@ export const verdettoCarico = (st) => {
 // Dietro il giudizio: quanto fidarsi (compare toccando la riga)
 export const base = (st) => {
     if (st.manca?.length) return '';
+    const tutela = st.protetto ? `${st.limiti.perche[0].toUpperCase()}${st.limiti.perche.slice(1)} sotto il mantenimento. ` : '';
     const f = st.mant - st.cal.scarto;
-    if (!st.cal.tratti) return `Stima da formula (${it(st.mant, 0)} kcal di mantenimento)${st.lafDato ? '' : `, attività non indicata: uso ${it(st.laf, 2)}`}. Con due pesate sotto lo stesso piano si tara sulla persona.`;
+    if (!st.cal.tratti) return `${tutela}Stima da formula (${it(st.mant, 0)} kcal di mantenimento)${st.lafDato ? '' : `, attività non indicata: uso ${it(st.laf, 2)}`}. Con due pesate sotto lo stesso piano si tara sulla persona.`;
     const d = Math.abs(st.cal.scarto) > 350 ? ` La sola formula direbbe ${it(f, 0)}: attività o aderenza da verificare.` : '';
-    return `Tarata su ${st.cal.tratti} ${st.cal.tratti === 1 ? 'tratto' : 'tratti'} di bilancia: mantenimento ${it(st.mant, 0)} kcal.${d}`;
+    return `${tutela}Tarata su ${st.cal.tratti} ${st.cal.tratti === 1 ? 'tratto' : 'tratti'} di bilancia: mantenimento ${it(st.mant, 0)} kcal.${d}`;
 };
 
 // Ordine dei pazienti: prima chi è in agenda oggi, poi chi ha bisogno di una decisione.

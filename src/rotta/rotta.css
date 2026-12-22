@@ -29,6 +29,10 @@
 .rt-bordo { font-size: 12.5px; fill: var(--muted); }
 .rt-incerto { stroke: var(--ink); stroke-width: 1.2; opacity: .45; fill: none; }
 .rt-incerto.bozza { stroke: var(--accent); }
+.rt-fisso path { fill: none; stroke: var(--ink); stroke-width: 2; }
+.rt-fisso line { stroke: var(--line); }
+.rt-fisso text { font-size: 12.5px; fill: var(--muted); }
+.rt-poi { font-size: 25px; font-weight: 500; letter-spacing: -.03em; color: var(--muted); }
 .rt-coda line { stroke: var(--ink); stroke-width: 1.2; opacity: .35; }
 .rt-coda circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
 .rt-coda text { font-size: 12.5px; fill: var(--muted); }
@@ -38,6 +42,7 @@
 @keyframes rt-traccia { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .rt-punto { fill: var(--ink); stroke: var(--paper); stroke-width: 2; }
 .rt-punto.vuoto { fill: var(--paper); stroke: var(--ink); }
+.rt-val { paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round; }
 .rt-val { font-size: 12.5px; font-weight: 500; fill: var(--muted); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
 .rt-stima { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 1 6; stroke-linecap: round; }
 .rt-futuro { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke .3s; }
@@ -78,6 +83,7 @@
 .rt-numero input:focus { background: none; border-color: var(--accent); }
 .rt-numero input::placeholder { color: #CFCCC5; }
 .rt-capo { position: absolute; white-space: nowrap; pointer-events: none; }
+.rt-capo.st { text-align: right; text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 5px var(--paper); }
 .rt-capo.sx { transform: translateX(-100%); text-align: right; }
 .rt-capo b { display: block; font-size: 28px; font-weight: 600; letter-spacing: -.04em; line-height: 1.1; }
 .rt-capo span { display: block; font-size: 13px; color: var(--muted); }
@@ -131,8 +137,8 @@ button.rt-leva { cursor: pointer; }
 .rt-dett .mosso { color: var(--accent); font-weight: 600; }
 .rt-dett s { color: var(--muted); font-weight: 400; margin-right: 7px; }
 .rt-dett small { font-size: 12.5px; opacity: .85; margin-left: 4px; }
-.rt-kg { display: inline-flex; gap: 12px; color: var(--ink); }
-.rt-kg b { font-weight: 500; min-width: 30px; text-align: right; }
+.rt-kg { display: inline-flex; gap: 7px; color: var(--ink); }
+.rt-kg b { font-weight: 500; min-width: 37px; text-align: right; }
 .rt-kg b.sc { color: var(--muted); font-weight: 400; }
 .rt-vuoto { padding: 14px 56px 16px; margin: 0; min-height: 96px; color: var(--muted); font-size: 14.5px; }
 .rt-link { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; font-weight: 500; color: var(--ink) !important; }
@@ -192,7 +198,7 @@ button.rt-leva { cursor: pointer; }
 .rt-ponte footer { margin-top: auto; padding-top: 14px; font-size: 13px; }
 
 /* conferma avvenuta */
-.rt-nota-giu { position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); z-index: 45; display: flex; align-items: center; gap: 16px; background: var(--ink); color: #fff; border-radius: 14px; padding: 12px 18px; font-size: 14px; max-width: calc(100vw - 32px); animation: rt-appare .3s both; }
+.rt-nota-giu { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 45; display: flex; align-items: center; gap: 16px; background: var(--ink); color: #fff; border-radius: 14px; padding: 12px 18px; font-size: 14px; max-width: calc(100vw - 32px); animation: rt-appare .3s both; }
 .rt-nota-giu button { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
 
 .rt-tasti dl { margin: 16px 0 20px; }
@@ -219,7 +225,7 @@ button.rt-leva { cursor: pointer; }
     .rt-chi h1 { font-size: 25px; }
     .rt-verdetto { font-size: 15px; }
     .rt-fiducia { display: none; }
-    .rt-corpo { overflow-y: auto; }
+    .rt-corpo { overflow: hidden auto; }
     .rt-linea { flex: none; height: 46dvh; min-height: 300px; }
     .rt-numero b, .rt-numero input { font-size: 50px !important; }
     .rt-numero input { width: 140px; }
@@ -231,7 +237,9 @@ button.rt-leva { cursor: pointer; }
     .rt-barra .rt-si, .rt-barra .rt-forse { flex: 1; }
     .rt kbd { display: none; }
     .rt-dett, .rt-vuoto { padding: 16px 18px; max-height: none; flex: none; }
-    .rt-colonne, .rt-colonne.larghe { grid-template-columns: 1fr; }
+    .rt-colonne, .rt-colonne.larghe { grid-template-columns: minmax(0, 1fr); }
+    .larghe section p { flex-direction: column; gap: 0; line-height: 1.5; margin-bottom: 6px; }
+    .rt-kg b { text-align: left; }
     .rt-dett section p { font-size: 14.5px; }
     .rt-kg { gap: 8px; }
     .rt-giro { padding-inline: 10px; }
