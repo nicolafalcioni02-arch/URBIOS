@@ -136,6 +136,12 @@ export const anonymizeDb = (srcDb, opts = defaultAnonOptions()) => {
                 bump(f.label);
             } else if (opts.removeFields[f.key]) delete p[f.key];
         });
+        // ---- Rotta: diario scritto dal paziente, appunti, obiettivi, professionisti esterni ----
+        // Testi, date e nomi di file ovunque: si toglie tutto, qualunque siano le opzioni. (db.rotta contiene solo `ponte`, acceso/spento.)
+        if (p.rotta !== undefined) {
+            delete p.rotta;
+            bump('Dati di Rotta (diario, appunti, obiettivi, professionisti esterni)');
+        }
         const birth = p0.dataNascita;
         if (birth) {
             const refDate = firstStr || new Date().toISOString().slice(0, 10);

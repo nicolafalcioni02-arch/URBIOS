@@ -11,6 +11,7 @@ dataExchange/
 │   ├── tables.js                db → tabelle (pazienti, visite, dieta, allenamento, archivi)
 │   ├── documents.js             db → documenti .txt / .doc (blocchi neutri + due renderer)
 │   └── bundle.js                scelta pazienti, anonimizzazione, assemblaggio, ZIP, LEGGIMI.txt
+├── test/anonymize.test.js       prove dell'esportazione anonima (il comando è in testa al file)
 └── import/
     ├── analyze.js               riconosce il file (archivio, esportazione, CSV, liste JSON, archivi cifrati)
     ├── csvImport.js             CSV → pazienti / visite / alimenti / esercizi / formule + modelli scaricabili
@@ -22,6 +23,7 @@ dataExchange/
   nelle tabelle aggiungilo in `first` di `tables.js`; per renderlo "sensibile" aggiungilo a `PATIENT_FIELDS` in `anonymize.js`.
 - **Testi liberi**: una chiave è considerata testo libero se corrisponde a `FREE_TEXT_KEY_RE` (note, anamnesi, valutazione, commento...).
   Se aggiungi un campo di testo con un altro nome, aggiornala, altrimenti non verrà tolto dagli export anonimi.
+- **Dati di Rotta** (`paziente.rotta`: diario, appunti, obiettivi, esterni): nell'export anonimo si tolgono sempre per intero, senza opzione.
 - **Tabella di corrispondenza** (codice anonimo ↔ paziente): si scarica a parte e non finisce MAI nello ZIP.
 - Gli ID delle visite sono timestamp: nell'export anonimo vengono sempre rinumerati (V01, V02...), perché rivelerebbero data e ora.
 - L'allenamento si esporta da `paziente.allenamento.weeks` (oggi le schede non vengono salvate: vedi `BUGS.md`).

@@ -59,7 +59,7 @@ Tutto locale, dentro l'archivio. Piani, schede e visite negli stessi campi di se
 - Il ponte rifiuta i numeri e le parole di salute, anche a costo di essere severo.
 
 ## Da sapere
-1. **Esportazione anonima**: `src/dataExchange/anonymize.js` non conosce `paziente.rotta`, quindi diario, appunti e date resterebbero nel file «anonimo». Era fuori dai file modificabili. Basta `delete p.rotta`. Fino ad allora non usarla per pazienti con dati in Rotta.
+1. **Esportazione anonima**: risolto il 2026-12-22, `src/dataExchange/anonymize.js` toglie sempre `paziente.rotta`. Restano altri campi non di Rotta: vedi il registro in `docs/sicurezza/audit.md`.
 2. **Schofield con peso e altezza** (`clinicalFormulas.js`): i coefficienti dell'altezza per gli uomini, e per le donne 30–59, sembrano sbagliati. Da verificare sull'articolo; in Rotta quella variante non c'è.
 3. Le immagini, i PDF scansionati e i formati propri di altre app non si leggono.
 4. Provata solo nel browser integrato: non su un telefono vero, né con lettori di schermo.
