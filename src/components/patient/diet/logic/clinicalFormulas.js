@@ -45,10 +45,16 @@ export const calculateRMR = (data) => {
             return sex === 'M' ? 11.6 * w + 879 : 8.7 * w + 829;
         case 'schofield_60':
             return sex === 'M' ? 13.5 * w + 487 : 10.5 * w + 596;
+        // Schofield 1985 con peso e altezza (Hum Nutr Clin Nutr 39C Suppl 1:5-41), come riportate in
+        // Kruizenga et al. 2016, Appendice 1, tab. 4 (doi:10.1186/s12986-016-0145-3), in MJ/giorno con altezza in METRI
+        // (fascia 30-60 uguale in Almajwal e Abulmeaty 2019, doi:10.1155/2019/5727496):
+        //   M 18-30: 0,063·kg − 0,042·m + 2,953    F 18-30: 0,057·kg + 1,184·m + 0,411
+        //   M 30-60: 0,048·kg − 0,011·m + 3,670    F 30-60: 0,034·kg + 0,006·m + 3,530
+        // Qui in kcal (1 kcal = 4,184 kJ) e con altezza in centimetri.
         case 'schofield_wh_18_29':
-            return sex === 'M' ? 15.057 * w + 1.004 * h + 705.8 : 13.623 * w + 2.83 * h + 98.2;
+            return sex === 'M' ? 15.057 * w - 0.1004 * h + 705.8 : 13.623 * w + 2.83 * h + 98.2;
         case 'schofield_wh_30_59':
-            return sex === 'M' ? 11.472 * w + 1.673 * h + 584.4 : 8.126 * w + 0.846 * h + 845.6;
+            return sex === 'M' ? 11.472 * w - 0.0263 * h + 877.2 : 8.126 * w + 0.0143 * h + 843.7;
         default:
             return 0;
     }

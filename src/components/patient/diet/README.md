@@ -24,5 +24,6 @@ diet/
 ├── printReport/              dietDocument (DietDocBody) + sheets/ (copertina, impostazioni, giorni, spesa, finale) + logic/printLayout
 ├── ui/                       icons, MacroProgressBar, MiniReportChart
 ├── logic/                    clinicalFormulas (RMR, BMI, WHR...), dietTotals
+├── test/                     prove delle formule: node --test src/components/patient/diet/test/clinicalFormulas.test.js
 └── data/                     defaultFoodDB, nutrientMapping
 ```
