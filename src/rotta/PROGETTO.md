@@ -77,7 +77,7 @@ In Visite, Piano, Scheda e Diario le **date stanno in colonna sulla stessa linea
 1. Una misura alla volta. Per vederne due, la seconda va **sotto**, sullo stesso tempo e con la sua scala.
 2. I valori stanno sui punti e le date sotto: niente griglia, niente asse da interpretare. Se non c'è posto restano il primo, l'ultimo e quello scelto; gli altri al passaggio.
 3. Una sola scala del tempo, passato e futuro compresi. Oggi cade sempre sul bordo verde.
-4. Altezza fissa, 232 px (170 ciascuno se sono due). Lo schermo grande dà aria, non linee più alte.
+4. Altezza fissa, 232 px (170 ciascuno se sono due, 168 se la finestra è bassa). Lo schermo grande dà aria, non linee più alte.
 5. Sotto le date, una striscia dice quale piano o scheda era in uso.
 6. Un tocco sulla linea porta quella data come «prima» nelle misure. La maniglia nel verde fissa l'obiettivo; mentre la si sposta la scala resta ferma.
 

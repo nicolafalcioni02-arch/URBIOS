@@ -491,6 +491,7 @@ html[data-look='rotta'] .fld.fld { background-color: #EDF2F6; }
     .rt-destra > .dx { order: 3; grid-column: 2; grid-row: 2 / span 2; padding: 0 20px 32px; }
     .rt-destra > .sx { order: 4; grid-column: 1; }
     .rt-destra.sola > * { grid-row: 1; }
+    .rt-misure:has(> .rt-g) { display: none; }
     .rt .rt-misure li button { min-height: 46px; grid-template-columns: minmax(0, 1fr) 60px 72px 60px; } .rt .rt-misure li button[aria-pressed=true] { background: var(--velo); } .rt-misure li small { display: inline; margin-left: 6px; }
     /* le date tornano in riga, sopra il foglio */
     .rt-griglia > .rt-tappe { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) var(--D); grid-template-rows: none; padding: 0 0 12px; }
