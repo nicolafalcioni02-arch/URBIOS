@@ -6,7 +6,7 @@ import { leggiEsercizio } from '../lettori/esercizi';
 import { massimale } from './calcoli';
 import { it } from './base';
 
-const punteggio = (q, testo) => {
+export const punteggio = (q, testo) => {
     const t = normalize(testo), parole = t.split(' ');
     if (!q) return 1;
     if (t === q) return 5;
@@ -31,3 +31,5 @@ export const cerca = (testo, { pazienti = [], voci = [] }) => {
     const ord = (l) => l.sort((a, b) => b.p - a.p);
     return [...out, ...(q ? [...ord([...p.slice(), ...v])] : [...p.slice(0, 6), ...v])].slice(0, 12);
 };
+
+export const filtraPazienti = (testo, pazienti) => { const q = normalize(testo); return q ? pazienti.map((x) => [x, Math.max(punteggio(q, nomePaziente(x)), punteggio(q, `${x.cognome} ${x.nome}`))]).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([x]) => x) : pazienti; };

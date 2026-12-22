@@ -5,6 +5,7 @@ import { generateWeeks } from '../../components/patient/training/logic/periodiza
 import { warmupSets } from '../../components/patient/training/logic/science/oneRm';
 import { findCatalogEntry, normName } from '../../components/patient/training/logic/exerciseMedia';
 import { defaultDB } from '../../components/patient/training/data/defaultExerciseDB';
+import { leggiEsercizio } from '../lettori/esercizi';
 import { buildIndex, matchFood, searchFoods } from '../../ai/foodMatcher';
 import { ms, num, oggiIso } from './base';
 
@@ -87,4 +88,24 @@ export const duplicaSettimana = (s, id) => {
     const [c] = cloneWeeks([s.weeks[i]]);
     c.title = `Settimana ${s.weeks.length + 1}`;
     return { ...s, weeks: [...s.weeks, c] };
+};
+
+// Le serie di un esercizio come una riga di testo che si legge e si riscrive: «4 × 8  60 kg  rec 90». null = troppo varie per una riga sola.
+export const testoSerie = (e) => {
+    const l = e.sets.filter(isWorkSet), tutti = (k) => l.map((s) => String(s[k] ?? '').trim()), uno = (k) => { const v = [...new Set(tutti(k))]; return v.length === 1 ? v[0] : null; };
+    if (!l.length) return '';
+    const r = uno('reps'), lista = r === null && tutti('reps').every((x) => /^\d+$/.test(x)) ? tutti('reps').join('/') : null, k = uno('load'), kg = k === null && tutti('load').every((x) => num(x) > 0) ? tutti('load').join('/') : null;
+    if ((r === null && !lista) || (k === null && !kg) || ['pct', 'rpe', 'rec'].some((x) => uno(x) === null)) return null;
+    const rec = uno('rec').replace(/''$/, '');
+    return [r === '' ? `${l.length} serie` : `${l.length} × ${lista || r}`, (kg || k) && `${(kg || k).replace(/\./g, ',')} kg`, uno('pct') && `${uno('pct').replace('.', ',')}%`, uno('rpe') && `rpe ${uno('rpe').replace('.', ',')}`, rec && `rec ${rec}`].filter(Boolean).join('  ');
+};
+// → esercizio con le serie riscritte, oppure null se il testo non si capisce. Riscaldamento, tempo e note restano.
+export const leggiSerie = (e, testo) => {
+    const t = testo.trim(), solo = t.match(/^(\d{1,2})\s*(?:serie)?$/i);
+    if (solo) return +solo[1] > 0 && +solo[1] <= 20 ? quanteSerie(e, +solo[1]) : null;
+    const x = leggiEsercizio(`esercizio ${t}`, { scheda: true });
+    if (!x?.serie.length) return null;
+    const y = quanteSerie(e, x.serie.length), modi = x.serie.map((s) => ({ reps: s.sec ? (s.sec >= 60 && s.sec % 60 === 0 ? `${s.sec / 60} min` : `${s.sec}''`) : String(s.reps ?? ''), load: s.kg ? String(s.kg) : '', pct: s.pct ? String(s.pct) : '', rpe: s.rpe ? String(s.rpe) : x.rpe ? String(x.rpe) : '', rec: x.rec ? `${x.rec}''` : '' }));
+    let i = 0;
+    return { ...y, sets: y.sets.map((s) => (isWorkSet(s) ? { ...s, ...modi[i++] } : s)) };
 };

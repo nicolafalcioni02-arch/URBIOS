@@ -1,40 +1,42 @@
-// Rotta: quadro del paziente, piano alimentare, scheda, diario e calcoli in una schermata sola. Mappa dei file: README.md
+// Rotta: la figura e la riga. Una persona disegnata dalle sue misure e un solo posto in cui scrivere. Idea e regole: PROGETTO.md; mappa dei file: README.md
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './rotta.css';
-import { Quadro } from './viste/Quadro';
-import { Alimentazione } from './viste/Alimentazione';
-import { Allenamento } from './viste/Allenamento';
+import { Gente } from './viste/Gente';
+import { Persona } from './viste/Persona';
+import { Cibo } from './viste/Cibo';
+import { Lavoro } from './viste/Lavoro';
+import { Tempo } from './viste/Tempo';
 import { Diario } from './viste/Diario';
 import { Importa } from './viste/Importa';
-import { Visita } from './pannelli/Visita';
 import { Esterno } from './pannelli/Esterno';
 import { Calcoli } from './pannelli/Calcoli';
 import { Paziente } from './pannelli/Paziente';
-import { AiEsterna, Appunto, Obiettivo, Tasti } from './pannelli/Brevi';
-import { Cerca } from './ui/Cerca';
+import { AiEsterna, Obiettivo, Tasti } from './pannelli/Brevi';
+import { Riga } from './ui/Riga';
+import { Sagoma } from './ui/Figura';
 import { FONDO, Menu } from './ui/parti';
-import { Altro, Calcola, Giu, Indietro, Linea, Peso, Piatto, Piu, Stampa, Testo } from './ui/icone';
+import { Altro, Indietro } from './ui/icone';
 import { indicatori } from './logic/quadro';
+import { capisci, leggiMisure } from './logic/riga';
+import { corpi, scriviVisita, visitaDiOggi } from './logic/visita';
 import { memoria, kcalEsterno, salvaAppunto, salvaEsterno, salvaImportazione, salvaObiettivo, togliAppunto, togliEsterno, togliImportazione, togliObiettivo, togliVoce } from './logic/memoria';
 import { aggiornaDettagli, nomePiano, nuovaVersione, nuovoPiano, percentualiDa, pianiDieta, scriviObiettivi, togliPiano } from './logic/dieta';
 import { esercizioDa, archivioEsercizi, aggiornaScheda, nomeScheda, nuovaScheda, salvaMassimale, schedaScelta as scelta, schedeDi, togliScheda, versioneScheda } from './logic/scheda';
 import { nomePaziente } from './logic/comando';
-import { giornoBreve, num, plurale } from './logic/base';
+import { etaAl, giornoBreve, it, num, plurale, sessoDi } from './logic/base';
 import { isExample } from '../storage/example/example';
 import { applyLook, lookOf } from '../looks/looks';
 import { useCompact } from '../hooks/useCompact';
-import { isActive, sameDay, startOf } from '../components/agenda/agendaLogic';
+import { dateKey, isActive, sameDay, startOf } from '../components/agenda/agendaLogic';
 import { ArchiveStatusChip } from '../components/archive/ArchiveStatusChip';
 import { SettingsModal } from '../views/settings/SettingsModal';
 import { AgendaView } from '../views/agenda/AgendaView';
 import { Chef } from '../chef/Chef';
 import { InvoicesView } from '../invoices/InvoicesView';
-import { dateKey } from '../components/agenda/agendaLogic';
 import { PrintCenterProvider, usePrintCenter } from '../components/reports/printCenter/PrintCenterProvider';
 
 const mezzogiorno = () => new Date().setHours(12, 0, 0, 0);
-const TAB = [['quadro', 'Quadro', Linea], ['alimentazione', 'Alimentazione', Piatto], ['allenamento', 'Allenamento', Peso], ['diario', 'Diario', Testo]];
-// dove si era rimasti, paziente per paziente, finché l'app è aperta
+// dove si era rimasti, persona per persona, finché l'app è aperta
 const ricordo = { pid: null, viste: {}, scorri: {} };
 
 const Stampante = ({ porta }) => { const c = usePrintCenter(); useEffect(() => { porta.current = c?.open; }, [c, porta]); return null; };
@@ -54,26 +56,28 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
         return () => { o.disconnect(); applyLook(lookOf(vivo.current)); };
     }, []);
 
+    // chi ha appuntamento oggi viene prima, poi chi è stato visto più di recente
     const ore = useMemo(() => { const m = new Map(); (db.agenda || []).filter((a) => a.pid && isActive(a) && sameDay(startOf(a), new Date(oggi))).sort((a, b) => startOf(a) - startOf(b)).forEach((a) => { if (!m.has(a.pid)) m.set(a.pid, startOf(a).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })); }); return m; }, [db.agenda, oggi]);
-    const elenco = useMemo(() => [...(db.pazienti || [])].sort((a, b) => (ore.get(a.id) || '~').localeCompare(ore.get(b.id) || '~')), [db.pazienti, ore]);
-    const [pid, setPid] = useState(() => (db.pazienti.some((x) => x.id === ricordo.pid) ? ricordo.pid : elenco[0]?.id ?? null));
-    const p = db.pazienti.find((x) => x.id === pid) || elenco[0] || null;
+    const elenco = useMemo(() => { const u = new Map((db.pazienti || []).map((x) => [x.id, (x.visite || []).reduce((a, v) => (String(v.data) > a ? String(v.data) : a), '')])); return [...(db.pazienti || [])].sort((a, b) => (ore.get(a.id) || '~').localeCompare(ore.get(b.id) || '~') || u.get(b.id).localeCompare(u.get(a.id)) || nomePaziente(a).localeCompare(nomePaziente(b), 'it')); }, [db.pazienti, ore]);
+    const [pid, setPid] = useState(() => (db.pazienti.some((x) => x.id === ricordo.pid) ? ricordo.pid : null)); // null = la gente
+    const p = db.pazienti.find((x) => x.id === pid) || null;
     const [viste, setViste] = useState(ricordo.viste);
-    const v = (p && viste[p.id]) || {}, tab = v.tab || 'quadro';
+    const v = (p && viste[p.id]) || {}, dove = !p ? 'gente' : v.dove || 'persona';
     useEffect(() => { ricordo.pid = p?.id ?? null; ricordo.viste = viste; }, [p?.id, viste]);
     const setV = useCallback((patch, id = p?.id) => setViste((x) => ({ ...x, [id]: { ...x[id], ...patch } })), [p?.id]);
 
+    const [testo, setTesto] = useState('');
     const [pannello, setPannello] = useState(null); // { tipo, ... }
-    const [cerco, setCerco] = useState(false);
     const [fuori, setFuori] = useState(null); // 'agenda' | 'chef' | 'fatture': strumenti dello studio, montati da soli
     const [avviso, setAvviso] = useState(null);
     const [importa, setImporta] = useState(null);
-    const storia = useRef([]), stampaRef = useRef(null), corpo = useRef(null);
+    const storia = useRef([]), stampaRef = useRef(null), corpo = useRef(null), riga = useRef(null);
     const chiudi = useCallback(() => setPannello(null), []);
+    const avvisa = useCallback((t) => setAvviso({ testo: t, k: Date.now() }), []);
     useEffect(() => { if (!avviso) return undefined; const id = setTimeout(() => setAvviso(null), avviso.annulla ? 8000 : 4000); return () => clearTimeout(id); }, [avviso]);
 
-    // la posizione di lettura si ritrova tornando su un paziente o su una scheda
-    const luogo = `${p?.id}|${importa ? 'importa' : tab}`;
+    // la posizione di lettura si ritrova tornando
+    const luogo = `${p?.id}|${importa ? 'importa' : dove}`;
     useLayoutEffect(() => { const el = corpo.current; if (el) el.scrollTop = ricordo.scorri[luogo] || 0; }, [luogo]);
 
     // ---- modifiche: una sola porta, tutto si annulla ----
@@ -103,25 +107,30 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
         setAvviso({ testo: `Annullato: ${u.testo.charAt(0).toLowerCase()}${u.testo.slice(1)}`, k: Date.now() });
     }, [onUpdateDb]);
 
-    // ---- cosa c'è per questo paziente: decide i dati, non un ruolo ----
+    // ---- cosa c'è per questa persona: decidono i dati, non un ruolo ----
     const inds = useMemo(() => (p ? indicatori(p, oggi) : []), [p, oggi]);
     const ci = useMemo(() => {
         if (!p) return {};
         const m = memoria(p);
-        return { alimentazione: pianiDieta(p).length > 0 || m.esterni.some((e) => e.ambito === 'dieta'), allenamento: schedeDi(p).some((s) => !s.vuota || s.bozza) || m.esterni.some((e) => e.ambito === 'allenamento') || Object.keys(p.allenamento?.massimali || {}).length > 0, diario: m.diario.voci.length > 0 };
+        return { cibo: pianiDieta(p).length > 0 || m.esterni.some((e) => e.ambito === 'dieta'), lavoro: schedeDi(p).some((s) => !s.vuota || s.bozza) || m.esterni.some((e) => e.ambito === 'allenamento') || Object.keys(p.allenamento?.massimali || {}).length > 0, diario: m.diario.voci.length > 0, tempo: corpi(p).length + pianiDieta(p).length + schedeDi(p).length + m.esterni.length + m.appunti.length + m.diario.voci.length > 0 };
     }, [p]);
-    const linguette = TAB.filter(([id]) => id === 'quadro' || ci[id] || tab === id);
 
-    const vai = (id) => { setPid(id); setPannello(null); setImporta(null); setCerco(false); };
-    const passo = (d) => { const i = elenco.findIndex((x) => x.id === p?.id), n = elenco[(i + d + elenco.length) % elenco.length]; if (n) vai(n.id); };
-    const apriTab = (t, rif) => { setImporta(null); setV({ tab: t, ...(rif !== undefined ? { [t]: rif } : {}) }); };
+    const apriPersona = useCallback((id) => { setPid(id); setPannello(null); setImporta(null); setTesto(''); }, []);
+    const gente = () => { setPid(null); setPannello(null); setImporta(null); setTesto(''); };
+    const passo = (d) => { const i = elenco.findIndex((x) => x.id === p?.id), n = elenco[(i + d + elenco.length) % elenco.length]; if (n) apriPersona(n.id); };
+    const vai = (t, rif) => {
+        setImporta(null);
+        if (t === 'esterno') return setPannello({ tipo: 'esterno', id: rif, k: Date.now() });
+        if (t === 'misure') return setV({ dove: 'persona', aperta: true, visita: rif });
+        return setV({ dove: t, ...(t === 'persona' ? { aperta: false } : {}), ...(rif !== undefined ? { [t]: rif } : {}) });
+    };
 
     // ---- piani e schede ----
-    const creaPiano = (opz = {}, testo = 'Piano nuovo') => { const [n, id] = nuovoPiano(p, opz); modifica(() => n, testo); apriTab('alimentazione', id); };
+    const creaPiano = (opz = {}, nome = 'Piano nuovo') => { const [n, id] = nuovoPiano(p, opz); modifica(() => n, nome); vai('cibo', id); };
     const creaScheda = (nome = '', esercizi = []) => {
         let [n, id] = nuovaScheda(p);
         if (nome || esercizi.length) n = aggiornaScheda(n, id, (s) => ({ ...s, titolo: nome || s.titolo, weeks: esercizi.length ? s.weeks.map((w) => ({ ...w, days: w.days.map((d, i) => (i ? d : { ...d, exercises: esercizi })) })) : s.weeks }));
-        modifica(() => n, 'Scheda nuova'); apriTab('allenamento', id);
+        modifica(() => n, 'Scheda nuova'); vai('lavoro', id);
     };
     const costruisci = (e) => {
         chiudi();
@@ -131,90 +140,87 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
         } else creaScheda(e.tipo && e.tipo !== 'Altro' ? e.tipo : '', (e.carichi || []).map((c) => esercizioDa({ nome: c.nome, serie: Array.from({ length: 3 }, () => ({ kg: num(c.kg) })), nota: '' }, archivioEsercizi(db))));
     };
     const usaNelPiano = ({ kcal, macro, calc }) => {
-        const l = pianiDieta(p), b = l.find((x) => x.id === v.alimentazione && x.bozza) || [...l].reverse().find((x) => x.bozza);
-        if (b) { modifica((q) => aggiornaDettagli(q, b.id, (d) => scriviObiettivi(d, { kcal, macro, calc })), `${Math.round(kcal)} kcal scritte in «${nomePiano(b)}»`); apriTab('alimentazione', b.id); } else creaPiano({ kcal, macro, calc }, `Piano nuovo da ${Math.round(kcal)} kcal`);
+        const l = pianiDieta(p), b = l.find((x) => x.id === v.cibo && x.bozza) || [...l].reverse().find((x) => x.bozza);
+        if (b) { modifica((q) => aggiornaDettagli(q, b.id, (d) => scriviObiettivi(d, { kcal, macro, calc })), `${Math.round(kcal)} kcal scritte in «${nomePiano(b)}»`); vai('cibo', b.id); } else creaPiano({ kcal, macro, calc }, `Piano nuovo da ${Math.round(kcal)} kcal`);
         if (stretta) chiudi();
     };
-    const salvaVisita = (x, nuova) => {
-        modifica((q) => {
-            const altre = (q.visite || []).filter((y) => y.id !== x.id);
-            if (!nuova) return { ...q, visite: q.visite.map((y) => (y.id === x.id ? x : y)) };
-            // le altre schermate leggono la prima visita come la più recente: si inserisce al suo posto nel tempo
-            const i = altre.findIndex((y) => String(y.data) <= String(x.data));
-            return { ...q, bozza: undefined, bozzaAt: undefined, visite: i < 0 ? [...altre, x] : [...altre.slice(0, i), x, ...altre.slice(i)] };
-        }, nuova ? 'Visita salvata' : 'Visita corretta');
-        chiudi(); if (tab !== 'quadro') apriTab('quadro');
-        setV({ quadro: { ...v.quadro, al: undefined } });
-    };
-    // una visita con un piano dentro resta come contenitore del piano: si tolgono le misure? No: si elimina solo se è sola
-    const eliminaVisita = (x) => { if ((x.dettagli?.diet_plan_data || []).length) { setAvviso({ testo: 'Questa visita contiene un piano alimentare: prima si elimina il piano', k: Date.now() }); return; } modifica((q) => ({ ...q, visite: q.visite.filter((y) => y.id !== x.id) }), 'Visita eliminata'); chiudi(); };
 
     // la stampa parte da ciò che si sta guardando
-    const pianoAperto = p && tab === 'alimentazione' ? (pianiDieta(p).find((x) => x.id === v.alimentazione) || pianiDieta(p).slice(-1)[0]) : null, schedaAperta = p && tab === 'allenamento' ? scelta(p, v.allenamento) : null;
-    const aperto = pianoAperto?.giorni.length ? [{ type: 'dieta', visitId: pianoAperto.id }] : schedaAperta && !schedaAperta.vuota ? [{ type: 'training', schedaId: schedaAperta.id }] : null;
+    const pianoAperto = dove === 'cibo' ? pianiDieta(p).find((x) => x.id === v.cibo) || pianiDieta(p).slice(-1)[0] : null, schedaAperta = dove === 'lavoro' ? scelta(p, v.lavoro) : null;
+    const daStampare = pianoAperto?.giorni.length ? [{ type: 'dieta', visitId: pianoAperto.id }] : schedaAperta && !schedaAperta.vuota ? [{ type: 'training', schedaId: schedaAperta.id }] : null;
     const apri = (tipo, dati = {}) => {
-        if (tipo === 'dieta') return creaPiano();
-        if (tipo === 'scheda') return creaScheda();
-        if (tipo === 'importa') { chiudi(); return setImporta({ k: Date.now() }); }
-        if (tipo === 'stampa') { chiudi(); return stampaRef.current?.(aperto || null); }
+        if (tipo === 'importa') { chiudi(); return setImporta({ k: Date.now(), ...dati }); }
+        if (tipo === 'stampa') { chiudi(); return stampaRef.current?.(daStampare); }
         if (stretta) setAvviso(null); // sul telefono coprirebbe i campi
         return setPannello({ tipo, ...dati, k: Date.now() });
     };
-    const aggiungi = [
-        { id: 'visita', nome: 'Visita e misure', tasto: 'V', altri: ['nuova visita', 'peso', 'pliche', 'bia', 'circonferenze'], fai: () => apri('visita') },
-        { id: 'dieta', nome: 'Piano alimentare', altri: ['dieta', 'nuovo piano', 'menù'], fai: () => apri('dieta') },
-        { id: 'scheda', nome: 'Scheda di allenamento', altri: ['nuova scheda', 'programma'], fai: () => apri('scheda') },
-        { id: 'esterno', nome: 'Dato di un professionista esterno', sotto: 'alimentazione o allenamento', tasto: 'E', altri: ['esterno', 'altro professionista'], fai: () => apri('esterno', { ambito: ci.alimentazione && !ci.allenamento ? 'allenamento' : ci.allenamento && !ci.alimentazione ? 'dieta' : 'allenamento' }) },
-        { id: 'importa', nome: 'Diario del paziente', sotto: 'da testo o da file', tasto: 'I', altri: ['importa', 'incolla'], fai: () => apri('importa') },
-        { id: 'obiettivo', nome: 'Obiettivo', altri: ['traguardo'], fai: () => apri('obiettivo') },
-        { id: 'appunto', nome: 'Appunto', altri: ['nota'], fai: () => apri('appunto') },
-    ];
-    const altroVoci = [
-        ...(p ? [{ id: 'paziente', nome: 'Dati del paziente', altri: ['anagrafica', 'sesso', 'nascita'], fai: () => apri('paziente') }] : []),
-        { id: 'nuovo', nome: 'Nuovo paziente', fai: () => apri('nuovo') },
-        ...(p ? [{ id: 'ai', nome: 'AI esterna', altri: ['ponte', 'chat'], fai: () => apri('ai') }] : []),
-        { id: 'tasti', nome: 'Scorciatoie', tasto: '?', fai: () => apri('tasti') },
-        { id: 'imp', nome: 'Impostazioni', fai: () => apri('impostazioni') },
+
+    // ---- la riga: tutto ciò che si può fare ha un nome che si può scrivere. `subito` = compare già a riga vuota ----
+    const PAROLE = p ? [['cibo', 'Alimentazione', ci.cibo], ['lavoro', 'Allenamento', ci.lavoro], ['tempo', 'Nel tempo', ci.tempo], ['diario', 'Diario', ci.diario]].filter(([k, , c]) => c || k === dove) : [];
+    const voci = [
+        ...(p ? [
+            { id: 'visita', nome: 'Visita di oggi', sotto: 'misure sulla figura', subito: true, altri: ['nuova visita', 'misure', 'pliche', 'bia', 'circonferenze'], fai: () => { const o = visitaDiOggi(p); setImporta(null); setV({ dove: 'persona', aperta: true, visita: o && corpi(p).some((x) => x.id === o.id) ? o.id : 'nuova', nasce: Date.now() }); } },
+            { id: 'dieta', nome: 'Piano alimentare', sotto: 'nuovo', subito: true, altri: ['dieta', 'nuovo piano', 'menù'], fai: () => creaPiano() },
+            { id: 'scheda', nome: 'Scheda di allenamento', sotto: 'nuova', subito: true, altri: ['nuova scheda', 'programma'], fai: () => creaScheda() },
+            { id: 'esterno', nome: 'Dato di un altro professionista', sotto: 'alimentazione o allenamento', subito: true, altri: ['esterno', 'professionista esterno'], fai: () => apri('esterno', { ambito: ci.lavoro && !ci.cibo ? 'dieta' : 'allenamento' }) },
+            { id: 'importa', nome: 'Diario della persona', sotto: 'da testo o da file', subito: true, altri: ['importa', 'incolla', 'diario'], fai: () => apri('importa') },
+            ...PAROLE.map(([k, n]) => ({ id: `v-${k}`, nome: n, sotto: 'apri', fai: () => vai(k) })),
+            { id: 'obiettivo', nome: 'Obiettivo', sotto: 'un valore scritto da te', altri: ['traguardo'], fai: () => apri('obiettivo') },
+            { id: 'stampa', nome: 'Stampa', altri: ['consegna', 'pdf'], fai: () => apri('stampa') },
+            { id: 'paziente', nome: 'Dati della persona', altri: ['anagrafica', 'sesso', 'nascita'], fai: () => apri('paziente') },
+            { id: 'ai', nome: 'AI esterna', altri: ['ponte', 'chat'], fai: () => apri('ai') },
+        ] : []),
+        { id: 'calcoli', nome: 'Calcoli', altri: ['fabbisogno', 'mifflin', 'macro', 'massimale', 'laf', 'imc', 'idratazione', 'equivalenze', 'zone'], fai: () => apri('calcoli') },
+        { id: 'nuovo', nome: 'Nuova persona', subito: !p, altri: ['nuovo paziente', 'aggiungi paziente'], fai: () => apri('nuovo') },
         { id: 'agenda', nome: 'Agenda', altri: ['appuntamenti', 'calendario'], fai: () => setFuori('agenda') },
-        { id: 'chef', nome: 'Chef', altri: ['cucina', 'menù', 'ricette'], fai: () => setFuori('chef') },
+        { id: 'chef', nome: 'Chef', altri: ['cucina', 'ricette'], fai: () => setFuori('chef') },
         { id: 'fatture', nome: 'Fatture', altri: ['contabilità', 'conti', 'spese'], fai: () => setFuori('fatture') },
+        { id: 'tasti', nome: 'Come si scrive', altri: ['scorciatoie', 'aiuto'], fai: () => apri('tasti') },
+        { id: 'imp', nome: 'Impostazioni', fai: () => apri('impostazioni') },
         ...(onSwitchArea ? [{ id: 'area', nome: 'Cambia area', fai: onSwitchArea }] : []),
         ...(onExit ? [{ id: 'esci', nome: 'Esci', fai: onExit }] : []),
     ];
-    const voci = [...(p ? [...linguette.map(([id, nome]) => ({ id: `t-${id}`, nome, sotto: 'apri', fai: () => apriTab(id) })), ...aggiungi.map((x) => ({ ...x, sotto: x.sotto || 'aggiungi' }))] : []), { id: 'calcoli', nome: 'Calcoli', tasto: 'C', altri: ['fabbisogno', 'mifflin', 'macro', 'massimale', 'laf', 'imc', 'idratazione', 'equivalenze'], fai: () => apri('calcoli') }, ...(p ? [{ id: 'stampa', nome: 'Stampa', tasto: 'P', altri: ['consegna', 'pdf'], fai: () => apri('stampa') }] : []), ...altroVoci];
-    const scegli = (x) => {
-        setCerco(false);
-        if (x.tipo === 'paziente') return vai(x.pid);
-        if (x.tipo === 'misura') return p && apri('visita', { inizio: { [x.campo]: x.valore } });
+    const capite = capisci(testo, { pazienti: elenco, voci, conPaziente: !!p }), letta = useMemo(() => (p && testo ? leggiMisure(testo).misure : null), [p, testo]);
+    const fai = (x) => {
+        setTesto('');
+        if (x.tipo === 'paziente') return apriPersona(x.pid);
+        if (x.tipo === 'misure') {
+            const o = visitaDiOggi(p), nota = x.resto ? { note: [o?.note, x.resto].filter(Boolean).join('\n') } : {};
+            let id; modifica((q) => { const r = scriviVisita(q, null, { ...x.misure, ...nota }); id = r[1]; return r[0]; }, 'Scritto nella visita di oggi');
+            setV({ visita: id, dove: 'persona' }); return setImporta(null);
+        }
+        if (x.tipo === 'nota') return modifica((q) => salvaAppunto(q, x.nome.slice(1, -1)), 'Nota scritta');
+        if (x.tipo === 'esterno') return apri('esterno', { dati: x.dati });
         if (x.tipo === 'massimale') return apri('calcoli', { quale: 'massimale', esercizio: x.esercizio, kg: x.kg, reps: x.reps });
         return x.fai();
     };
+    const incolla = (t) => { if (!p) return avvisa('Prima apri la persona a cui appartiene questo testo'); setTesto(''); return apri('importa', { inizio: t }); };
 
-    // ---- tastiera ----
+    // ---- tastiera: una lettera qualsiasi comincia a scrivere nella riga ----
     const stato = useRef({});
-    stato.current = { cerco, pannello, importa, fuori };
+    stato.current = { pannello, importa, fuori, dove, v, testo };
     useEffect(() => {
         const giu = (e) => {
             const s = stato.current;
             if (s.fuori || s.pannello?.tipo === 'impostazioni' || document.querySelector('.pc-main, .report-overlay')) return;
             const cmd = e.metaKey || e.ctrlKey, scrive = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
-            if (cmd && e.key.toLowerCase() === 'k') { e.preventDefault(); setCerco(true); return; }
-            if (e.key === 'Escape' && !e.defaultPrevented) { if (s.cerco) setCerco(false); else if (s.pannello) chiudi(); return; }
-            if (cmd && e.key.toLowerCase() === 'z' && !e.shiftKey && !(scrive && s.importa)) { e.preventDefault(); if (scrive) e.target.blur(); annulla(); return; }
-            if (e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); passo(e.key === 'ArrowDown' ? 1 : -1); return; }
-            if (scrive || cmd || e.altKey || s.cerco) return;
-            const k = e.key.toLowerCase(), t = linguette[Number(k) - 1];
-            if (t && p) { e.preventDefault(); apriTab(t[0]); return; }
-            const a = { v: 'visita', e: 'esterno', i: 'importa', c: 'calcoli', p: 'stampa', '?': 'tasti' }[k];
-            if (a && (p || a === 'calcoli' || a === 'tasti')) { e.preventDefault(); (voci.find((x) => x.id === a) || { fai: () => apri(a) }).fai(); }
+            if (cmd && e.key.toLowerCase() === 'k') { e.preventDefault(); riga.current?.focus(); riga.current?.select(); return; }
+            if (cmd && e.key.toLowerCase() === 'p' && p) { e.preventDefault(); apri('stampa'); return; }
+            if (cmd && e.key.toLowerCase() === 'z' && !e.shiftKey && !(scrive && (s.importa || s.testo))) { e.preventDefault(); if (scrive) e.target.blur(); annulla(); return; }
+            if (e.key === 'Escape' && !e.defaultPrevented) { if (s.pannello) chiudi(); else if (scrive) e.target.blur(); else if (s.importa) setImporta(null); else if (s.dove !== 'persona' && s.dove !== 'gente') vai('persona'); else if (s.v.aperta) setV({ aperta: false }); else if (p) gente(); return; }
+            if (e.altKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && p) { e.preventDefault(); passo(e.key === 'ArrowRight' ? 1 : -1); return; }
+            if (e.altKey && /^Digit[1-5]$/.test(e.code) && p) { const k = ['persona', 'cibo', 'lavoro', 'tempo', 'diario'][+e.code.slice(5) - 1]; e.preventDefault(); if (k === 'persona' || ci[k]) vai(k); return; }
+            if (scrive || cmd || e.altKey || s.pannello || s.importa || e.key.length !== 1 || e.key === ' ') return;
+            riga.current?.focus();
         };
         window.addEventListener('keydown', giu);
         return () => window.removeEventListener('keydown', giu);
     });
+    useEffect(() => { const f = (e) => { if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || stato.current.pannello || stato.current.importa || stato.current.fuori) return; const t = e.clipboardData?.getData('text') || ''; if (t.trim().includes('\n')) { e.preventDefault(); incolla(t); } }; window.addEventListener('paste', f); return () => window.removeEventListener('paste', f); });
 
-    // agenda, cucina e fatture sono dello studio, non del paziente: si aprono intere e un paziente aperto da lì torna qui
+    // agenda, cucina e fatture sono dello studio: si aprono intere, e una persona aperta da lì torna qui
     if (fuori) {
-        const qui = { db, onUpdateDb, onBack: () => setFuori(null), onOpenPatient: (id) => { setFuori(null); vai(id); } };
+        const qui = { db, onUpdateDb, onBack: () => setFuori(null), onOpenPatient: (id) => { setFuori(null); apriPersona(id); } };
         return (
             <div className="rt-tutto">
                 {fuori === 'agenda' ? <AgendaView {...qui} initial={{ date: dateKey(new Date()) }} onOpenSettings={() => apri('impostazioni')} /> : fuori === 'chef' ? <Chef {...qui} /> : <InvoicesView {...qui} />}
@@ -224,47 +230,55 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
         );
     }
 
-    const T = pannello?.tipo;
+    const T = pannello?.tipo, c = p && corpi(p).slice(-1)[0], inCasa = dove === 'persona' && !importa, ip = elenco.findIndex((x) => x.id === p?.id), dopo = p && elenco.length > 1 ? elenco[(ip + 1) % elenco.length] : null;
+    const eta = p && etaAl(p), di = (id) => () => voci.find((x) => x.id === id)?.fai();
     return (
         <PrintCenterProvider patient={p} db={db} onUpdateDb={onUpdateDb}>
             <Stampante porta={stampaRef} />
-            <div className={`rt ${pannello && T !== 'impostazioni' ? 'con-pannello' : ''}`}>
+            <div className={`rt ${pannello && T !== 'impostazioni' ? 'con-pannello' : ''}`} data-dove={importa ? 'importa' : dove}>
                 <header className="rt-testata">
-                    <button className="rt-chi" onClick={() => setCerco(true)} title="Cambia paziente (⌘K)" aria-label={p ? `${nomePaziente(p)}, cambia paziente` : 'Cerca un paziente'}><b>{p ? nomePaziente(p) : 'Rotta'}</b><Giu size={17} /></button>
-                    {p && !importa && linguette.length > 1 && <nav aria-label="Sezioni">{linguette.map(([id, t, I]) => <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => apriTab(id)}><I size={19} /><span>{t}</span></button>)}</nav>}
-                    <div className="rt-strumenti">
-                        {p && <Menu destra classe="rt-b pieno" titolo="Aggiungi" voci={aggiungi}><Piu size={17} /><span>Aggiungi</span></Menu>}
-                        <button className="rt-b" aria-pressed={T === 'calcoli'} onClick={() => (T === 'calcoli' ? chiudi() : apri('calcoli'))} title="Calcoli (C)" aria-label="Calcoli"><Calcola size={17} /><span>Calcoli</span></button>
-                        {p && <button className="rt-b" onClick={() => apri('stampa')} title="Stampa e consegna (P)" aria-label="Stampa"><Stampa size={17} /><span>Stampa</span></button>}
+                    {p ? (
+                        <div className="chi">
+                            {(!inCasa || v.aperta) && <button className="casa" onClick={() => { setImporta(null); vai('persona'); }} aria-label={`Torna alla figura di ${nomePaziente(p)}`} title="Torna alla figura"><Sagoma corpo={c} sesso={sessoDi(p)} h={stretta ? 44 : 60} passo={0.05} /></button>}
+                            <span><button className="nome" onClick={gente} title="Tutte le persone">{nomePaziente(p)}</button><button className="dati" onClick={() => apri('paziente')} title="Dati della persona">{[eta !== null && `${eta} anni`, c?.statura && `${it(c.statura, 1)} cm`].filter(Boolean).join(', ') || 'aggiungi età e sesso'}</button></span>
+                        </div>
+                    ) : <div className="chi"><span><b className="nome">{new Date(oggi).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })}</b><small className="dati">{ore.size ? `${plurale(ore.size, 'persona', 'persone')} oggi, ${it(elenco.length)} in tutto` : plurale(elenco.length, 'persona', 'persone')}</small></span></div>}
+                    <div className="oltre">
+                        {dopo && <button className="rt-dopo" onClick={() => passo(1)} title="Persona successiva">{ore.get(dopo.id) && <small>{ore.get(dopo.id)}</small>}<span>{nomePaziente(dopo)}</span></button>}
                         <ArchiveStatusChip orb />
-                        <Menu destra classe="rt-ic" titolo="Altro" voci={altroVoci.map((x) => ({ ...x, grave: x.id === 'esci' }))}><Altro /></Menu>
+                        <Menu destra classe="rt-ic" titolo="Studio e impostazioni" voci={['nuovo', 'paziente', 'agenda', 'chef', 'fatture', 'ai', 'tasti', 'imp', 'area', 'esci'].map((id) => voci.find((x) => x.id === id)).filter(Boolean).map((x) => ({ nome: x.nome, fai: x.fai }))}><Altro /></Menu>
                     </div>
                 </header>
 
                 <main ref={corpo} className="rt-corpo" onScroll={(e) => { ricordo.scorri[luogo] = e.currentTarget.scrollTop; }}>
-                    <div className="rt-pagina" key={luogo}>
-                        {!p ? <div className="rt-vuoto"><h1>Il primo paziente.</h1><p className="rt-sottof">Bastano il nome o il cognome.</p><button className="rt-b pieno" onClick={() => apri('nuovo')}>Nuovo paziente</button></div>
-                            : importa ? <Importa key={importa.k} p={p} db={db} demo={isExample(p) || import.meta.env.DEV} onChiudi={() => setImporta(null)} onImporta={(x) => { modifica((q) => salvaImportazione(q, x).p, `${plurale(x.voci.length, 'voce importata', 'voci importate')}`); setImporta(null); setV({ tab: 'diario', diario: undefined }); }} />
-                                : tab === 'alimentazione' ? <Alimentazione p={p} db={db} scelto={v.alimentazione} setScelto={(id) => setV({ alimentazione: id })} modifica={modifica} nuovo={() => creaPiano()} versione={(x) => { const [n, id] = nuovaVersione(p, x); modifica(() => n, 'Nuova versione del piano'); setV({ alimentazione: id }); }} apri={apri} elimina={(x) => { modifica((q) => togliPiano(q, x), `«${nomePiano(x)}» eliminato`); setV({ alimentazione: undefined }); }} />
-                                    : tab === 'allenamento' ? <Allenamento p={p} db={db} scelto={v.allenamento} setScelto={(id) => setV({ allenamento: id })} modifica={modifica} nuova={() => creaScheda()} versione={(x) => { const [n, id] = versioneScheda(p, x.id); modifica(() => n, 'Nuova versione della scheda'); setV({ allenamento: id }); }} apri={apri} elimina={(x) => { modifica((q) => togliScheda(q, x.id), `«${nomeScheda(x)}» eliminata`); setV({ allenamento: undefined }); }} />
-                                        : tab === 'diario' ? <Diario p={p} scelto={v.diario} importa={() => apri('importa')} togliImportazione={(i) => modifica((q) => togliImportazione(q, i.id), `Importazione del ${giornoBreve(i.quando)} annullata`)} togliVoce={(id) => modifica((q) => togliVoce(q, id), 'Voce tolta')} />
-                                            : <Quadro p={p} oggi={oggi} stato={v.quadro || {}} setStato={(x) => setV({ quadro: { ...v.quadro, ...x } })} apri={apri} vai={apriTab} togliAppunto={(id) => modifica((q) => togliAppunto(q, id), 'Appunto tolto')} />}
-                        {p && <p className="rt-fondo">{FONDO}</p>}
+                    <div className="rt-pagina" key={dove === 'persona' && !importa ? 'persona' : luogo}>
+                        {!p ? <Gente pazienti={elenco} ore={ore} filtro={testo} onApri={apriPersona} nuovo={() => apri('nuovo')} />
+                            : importa ? <Importa key={importa.k} p={p} db={db} inizio={importa.inizio} demo={isExample(p) || import.meta.env?.DEV} onChiudi={() => setImporta(null)} onImporta={(x) => { modifica((q) => salvaImportazione(q, x).p, `${plurale(x.voci.length, 'voce importata', 'voci importate')}`); setImporta(null); setV({ dove: 'diario', diario: undefined }); }} />
+                                : dove === 'cibo' ? <Cibo p={p} db={db} scelto={v.cibo} setScelto={(id) => setV({ cibo: id })} modifica={modifica} nuovo={() => creaPiano()} versione={(x) => { const [n, id] = nuovaVersione(p, x); modifica(() => n, 'Nuova versione del piano'); setV({ cibo: id }); }} apri={apri} elimina={(x) => { modifica((q) => togliPiano(q, x), `«${nomePiano(x)}» eliminato`); setV({ cibo: undefined }); }} />
+                                    : dove === 'lavoro' ? <Lavoro p={p} db={db} scelto={v.lavoro} setScelto={(id) => setV({ lavoro: id })} modifica={modifica} nuova={() => creaScheda()} versione={(x) => { const [n, id] = versioneScheda(p, x.id); modifica(() => n, 'Nuova versione della scheda'); setV({ lavoro: id }); }} apri={apri} elimina={(x) => { modifica((q) => togliScheda(q, x.id), `«${nomeScheda(x)}» eliminata`); setV({ lavoro: undefined }); }} />
+                                        : dove === 'tempo' ? <Tempo p={p} oggi={oggi} inds={inds} v={v} setV={setV} vai={vai} apri={apri} togliAppunto={(id) => modifica((q) => togliAppunto(q, id), 'Nota tolta')} />
+                                            : dove === 'diario' ? <Diario p={p} scelto={v.diario} setScelto={(d) => setV({ diario: d })} importa={() => apri('importa')} togliImportazione={(i) => modifica((q) => togliImportazione(q, i.id), `Importazione del ${giornoBreve(i.quando)} annullata`)} togliVoce={(id) => modifica((q) => togliVoce(q, id), 'Voce tolta')} />
+                                                : <Persona p={p} oggi={oggi} inds={inds} v={v} setV={setV} bozza={letta} modifica={modifica} vai={vai} avvisa={avvisa} />}
                     </div>
                 </main>
 
-                {T === 'visita' && <Visita key={pannello.k} p={p} visitaId={pannello.visita} inizio={pannello.inizio} onChiudi={chiudi} onSalva={salvaVisita} onElimina={eliminaVisita} onBozza={(d) => modifica((q) => ({ ...q, bozza: d, bozzaAt: new Date().toISOString() }), 'Misure in sospeso modificate', 'bozza')} />}
-                {T === 'esterno' && <Esterno key={pannello.k} p={p} id={pannello.id} ambito={pannello.ambito} onChiudi={chiudi} onSalva={(e) => { modifica((q) => salvaEsterno(q, e), 'Dato esterno salvato'); chiudi(); }} onElimina={(e) => { modifica((q) => togliEsterno(q, e.id), 'Dato esterno tolto'); chiudi(); }} onCostruisci={costruisci} />}
-                {T === 'calcoli' && <Calcoli key={`${pannello.k}${p?.id}`} p={p} db={db} vista={tab} inizio={pannello} onChiudi={chiudi} onUsa={usaNelPiano} onMassimale={p ? (n, kg, m) => modifica((q) => salvaMassimale(q, n, kg, m), `Massimale di ${n} salvato`) : null} />}
-                {T === 'obiettivo' && <Obiettivo key={pannello.k} p={p} inds={inds} ind={pannello.ind} onChiudi={chiudi} onSalva={(o) => { modifica((q) => salvaObiettivo(q, o), 'Obiettivo salvato'); chiudi(); }} onTogli={(k) => { modifica((q) => togliObiettivo(q, k), 'Obiettivo tolto'); chiudi(); }} />}
-                {T === 'appunto' && <Appunto key={pannello.k} onChiudi={chiudi} onSalva={(t, o) => { modifica((q) => salvaAppunto(q, t, o), 'Appunto salvato'); chiudi(); }} />}
-                {T === 'ai' && <AiEsterna key={pannello.k} p={p} db={db} attivo={!!db.rotta?.ponte} onAttiva={(x) => onUpdateDb((prev) => ({ ...prev, rotta: { ...prev.rotta, ponte: x } }))} onChiudi={chiudi} onNota={(t, o) => { modifica((q) => salvaAppunto(q, t, o), 'Risposta salvata come appunto'); chiudi(); setV({ tab: 'quadro', quadro: { ...v.quadro, modo: 'storico' } }); }} />}
-                {T === 'tasti' && <Tasti onChiudi={chiudi} />}
-                {T === 'nuovo' && <Paziente onChiudi={chiudi} onSalva={(n) => { onUpdateDb((prev) => ({ ...prev, pazienti: [...prev.pazienti, n] })); vai(n.id); }} />}
-                {T === 'paziente' && <Paziente key={p.id} p={p} onChiudi={chiudi} onSalva={(d) => { modifica((q) => ({ ...q, ...d }), 'Dati del paziente modificati'); chiudi(); }} />}
-                {T === 'impostazioni' && <SettingsModal db={db} onUpdateDb={onUpdateDb} onClose={chiudi} />}
+                {!importa && (
+                    <footer className="rt-base">
+                        <nav aria-label="Viste">{PAROLE.filter(([k]) => !inCasa || (k !== 'cibo' && k !== 'lavoro')).map(([k, n]) => <button key={k} aria-current={dove === k ? 'page' : undefined} onClick={() => vai(k)}>{n}</button>)}</nav>
+                        <Riga ref={riga} testo={testo} setTesto={setTesto} voci={capite} segnaposto={p ? (stretta ? 'peso 81,2 vita 88' : 'Scrivi: peso 81,2 vita 88, una nota, un nome') : 'Scrivi un nome'} onScegli={fai} onIncolla={incolla} onFile={(f) => (p ? apri('importa', { file: f }) : avvisa('Prima apri la persona a cui appartiene questo file'))} />
+                        <nav aria-label="Strumenti" className="dx"><button aria-pressed={T === 'calcoli'} onClick={() => (T === 'calcoli' ? chiudi() : apri('calcoli'))}>Calcoli</button>{p && <button onClick={di('stampa')}>Stampa</button>}</nav>
+                    </footer>
+                )}
+                <p className="rt-fondo">{FONDO}</p>
 
-                {cerco && <Cerca pazienti={elenco} voci={voci} ore={ore} onScegli={scegli} onChiudi={() => setCerco(false)} />}
+                {T === 'esterno' && <Esterno key={pannello.k} p={p} id={pannello.id} ambito={pannello.ambito} dati={pannello.dati} onChiudi={chiudi} onSalva={(e) => { modifica((q) => salvaEsterno(q, e), 'Dato esterno salvato'); chiudi(); }} onElimina={(e) => { modifica((q) => togliEsterno(q, e.id), 'Dato esterno tolto'); chiudi(); }} onCostruisci={costruisci} />}
+                {T === 'calcoli' && <Calcoli key={`${pannello.k}${p?.id}`} p={p} db={db} vista={dove} inizio={pannello} onChiudi={chiudi} onUsa={usaNelPiano} onMassimale={p ? (n, kg, m) => modifica((q) => salvaMassimale(q, n, kg, m), `Massimale di ${n} salvato`) : null} />}
+                {T === 'obiettivo' && <Obiettivo key={pannello.k} p={p} inds={inds} ind={pannello.ind} onChiudi={chiudi} onSalva={(o) => { modifica((q) => salvaObiettivo(q, o), 'Obiettivo salvato'); chiudi(); }} onTogli={(k) => { modifica((q) => togliObiettivo(q, k), 'Obiettivo tolto'); chiudi(); }} />}
+                {T === 'ai' && <AiEsterna key={pannello.k} p={p} db={db} attivo={!!db.rotta?.ponte} onAttiva={(x) => onUpdateDb((prev) => ({ ...prev, rotta: { ...prev.rotta, ponte: x } }))} onChiudi={chiudi} onNota={(t, o) => { modifica((q) => salvaAppunto(q, t, o), 'Risposta salvata come nota'); chiudi(); vai('tempo'); }} />}
+                {T === 'tasti' && <Tasti onChiudi={chiudi} />}
+                {T === 'nuovo' && <Paziente onChiudi={chiudi} onSalva={(n) => { onUpdateDb((prev) => ({ ...prev, pazienti: [...prev.pazienti, n] })); apriPersona(n.id); }} />}
+                {T === 'paziente' && <Paziente key={p.id} p={p} onChiudi={chiudi} onSalva={(d) => { modifica((q) => ({ ...q, ...d }), 'Dati modificati'); chiudi(); }} />}
+                {T === 'impostazioni' && <SettingsModal db={db} onUpdateDb={onUpdateDb} onClose={chiudi} />}
                 {avviso && <div className="rt-avviso" role="status" key={avviso.k}><span>{avviso.testo}</span>{avviso.annulla && <button onClick={annulla}>Annulla</button>}</div>}
             </div>
         </PrintCenterProvider>

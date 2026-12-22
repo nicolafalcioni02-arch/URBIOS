@@ -19,9 +19,15 @@ import { creaPacchetto } from '../logic/ponte';
 import { ACCETTA, leggiFile, leggiTesto } from '../lettori/index';
 import { abbina, voceDaRiga } from '../lettori/abbina';
 import { leggiEsercizio } from '../lettori/esercizi';
-import { Quadro } from '../viste/Quadro';
-import { Alimentazione } from '../viste/Alimentazione';
-import { Allenamento } from '../viste/Allenamento';
+import { Persona } from '../viste/Persona';
+import { Gente } from '../viste/Gente';
+import { Tempo } from '../viste/Tempo';
+import { Cibo } from '../viste/Cibo';
+import { Lavoro } from '../viste/Lavoro';
+import { capisci, leggiMisure } from '../logic/riga';
+import { corpi, scriviVisita, togliVisita } from '../logic/visita';
+import { disegna, rapporti, riempi } from '../logic/figura';
+import { leggiSerie, testoSerie } from '../logic/scheda';
 import { Diario } from '../viste/Diario';
 import { availability, buildHtml } from '../../components/reports/printCenter/catalog';
 import { buildSummaryPdf } from '../../patient/ui/summaryPdf';
@@ -104,11 +110,40 @@ test('ogni vista regge con un ambito solo, dati esterni, diario parziale, niente
     const f = () => {};
     [...tutti, vuoto(), { id: 'y', nome: 'Solo' }, salvaEsterno(vuoto(), { id: 'e', ambito: 'allenamento', da: '2026-12-01', tipo: 'Corsa', sedute: 2 }), salvaAppunto(vuoto(), 'ciao'), nuovoPiano(vuoto())[0], nuovaScheda(vuoto())[0]].forEach((p) => {
         const html = [
-            ...[{}, { modo: 'storico' }, { intervallo: '1' }].map((stato) => <Quadro p={p} oggi={oggi} stato={stato} setStato={f} apri={f} vai={f} togliAppunto={f} />),
-            <Alimentazione p={p} db={db} setScelto={f} modifica={f} nuovo={f} versione={f} apri={f} elimina={f} />, <Allenamento p={p} db={db} setScelto={f} modifica={f} nuova={f} versione={f} apri={f} elimina={f} />, <Diario p={p} importa={f} togliImportazione={f} togliVoce={f} />,
+            ...[{}, { aperta: true }, { aperta: true, visita: 'nuova', set: 'pliche' }, { aperta: true, set: 'indici' }].map((v) => <Persona p={p} oggi={oggi} inds={indicatori(p, oggi)} v={v} setV={f} modifica={f} vai={f} avvisa={f} />),
+            <Persona p={p} oggi={oggi} inds={indicatori(p, oggi)} v={{}} bozza={{ peso: 80, cm_vita_min: 90 }} setV={f} modifica={f} vai={f} avvisa={f} />, <Gente pazienti={[p]} ore={new Map()} filtro="" onApri={f} nuovo={f} />, <Tempo p={p} oggi={oggi} inds={indicatori(p, oggi)} v={{}} setV={f} vai={f} apri={f} togliAppunto={f} />,
+            <Cibo p={p} db={db} setScelto={f} modifica={f} nuovo={f} versione={f} apri={f} elimina={f} />, <Lavoro p={p} db={db} setScelto={f} modifica={f} nuova={f} versione={f} apri={f} elimina={f} />, <Diario p={p} setScelto={f} importa={f} togliImportazione={f} togliVoce={f} />,
         ].map((x) => renderToStaticMarkup(x)).join('');
         assert.ok(!/NaN|undefined|Infinity|\[object/.test(html), `${p.cognome || p.id}: ${html.match(/.{60}(?:NaN|undefined|Infinity|\[object).{40}/)?.[0]}`);
     });
+});
+test('la riga legge una visita intera, un dato esterno, un nome, e non perde ciò che non capisce', () => {
+    const m = leggiMisure('peso 81,2 vita 88 plica addome 18 braccio dx 33 stanco');
+    assert.deepEqual(m.misure, { peso: 81.2, cm_vita_min: 88, pl_addome: 18, circ_braccio_dx: 33 }); assert.equal(m.resto, 'stanco');
+    assert.equal(leggiMisure('altezza 1,78').misure.altezza, 178); assert.equal(leggiMisure('BIA 22').misure.bia, 22);
+    assert.deepEqual(leggiMisure('peso 810').misure, {}, 'un valore impossibile non diventa una misura');
+    const c = (t) => capisci(t, { pazienti: tutti, voci: [], conPaziente: true });
+    assert.equal(c('2100 kcal c250 p120 g65')[0].dati.kcal, 2100); assert.equal(c('corsa 3 volte 45 min')[0].dati.minuti, 45);
+    assert.equal(c('Bianca')[0].tipo, 'paziente'); assert.equal(c('oggi ha raccontato di aver cambiato lavoro')[0].tipo, 'nota');
+    assert.ok(c('qualsiasi cosa zxq').some((x) => x.tipo === 'nota'), 'c’è sempre la nota');
+});
+test('una visita scritta dalla riga ha la stessa forma di sempre e si toglie', () => {
+    const [p, id] = scriviVisita(vuoto(), null, { peso: 81.2, altezza: 180, cm_vita_min: 88 }), v = p.visite.find((x) => x.id === id);
+    assert.equal(v.dettagli.cm_vita_min, '88'); assert.equal(corpi(p).slice(-1)[0].peso, 81.2);
+    const [q, id2] = scriviVisita(p, null, { cm_fianchi_max: 100 });
+    assert.equal(id2, id, 'la seconda misura del giorno entra nella stessa visita'); assert.equal(q.visite.find((x) => x.id === id).dettagli.cm_vita_min, '88');
+    assert.equal(togliVisita(q, q.visite.find((x) => x.id === id)).visite.length, vuoto().visite?.length || 0);
+});
+test('la figura è in scala con le misure e non si spezza se mancano', () => {
+    const f = (vita) => disegna(riempi(rapporti({ cm_vita_min: vita }, 180, 'M')), 'M').tratto('cm_vita_min')[0], l = (x) => x[2] - x[1];
+    vicino(l(f(100)) / l(f(80)), 1.25, 0.001, 'vita 100 è larga 1,25 volte vita 80');
+    ['M', 'F'].forEach((s) => assert.ok(disegna(riempi(rapporti({}, null, s)), s).fili.flat().every(Number.isFinite)));
+});
+test('una serie scritta come testo si rilegge identica', () => {
+    const e = esercizioDa(leggiEsercizio('panca piana 4x8 60 rec 90', { scheda: true }), archivioEsercizi(db)), t = testoSerie(e), n = leggiSerie(e, t);
+    assert.equal(testoSerie(n), t); const m = leggiSerie(e, '5x5 72,5 rec 120');
+    assert.equal(m.sets.length, 5); assert.ok(m.sets.every((x) => String(x.reps) === '5' && Number(x.load) === 72.5)); assert.equal(m.name, e.name);
+    assert.equal(leggiSerie(e, 'boh'), null);
 });
 test('i dati esterni stanno sulla stessa scala dei piani, marcati come esterni', () => {
     const p = tutti.find((x) => x.id === 't-nutri-est'), b = barre(p, oggi);

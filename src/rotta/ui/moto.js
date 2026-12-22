@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 const ridotto = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export const useScorre = (meta, { subito = false, ms = 420 } = {}) => {
+export const useScorre = (meta, { subito = false, ms = 360 } = {}) => {
     const elenco = Array.isArray(meta) ? meta : [meta];
     const [ora, setOra] = useState(elenco);
     const vivo = useRef(elenco);
