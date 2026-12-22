@@ -131,8 +131,8 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
 
     // ---- piani e schede ----
     const creaPiano = (opz = {}, nome = 'Piano nuovo') => { const [n, id] = nuovoPiano(p, opz); modifica(() => n, nome); vai('cibo', id); };
-    const creaScheda = (nome = '', esercizi = []) => {
-        let [n, id] = nuovaScheda(p);
+    const creaScheda = (nome = '', esercizi = [], sedute = 1) => {
+        let [n, id] = nuovaScheda(p, sedute);
         if (nome || esercizi.length) n = aggiornaScheda(n, id, (s) => ({ ...s, titolo: nome || s.titolo, weeks: esercizi.length ? s.weeks.map((w) => ({ ...w, days: w.days.map((d, i) => (i ? d : { ...d, exercises: esercizi })) })) : s.weeks }));
         modifica(() => n, 'Scheda nuova'); vai('lavoro', id);
     };
@@ -141,7 +141,7 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
         if (e.ambito === 'dieta') {
             const g = { c: num(e.c), p: num(e.p), f: num(e.f) }, k = kcalEsterno(e).kcal, macro = Object.values(g).every((x) => x !== null) ? percentualiDa(g).macro : null;
             creaPiano({ kcal: k, macro, nome: e.regime && e.regime !== 'Altro' ? e.regime : '' }, 'Piano nuovo dai valori esterni');
-        } else creaScheda(e.tipo && e.tipo !== 'Altro' ? e.tipo : '', (e.carichi || []).map((c) => esercizioDa({ nome: c.nome, serie: Array.from({ length: 3 }, () => ({ kg: num(c.kg) })), nota: '' }, archivioEsercizi(db))));
+        } else creaScheda(e.tipo && e.tipo !== 'Altro' ? e.tipo : '', (e.carichi || []).map((c) => esercizioDa({ nome: c.nome, serie: Array.from({ length: 3 }, () => ({ kg: num(c.kg) })), nota: '' }, archivioEsercizi(db))), Math.min(7, Math.max(1, Math.round(num(e.sedute) || 1))));
     };
     const usaNelPiano = ({ kcal, macro, calc }) => {
         const l = pianiDieta(p), b = l.find((x) => x.id === v.cibo && x.bozza) || [...l].reverse().find((x) => x.bozza);

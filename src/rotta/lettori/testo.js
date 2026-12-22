@@ -55,7 +55,7 @@ const PASTI = [
     ['Spuntino Mattina', ['spuntino mattina', 'spuntino mattutino', 'spuntino del mattino', 'spuntino di meta mattina', 'spuntino meta mattina', 'meta mattina', 'spunt mattina']],
     ['Pranzo', ['pranzo', 'pr', 'lunch']],
     ['Spuntino Pomeriggio', ['spuntino pomeriggio', 'spuntino del pomeriggio', 'spuntino pomeridiano', 'spuntino di meta pomeriggio', 'meta pomeriggio', 'merenda', 'mer', 'merendina', 'spunt pomeriggio']],
-    ['Cena', ['cena', 'dinner']],
+    ['Cena', ['cena', 'dinner', 'sera', 'stasera', 'la sera']],
     ['Spuntino Sera', ['dopocena', 'dopo cena', 'spuntino sera', 'spuntino serale', 'prima di dormire']],
 ];
 const PASTO_INIZIO = /^[\s,:\-–]*(?:colaz|spunt|pranz|merend|cena|dopo\s?cena|met[aà] |palestra|allename|seduta|scheda|workout|riposo|peso\b|not[ae]\b)/i;
@@ -74,13 +74,15 @@ export const leggiPasto = (riga, precedente) => {
         if (/^spun?t/.test(n) || distanza('spuntino', n, 2) <= 2) return { pasto: ['Pranzo', 'Spuntino Pomeriggio'].includes(precedente) || (m[2] && +m[2] >= 13) ? 'Spuntino Pomeriggio' : precedente === 'Cena' ? 'Spuntino Sera' : 'Spuntino Mattina', ora: ora(m[2], m[3]), resto: r.slice(m[0].length).trim() };
     }
     // «a pranzo pasta 80g» · «pranzo pasta 80g»
-    const x = r.replace(/^((?:a |per )?(?:colaz|spunt|merend|pranz))\.?(?=\s)/i, '$1:').replace(/^((?:a |per )?)(colaz|spunt|merend|pranz):/i, (_, a, b) => `${a}${{ c: 'colazione', s: 'spuntino', m: 'merenda', p: 'pranzo' }[b[0].toLowerCase()]}`).match(/^(?:a |per )?(colazione|pranzo|cena|merenda|spuntino|dopocena)\b\s*(?:(?:ore|h|alle)\s*(\d{1,2})(?:[:.](\d{2}))?|(\d{1,2})[:.](\d{2}))?\s*(?:ho mangiato|mangiato|con)?[\s:,\-–]*(.*)$/i);
+    const x = r.replace(/^((?:a |per )?(?:colaz|spunt|merend|pranz))\.?(?=\s)/i, '$1:').replace(/^((?:a |per )?)(colaz|spunt|merend|pranz):/i, (_, a, b) => `${a}${{ c: 'colazione', s: 'spuntino', m: 'merenda', p: 'pranzo' }[b[0].toLowerCase()]}`).match(/^(?:a |per )?(colazione|pranzo|cena|stasera|sera|merenda|spuntino|dopocena)\b\s*(?:(?:ore|h|alle)\s*(\d{1,2})(?:[:.](\d{2}))?|(\d{1,2})[:.](\d{2}))?\s*(?:ho mangiato|mangiato|con)?[\s:,\-–]*(.*)$/i);
     if (x) { const t = leggiPasto(`${x[1]}:`, precedente); return { pasto: t.pasto, ora: ora(x[2] ?? x[4], x[3] ?? x[5]), resto: x[6].trim() }; }
     return null;
 };
 
 const NOTA = /^[\s*•\-–]*(?:n\.?b\.?|not[ae]|comment[oi]|osservazioni|sensazioni|come mi sento|come sto)\b\s*(?:del giorno|di oggi|generali)?\s*[:\-–.]?\s*/i;
 const STATO = /^[\s*•\-–]*(fame|nott[ei]|svegliat[oa]|saziet[aà]|sonno|umore|energie?|stanchezza|stress|digestione|gonfiore|dolor[ei]|acqua bevuta|ciclo|dormito)\b/i;
+// «mi sentivo stanca», «ero nervoso»: come sta, non che cosa ha mangiato
+const SENTE = /^[\s*•\-–]*(?:mi (?:sento|sentiv[oa]|sono sentit[oa])|sono stat[oa]|ero|sto (?:bene|male)|stavo)\b/i;
 const PESO = /^[\s*•\-–]*(?:peso|pesat[ao]|mi sono pesat[ao]|bilancia)\b[^\d]{0,25}(\d{2,3}(?:[.,]\d{1,2})?)\s*(?:kg|kili|chili)?\s*(?:$|[,.;(])/i;
 const SEDUTA = /^[\s*•\-–]*(allenamento|allenament[oi]|palestra|seduta|workout|sessione|scheda|giorno|day)\b\s*([a-g]\b|\d\b)?\s*(?:\(([^)]*)\))?\s*[:\-–]?\s*(.*)$/i;
 const SALTATO = /^(?:[\s:.\-–]*)(?:(?:pasto |seduta |allenamento )?saltat[oaie]|non (?:fatt[oa]|mangiato|cenato|pranzato|andat[oa]|allenat[oa])|niente|nulla|digiuno|riposo|no)\b[\s.!]*(.*)$/i;
@@ -94,7 +96,7 @@ const dividiEsercizi = (s) => { const l = s.split(/\s*,\s+(?=[a-zà-ú])/i); ret
 const FRASE = /(?:^|\s)(?:ho|mi|ero|non|avevo|stavo|sono|c'era|era|perch[eé]|poi|abbiamo|siamo|sentivo|troppo|meglio|peggio|quando|però|quindi)(?:\s|$)/i;
 // voci di un diario che sono sensazioni o contesto, non cibo
 const parole = (t) => t.trim().split(/\s+/).length;
-const sembraNota = (t) => (parole(t) >= 4 && FRASE.test(t) && !/\d+\s*(?:g|gr|kg|ml)\b/i.test(t)) || parole(t) >= 12;
+const sembraNota = (t) => SENTE.test(t) || (parole(t) >= 4 && FRASE.test(t) && !/\d+\s*(?:g|gr|kg|ml)\b/i.test(t)) || parole(t) >= 12;
 
 let conta = 0;
 export const nuovaRiga = (x) => ({ id: `r${++conta}`, tipo: 'grezzo', data: null, pasto: '', ora: '', seduta: '', testo: '', tieni: true, ...x });

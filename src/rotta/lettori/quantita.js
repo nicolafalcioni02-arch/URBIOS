@@ -60,7 +60,7 @@ export const leggiAlimento = (testo) => {
         if (nome !== resto && resto) nota = [nota, resto].filter(Boolean).join('; '); // «con marmellata» non si perde
         return { nome, grammi: regola ? Math.round(q * regola[1] * 10) / 10 : null, occhio: true, misura: c[0].trim(), nota };
     }
-    const vaga = basso.match(/\b(?:un )?(piatto|porzione|pezzo|pezzetto|po'|poco|poca|tanto|tanta|qualche|q\.?b\.?|abbondante|ciotola)\b/);
+    const vaga = basso.match(/\b(?:un )?(piatto|porzione|pezzo|pezzetto|po['’]?(?=\s+di\s)|po'|poco|poca|tanto|tanta|qualche|q\.?b\.?|abbondante|ciotola)\b/);
     const conta = basso.match(new RegExp(`^\\s*(${N})\\s+(.+)$`, 'i'));
     const pezzo = PEZZI.find(([re]) => re.test(basso));
     if (conta && !vaga) {

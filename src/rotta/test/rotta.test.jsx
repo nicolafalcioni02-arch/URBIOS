@@ -193,6 +193,10 @@ test('abbreviazioni, pasti saltati e più esercizi sulla stessa riga', () => {
     assert.deepEqual(r.filter((x) => x.tipo === 'esercizio').map((x) => [x.nome, x.serie.length, x.serie[0].kg ?? null]), [['panca', 4, 70], ['squat', 5, 90], ['blorf', 3, null]]);
     assert.equal(r.find((x) => x.tipo === 'saltato').nota, 'ero in treno'); assert.ok(r[r.length - 1].testo.includes('bene'));
 });
+test('sera senza due punti, stati d’animo e «un po di»', () => {
+    const r = leggiTesto('lun 14 dic\ncolaz. yogurt greco 170 e un po di miele\nsera pizza con amici\nmi sentivo stanca', { oggi: '2026-12-20' }).righe;
+    assert.deepEqual(r.map((x) => [x.tipo, x.pasto, x.nome || x.nota]), [['alimento', 'Colazione', 'yogurt greco'], ['alimento', 'Colazione', 'miele'], ['alimento', 'Cena', 'pizza con amici'], ['nota', 'Cena', 'mi sentivo stanca']]);
+});
 test('una voce non riconosciuta resta testo e non entra nei totali', () => {
     const p = importa(vuoto(), '10/12\npranzo: riso brillato 80 g, zxqwblorf 200 g, biscotti della nonna', db), g = giorniDiario(p)[0].alimenti;
     assert.equal(g.tot.voci, 3); assert.equal(g.tot.completo, false);

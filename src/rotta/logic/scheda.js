@@ -37,8 +37,8 @@ export const nomeScheda = (s) => String(s.titolo || '').trim() || 'Scheda senza 
 export const schedaScelta = (p, id) => { const l = schedeDi(p); return l.find((s) => s.id === id) || l.find((s) => s.id === p.allenamento?.attiva) || l[l.length - 1] || null; };
 
 const conSchede = (p, fn, attiva) => { const a = p.allenamento || {}; return { ...p, allenamento: { ...a, schede: fn(getSchede(p)), ...(attiva !== undefined ? { attiva } : {}) } }; };
-export const nuovaScheda = (p) => {
-    const s = { ...defaultHeader(p), id: genId(), data: oggiIso(), updatedAt: new Date().toISOString(), weeks: [{ ...blankWeek(1), days: [{ ...blankDay(), title: 'Seduta A', exercises: [] }] }] };
+export const nuovaScheda = (p, sedute = 1) => {
+    const s = { ...defaultHeader(p), id: genId(), data: oggiIso(), updatedAt: new Date().toISOString(), weeks: [{ ...blankWeek(1), days: Array.from({ length: sedute }, (_, i) => ({ ...blankDay(), title: `Seduta ${'ABCDEFG'[i]}`, exercises: [] })) }] };
     return [conSchede(p, (l) => [...l, s], s.id), s.id];
 };
 export const versioneScheda = (p, id) => {
