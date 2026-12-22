@@ -53,11 +53,11 @@ Menu "…" → Consulta un'altra AI. Spento finché non lo accendi lì, e si spe
 - Agenda, Chef, contabilità, stampa e consegna restano quelli esistenti, aperti da "…".
 
 ## Cosa ho verificato
-Prove della logica: 12 su 12. In anteprima, desktop e telefono: trascinamento, passato, proposte, conferma e annulla, confronto, comando, pesata, ponte, paziente nuovo, nessun paziente, 64 pazienti, apertura dei moduli, cambio fra Vetro, Il solito gestionale e Rotta.
+Prove della logica: 12 su 12. In anteprima, desktop e telefono: trascinamento, passato, proposte, conferma e annulla, confronto, comando, pesata, ponte, paziente nuovo, nessun paziente, 64 pazienti, apertura dei moduli, cambio fra Classico, Vetro, Il solito gestionale e Rotta.
 
 ## Da sapere
 - La **copia automatica** del ponte non ha funzionato nel browser di prova (permesso negato): è comparso il ripiego "seleziona e copia". Da provare in Chrome.
 - L'incolla è stato provato simulando l'evento, non con un'AI vera. Le bozze del ponte entrano una leva alla volta.
-- Non provati: tocco su un telefono vero, salvataggio in un archivio reale, `prefers-reduced-motion` attivo (è gestito nel codice), aspetto Classico dopo la modifica.
+- Non provati: tocco su un telefono vero, salvataggio in un archivio reale, `prefers-reduced-motion` attivo (è gestito nel codice).
 - Il filtro della domanda libera può non riconoscere un nome sconosciuto scritto minuscolo: per questo c'è l'anteprima.
 - La previsione è una stima: la barretta sul punto d'arrivo dice quanto può sbagliare. Limiti e soglie vanno riletti da te prima dell'uso con pazienti veri.
