@@ -7,13 +7,18 @@ Rotta calcola, mostra, confronta e ricorda i dati di una persona seguita da un n
 La versione precedente chiedeva di essere studiata: circa sessanta cose per pagina, sette grafici insieme, quattro colonne di numeri, gesti senza spiegazione. «Insieme» sovrapponeva chili, kcal e carichi in percentuale: un solo picco rovinava la scala e le etichette cadevano sulle linee. Non si capiva da dove cominciare.
 
 ## L'idea: prima, oggi, dopo
-Chi segue un paziente pensa in tre tempi: com'era, com'è, dove si va. La schermata è fatta così, e solo così.
+Chi segue un paziente pensa in tre tempi: com'era, com'è, dove si va. La linea del paziente li attraversa: arriva fino a oggi sul bianco e continua, tratteggiata, nel verde.
 
-- **A sinistra, su bianco: ciò che è stato.** Si legge, si confronta.
-- **A destra, su verde acqua: ciò che viene dopo.** Si scrive, si decide, si agisce.
-- **Oggi è il bordo tra i due.** La linea del paziente arriva fin lì, e continua tratteggiata nel verde se si fissa un obiettivo.
+**Tre zone, sempre allo stesso posto, in ogni foglio e nell'elenco:**
 
-**Una regola sola da imparare: se vuoi fare qualcosa, è nel verde.** Vale in ogni foglio e nell'elenco. La firma è questa colonna, sempre allo stesso posto, attraversata dalla linea.
+1. **A sinistra, sul velo: scegli.** Quale misura, quale visita, quale piano, quali pazienti.
+2. **Al centro, sul bianco: leggi e scrivi.** Una cosa sola per volta.
+3. **A destra, sul verde acqua: decidi.** L'azione, l'obiettivo, i totali.
+
+La firma è il bordo tra il bianco e il verde: è oggi, e la linea lo attraversa.
+
+### Perché tre zone
+La prima stesura aveva solo il bianco e il verde. Le cose galleggiavano: il nome di una misura a sinistra e il suo numero a mezzo metro, le schede lontane dai loro filtri, le date distese su tutta la larghezza con «Nuovo» dall'altra parte. Ora ogni riga tiene vicini nome, numero e differenza, e la riga che dice il numero è la stessa che si tocca per vederne la linea: la tabella e la scelta della misura sono diventate una cosa sola.
 
 ## Chi ha detto cosa
 Il progetto è stato discusso da cinque punti di vista, ognuno con il diritto di fermare gli altri.
@@ -23,7 +28,7 @@ Il progetto è stato discusso da cinque punti di vista, ognuno con il diritto di
 | Nutrizionista | «Ho il paziente davanti: dimmi com'era, com'è, e fammi scrivere» | tre tempi, casella di scrittura sempre in alto a destra |
 | Interazione | un gesto non spiegato non esiste | ogni gesto ha un comando scritto con un verbo; le date sono dentro una frase |
 | Disegno dell'informazione | una scala per volta, numeri accanto ai punti | un solo grafico, valori e date scritti sui punti; il secondo si mette sotto, mai sopra |
-| Tipografia | gerarchia con la misura, non con le righe | cinque misure, molto spazio, quasi nessun filo |
+| Tipografia | gerarchia con la misura, non con le righe | cinque misure, zone al posto delle cornici, fili solo tra righe da leggere in orizzontale |
 | Scettico | «togli» | via schede di stato, percentuali sovrapposte, finestre laterali, legende |
 
 ## Idee messe a confronto
@@ -37,7 +42,7 @@ Il progetto è stato discusso da cinque punti di vista, ognuno con il diritto di
 | **Prima, oggi, dopo** | **scelta**. Disegnata a schermo accanto alle tre stanze: si capisce cosa è stato e cosa si può fare senza spiegazioni |
 
 ## Sistema grafico
-**Colore** bianco; velo `#EDF2F6`; inchiostro `#0B1B2B`; secondario `#526373`; filo `#DFE6EC`. Un accento, verde acqua `#C6F3E9`: vuol dire solo «dopo», mai «bene». Il testo sopra è inchiostro.
+**Colore** bianco; velo `#EDF2F6`; inchiostro `#0B1B2B`; secondario `#526373`; filo `#DFE6EC`. Un accento, verde acqua `#C6F3E9`: vuol dire solo «dopo», mai «bene». Il velo vuol dire solo «scegli»; la riga scelta è bianca. Il testo sopra è inchiostro.
 
 **Carattere** Inter: 14, 16, 20, 28, 44; pesi 400 e 600; cifre allineate. Niente sotto i 14 px, niente maiuscolo.
 
@@ -48,27 +53,33 @@ Il progetto è stato discusso da cinque punti di vista, ognuno con il diritto di
 **Movimento** uno: la riga dell'elenco che si allarga e diventa il grafico. Con «riduci movimento» non c'è.
 
 ## La griglia
-Due colonne: il foglio e la colonna verde (344 px; 400 oltre i 1600). La testata e il contenuto rispettano lo stesso confine, che nel grafico è oggi. I pannelli (calcoli, obiettivo, dato esterno) prendono il posto della colonna verde: niente si sposta. Sotto i 1000 px la colonna diventa un blocco nel flusso, con l'azione e il totale prima del foglio; sul telefono i fogli si scelgono in basso.
+| Larghezza | Disposizione |
+|---|---|
+| da 1140 px | tre colonne: 316, il resto, 320 (304 sotto i 1320). Ognuna scorre per conto suo: la scelta e le azioni restano in vista |
+| 768–1139 px | due colonne: la linea in alto, sotto le misure con le azioni accanto. Date e filtri passano sopra il foglio |
+| fino a 767 px | una colonna: linea, misure, cosa fare, il resto. I fogli si scelgono in basso |
+
+Oltre i 1560 px il contenuto smette di allargarsi e sta al centro; si allungano solo i colori delle zone. Testata e contenuto hanno gli stessi bordi. I pannelli (calcoli, obiettivo, dato esterno) si aprono a destra, sopra il verde.
 
 ## I fogli
-| Foglio | Sul bianco | Nel verde |
-|---|---|---|
-| Elenco | una riga a persona: nome, linea, valore, ultima visita | chi viene, giorno per giorno; nuovo paziente |
-| Percorso | una misura sola, poi «Prima e adesso»: due date a scelta, riga per riga | cosa fare adesso; l'obiettivo e il suo conto |
-| Visite | le misure di prima | quelle che stai scrivendo, sulla stessa riga |
-| Piano | i pasti | energia, macro, allergie, modifica, stampa |
-| Scheda | le sedute | la settimana in numeri, modifica, stampa |
-| Diario | il giorno riportato accanto al piano | riepilogo, nuovo diario |
+| Foglio | A sinistra | Al centro | A destra |
+|---|---|---|---|
+| Elenco | filtri, ordine, misura | una riga a persona: nome, valore, linea dell'ultimo anno | la prossima visita |
+| Percorso | le due date e le misure: prima, adesso, differenza | la linea; piano e allenamento in uso; cartella; cosa è successo | l'obiettivo sul grafico e il suo conto; cosa fare |
+| Visite | le date | le caselle, ciascuna accanto alla misura di prima | ciò che si calcola mentre scrivi; la nota |
+| Piano | le versioni | i pasti | energia, macro, allergie, modifica, stampa |
+| Scheda | le versioni | le sedute | la settimana in numeri, modifica, stampa |
+| Diario | i giorni | il giorno riportato accanto al piano | riepilogo, nuovo diario |
 
-In Visite, Piano, Scheda e Diario la stessa **riga delle tappe** fa scegliere la data; l'ultima tappa, nel verde, è sempre quella nuova.
+In Visite, Piano, Scheda e Diario le **date stanno in colonna sulla stessa linea**, dalla prima a oggi; l'ultima voce è sempre quella nuova.
 
 ## Il grafico
 1. Una misura alla volta. Per vederne due, la seconda va **sotto**, sullo stesso tempo e con la sua scala.
 2. I valori stanno sui punti e le date sotto: niente griglia, niente asse da interpretare. Se non c'è posto restano il primo, l'ultimo e quello scelto; gli altri al passaggio.
 3. Una sola scala del tempo, passato e futuro compresi. Oggi cade sempre sul bordo verde.
-4. Altezza fissa, 250 px. Lo schermo grande dà aria, non linee più alte.
+4. Altezza fissa, 232 px (170 ciascuno se sono due). Lo schermo grande dà aria, non linee più alte.
 5. Sotto le date, una striscia dice quale piano o scheda era in uso.
-6. Un tocco sulla linea porta quella data nella prima colonna. La maniglia nel verde fissa l'obiettivo; mentre la si sposta la scala resta ferma.
+6. Un tocco sulla linea porta quella data come «prima» nelle misure. La maniglia nel verde fissa l'obiettivo; mentre la si sposta la scala resta ferma.
 
 ## L'obiettivo
 Una frase con due campi: «Da 84,6 a [78] kg entro il [1 aprile]». Sotto, grande, il risultato: differenza di peso × 7.700 kcal ÷ giorni, sommata al piano in uso. È un conto dichiarato, con la frase «Non è una previsione». Anche le kcal si possono scrivere, e il conto va al contrario. Creare il piano apre una bozza: quello in uso non cambia, e tutto si annulla. Fino a tre strade.

@@ -1,4 +1,4 @@
-// Una visita: a sinistra le misure di prima, nel verde quelle che si stanno scrivendo, sulla stessa riga. In fondo ciò che se ne calcola.
+// Una visita: al centro le caselle, ciascuna accanto alla misura di prima; nel verde ciò che se ne calcola mentre si scrive.
 import React, { useEffect, useState } from 'react';
 import { biaDi, corpi, metodoDi, plicheDi, scriviVisita, togliVisita } from '../logic/visita';
 import { campo, CAMPI, controlla, indici, METODI, misura, siti, tacche } from '../logic/corpo';
@@ -27,29 +27,26 @@ export const Visite = ({ p, scelta, scegli, modifica, avvisa, nasce, stretta }) 
     return (
         <>
             <Tappe nome="Visite" voci={l.filter((x) => !(diOggi && x === c)).map((x) => ({ id: x.id, t: x.t, nota: x.peso ? `${it(x.peso, 1)} kg` : '' }))} scelta={c?.id} scegli={scegli} nuovo={{ nome: 'Oggi', sotto: nuova || diOggi ? 'la stai scrivendo' : 'nuova visita', qui: nuova || diOggi, fai: () => scegli('nuova') }} />
-            <div className="tutta rt-visita">
+            <div className="sx rt-visita">
                 <table>
-                    <thead><tr><th><h1>{nuova || diOggi ? 'Visita di oggi' : `Visita del ${giornoBreve(c.t)}`}</h1></th><th>{prec ? altre.length > 1 ? <Sel nome="Confronta con" value={String(prec.id)} onChange={setCon} voci={altre.map((x) => [String(x.id), giornoBreve(x.t, false)])} /> : giornoBreve(prec.t, false) : ''}</th>
-                        <th className="ora">{v && corr ? <input type="date" aria-label="Data della visita" value={String(v.data).slice(0, 10)} max={oggiIso()} onChange={(e) => e.target.value && scrivi({ data: e.target.value })} /> : <b>{c ? giornoBreve(c.t, false) : 'oggi'}</b>}{v && <Menu destra classe="rt-ic" titolo="Altro su questa visita" voci={[{ nome: 'Cambia la data', fai: () => setCorr(true) }, { nome: conLati ? 'Un valore solo per gli arti' : 'Destro e sinistro separati', fai: () => { setLati(!lati); setAperti({ ...aperti, arti: true }); } }, { nome: 'Elimina la visita', fai: elimina }]}><Altro /></Menu>}</th></tr></thead>
+                    <thead><tr><th><h1>{nuova || diOggi ? 'Visita di oggi' : `Visita del ${giornoBreve(c.t, String(v.data).slice(0, 4) !== oggiIso().slice(0, 4))}`}{v && <Menu classe="rt-ic" titolo="Altro su questa visita" voci={[{ nome: 'Cambia la data', fai: () => setCorr(true) }, { nome: conLati ? 'Un valore solo per gli arti' : 'Destro e sinistro separati', fai: () => { setLati(!lati); setAperti({ ...aperti, arti: true }); } }, { nome: 'Elimina la visita', fai: elimina }]}><Altro /></Menu>}</h1></th><th>{prec ? altre.length > 1 ? <Sel nome="Confronta con" value={String(prec.id)} onChange={setCon} voci={altre.map((x) => [String(x.id), giornoBreve(x.t, false)])} /> : giornoBreve(prec.t, false) : ''}</th>
+                        <th className="ora">{v && corr ? <input type="date" aria-label="Data della visita" value={String(v.data).slice(0, 10)} max={oggiIso()} onChange={(e) => e.target.value && scrivi({ data: e.target.value })} /> : c ? giornoBreve(c.t, false) : 'oggi'}</th></tr></thead>
                     {Gruppo('prime', '', PRIME)}
                     {Gruppo('arti', 'Braccia e gambe', ARTI)}
                     {Gruppo('pliche', 'Pliche e bilancia', PLICHE, <tr key="bia"><th scope="row">Massa grassa da BIA</th><td>{biaDi(prec?.v) ? it(biaDi(prec.v), 1) : '–'}</td><td className="ora"><Num nome="Massa grassa da BIA" u="%" value={biaDi(v)} onChange={(x) => scrivi({ bia: x }, 'bia')} /></td></tr>)}
-                    <tbody>
-                        <tr className="capo"><th colSpan={2}><h2>Nota</h2></th><td className="ora"><Area aria-label="Nota della visita" placeholder={v ? 'Scrivi qui' : 'Prima una misura'} disabled={!v} value={v?.note || ''} righe={2} onChange={(t) => scrivi({ note: t }, 'nota')} /></td></tr>
-                    </tbody>
-                    {(pl.length > 0 || INDICI.some(([k]) => I[k])) && (
-                        <tbody className="esiti">
-                            <tr className="capo"><th colSpan={2}><h2>Calcolato</h2></th><td className="ora" /></tr>
-                            {pl.map((x) => { const y = prec && plicheDi(p, prec.v).find((q) => q.metodo === x.metodo); return <tr key={x.metodo}><th scope="row">Massa grassa, {x.nome}</th><td>{y ? it(y.fm, 1) : ''}</td><td className="ora"><b>{it(x.fm, 1)}%</b>{pl.length > 1 && <button className="rt-p" aria-pressed={metodo === x.metodo} title={METODI[x.metodo].fonte} onClick={() => scrivi({ metodo: x.metodo })}>{metodo === x.metodo ? 'in uso' : 'usa questo'}</button>}</td></tr>; })}
-                            {INDICI.filter(([k]) => I[k]).map(([k, n, dec, f]) => { const t = tacche(k, sesso); return <tr key={k}><th scope="row" title={f}>{n}{t && <small> riferimenti {t.v.map((x) => it(x, 2)).join(' e ')}</small>}</th><td>{J[k] ? it(J[k], dec) : ''}</td><td className="ora"><b>{it(I[k], dec)}</b><span className="diff">{J[k] && Math.abs(I[k] - J[k]) >= 0.5 / 10 ** dec ? segno(I[k] - J[k], dec) : ''}</span></td></tr>; })}
-                        </tbody>
-                    )}
                 </table>
-                <div className="note">
-                    {qualcuna && !pl.length && <p>{etaAl(p) === null ? 'Senza data di nascita la massa grassa da pliche non si calcola.' : `Per ${METODI[manca.k].nome} ${manca.via.length === 1 ? 'manca' : 'mancano'}: ${manca.via.map((k) => campo(k).nome.toLowerCase()).join(', ')}.`}</p>}
-                    {(fonti.length > 0 || pl.length > 0) && <p>{[pl.length && METODI[metodo]?.fonte, fonti.length && `Riferimenti: ${fonti.join('; ')}`].filter(Boolean).join('. ')}.</p>}
-                </div>
             </div>
+            <aside className="dx rt-lato">
+                <section className="rt-esiti"><h2>Calcolato</h2>
+                    {pl.length > 0 || INDICI.some(([k]) => I[k]) ? <table><tbody>
+                        {pl.map((x) => { const y = prec && plicheDi(p, prec.v).find((q) => q.metodo === x.metodo); return <tr key={x.metodo}><th scope="row">Massa grassa<small>{x.nome}{pl.length > 1 && <button className="rt-p" aria-pressed={metodo === x.metodo} title={METODI[x.metodo].fonte} onClick={() => scrivi({ metodo: x.metodo })}>{metodo === x.metodo ? 'in uso' : 'usa questo'}</button>}</small></th><td><b>{it(x.fm, 1)}%</b><small>{y ? segno(x.fm - y.fm, 1) : ''}</small></td></tr>; })}
+                        {INDICI.filter(([k]) => I[k]).map(([k, n, dec, f]) => { const t = tacche(k, sesso); return <tr key={k}><th scope="row" title={f}>{n}{t && <small>riferimenti {t.v.map((x) => it(x, 2)).join(' e ')}</small>}</th><td><b>{it(I[k], dec)}</b><small>{J[k] && Math.abs(I[k] - J[k]) >= 0.5 / 10 ** dec ? segno(I[k] - J[k], dec) : ''}</small></td></tr>; })}
+                    </tbody></table> : <p>Con peso e altezza qui compaiono gli indici, mentre scrivi.</p>}
+                    {qualcuna && !pl.length && <p>{etaAl(p) === null ? 'Senza data di nascita la massa grassa da pliche non si calcola.' : `Per ${METODI[manca.k].nome} ${manca.via.length === 1 ? 'manca' : 'mancano'}: ${manca.via.map((k) => campo(k).nome.toLowerCase()).join(', ')}.`}</p>}
+                </section>
+                <section><h2>Nota</h2><Area aria-label="Nota della visita" placeholder={v ? 'Scrivi qui' : 'Prima una misura'} disabled={!v} value={v?.note || ''} righe={3} onChange={(t) => scrivi({ note: t }, 'nota')} />
+                    {(fonti.length > 0 || pl.length > 0) && <p className="piccolo">{[pl.length && METODI[metodo]?.fonte, fonti.length && `Riferimenti: ${fonti.join('; ')}`].filter(Boolean).join('. ')}.</p>}</section>
+            </aside>
         </>
     );
 };

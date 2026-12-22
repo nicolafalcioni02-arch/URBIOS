@@ -6,23 +6,24 @@ Problemi veri di uno studio, messi contro la schermata uno alla volta. Ogni voce
 - **C'è**: funzionava già, o fa parte del nuovo impianto.
 - **Aperto**: non è risolto. Si dice perché e che cosa servirebbe.
 
-Le prove sono state fatte sui sette pazienti di `test/pazienti.js` e su 301 copie, a 375, 768, 1024, 1182 e 1920 px, con mouse e tastiera simulati nel browser. Non su un telefono vero e non con un lettore di schermo.
+Le prove sono state fatte sui sette pazienti di `test/pazienti.js` e su 301 copie, a 375, 789, 1024, 1182, 1440 e 1920 px, con mouse e tastiera simulati nel browser. Non su un telefono vero e non con un lettore di schermo.
 
 ## Che cosa non andava, e com'è adesso
 | Che cosa non andava | Perché contava | Ora |
 |---|---|---|
 | «Insieme» schiacciava tutte le linee appena una aveva un salto | chili, kcal e carichi in percentuale sulla stessa scala: grafico illeggibile | tolto. Una misura alla volta; la seconda si mette sotto, con la sua scala (6, 7) |
-| Circa sessanta cose per pagina e sette grafici | non si capiva da dove cominciare | un grafico, una tabella di sei righe, una colonna di azioni (3, 114) |
+| Circa sessanta cose per pagina e sette grafici | non si capiva da dove cominciare | un grafico, una colonna di misure, una di azioni (3, 114) |
 | Le azioni erano sparse: gesti, icone, barre, menu | per fare qualcosa bisognava ricordarsi dov'era | tutte nel verde, scritte con un verbo (114) |
 | Numeri da cercare in colonna, lontani dalla linea | l'occhio andava avanti e indietro | valori e date scritti sui punti (4) |
 | Trascinare l'obiettivo spostava anche la scala | la maniglia scappava da sotto il dito | la scala resta ferma mentre si trascina e anche dopo (78) |
 | Dal primo tasto freccia la maniglia perdeva il fuoco | la freccia dopo cambiava la data del confronto invece dell'obiettivo | il fuoco la segue (119) |
+| Le cose erano sparse: nome a sinistra, numero lontano, filtri e date distesi in larghezza | non si capiva che cosa andasse con che cosa | tre zone fisse, e nome, numero e differenza sulla stessa riga corta (7, 112) |
 | Sul telefono la scheda usciva dallo schermo | serie e carichi tagliati | nome sopra, serie sotto, a tutta larghezza (96) |
 
 ## Il grafico
-**1. A tutto schermo serve a qualcosa?** No. Una linea alta 700 px non dice più di una alta 200, e spinge via il confronto. L'altezza è fissa: 250 px, 190 sul telefono. *Corretto*
+**1. A tutto schermo serve a qualcosa?** No. Una linea alta 700 px non dice più di una alta 200, e spinge via il confronto. L'altezza è fissa: 232 px, 190 sul telefono. *Corretto*
 
-**2. Su un monitor grande lo spazio in più a che serve, allora?** Ad aria e a una colonna verde più larga, non a linee più alte. Oltre i 1600 px resta del bianco accanto alla tabella: è voluto, le righe lunghe si leggono male. *C'è, per scelta*
+**2. Su un monitor grande lo spazio in più a che serve, allora?** A niente, e infatti non si usa: oltre i 1560 px il contenuto resta al centro, con le tre zone vicine. Allargare vorrebbe dire righe più lunghe da seguire. *Corretto*
 
 **3. Da dove comincio?** Dal pulsante nero, uno solo per pagina: è l'azione più probabile. Sotto ci sono le altre, scritte con un verbo. *Corretto*
 
@@ -32,9 +33,9 @@ Le prove sono state fatte sui sette pazienti di `test/pazienti.js` e su 301 copi
 
 **6. Peso e chilocalorie sullo stesso asse?** Mai. «Metti sotto un'altra linea» dà alla seconda misura il suo riquadro e la sua scala, sullo stesso tempo. *C'è*
 
-**7. E se voglio vedere quale misura è cambiata di più?** La tabella «Prima e adesso» ha la differenza di ciascuna, nella sua unità. «Insieme», che le sovrapponeva in percentuale, non c'è più: un salto grande appiattiva tutte le altre. *Corretto*
+**7. E se voglio vedere quale misura è cambiata di più?** La colonna a sinistra ha prima, adesso e differenza di ciascuna, nella sua unità; toccando la riga se ne vede la linea. «Insieme», che le sovrapponeva in percentuale, non c'è più: un salto grande appiattiva tutte le altre. *Corretto*
 
-**8. Scorro la pagina e perdo le azioni?** No: sugli schermi larghi la colonna verde resta in vista mentre il resto scorre. Il grafico invece scorre via. *C'è*
+**8. Scorro la pagina e perdo le azioni?** No: da 1140 px in su scorre solo il centro; le azioni del Percorso stanno accanto al grafico e scorrono con lui, negli altri fogli la colonna verde resta ferma. *C'è*
 
 **9. Una variazione di 200 grammi può sembrare un crollo?** No, l'intervallo verticale non scende sotto il 4% del valore: una differenza minuscola resta minuscola. *C'è*
 
@@ -67,7 +68,7 @@ Le prove sono state fatte sui sette pazienti di `test/pazienti.js` e su 301 copi
 
 **23. Misuro braccio destro e sinistro.** `braccio dx 33`, oppure «Destro e sinistro separati» nel menu. *C'è*
 
-**24. Devo rifare tutto il giro delle circonferenze: vedo quelle di prima mentre scrivo?** Sì, sulla stessa riga: a sinistra il valore di prima, nel verde il campo, con la differenza appena il numero c'è. *C'è*
+**24. Devo rifare tutto il giro delle circonferenze: vedo quelle di prima mentre scrivo?** Sì, sulla stessa riga: il valore di prima, accanto il campo, poi la differenza appena il numero c'è. Gli indici si calcolano intanto nel verde. *C'è*
 
 **25. Mi mancano due pliche. Che formula posso usare?** «Calcolato» dice quali mancano per il metodo più vicino a essere completo. *C'è*
 
@@ -115,7 +116,7 @@ Le prove sono state fatte sui sette pazienti di `test/pazienti.js` e su 301 copi
 
 **46. Un'altra formula dà un altro numero. Quale prende Rotta?** Quella che hai scelto. Le cinque sono affiancate; in nero c'è quella in uso, che all'inizio è Mifflin–St Jeor. *C'è*
 
-**47. Ho il piano davanti e voglio il calcolo del fabbisogno.** «Calcoli» si apre al posto della colonna verde: i pasti non si spostano. *Corretto*
+**47. Ho il piano davanti e voglio il calcolo del fabbisogno.** «Calcoli» si apre a destra, sopra la colonna verde: i pasti non si spostano. *Corretto*
 
 **48. Micronutrienti e indicazioni scritte?** Nel menu del piano, perché non servono ogni volta. *C'è*
 
@@ -248,18 +249,18 @@ Le prove sono state fatte sui sette pazienti di `test/pazienti.js` e su 301 copi
 
 **109. Posso stampare questo grafico?** No, il centro stampa ha i suoi grafici corporei. Portarci la linea vorrebbe dire modificarlo, e non va toccato. *Aperto*
 
-**110. Lo mostro al paziente girando lo schermo?** Regge: numeri grandi, nessun giudizio. Attenzione alla cartella e alle note, sotto la tabella. *Aperto: servirebbe una vista che le nasconde*
+**110. Lo mostro al paziente girando lo schermo?** Regge: numeri grandi, nessun giudizio. Attenzione alla cartella e alle note, sotto la linea. *Aperto: servirebbe una vista che le nasconde*
 
 ## Con l'occhio di un designer Apple
 **111. Qual è la prima cosa che vedo?** La linea, con i numeri sopra, che entra nel verde. Poi il pulsante nero. *Corretto*
 
-**112. Gli elementi stanno fermi?** I fogli in alto, la casella e la colonna verde sono sempre allo stesso posto. *C'è*
+**112. Gli elementi stanno fermi?** Sì. A sinistra si sceglie, al centro si legge, a destra si decide: in ogni foglio e nell'elenco. *Corretto*
 
 **113. Il colore vuol dire una cosa sola?** Sì: verde acqua è «dopo», cioè ciò che puoi fare o scrivere. Non vuol dire mai «bene». *Corretto*
 
 **114. Un comando nascosto è un comando che non esiste. La maniglia si capisce?** Ha un più e la scritta «trascina per un obiettivo». Chi non la usa trova «Fissa un obiettivo» tra le azioni. Ogni gesto ha il suo comando scritto. *C'è*
 
-**115. Un tocco sulla linea che cosa fa?** Una cosa sola: porta quella data nella prima colonna del confronto. *Corretto*
+**115. Un tocco sulla linea che cosa fa?** Una cosa sola: porta quella data come «prima» nelle misure a sinistra. *Corretto*
 
 **116. Ci sono dettagli tagliati?** Le barre strette sotto la linea abbreviano il nome del piano («Ricomposizi…»). Il nome intero è nella tabella e al passaggio del puntatore. *C'è, compromesso*
 
@@ -271,6 +272,6 @@ Le prove sono state fatte sui sette pazienti di `test/pazienti.js` e su 301 copi
 
 **120. Tema scuro?** Non c'è: Rotta è solo chiara. I colori sono in poche variabili, ma le forme piene e vuote vanno ridisegnate, non invertite. *Aperto*
 
-**121. Se tolgo il nome, si riconosce?** La colonna verde sempre allo stesso posto, attraversata dalla linea. È la firma, e serve: a sinistra ciò che è stato, a destra ciò che puoi fare. *C'è*
+**121. Se tolgo il nome, si riconosce?** Tre zone sempre allo stesso posto, e la linea che attraversa il bordo tra il bianco e il verde: quel bordo è oggi. *C'è*
 
 **122. È perfetto?** No. Restano aperte le voci qui sopra. Le tre che peserebbero di più in studio sono gli esami del sangue (36), una vista da mostrare al paziente senza le tue note (110) e una prova con un telefono vero (99).

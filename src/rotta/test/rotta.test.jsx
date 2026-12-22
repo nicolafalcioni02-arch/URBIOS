@@ -20,7 +20,7 @@ import { ACCETTA, leggiFile, leggiTesto } from '../lettori/index';
 import { abbina, voceDaRiga } from '../lettori/abbina';
 import { leggiEsercizio } from '../lettori/esercizi';
 import { Pazienti } from '../viste/Pazienti';
-import { Cartella, CARTELLA, Percorso, Tabella, tappe } from '../viste/Percorso';
+import { Cartella, CARTELLA, Misure, Percorso, tappe } from '../viste/Percorso';
 import { Visite } from '../viste/Visite';
 import { Piano } from '../viste/Piano';
 import { Scheda } from '../viste/Scheda';
@@ -112,11 +112,11 @@ test('ogni vista regge con un ambito solo, dati esterni, diario parziale, niente
     const f = () => {};
     [...tutti, vuoto(), { id: 'y', nome: 'Solo' }, salvaEsterno(vuoto(), { id: 'e', ambito: 'allenamento', da: '2026-12-01', tipo: 'Corsa', sedute: 2 }), salvaAppunto(vuoto(), 'ciao'), nuovoPiano(vuoto())[0], nuovaScheda(vuoto())[0]].forEach((p) => {
         const livs = livelli(p, oggi), A = tappe(p, livs, oggi)[0] || oggi, q = livs.some((l) => l.id === 'peso') ? salvaScenario(p, { id: 's', nome: 'A', ind: 'peso', valore: 78, entro: '2027-03-01' }) : p, traccia = scenari(q).map((sc) => ({ sc, r: calcola(q, sc, oggi) })).filter((x) => x.r);
-        const percorso = (v, t, stretta) => <Percorso p={q} livs={livs} oggi={oggi} v={v} setV={f} stretta={stretta} unaColonna={stretta} lato={344} periodo={0} app={null} traccia={t} scelto="s" on={{ apri: f, traccia: f }} conto={{ scegli: f, scrivi: f, togli: f, conferma: f, nuovo: f }} daFare={[{ id: 'visita', nome: 'Scrivi la visita', primo: true, fai: f }]} altre={[]} />;
+        const percorso = (v, t, stretta) => <Percorso p={q} livs={livs} oggi={oggi} v={v} setV={f} stretta={stretta} lato={344} periodo={0} app={null} traccia={t} scelto="s" on={{ apri: f, traccia: f }} conto={{ scegli: f, scrivi: f, togli: f, conferma: f, nuovo: f }} daFare={[{ id: 'visita', nome: 'Scrivi la visita', primo: true, fai: f }]} altre={[]} />;
         const html = [
             <Pazienti righe={seleziona([p], new Map(), {}, oggi)} totale={1} oggi={oggi} stato={{ filtri: {}, ordine: 'nome', linea: 'peso' }} setStato={f} salvate={[]} salva={f} togli={f} testo="" scelta={0} setScelta={f} onApri={f} nuovo={f} memoria={{ current: 0 }} />,
             percorso({}, traccia), percorso({}, [], true), ...livs.map((l) => percorso({ mis: l.id, due: livs[0].id }, traccia)),
-            <Tabella livs={livs} a={A} b={oggi} date={['prima', 'oggi']} />, <Cartella p={p} quali={CARTELLA.map(([k]) => k)} apri={f} />,
+            <Misure livs={livs} scelta="peso" scegli={f} a={A} b={oggi} prime={['peso']} />, <Cartella p={p} quali={CARTELLA.map(([k]) => k)} apri={f} />,
             <Visite p={p} scegli={f} modifica={f} avvisa={f} />, <Visite p={p} scelta="nuova" scegli={f} modifica={f} avvisa={f} />,
             <Piano p={p} db={db} modifica={f} nuovo={f} versione={f} apri={f} elimina={f} cartella={f} />, <Scheda p={p} db={db} modifica={f} nuova={f} versione={f} apri={f} elimina={f} />, <Diario p={p} scegli={f} importa={f} togliImportazione={f} togliVoce={f} />,
         ].map((x) => renderToStaticMarkup(x)).join('');

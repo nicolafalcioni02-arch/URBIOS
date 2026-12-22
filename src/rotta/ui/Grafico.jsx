@@ -14,13 +14,13 @@ const senzaUrti = (l, largo, occupati = []) => { const presi = [...occupati], ok
 
 const Maniglia = ({ id, px, py, attiva, nome, v, testo, onKeyDown, children }) => <g className={`maniglia ${attiva ? 'qui' : ''}`} data-maniglia={id} role="slider" tabIndex={0} aria-label={nome} aria-valuenow={v} aria-valuetext={testo} onKeyDown={onKeyDown} transform={`translate(${px} ${py})`}><circle r="28" className="presa" /><circle r="14" className="bot" />{children}</g>;
 
-export const Grafico = ({ l, oggi, inizio, fino = 0, da, al, lato, stretta, unaColonna, striscia = [], pause = [], obiettivi = [], traccia = [], scelto, app, date = true, partenza, on = {} }) => {
+export const Grafico = ({ l, oggi, inizio, fino = 0, da, al, lato, stretta, alto, striscia = [], pause = [], obiettivi = [], traccia = [], scelto, app, date = true, partenza, on = {} }) => {
     const [ref, m] = useMisura(), svg = useRef(null), mossa = useRef(null), fermo = useRef(null), fuoco = useRef(false), taglio = useId().replace(/:/g, ''), [cur, setCur] = useState(null), [tira, setTira] = useState(null);
-    const W = m.w || 1180, D = Math.min(lato, W * 0.6), X = W - D, H = stretta ? 190 : 250, ASSE = H + 24, FONDO = H + (date ? 40 : 6) + (date && striscia.length ? 42 : 0), M = stretta ? 24 : 52;
+    const W = m.w || 1180, D = Math.min(lato, W * 0.6), X = W - D, H = alto || (stretta ? 190 : 232), ASSE = H + 24, FONDO = H + (date ? 40 : 6) + (date && striscia.length ? 42 : 0), M = stretta ? 24 : 44;
     const k0 = Math.min((X - M) / Math.max(28 * GIORNO, oggi - inizio), (D - 60) / Math.max(28 * GIORNO, fino - oggi)), vivi = traccia.map(({ sc, r }) => (r.l.id === l.id ? { sc, r, pid: l.id, v: r.valore } : l.id === 'kcal' && r.kcal > 0 ? { sc, r, pid: 'kcal', v: r.kcal } : null)).filter(Boolean), mete = vivi.length ? [] : obiettivi.filter((o) => o.ind === l.id && ms(o.entro) > oggi);
     const ora = leggi(l, oggi), dom0 = { da: oggi - (X / k0), a: oggi + D / k0 }, est0 = useMemo(() => estensione(l, dom0, [...vivi.map((x) => x.v), ...mete.map((o) => +o.valore)], 0.12), [l, dom0.da, dom0.a, traccia, obiettivi]); // eslint-disable-line react-hooks/exhaustive-deps
     // la scala resta ferma mentre si trascina e anche dopo, finché tutto ci sta: si muove solo ciò che si tiene
-    const chiave = `${l.id}|${W}|${lato}|${inizio}|${l.punti.length}`, ci = (z) => vivi.every((q) => q.v > z.est.a && q.v < z.est.b && (q.r.t - oggi) * z.k < D - 20);
+    const chiave = `${l.id}|${H}|${W}|${lato}|${inizio}|${l.punti.length}`, ci = (z) => vivi.every((q) => q.v > z.est.a && q.v < z.est.b && (q.r.t - oggi) * z.k < D - 20);
     if (!tira && !(fermo.current?.chiave === chiave && m.w && ci(fermo.current))) fermo.current = { chiave, k: k0, est: est0, dom: dom0 };
     const { k, est, dom } = fermo.current;
     const x = (t) => X + (t - oggi) * k, su = 44, giu = H - 14, y = (v) => giu - ((v - est.a) / (est.b - est.a)) * (giu - su), V = (py) => est.a + ((giu - py) / (giu - su)) * (est.b - est.a);
@@ -62,7 +62,7 @@ export const Grafico = ({ l, oggi, inizio, fino = 0, da, al, lato, stretta, unaC
     return (
         <div className="rt-grafico" ref={ref} style={{ height: FONDO }}>
             <svg ref={svg} width={W} height={FONDO} role="group" aria-label={`${l.nome} nel tempo`} onPointerDown={premi} onPointerMove={muovi} onPointerUp={lascia} onPointerCancel={lascia} onPointerLeave={() => setCur(null)}>
-                {unaColonna && <rect className="dopo" x={X} y={0} width={D} height={FONDO} />}
+                {stretta && <rect className="dopo" x={X} y={0} width={D} height={FONDO} />}
                 <rect x={0} y={0} width={X} height={ASSE + 14} fill="transparent" className="tocca" />
                 {pause.filter((z) => ms(z.da) < oggi).map((z) => { const a = Math.max(0, x(ms(z.da))), b = Math.min(X, z.a ? x(ms(z.a)) : X); return b > 0 && <g key={z.id} className="pausa"><rect x={a} y={0} width={Math.max(4, b - a)} height={H} rx="8" /><text x={a + 10} y={20}>{(z.nota || 'interruzione').slice(0, Math.max(4, Math.floor((b - a) / 8)))}</text></g>; })}
                 {[da, al].filter(Boolean).map((t) => x(t) > 0 && <line key={t} className="scelta" x1={x(t)} x2={x(t)} y1={su - 6} y2={H + 6} />)}

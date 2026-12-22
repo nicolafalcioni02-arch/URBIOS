@@ -1,4 +1,4 @@
-// Prima, oggi, dopo. In alto la linea di una misura; a sinistra due date a confronto riga per riga; nel verde ciò che si può fare adesso e l'obiettivo con il suo conto.
+// Prima, oggi, dopo. A sinistra le misure alle due date, e quella toccata è la linea al centro; nel verde l'obiettivo con il suo conto e ciò che si può fare adesso.
 import React, { useMemo, useState } from 'react';
 import { corsie, differenza, GRUPPI, iniziali } from '../logic/livelli';
 import { cronaca, mancanti, uDelta } from '../logic/fatti';
@@ -13,7 +13,7 @@ import { ORIGINI } from '../logic/quadro';
 import { GIORNO, giornoBreve, isoDi, it, ms, num, segno, SETTIMANA } from '../logic/base';
 import { Grafico } from '../ui/Grafico';
 import { Menu, Num, Sel } from '../ui/parti';
-import { Avanti, Chiudi, Piu } from '../ui/icone';
+import { Avanti, Piu } from '../ui/icone';
 
 const breve = (n) => String(n).split(',')[0];
 const cambia = (x, l) => x.delta !== null && !(x.a && x.b.t === x.a.t && !l.gradini?.length) && Math.abs(x.delta) >= 0.5 / 10 ** l.dec;
@@ -37,12 +37,20 @@ export const Cartella = ({ p, quali, apri, titolo = 'In cartella' }) => {
     );
 };
 
-export const Tabella = ({ livs, a, b, date, ultima = 0 }) => {
-    const righe = livs.map((l) => ({ l, x: differenza(l, a, b) })).filter(({ x }) => x.b), g = GRUPPI.map(([k, n]) => [n, righe.filter(({ l }) => l.gruppo === k)]).filter(([, r]) => r.length);
+// Le misure: ogni riga dice prima, dopo e differenza, e toccandola diventa la linea accanto. La stessa riga serve da scelta e da risposta.
+const Riga = ({ l, x, su, ultima, scegli }) => {
+    const vecchia = l.gruppo === 'corpo' && x.b && x.b.t < ultima - GIORNO;
+    return <li><button aria-pressed={su} onClick={() => scegli(l.id)} title={x.b ? [ORIGINI[x.b.origine], x.b.metodo, giornoBreve(x.b.t)].filter(Boolean).join(', ') : ''}><span>{l.nome}<small>{[l.unita, vecchia && giornoBreve(x.b.t, false)].filter(Boolean).join(', ')}</small></span><em>{x.a ? it(x.a.v, l.dec) : '–'}</em><b>{x.b ? it(x.b.v, l.dec) : '–'}</b><i>{cambia(x, l) ? segno(x.delta, l.dec) : ''}</i></button></li>;
+};
+export const Misure = ({ livs, scelta, scegli, a, b, prime, testa, stretta }) => {
+    const [tutte, setTutte] = useState(false), ultima = Math.max(0, ...livs.filter((q) => q.gruppo === 'corpo').flatMap((q) => q.punti.filter((z) => z.origine !== 'paziente' && z.t <= b).map((z) => z.t)));
+    const conta = livs.map((l) => ({ l, x: differenza(l, a, b) })).filter(({ x }) => x.b), davanti = conta.filter(({ l }) => prime.includes(l.id) || l.id === scelta).sort((p, q) => (prime.indexOf(p.l.id) + 99) % 99 - (prime.indexOf(q.l.id) + 99) % 99), riga = ({ l, x }) => <Riga key={l.id} l={l} x={x} su={l.id === scelta} ultima={ultima} scegli={scegli} />;
     return (
-        <table className="rt-tab tutte"><thead><tr><th /><th>{date[0]}</th><th>{date[1]}</th><th>differenza</th></tr></thead>
-            {g.map(([nome, r]) => <tbody key={nome}><tr className="capo"><th colSpan={4}>{nome}</th></tr>{r.map(({ l, x }) => <tr key={l.id}><th scope="row">{l.nome}{l.unita ? <small> {l.unita}</small> : null}</th><td>{x.a ? it(x.a.v, l.dec) : '–'}</td><td title={`${ORIGINI[x.b.origine] || ''}${x.b.metodo ? `, ${x.b.metodo}` : ''}, ${giornoBreve(x.b.t)}`}><b>{it(x.b.v, l.dec)}</b>{l.gruppo === 'corpo' && x.b.t < ultima - GIORNO ? <small> {giornoBreve(x.b.t, false)}</small> : null}{x.b.origine === 'paziente' ? <small> riportato</small> : x.b.origine === 'esterno' ? <small> esterno</small> : null}</td><td>{cambia(x, l) ? `${segno(x.delta, l.dec)}${l.unita === '%' ? ' punti' : ''}` : ''}</td></tr>)}</tbody>)}
-        </table>
+        <section className="rt-misure" aria-label="Le misure">
+            {testa}
+            {tutte ? GRUPPI.map(([k, n]) => [n, conta.filter(({ l }) => l.gruppo === k)]).filter(([, r]) => r.length).map(([n, r]) => <React.Fragment key={n}><h3>{n}</h3><ul>{r.map(riga)}</ul></React.Fragment>) : <ul>{davanti.slice(0, stretta ? 5 : 99).map(riga)}</ul>}
+            {conta.length > davanti.length && <button className="rt-p" aria-expanded={tutte} onClick={() => setTutte(!tutte)}>{tutte ? 'Solo le principali' : `Tutte le misure (${conta.length})`}</button>}
+        </section>
     );
 };
 
@@ -58,7 +66,7 @@ const inUso = (p, a, b) => {
 };
 const Diverso = ({ p, r }) => {
     const c = useMemo(() => (r.foglio === 'piano' ? confrontaDiete(r.a.x, r.b.x).cibi.map((x) => [`${breve(x.nome)}`, x.pasto.toLowerCase(), x.a === null ? '–' : `${it(x.a)} g`, x.b === null ? 'tolto' : `${it(x.b)} g`]) : confrontaSchede(p, r.a.x, r.b.x, r.a.w, r.b.w).esercizi.map((e) => { const k = (y) => (y?.testo.load ? `${e && y.testo.load.replace(/\./g, ',')} kg` : 'senza kg'); return [e.nome, (e.b || e.a).testo.serie, e.a ? k(e.a) : '–', e.b ? k(e.b) : 'tolto']; })), [p, r]);
-    return c.map((x) => <tr key={x.join()} className="dettaglio"><th scope="row">{x[0]}<small> {x[1]}</small></th><td>{x[2]}</td><td>{x[3]}</td><td /></tr>);
+    return c.map((x) => <tr key={x.join()} className="dettaglio"><th scope="row">{x[0]}<small> {x[1]}</small></th><td>{x[2]}</td><td>{x[3]}</td></tr>);
 };
 
 const Storia = ({ p, a, b, apri, togliNota }) => {
@@ -111,52 +119,51 @@ export const DaFare = ({ voci, altre = [], titolo = 'Dopo', sotto }) => (
     </section>
 );
 
-export const Percorso = ({ p, livs, oggi, v, setV, stretta, unaColonna, lato, periodo, scelteP, app, traccia, scelto, on, conto, daFare, altre, partenza }) => {
-    const [tutte, setTutte] = useState(false), [aperta, setAperta] = useState(null), date = useMemo(() => tappe(p, livs, oggi), [p, livs, oggi]), m = memoria(p);
-    const davanti = iniziali(livs, 8).filter((id) => id !== 'kcal'), base = davanti.slice(0, stretta ? 5 : 4), l = livs.find((x) => x.id === v.mis) || livs.find((x) => x.id === base[0]) || livs[0], due = v.due && v.due !== l?.id ? livs.find((x) => x.id === v.due) : null, linguette = [...new Set([...base, ...(l && !base.includes(l.id) ? [l.id] : [])])];
+export const Percorso = ({ p, livs, oggi, v, setV, stretta, lato, periodo, scelteP, app, traccia, scelto, on, conto, daFare, altre, partenza }) => {
+    const [aperta, setAperta] = useState(null), date = useMemo(() => tappe(p, livs, oggi), [p, livs, oggi]), m = memoria(p);
+    const prime = iniziali(livs, 8).filter((id) => id !== 'kcal'), l = livs.find((x) => x.id === v.mis) || livs.find((x) => x.id === prime[0]) || livs[0], due = v.due && v.due !== l?.id ? livs.find((x) => x.id === v.due) : null;
     const A = v.da && date.includes(v.da) ? v.da : date[0] || oggi, B = v.al && date.includes(v.al) && v.al > A ? v.al : null, al = B || oggi, nome = (t) => giornoBreve(t, new Date(t).getFullYear() !== new Date(oggi).getFullYear());
     const limite = periodo ? oggi - periodo * GIORNO : 0, primo = Math.max(limite, Math.min(date[0] || oggi, ...(l?.punti.length ? [l.punti[0].t] : []))), fino = Math.max(0, ...traccia.map((x) => x.r.t), ...m.obiettivi.map((x) => ms(x.entro) || 0), app || 0);
-    const righe = base.map((id) => livs.find((x) => x.id === id)).map((q) => ({ l: q, x: differenza(q, A, al) })).filter(({ x }) => x.b), uso = useMemo(() => inUso(p, A, al), [p, A, al]), ultima = Math.max(0, ...livs.filter((q) => q.gruppo === 'corpo').flatMap((q) => q.punti.filter((z) => z.origine !== 'paziente' && z.t <= al).map((z) => z.t)));
-    const strisce = useMemo(() => { const c = corsie(p, oggi); return { dieta: c.find((x) => x.id === 'dieta') || c.find((x) => x.id === 'dieta-est'), sala: c.find((x) => x.id === 'allenamento') || c.find((x) => x.id === 'allenamento-est') }; }, [p, oggi]);
+    const uso = useMemo(() => inUso(p, A, al), [p, A, al]), strisce = useMemo(() => { const c = corsie(p, oggi); return { dieta: c.find((x) => x.id === 'dieta') || c.find((x) => x.id === 'dieta-est'), sala: c.find((x) => x.id === 'allenamento') || c.find((x) => x.id === 'allenamento-est') }; }, [p, oggi]);
     const striscia = l && ((l.gruppo === 'allenamento' ? strisce.sala : strisce.dieta || strisce.sala)?.voci || []).filter((x) => !x.bozza && x.t < oggi), tocca = (t) => { const d = date.reduce((a, b) => (a === null || Math.abs(b - t) < Math.abs(a - t) ? b : a), null); if (d) setV({ da: d, ...(B && d >= B ? { al: null } : {}) }); };
-    const comune = { oggi, inizio: primo, fino, da: date.length > 1 ? A : null, al: B, lato, stretta, unaColonna, obiettivi: m.obiettivi, on: { ...on, punto: tocca } };
+    const comune = { oggi, inizio: primo, fino, da: date.length > 1 ? A : null, al: B, lato, stretta, obiettivi: m.obiettivi, on: { ...on, punto: tocca } };
+    const testa = date.length > 0 ? (
+        <p className="rt-date">Dal <Sel nome="Prima data del confronto" value={String(A)} onChange={(x) => setV({ da: +x, ...(B && +x >= B ? { al: null } : {}) })} voci={date.map((t) => [String(t), nome(t)])} />
+            a <Sel nome="Seconda data del confronto" value={B ? String(B) : 'oggi'} onChange={(x) => setV({ al: x === 'oggi' ? null : +x })} voci={[...date.filter((t) => t > A).map((t) => [String(t), nome(t)]), ['oggi', 'oggi']]} /></p>
+    ) : <p className="rt-date">Oggi</p>;
     return (
         <>
-            {l && (
-                <section className="tutta rt-linea" aria-label="La linea del paziente">
-                    <div className="rt-quale" role="group" aria-label="Quale misura si vede">
-                        {linguette.map((id) => { const q = livs.find((x) => x.id === id); return <button key={id} aria-pressed={id === l.id} onClick={() => setV({ mis: id })}>{q.nome}</button>; })}
-                        {livs.length > base.length && <Menu classe="altre" etichetta="Altre misure" titolo="Altre misure" voci={GRUPPI.flatMap(([g]) => livs.filter((q) => q.gruppo === g && !linguette.includes(q.id))).map((q) => ({ nome: q.nome, sotto: q.unita, fai: () => setV({ mis: q.id }) }))} />}
-                        {scelteP}
-                    </div>
-                    <Grafico key={`${p.id}-1`} l={l} {...comune} striscia={due ? [] : striscia} pause={m.pause} traccia={traccia} scelto={scelto} app={app} date={!due} partenza={partenza} />
-                    {due ? <div className="rt-due-linee"><h3>{due.nome}<small> {due.unita}</small><button className="rt-ic" aria-label={`Togli ${due.nome}`} title="Togli" onClick={() => setV({ due: null })}><Chiudi size={16} /></button></h3><Grafico key={`${p.id}-2`} l={due} {...comune} striscia={striscia} traccia={traccia} scelto={scelto} app={app} /></div> : null}
-                </section>
-            )}
-            <div className="sx rt-confronto">
-                {date.length > 0 ? (
-                    <table className="rt-prima"><thead><tr><th><h2>Prima e adesso</h2></th>
-                        <th><Sel nome="Prima data del confronto" value={String(A)} onChange={(x) => setV({ da: +x, ...(B && +x >= B ? { al: null } : {}) })} voci={date.map((t) => [String(t), nome(t)])} /></th>
-                        <th><Sel nome="Seconda data del confronto" value={B ? String(B) : 'oggi'} onChange={(x) => setV({ al: x === 'oggi' ? null : +x })} voci={[...date.filter((t) => t > A).map((t) => [String(t), nome(t)]), ['oggi', 'Oggi']]} /></th><th /></tr></thead>
-                        <tbody>
-                            {righe.map(({ l: q, x }) => <tr key={q.id} className={q.id === l.id ? 'qui' : ''}><th scope="row"><button onClick={() => setV({ mis: q.id })}>{q.nome}</button></th><td>{x.a ? <>{it(x.a.v, q.dec)} <small>{q.unita}</small></> : '–'}</td><td><b>{it(x.b.v, q.dec)}</b> <small>{q.unita}{q.gruppo === 'corpo' && x.b.t < ultima - GIORNO ? `, ${giornoBreve(x.b.t, false)}` : ''}</small></td><td>{cambia(x, q) ? segno(x.delta, q.dec) : ''}</td></tr>)}
-                            {uso.map((r) => { const vai = (z) => (z.est ? on.apri('esterno', z.est) : on.apri(r.foglio, z.id)), puo = r.a?.x && r.b?.x && !r.uguali; return (
-                                <React.Fragment key={r.nome}>
-                                    <tr className="uso"><th scope="row"><button onClick={() => vai(r.b || r.a)}>{r.nome}<Avanti size={16} /></button></th><td>{r.a ? <button onClick={() => vai(r.a)}>{r.a.testo}{r.a.nome && <small>{r.a.nome}</small>}</button> : '–'}</td><td>{r.uguali ? <>uguale<small>{r.b.nome}</small></> : r.b ? <button onClick={() => vai(r.b)}><b>{r.b.testo}</b>{r.b.nome && <small>{r.b.nome}</small>}</button> : '–'}</td><td>{!r.uguali && r.a?.kcal && r.b?.kcal ? segno(r.b.kcal - r.a.kcal, 0) : ''}{puo && <button className="rt-p" aria-expanded={aperta === r.foglio} onClick={() => setAperta(aperta === r.foglio ? null : r.foglio)}>{aperta === r.foglio ? 'chiudi' : 'cosa cambia'}</button>}</td></tr>
-                                    {puo && aperta === r.foglio && <Diverso p={p} r={r} />}
-                                </React.Fragment>
-                            ); })}
-                        </tbody>
-                    </table>
-                ) : l ? <p className="rt-g">Dalla seconda visita qui si confrontano due date.</p> : null}
-                <div className="rt-parole">{livs.length > righe.length + 1 && date.length > 0 && <button className="rt-p" aria-expanded={tutte} onClick={() => setTutte(!tutte)}>{tutte ? 'Mostra meno' : `Tutte le misure (${livs.length})`}</button>}{l && livs.length > 1 && !due && <Menu classe="rt-p" etichetta="Metti sotto un’altra linea" titolo="Vedi sotto anche un’altra misura" voci={livs.filter((q) => q.id !== l.id).slice(0, 14).map((q) => ({ nome: q.nome, sotto: q.unita, fai: () => setV({ due: q.id }) }))} />}</div>
-                {tutte && <Tabella livs={livs} a={A} b={al} date={[nome(A), B ? nome(B) : 'Oggi']} ultima={ultima} />}
-                <div className="rt-sotto"><Cartella p={p} apri={() => on.apri('paziente')} /><Storia p={p} a={A} b={al} apri={on.apri} togliNota={on.togliNota} /></div>
+            {!l ? <section className="rt-misure"><p className="rt-g">Qui, una riga per ogni misura.</p></section> : <Misure livs={livs} scelta={l.id} scegli={(id) => setV({ mis: id })} a={A} b={al} prime={prime} testa={testa} stretta={stretta} />}
+            <div className={`rt-destra ${l ? '' : 'sola'}`}>
+                {l && (
+                    <section className="rt-linea" aria-label="La linea del paziente">
+                        <header><h2>{l.nome}{l.unita ? <small> {l.unita}</small> : null}</h2>
+                            {livs.length > 1 && !due && <Menu classe="rt-p" etichetta="Confronta con" titolo="Metti sotto un’altra misura" voci={livs.filter((q) => q.id !== l.id).slice(0, 14).map((q) => ({ nome: q.nome, sotto: q.unita, fai: () => setV({ due: q.id }) }))} />}
+                            {scelteP}</header>
+                        <Grafico key={`${p.id}-1`} l={l} {...comune} alto={due ? 170 : 0} striscia={due ? [] : striscia} pause={m.pause} traccia={traccia} scelto={scelto} app={app} date={!due} partenza={partenza} />
+                        {due ? <><header><h2>{due.nome}<small> {due.unita}</small></h2><button className="rt-p" onClick={() => setV({ due: null })}>Togli</button></header><Grafico key={`${p.id}-2`} l={due} {...comune} alto={170} striscia={striscia} traccia={traccia} scelto={scelto} app={app} /></> : null}
+                    </section>
+                )}
+                <div className="sx">
+                    {uso.length > 0 && (
+                        <table className="rt-prima"><thead><tr><th><h2>In uso</h2></th><th>{date.length > 0 && nome(A)}</th><th>{B ? nome(B) : 'oggi'}</th></tr></thead>
+                            <tbody>
+                                {uso.map((r) => { const vai = (z) => (z.est ? on.apri('esterno', z.est) : on.apri(r.foglio, z.id)), puo = r.a?.x && r.b?.x && !r.uguali, cella = (z, forte) => <button onClick={() => vai(z)}>{forte ? <b>{z.testo}</b> : z.testo}{z.nome && <small>{z.nome}</small>}</button>; return (
+                                    <React.Fragment key={r.nome}>
+                                        <tr><th scope="row">{r.nome}{puo && <button className="rt-p" aria-expanded={aperta === r.foglio} onClick={() => setAperta(aperta === r.foglio ? null : r.foglio)}>{aperta === r.foglio ? 'chiudi' : 'cosa cambia'}</button>}</th><td>{r.a ? cella(r.a) : '–'}</td><td>{r.uguali ? <>uguale<small>{r.b.nome}</small></> : r.b ? cella(r.b, true) : '–'}</td></tr>
+                                        {puo && aperta === r.foglio && <Diverso p={p} r={r} />}
+                                    </React.Fragment>
+                                ); })}
+                            </tbody>
+                        </table>
+                    )}
+                    <div className="rt-sotto"><Cartella p={p} apri={() => on.apri('paziente')} /><Storia p={p} a={A} b={al} apri={on.apri} togliNota={on.togliNota} /></div>
+                </div>
+                <aside className="dx">
+                    {traccia.length > 0 && <Conto p={p} traccia={traccia} scelto={scelto} oggi={oggi} {...conto} />}
+                    <DaFare titolo={traccia.length ? 'Altro da fare' : 'Da fare'} voci={traccia.length ? daFare.filter((x) => x.id !== 'scenario').map((x) => ({ ...x, primo: false })) : daFare} altre={altre} sotto={m.obiettivi.length > 0 && !traccia.length ? <p className="rt-meta">{m.obiettivi.map((o) => { const q = livs.find((y) => y.id === o.ind); return <span key={o.ind}>Obiettivo: {q ? q.nome.toLowerCase() : o.ind} <b>{it(+o.valore, 1)}{q?.unita ? ` ${q.unita}` : ''}</b>{o.entro ? ` entro il ${giornoBreve(o.entro, false)}` : ''}. <button className="rt-p" onClick={() => on.obiettivo(o.ind)}>Cambia</button></span>; })}</p> : null} />
+                </aside>
             </div>
-            <aside className="dx">
-                {traccia.length > 0 && <Conto p={p} traccia={traccia} scelto={scelto} oggi={oggi} {...conto} />}
-                <DaFare titolo={traccia.length ? 'Altro da fare' : 'Dopo'} voci={traccia.length ? daFare.filter((x) => x.id !== 'scenario').map((x) => ({ ...x, primo: false })) : daFare} altre={altre} sotto={m.obiettivi.length > 0 && !traccia.length ? <p className="rt-meta">{m.obiettivi.map((o) => { const q = livs.find((y) => y.id === o.ind); return <span key={o.ind}>Obiettivo scritto: {q ? q.nome.toLowerCase() : o.ind} <b>{it(+o.valore, 1)}{q?.unita ? ` ${q.unita}` : ''}</b>{o.entro ? ` entro il ${giornoBreve(o.entro, false)}` : ''} <button className="rt-p" onClick={() => on.obiettivo(o.ind)}>Cambia</button></span>; })}</p> : null} />
-            </aside>
         </>
     );
 };

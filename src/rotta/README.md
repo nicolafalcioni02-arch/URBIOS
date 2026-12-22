@@ -7,7 +7,7 @@ Ingressi: una voce in `src/views/ModeSelect.jsx`, la voce `rotta` in `src/looks/
 |---|---|
 | `Rotta.jsx` | contenitore: testata, paziente, fogli, ciò che si può fare (`daFare`, `altre`), modifiche con annulla (`modifica`), tastiera, incolla, pannelli, stampa, agenda/Chef/fatture |
 | `rotta.css` | colori e stile, tutto sotto `.rt` (più i token di `html[data-look='rotta']`) |
-| `ui/` | `Grafico` (una misura nel tempo, con la maniglia dell'obiettivo), `Tappe` (la riga delle date in cima a Visite, Piano, Scheda e Diario), `linea` (come si disegna una serie), `Barra` (dove si cerca e si scrive), `parti` (campi, menu, pannello, dicitura fissa), `icone`, `moto` |
+| `ui/` | `Grafico` (una misura nel tempo, con la maniglia dell'obiettivo), `Tappe` (le date di Visite, Piano, Scheda e Diario: in colonna a sinistra, in riga sotto i 1140 px), `linea` (come si disegna una serie), `Barra` (dove si cerca e si scrive), `parti` (campi, menu, pannello, dicitura fissa), `icone`, `moto` |
 | `viste/` | `Pazienti` (elenco), `Percorso` (grafico, due date a confronto, cartella, storia, conto dell'obiettivo), `Visite`, `Piano`, `Scheda`, `Diario`, `Importa` (lettura e conferma) |
 | `pannelli/` | `Calcoli`, `Esterno`, `Paziente`, `Brevi` (obiettivo, interruzione, AI esterna, gesti e tasti) |
 | `logic/livelli.js` | le misure: serie, valore a una data, differenza, intervallo verticale, piani e schede in uso |
@@ -45,11 +45,12 @@ Altri strumenti (es. MyFitnessPal) hanno formati propri non documentati qui: se 
 
 ## Regole
 - Un'azione nuova passa da `modifica(fn, testo)`: così si annulla.
-- **Se si può fare qualcosa, sta nel verde** (`aside.dx`, larga `--D`); a sinistra si legge. Un solo pulsante nero per volta.
+- **Tre zone, sempre allo stesso posto**: a sinistra si sceglie (`.rt-misure`, `.rt-tappe`, `.rt-scelte`, larga `--S`), al centro si legge e si scrive (`.sx`), a destra si decide (`aside.dx`, larga `--D`). Un solo pulsante nero per volta.
+- In Percorso centro e destra stanno in `.rt-destra`, perché il grafico li attraversa. Con tre colonne scorre `.rt-destra` o `.sx`, non la pagina (`scorre` in `Rotta.jsx`).
 - Colore: un solo accento, verde acqua, e vuol dire solo «dopo». Mai bene o male.
 - Una misura nuova si aggiunge in `logic/quadro.js` e compare da sola. Mai due misure nello stesso riquadro: la seconda va sotto.
 - L'altezza del grafico è fissa: non cresce con lo schermo.
-- Sotto i 1000 px `aside.dx` entra nel flusso: le sue prime due sezioni vanno prima del foglio, le altre dopo.
+- Sotto i 1140 px le colonne sono due (la scelta passa sopra); sotto i 768 una, con le prime due sezioni di `aside.dx` prima del foglio e le altre dopo.
 - Pieno = misurato; vuoto = riportato dal paziente; quadrato = professionista esterno. Prima, oggi e differenza usano le misure, non i valori riportati.
 - Ogni gesto ha anche un comando visibile.
 - Nessuna rete in questa cartella. Se cambi `ponte.js` o `lettori/`, aggiorna il registro in `docs/sicurezza/audit.md`.

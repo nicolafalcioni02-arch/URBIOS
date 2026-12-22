@@ -5,9 +5,9 @@ Branch `quarta-schermata`, 22 dicembre 2026. Niente push, niente build.
 `npm run dev`, apri un archivio o la demo, poi **Dove vuoi lavorare? → Rotta** («Cambia area» porta lì). Resta anche in Impostazioni → Aspetto.
 
 ## L'idea
-**Prima, oggi, dopo.** A sinistra, su bianco, ciò che è stato: si legge. A destra, su verde acqua, ciò che viene dopo: si scrive e si decide. Oggi è il bordo tra i due, e la linea del paziente lo attraversa.
+**Prima, oggi, dopo, in tre zone fisse.** A sinistra si sceglie (la misura, la visita, il piano, i filtri). Al centro si legge e si scrive. A destra, sul verde acqua, si decide: azioni, obiettivo, totali. Oggi è il bordo tra il bianco e il verde, e la linea del paziente lo attraversa.
 
-**Una regola sola: se vuoi fare qualcosa, è nel verde.** Vale in ogni foglio e nell'elenco. Le azioni sono scritte con un verbo; quella più probabile è l'unico pulsante nero.
+**Le zone non cambiano mai posto**, in nessun foglio né nell'elenco. Le azioni sono scritte con un verbo; quella più probabile è l'unico pulsante nero.
 
 Rispetto alla versione precedente: un grafico alla volta invece di sette, «Insieme» non c'è più (una seconda misura si mette sotto, con la sua scala), i valori sono scritti sui punti, le date si scelgono in cima alle colonne. Motivi e idee scartate in `PROGETTO.md`; domande di lavoro vero in `DOMANDE.md`.
 
@@ -44,7 +44,7 @@ Nessun ruolo e nessuna domanda: piano, scheda, tempo e diario compaiono quando e
 ## Verifiche
 - `rotta.test.jsx` (31 prove), `linguaggio.test.js` (5) e connettività (102): passano.
 - **Centro stampa**: aperto da Rotta con tutti i documenti (22 fogli), visita appena scritta compresa. Le prove controllano che diario e dati esterni non cambino le stampe. A mano: apri un piano o una scheda e premi **Stampa** o ⌘P.
-- A schermo: sette pazienti di prova; larghezze 375, 768, 1024, 1182, 1920; console senza errori di Rotta.
+- A schermo: sette pazienti di prova; larghezze 375, 789, 1024, 1182, 1440, 1920; console senza errori di Rotta.
 - 301 persone: tutti gli ordini, i filtri e la ricerca insieme sotto 0,8 secondi, con una prova che lo controlla.
 
 ## File

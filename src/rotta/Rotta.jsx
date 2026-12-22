@@ -49,7 +49,7 @@ const Stampante = ({ porta }) => { const c = usePrintCenter(); useEffect(() => {
 const contenuti = (p) => (p ? { confronto: true, misure: corpi(p).length > 0, piano: pianiDieta(p).length > 0, scheda: schedeDi(p).some((s) => !s.vuota || s.bozza) || Object.keys(p.allenamento?.massimali || {}).length > 0, diario: memoria(p).diario.voci.length > 0 } : {});
 
 export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
-    const stretta = useCompact(767), unaColonna = useCompact(999), normale = useCompact(1599), lato = stretta ? 132 : unaColonna ? 260 : normale ? 344 : 400;
+    const stretta = useCompact(767), tre = !useCompact(1139), normale = useCompact(1319), lato = stretta ? 132 : tre && !normale ? 320 : 304; // tre colonne, due, o una sola sul telefono
     const [oggi, setOggi] = useState(mezzogiorno);
     useEffect(() => { const id = setInterval(() => setOggi(mezzogiorno()), 60000); return () => clearInterval(id); }, []);
 
@@ -90,7 +90,9 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
 
     // la posizione di lettura si ritrova tornando
     const luogo = `${p?.id}|${importa ? 'importa' : foglio}`;
-    useLayoutEffect(() => { const el = corpo.current; if (el) el.scrollTop = ricordo.scorri[luogo] || 0; }, [luogo]);
+    // con tre colonne scorre la colonna di mezzo, altrimenti la pagina
+    const scorre = (el) => (tre ? el?.querySelector('.rt-destra, .rt-griglia > .sx') : el);
+    useLayoutEffect(() => { const el = scorre(corpo.current); if (el) el.scrollTop = ricordo.scorri[luogo] || 0; }, [luogo, tre]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // ---- modifiche: una sola porta, tutto si annulla ----
     const modifica = useCallback((fn, testo, chiave) => {
@@ -304,11 +306,12 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
     return (
         <PrintCenterProvider patient={p} db={db} onUpdateDb={onUpdateDb}>
             <Stampante porta={stampaRef} />
-            <div className={`rt ${pannello && T !== 'impostazioni' ? 'con-pannello' : ''}`} ref={corpo} onScroll={(e) => { if (e.target === e.currentTarget) ricordo.scorri[luogo] = e.currentTarget.scrollTop; }} data-dove={!p ? 'lista' : importa ? 'importa' : foglio} style={{ '--D': unaColonna ? '0px' : `${lato}px` }}>
+            <div className={`rt ${pannello && T !== 'impostazioni' ? 'con-pannello' : ''}`} ref={corpo} onScrollCapture={(e) => { if (e.target === scorre(e.currentTarget)) ricordo.scorri[luogo] = e.target.scrollTop; }} data-dove={!p ? 'lista' : importa ? 'importa' : foglio} style={{ '--D': stretta ? '0px' : `${lato}px` }}>
                 <header className="rt-testata">
                     {p ? (
-                        <div className="chi"><button className="rt-ic torna" onClick={pazienti} aria-label="Tutti i pazienti" title="Tutti i pazienti (Esc)"><Indietro size={20} /></button><button className="nome" onClick={() => apri('paziente')} title={[eta !== null && `${eta} anni`, statura && `${Math.round(statura)} cm`, 'apri i dati'].filter(Boolean).join(', ')}>{nomePaziente(p)}</button>{schede}</div>
-                    ) : <div className="chi">{casella}</div>}
+                        <div className="chi"><button className="rt-ic torna" onClick={pazienti} aria-label="Tutti i pazienti" title="Tutti i pazienti (Esc)"><Indietro size={20} /></button><button className="nome" onClick={() => apri('paziente')} title={[eta !== null && `${eta} anni`, statura && `${Math.round(statura)} cm`, 'apri i dati'].filter(Boolean).join(', ')}>{nomePaziente(p)}</button></div>
+                    ) : <div className="chi"><h1>Pazienti <small>{db.pazienti.length}</small></h1></div>}
+                    {p ? schede : casella}
                     <div className="oltre">
                         {p ? casella : <button className="rt-b" onClick={() => apri('nuovo')}>Nuovo paziente</button>}
                         <ArchiveStatusChip orb />
@@ -317,7 +320,7 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
                 </header>
 
                 {!p ? (
-                    <main className="rt-corpo"><Pazienti righe={righe} totale={db.pazienti.length} oggi={oggi} stretta={stretta} unaColonna={unaColonna} lato={unaColonna ? 0 : lato} stato={lista} setStato={cambiaLista} salvate={salvate} salva={() => salvaViste([...salvate, { id: uid('vi'), mia: true, filtri: lista.filtri, ordine: lista.ordine }])} togli={(id) => salvaViste(salvate.filter((x) => x.id !== id))} testo={testo} scelta={scelta} setScelta={setScelta} onApri={apriPaziente} nuovo={() => apri('nuovo')} memoria={ricordo.cima} /></main>
+                    <main className="rt-corpo"><Pazienti righe={righe} totale={db.pazienti.length} oggi={oggi} stretta={stretta} tre={tre} lato={stretta ? 0 : lato} stato={lista} setStato={cambiaLista} salvate={salvate} salva={() => salvaViste([...salvate, { id: uid('vi'), mia: true, filtri: lista.filtri, ordine: lista.ordine }])} togli={(id) => salvaViste(salvate.filter((x) => x.id !== id))} testo={testo} scelta={scelta} setScelta={setScelta} onApri={apriPaziente} nuovo={() => apri('nuovo')} memoria={ricordo.cima} /></main>
                 ) : (
                     <main className="rt-corpo rt-griglia" key={importa ? 'importa' : foglio}>
                         {importa ? <Importa key={importa.k} p={p} db={db} inizio={importa.inizio} file={importa.file} demo={isExample(p) || import.meta.env?.DEV} onChiudi={() => setImporta(null)} onImporta={(x) => { modifica((q) => salvaImportazione(q, x).p, `${plurale(x.voci.length, 'voce importata', 'voci importate')}`); setImporta(null); setV({ foglio: 'diario', diario: undefined }); }} />
@@ -325,7 +328,7 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
                                 : foglio === 'scheda' ? <Scheda p={p} db={db} scelto={v.scheda} scegli={(id) => setV({ scheda: id })} modifica={modifica} nuova={() => creaScheda()} versione={(x) => { const [n, id] = versioneScheda(p, x.id); modifica(() => n, 'Nuova versione della scheda'); setV({ scheda: id }); }} apri={apri} elimina={(x) => { modifica((q) => togliScheda(q, x.id), `«${nomeScheda(x)}» eliminata`); setV({ scheda: undefined }); }} />
                                     : foglio === 'diario' ? <Diario p={p} scelto={v.diario} scegli={(d) => setV({ diario: d })} importa={() => apri('importa')} togliImportazione={(i) => modifica((q) => togliImportazione(q, i.id), `Importazione del ${giornoBreve(i.quando)} annullata`)} togliVoce={(id) => modifica((q) => togliVoce(q, id), 'Voce tolta')} />
                                         : foglio === 'misure' ? <Visite p={p} scelta={v.visita} scegli={(id) => setV({ visita: id })} modifica={modifica} avvisa={avvisa} nasce={v.nasce} stretta={stretta} />
-                                            : <Percorso key={p.id} p={p} livs={livs} oggi={oggi} v={v} setV={setV} stretta={stretta} unaColonna={unaColonna} lato={lato} periodo={tempo} scelteP={scelteP} app={app.get(p.id) || null} traccia={traccia} scelto={sc} on={mano} conto={conto} daFare={daFare} altre={altre} partenza={partita} />}
+                                            : <Percorso key={p.id} p={p} livs={livs} oggi={oggi} v={v} setV={setV} stretta={stretta} lato={lato} periodo={tempo} scelteP={scelteP} app={app.get(p.id) || null} traccia={traccia} scelto={sc} on={mano} conto={conto} daFare={daFare} altre={altre} partenza={partita} />}
                     </main>
                 )}
                 <p className="rt-fondo">{stretta ? FONDO_BREVE : FONDO}</p>
