@@ -59,7 +59,12 @@ export const calcola = (p, s, oggi) => {
     return out;
 };
 // il verso contrario: dall'energia scritta al valore a quella data (solo per il peso)
-export const daKcal = (p, s, kcal, oggi) => { const r = calcola(p, s, oggi); return r?.base?.kcal && s.ind === 'peso' ? { ...s, valore: Math.round((r.da.v + daEnergia(kcal - r.base.kcal, r.settimane)) * 1000) / 1000 } /* tre decimali: le kcal scritte tornano uguali */ : s; };
+export const daKcal = (p, s, kcal, oggi) => {
+    const r = calcola(p, s, oggi);
+    if (!r?.base?.kcal || s.ind !== 'peso') return s;
+    const valore = Math.round((r.da.v + daEnergia(kcal - r.base.kcal, r.settimane)) * 1000) / 1000; // tre decimali: le kcal scritte tornano uguali
+    return valore > 0 ? { ...s, valore } : s; // con un peso sotto zero il riquadro sparirebbe
+};
 
 // Confermare: l'obiettivo resta scritto e nasce una versione nuova, in bozza. Il piano in uso non cambia. → [paziente, { vista, id } | null]
 export const conferma = (p, s, oggi, { grammi = true } = {}) => {

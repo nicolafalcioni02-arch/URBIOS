@@ -159,6 +159,8 @@ test('uno scenario è aritmetica, va nei due versi, e confermarlo non tocca il p
     assert.equal(r.kcal, Math.round(1800 + r.energia)); vicino(r.grammi.p * 4 + r.grammi.c * 4 + r.grammi.f * 9, r.kcal, 1);
     vicino(calcola(p, daKcal(p, s, r.kcal, oggi), oggi).valore, 81, 0.1);
     [1200, 1600, 2350].forEach((k) => assert.equal(calcola(p, daKcal(p, s, k, oggi), oggi).kcal, k, 'le kcal scritte restano quelle'));
+    const lontano = { ...s, entro: '2029-03-02' };
+    assert.equal(daKcal(p, lontano, 100, oggi), lontano, 'un peso sotto zero non si scrive');
     const prima = pianiDieta(p), [n, vista] = conferma(p, s, oggi), dopo = pianiDieta(n), nuovo = dopo.find((x) => String(x.id) === String(vista.id));
     assert.equal(dopo.length, prima.length + 1); assert.ok(nuovo.bozza); assert.equal(scenari(n).length, 0);
     prima.forEach((x) => assert.deepEqual(n.visite.find((v) => v.id === x.id), p.visite.find((v) => v.id === x.id), 'le versioni di prima restano identiche'));

@@ -42,7 +42,8 @@ const Energia = ({ d, set, onUsa }) => {
             <Fonte>Tacche LAF: {C.PAL.fonte}.</Fonte>
             <Campo nome="Allenamento contato a parte"><Sel nome="Attività" value={att} onChange={setAtt} voci={[['', 'Già compreso nel LAF'], ...C.MET_ACTIVITIES.map((x) => [x.id, x.label])]} /></Campo>
             {att && <><div className="rt-campi"><Campo nome="Durata"><Num nome="Durata" u="min" value={min} onChange={setMin} /></Campo><Campo nome="Volte a settimana"><Num nome="Volte a settimana" value={volte} onChange={setVolte} /></Campo></div><Fonte>{all ? `${it(all.met, 1)} MET, ${it(all.seduta)} kcal nette a seduta (Compendium, 2011). ` : ''}Se il LAF comprende già questo allenamento, qui verrebbe contato due volte.</Fonte></>}
-            {r && (
+            {r && r.tot <= 0 && <p className="rt-errore" role="alert">Il totale va sotto zero kcal: controlla la variazione scritta.</p>}
+            {r && r.tot > 0 && (
                 <Esito v={it(r.tot)} u="kcal al giorno" nota={[`${it(r.rmr)} a riposo`, `${segno(r.attivita, 0)} attività`, r.allenamento ? `${segno(r.allenamento, 0)} allenamento` : '', r.variazione ? `${segno(r.variazione, 0)} variazione` : ''].filter(Boolean).join(', ')}>
                     <button className="rt-p" onClick={() => onUsa({ kcal: r.tot, calc: { formula: C.idApp(f.id, num(d.eta)), laf: num(laf), weight: num(d.peso), height: num(d.altezza) || '', age: num(d.eta) ?? '', sex: d.sesso, weightTarget: quale, fatPct: num(d.fm) || '' } })}>Usa nel piano</button>
                 </Esito>
@@ -86,8 +87,8 @@ const Scenario = ({ piano, onUsa }) => {
                 {verso !== 'tempo' && <Campo nome="Durata"><Num nome="Durata" u="settimane" value={s} onChange={setS} /></Campo>}
             </div>
             {r !== null && Number.isFinite(r) ? (
-                <Esito v={verso === 'tempo' ? it(r, 1) : segno(r, verso === 'kcal' ? 1 : 0)} u={verso === 'kcal' ? 'kg' : verso === 'kg' ? 'kcal al giorno' : 'settimane'} nota="Risultato aritmetico dei valori scritti qui sopra. Non è una previsione.">
-                    {verso === 'kg' && piano?.kcal && <button className="rt-p" disabled={piano.kcal + r < 1} onClick={() => onUsa({ kcal: piano.kcal + r })}>Usa nel piano: {it(piano.kcal)} {segno(r, 0)} = {it(piano.kcal + r)} kcal</button>}
+                <Esito v={verso === 'tempo' ? it(r, 1) : segno(r, verso === 'kcal' ? 1 : 0)} u={verso === 'kcal' ? 'kg' : verso === 'kg' ? 'kcal di variazione al giorno' : 'settimane'} nota="Risultato aritmetico dei valori scritti qui sopra. Non è una previsione.">
+                    {verso === 'kg' && piano?.kcal && (piano.kcal + r >= 1 ? <button className="rt-p" onClick={() => onUsa({ kcal: piano.kcal + r })}>Usa nel piano: {it(piano.kcal)} {segno(r, 0)} = {it(piano.kcal + r)} kcal</button> : <p className="rt-errore">Sommata al piano da {it(piano.kcal)} kcal va sotto zero.</p>)}
                 </Esito>
             ) : <Fonte>{verso === 'tempo' ? 'Le due variazioni hanno segno opposto, oppure una è zero.' : 'Scrivi i valori.'}</Fonte>}
             <Fonte>{C.FONTE_KG}. Nella realtà il dispendio cambia nel tempo.</Fonte>

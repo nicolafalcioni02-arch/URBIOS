@@ -83,7 +83,7 @@ const Storia = ({ p, a, b, apri, togliNota }) => {
 
 // ---- l'obiettivo: una frase con due campi, e sotto il risultato ----
 export const Conto = ({ p, traccia, scelto, oggi, scegli, scrivi, togli, conferma, nuovo }) => {
-    const [grammi, setGrammi] = useState(true), x = traccia.find((y) => y.sc.id === scelto) || traccia[0];
+    const [grammi, setGrammi] = useState(true), [no, setNo] = useState(null), x = traccia.find((y) => y.sc.id === scelto) || traccia[0];
     if (!x) return null;
     const { sc, r } = x, u = r.l.unita ? ` ${r.l.unita}` : '', menu = r.kcal > 0 && r.base.piano?.giorni.some((g) => g.meals.some((m) => m.items.length)), zero = r.kcal !== undefined && r.kcal <= 0; // sotto zero non è un numero di kcal: non si mostra
     return (
@@ -91,7 +91,7 @@ export const Conto = ({ p, traccia, scelto, oggi, scegli, scrivi, togli, conferm
             <h2>Obiettivo{traccia.length > 1 && <span className="rt-strade" role="group" aria-label="Strade a confronto">{traccia.map((y) => <button key={y.sc.id} aria-pressed={y.sc.id === sc.id} onClick={() => scegli(y.sc.id)}>{y.sc.nome}</button>)}</span>}</h2>
             <p className="frase">{r.l.nome}, da {it(r.da.v, r.l.dec)} a <Num alFondo key={`v${sc.id}`} nome="Valore dell’obiettivo" u={r.l.unita} value={Number(r.valore.toFixed(Math.max(1, r.l.dec)))} onChange={(v) => v > 0 && scrivi({ ...sc, valore: v })} /> entro il <DataDopo key={`d${sc.id}`} nome="Data dell’obiettivo" value={sc.entro} dopo={isoDi(oggi)} onChange={(entro) => scrivi({ ...sc, entro })} /></p>
             {zero ? <p role="alert"><b>Il conto va sotto zero kcal.</b> La differenza è troppa per il tempo che manca: sposta la data più avanti o cambia il valore.</p>
-                : r.kcal !== undefined ? <><p className="grande"><Num alFondo largo key={`k${sc.id}`} nome="Energia del piano" value={r.kcal} onChange={(v) => v > 0 && scrivi(daKcal(p, sc, v, oggi))} /><span>kcal al giorno</span></p><p>{segno(r.kcal - r.base.kcal, 0)} rispetto al piano in uso</p></>
+                : r.kcal !== undefined ? <><p className="grande">{sc.ind === 'peso' ? <Num alFondo largo key={`k${sc.id}`} nome="Energia del piano" value={r.kcal} onChange={(v) => { if (!(v > 0)) return; const n = daKcal(p, sc, v, oggi); setNo(n === sc ? sc.id : null); if (n !== sc) scrivi(n); }} /> : <b>{it(r.kcal)}</b>}<span>kcal al giorno</span></p>{no === sc.id && <p role="alert">Con quelle kcal, a questa data il peso andrebbe sotto zero: resta il valore di prima.</p>}<p>{segno(r.kcal - r.base.kcal, 0)} rispetto al piano in uso</p></>
                 : r.energia !== undefined ? <><p className="grande">{segno(r.energia, 0)}<span>kcal al giorno</span></p><p>rispetto a ora. Senza un piano con le kcal si vede solo la differenza.</p></>
                     : <><p className="grande">{segno(r.aSettimana, 1)}<span>{r.l.unita} a settimana</span></p>{r.carichi && <p>{r.carichi.map((z) => it(z, 1)).join(', ')} kg</p>}</>}
             {r.grammi && <p>proteine {it(r.grammi.p)} g, carboidrati {it(r.grammi.c)} g, grassi {it(r.grammi.f)} g</p>}
