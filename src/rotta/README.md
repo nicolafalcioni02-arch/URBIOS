@@ -5,14 +5,14 @@ Ingressi: una voce in `src/views/ModeSelect.jsx`, la voce `rotta` in `src/looks/
 
 | Cartella / file | Cosa contiene |
 |---|---|
-| `Rotta.jsx` | contenitore: paziente, fogli, date scelte, modifiche con annulla (`modifica`), tastiera, incolla, pannelli, stampa, agenda/Chef/fatture |
+| `Rotta.jsx` | contenitore: testata, paziente, fogli, ciò che si può fare (`daFare`, `altre`), modifiche con annulla (`modifica`), tastiera, incolla, pannelli, stampa, agenda/Chef/fatture |
 | `rotta.css` | colori e stile, tutto sotto `.rt` (più i token di `html[data-look='rotta']`) |
-| `ui/` | `Grafico` (la tabella con le linee, intera o come fascia sottile), `linea` (come si disegna una serie), `Barra` (dove si cerca e si scrive), `parti` (campi, menu, pannello, dicitura fissa), `icone`, `moto` |
-| `viste/` | `Pazienti` (elenco), `Confronto` (colonna accanto, cartella, tutte le misure), `Scenari`, `Misure`, `Piano`, `Scheda`, `Diario`, `Importa` (lettura e conferma) |
+| `ui/` | `Grafico` (una misura nel tempo, con la maniglia dell'obiettivo), `Tappe` (la riga delle date in cima a Visite, Piano, Scheda e Diario), `linea` (come si disegna una serie), `Barra` (dove si cerca e si scrive), `parti` (campi, menu, pannello, dicitura fissa), `icone`, `moto` |
+| `viste/` | `Pazienti` (elenco), `Percorso` (grafico, due date a confronto, cartella, storia, conto dell'obiettivo), `Visite`, `Piano`, `Scheda`, `Diario`, `Importa` (lettura e conferma) |
 | `pannelli/` | `Calcoli`, `Esterno`, `Paziente`, `Brevi` (obiettivo, interruzione, AI esterna, gesti e tasti) |
-| `logic/livelli.js` | le righe del grafico: serie, valore a una data, differenza, intervallo verticale, corsie |
-| `logic/tempo.js` | finestra del tempo, scala, tacche |
-| `logic/scenario.js` | calcolo nei due versi e conferma |
+| `logic/livelli.js` | le misure: serie, valore a una data, differenza, intervallo verticale, piani e schede in uso |
+| `logic/tempo.js` | periodi, scala, giorni interi |
+| `logic/scenario.js` | il conto dell'obiettivo nei due versi e la conferma |
 | `logic/elenco.js` | ordine, filtri e viste della lista |
 | `logic/riga.js`, `comando.js` | da testo scritto ad azione: misure, nomi, note, dati esterni, comandi |
 | `logic/visita.js`, `corpo.js` | visite e misure; composizione corporea; controllo di battitura |
@@ -45,10 +45,12 @@ Altri strumenti (es. MyFitnessPal) hanno formati propri non documentati qui: se 
 
 ## Regole
 - Un'azione nuova passa da `modifica(fn, testo)`: così si annulla.
-- Colore: un solo accento, petrolio, e vuol dire solo futuro o ciò che si sta scrivendo. Mai bene o male.
-- Una misura nuova è una riga del grafico: si aggiunge in `logic/quadro.js` e compare da sola. Mai due scale sullo stesso asse.
-- L'altezza del grafico la decide il contenuto, mai lo schermo.
-- Pieno = misurato; vuoto = riportato dal paziente; quadrato = professionista esterno. Allora, oggi e differenza usano le misure, non i valori riportati.
+- **Se si può fare qualcosa, sta nel verde** (`aside.dx`, larga `--D`); a sinistra si legge. Un solo pulsante nero per volta.
+- Colore: un solo accento, verde acqua, e vuol dire solo «dopo». Mai bene o male.
+- Una misura nuova si aggiunge in `logic/quadro.js` e compare da sola. Mai due misure nello stesso riquadro: la seconda va sotto.
+- L'altezza del grafico è fissa: non cresce con lo schermo.
+- Sotto i 1000 px `aside.dx` entra nel flusso: le sue prime due sezioni vanno prima del foglio, le altre dopo.
+- Pieno = misurato; vuoto = riportato dal paziente; quadrato = professionista esterno. Prima, oggi e differenza usano le misure, non i valori riportati.
 - Ogni gesto ha anche un comando visibile.
 - Nessuna rete in questa cartella. Se cambi `ponte.js` o `lettori/`, aggiorna il registro in `docs/sicurezza/audit.md`.
 - Prima di chiudere: i due test, che cercano anche parole vietate, colori caldi e vecchi moduli.

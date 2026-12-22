@@ -5,17 +5,17 @@ Branch `quarta-schermata`, 22 dicembre 2026. Niente push, niente build.
 `npm run dev`, apri un archivio o la demo, poi **Dove vuoi lavorare? → Rotta** («Cambia area» porta lì). Resta anche in Impostazioni → Aspetto.
 
 ## L'idea
-**Il tempo del paziente è il posto in cui si lavora.** A sinistra di oggi le misure, i piani e le schede; a destra un valore e una data scritti da te, con il piano ricalcolato. La firma è la riga di oggi, che attraversa tutti i pazienti e resta ferma quando ne apri uno.
+**Prima, oggi, dopo.** A sinistra, su bianco, ciò che è stato: si legge. A destra, su verde acqua, ciò che viene dopo: si scrive e si decide. Oggi è il bordo tra i due, e la linea del paziente lo attraversa.
 
-Il grafico non è più alto quanto lo schermo: è **una tabella con le linee**. Ogni riga dice allora, oggi, differenza e mostra la linea. I dettagli stanno accanto e scorrono da soli.
+**Una regola sola: se vuoi fare qualcosa, è nel verde.** Vale in ogni foglio e nell'elenco. Le azioni sono scritte con un verbo; quella più probabile è l'unico pulsante nero.
 
-Otto varianti, le due migliori costruite e confrontate a schermo: elenco e motivi in `PROGETTO.md`. **122 domande di lavoro vero**, con risposta e stato, in `DOMANDE.md`.
+Rispetto alla versione precedente: un grafico alla volta invece di sette, «Insieme» non c'è più (una seconda misura si mette sotto, con la sua scala), i valori sono scritti sui punti, le date si scelgono in cima alle colonne. Motivi e idee scartate in `PROGETTO.md`; domande di lavoro vero in `DOMANDE.md`.
 
 ## Gesti
-Aprire una persona 1; confronto con una data 1; una visita intera 2 (scrivere, Invio); scenario 1; confermarlo 1; persona successiva 1; stampa 1.
+Aprire una persona 1; cambiare la data del confronto 1; una visita intera 2 (scrivere, Invio); fissare un obiettivo 1; farne un piano 1; persona successiva 1; stampa 1.
 
 ## Dispositivo medico
-- Calcola, mostra, confronta, ricorda. Nessuna proposta, verdetto, limite o previsione. Riferimenti solo come tacche con la fonte; scenari etichettati come calcolo.
+- Calcola, mostra, confronta, ricorda. Nessuna proposta, verdetto, limite o previsione. Riferimenti solo come tacche con la fonte; l'obiettivo è etichettato come calcolo.
 - Dicitura fissa in ogni vista (più corta sul telefono). Un test fallisce se una parola vietata entra nel codice.
 - Perimetro e punti per il consulente: `docs/regolamentazione-dispositivo-medico.md`. Vale per Rotta: gli altri moduli e i documenti stampati non sono stati rivisti.
 
@@ -36,7 +36,7 @@ Nessun ruolo e nessuna domanda: piano, scheda, tempo e diario compaiono quando e
 |---|---|
 | Metabolismo a riposo | Mifflin 1990; Harris–Benedict rivista da Roza e Shizgal 1984; Katch–McArdle 1996; FAO/OMS/UNU 1985; Schofield 1985 |
 | Livello di attività, idratazione | EFSA 2013; EFSA 2010 |
-| Macro in %, g o g/kg; scenari kcal ↔ kg | aritmetica; 7.700 kcal/kg, Wishnofsky 1958 |
+| Macro in %, g o g/kg; obiettivo kcal ↔ kg | aritmetica; 7.700 kcal/kg, Wishnofsky 1958 |
 | Massa grassa | Jackson–Pollock 3 e 7 pliche, Durnin–Womersley, con Siri 1961; BIA scritta a mano |
 | IMC, vita, WHR; WHtR | OMS 2000 e 2008; NICE 2022 |
 | Massimale, percentuali, zone FC, volume, dispendio | formule già nell'app, con il nome accanto; MET |
@@ -44,14 +44,15 @@ Nessun ruolo e nessuna domanda: piano, scheda, tempo e diario compaiono quando e
 ## Verifiche
 - `rotta.test.jsx` (31 prove), `linguaggio.test.js` (5) e connettività (102): passano.
 - **Centro stampa**: aperto da Rotta con tutti i documenti (22 fogli), visita appena scritta compresa. Le prove controllano che diario e dati esterni non cambino le stampe. A mano: apri un piano o una scheda e premi **Stampa** o ⌘P.
-- A schermo: sette pazienti di prova; larghezze 375, 768, 1024, 1280, 1440, 1920; console senza errori di Rotta.
+- A schermo: sette pazienti di prova; larghezze 375, 768, 1024, 1182, 1920; console senza errori di Rotta.
 - 301 persone: tutti gli ordini, i filtri e la ricerca insieme sotto 0,8 secondi, con una prova che lo controlla.
 
 ## File
 - Nuovi o rifatti: tutto `src/rotta/` (mappa in `README.md`). `docs/sicurezza/audit.md` non cambia: ponte e formati letti sono gli stessi.
-- Ingressi: `looks.js`, solo colori e descrizione di Rotta. `ModeSelect.jsx` e `App.jsx` invariati.
+- Ingressi: `looks.js`, solo campioni di colore e descrizione di Rotta. `ModeSelect.jsx` e `App.jsx` invariati.
 
 ## Scelte autonome
+- «Insieme», la selezione di un intervallo trascinando e lo scorrimento del tempo con due dita sono stati tolti: erano i gesti che confondevano. Un intervallo si sceglie con le due date.
 - Dall'elenco si riapre il foglio che avevi lasciato su quella persona; passando alla persona accanto resta il foglio in uso.
 - Un piano consegnato si legge: per cambiarlo si crea una versione. «Correggi» resta possibile nel menu.
 - Un nutriente che manca in archivio lo dichiara («valore noto per il …% del peso») invece di sembrare basso.

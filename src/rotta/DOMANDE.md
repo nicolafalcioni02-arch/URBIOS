@@ -6,54 +6,51 @@ Problemi veri di uno studio, messi contro la schermata uno alla volta. Ogni voce
 - **C'è**: funzionava già, o fa parte del nuovo impianto.
 - **Aperto**: non è risolto. Si dice perché e che cosa servirebbe.
 
-Le prove sono state fatte sui sette pazienti di `test/pazienti.js` e su 301 copie, a 375, 768, 1024, 1280, 1440 e 1920 px, con mouse e tastiera simulati nel browser. Non su un telefono vero e non con un lettore di schermo.
+Le prove sono state fatte sui sette pazienti di `test/pazienti.js` e su 301 copie, a 375, 768, 1024, 1182 e 1920 px, con mouse e tastiera simulati nel browser. Non su un telefono vero e non con un lettore di schermo.
 
-## I dieci difetti più gravi trovati
+## Che cosa non andava, e com'è adesso
 | Che cosa non andava | Perché contava | Ora |
 |---|---|---|
-| Il grafico occupava tutta l'altezza dello schermo | si sceglieva una data e la risposta era sotto, fuori vista | tabella con le linee: l'altezza la decide il contenuto (1–4) |
-| Quasi un terzo del grafico era futuro vuoto | meno spazio al passato, che è ciò che si legge | il futuro arriva fin dove c'è qualcosa di scritto (5) |
-| Su telefono e tablet i pannelli si aprivano larghi 1 px | Calcoli, nuovo paziente e dati della persona non si potevano usare | pannello intero, dal basso sul telefono (93) |
-| Scorrendo la colonna di destra spariva il grafico | addio confronto proprio mentre si leggono i dettagli | la colonna scorre da sola (8) |
-| Allergie e patologie non si vedevano da nessuna parte | si scrive un menù senza averle davanti | «In cartella», in Andamento e accanto al menù (31) |
-| Peso di oggi e plica di tre mesi fa sembravano della stessa data | si legge come attuale un dato vecchio | la misura non rifatta è grigia e con la sua data (14) |
-| Aperto un paziente da tastiera, un menu copriva il grafico | la prima cosa da vedere era coperta | la casella è pronta ma chiusa (66) |
-| Omonimi indistinguibili nella lista | si apre la cartella sbagliata | anno di nascita accanto al nome (61) |
-| Un peso battuto male passava in silenzio | «28,4» al posto di «82,4» rovina linea e calcoli | il messaggio ricorda la misura di prima, con Annulla (17) |
-| «Pranzo» a metà riga del diario diventava un alimento | il diario vero è scritto così | due pasti sulla stessa riga si separano (49) |
+| «Insieme» schiacciava tutte le linee appena una aveva un salto | chili, kcal e carichi in percentuale sulla stessa scala: grafico illeggibile | tolto. Una misura alla volta; la seconda si mette sotto, con la sua scala (6, 7) |
+| Circa sessanta cose per pagina e sette grafici | non si capiva da dove cominciare | un grafico, una tabella di sei righe, una colonna di azioni (3, 114) |
+| Le azioni erano sparse: gesti, icone, barre, menu | per fare qualcosa bisognava ricordarsi dov'era | tutte nel verde, scritte con un verbo (114) |
+| Numeri da cercare in colonna, lontani dalla linea | l'occhio andava avanti e indietro | valori e date scritti sui punti (4) |
+| Trascinare l'obiettivo spostava anche la scala | la maniglia scappava da sotto il dito | la scala resta ferma mentre si trascina e anche dopo (78) |
+| Dal primo tasto freccia la maniglia perdeva il fuoco | la freccia dopo cambiava la data del confronto invece dell'obiettivo | il fuoco la segue (119) |
+| Sul telefono la scheda usciva dallo schermo | serie e carichi tagliati | nome sopra, serie sotto, a tutta larghezza (96) |
 
 ## Il grafico
-**1. A tutto schermo serve a qualcosa?** No. Un grafico alto 700 px con tre misure non dice più di uno alto 200, e spinge via ciò che si voleva confrontare. La riga in primo piano è alta 208 px, le altre 40. *Corretto*
+**1. A tutto schermo serve a qualcosa?** No. Una linea alta 700 px non dice più di una alta 200, e spinge via il confronto. L'altezza è fissa: 250 px, 190 sul telefono. *Corretto*
 
-**2. Su un monitor grande lo spazio in più a che serve, allora?** A più righe e a una colonna di dettagli più larga, non a linee più alte. *Corretto*
+**2. Su un monitor grande lo spazio in più a che serve, allora?** Ad aria e a una colonna verde più larga, non a linee più alte. Oltre i 1600 px resta del bianco accanto alla tabella: è voluto, le righe lunghe si leggono male. *C'è, per scelta*
 
-**3. Scelgo una data: dove leggo la risposta?** Sulla stessa riga della linea: allora, oggi, differenza. L'occhio non si sposta. *Corretto*
+**3. Da dove comincio?** Dal pulsante nero, uno solo per pagina: è l'azione più probabile. Sotto ci sono le altre, scritte con un verbo. *Corretto*
 
-**4. Devo ricordarmi a che scala corrisponde ogni linea?** No, il nome, l'unità e il numero sono all'inizio della riga. Non c'è una legenda da decifrare. *C'è*
+**4. Devo ricordarmi a che scala corrisponde la linea?** No. I valori sono scritti sui punti e le date sotto: non c'è un asse da interpretare né una legenda. *Corretto*
 
-**5. Perché vedevo mesi vuoti a destra?** La finestra lasciava sempre lo stesso futuro. Ora si estende solo fino all'ultimo obiettivo, scenario o appuntamento, e ai mesi prima del primo dato non si dà spazio. *Corretto*
+**5. Perché vedevo mesi vuoti a destra?** A destra di oggi c'è solo la colonna verde, che contiene anche le azioni. Prima del primo dato non si dà spazio, salvo sugli schermi molto larghi. *Corretto*
 
-**6. Peso e chilocalorie sullo stesso asse?** Mai. Due scale su un asse creano incroci che non esistono. Ogni riga ha la sua. *C'è*
+**6. Peso e chilocalorie sullo stesso asse?** Mai. «Metti sotto un'altra linea» dà alla seconda misura il suo riquadro e la sua scala, sullo stesso tempo. *C'è*
 
-**7. E se voglio vedere quale misura è cambiata di più?** «Insieme» mette le linee in variazione percentuale da un punto comune. Sono al massimo quattro: con sette le etichette si coprivano. *Corretto*
+**7. E se voglio vedere quale misura è cambiata di più?** La tabella «Prima e adesso» ha la differenza di ciascuna, nella sua unità. «Insieme», che le sovrapponeva in percentuale, non c'è più: un salto grande appiattiva tutte le altre. *Corretto*
 
-**8. Scorro i dettagli a destra e perdo il grafico?** Succedeva. Ora la colonna ha il suo scorrimento, come un inspector. *Corretto*
+**8. Scorro la pagina e perdo le azioni?** No: sugli schermi larghi la colonna verde resta in vista mentre il resto scorre. Il grafico invece scorre via. *C'è*
 
 **9. Una variazione di 200 grammi può sembrare un crollo?** No, l'intervallo verticale non scende sotto il 4% del valore: una differenza minuscola resta minuscola. *C'è*
 
 **10. Come riconosco ciò che ho misurato da ciò che mi hanno riferito?** Pieno misurato, vuoto riportato dal paziente, quadrato di un altro professionista. Forma, non colore. *C'è*
 
-**11. Il peso di casa si mescola con quello della mia bilancia?** No. Allora, oggi e differenza usano le tue misure; quello riportato si legge sotto, con la sua data. *C'è, con una prova automatica*
+**11. Il peso di casa si mescola con quello della mia bilancia?** No. Prima, oggi e differenza usano le tue misure; quello riportato si legge sotto, con la sua data. *C'è, con una prova automatica*
 
 **12. Le linee sono interpolate?** Un segmento unisce due misure, senza curve: una curva inventerebbe valori tra una visita e l'altra. *C'è*
 
 **13. Se il piano è partito due giorni dopo la prima visita?** Alla data della visita la riga Energia mostra «–»: quel giorno un piano non c'era. *C'è*
 
-**14. Oggi ho preso solo il peso. Massa grassa e vita di quando sono?** Prima sembravano di oggi. Ora sono in grigio con la data in cui sono state prese. *Corretto*
+**14. Oggi ho preso solo il peso. Massa grassa e vita di quando sono?** Accanto all'unità c'è la data in cui sono state prese. *C'è*
 
-**15. Voglio guardare solo l'estate.** Si trascina dall'inizio alla fine: due date, tre colonne che si aggiornano. Con il dito no: trascinando si scorre il tempo e si sceglie una data sola. *C'è con il mouse, aperto sul telefono*
+**15. Voglio guardare solo l'estate.** Si scelgono le due date in cima alle colonne: «16 giu» e «6 ott». Vale anche con il dito. *Corretto*
 
-**16. Come torno a «dall'inizio a oggi»?** Con il pulsante che compare sotto il grafico, con la × sulla data o con Esc. Prima Esc riportava alla lista, perdendo il punto. *Corretto*
+**16. Come torno a «dall'inizio a oggi»?** Scegliendo la prima data e «Oggi» negli stessi due campi. *C'è*
 
 ## La visita
 **17. Scrivo «peso 28,4» invece di 82,4.** Il valore entra, perché la schermata non blocca chi lavora, ma il messaggio dice «la misura precedente era 84,6» accanto ad Annulla. *Corretto*
@@ -70,7 +67,7 @@ Le prove sono state fatte sui sette pazienti di `test/pazienti.js` e su 301 copi
 
 **23. Misuro braccio destro e sinistro.** `braccio dx 33`, oppure «Destro e sinistro separati» nel menu. *C'è*
 
-**24. Devo rifare tutto il giro delle circonferenze: vedo quelle di prima mentre scrivo?** Sì, nella colonna accanto al campo, con la differenza appena il numero c'è. *C'è*
+**24. Devo rifare tutto il giro delle circonferenze: vedo quelle di prima mentre scrivo?** Sì, sulla stessa riga: a sinistra il valore di prima, nel verde il campo, con la differenza appena il numero c'è. *C'è*
 
 **25. Mi mancano due pliche. Che formula posso usare?** «Calcolato» dice quali mancano per il metodo più vicino a essere completo. *C'è*
 
@@ -82,7 +79,7 @@ Le prove sono state fatte sui sette pazienti di `test/pazienti.js` e su 301 copi
 
 **29. Il paziente non vuole farsi pesare.** Si scrivono solo le circonferenze. Il peso non è obbligatorio e la riga non compare se non c'è. *C'è*
 
-**30. È la prima visita, non c'è nessun dato.** La pagina ha quattro inizi possibili (visita, piano, scheda, diario) e non mostra un grafico vuoto. *C'è*
+**30. È la prima visita, non c'è nessun dato.** Niente grafico vuoto: nel verde ci sono visita, piano, scheda e diario da iniziare. *C'è*
 
 ## La cartella
 **31. Scrivo un menù e dimentico l'intolleranza al lattosio.** Era il difetto più serio: da Rotta non si vedeva. Ora allergie e patologie sono accanto al menù, come le hai scritte. *Corretto*
@@ -99,14 +96,14 @@ Le prove sono state fatte sui sette pazienti di `test/pazienti.js` e su 301 copi
 
 **37. È rimasto fermo tre settimane per un infortunio.** «Interruzione»: due date e una parola, visibili sul grafico dietro alle linee. *C'è*
 
-**38. Trovo le cose dette sei mesi fa?** «In questo periodo» le elenca con la data; scegliendo una data si vedono quelle di allora. Non c'è una ricerca dentro le note. *Aperto in parte*
+**38. Trovo le cose dette sei mesi fa?** «Cosa è successo» le elenca tra le due date scelte, e «Tutto» le mostra dall'inizio. Non c'è una ricerca dentro le note. *Aperto in parte*
 
 ## Il piano alimentare
-**39. È cambiato il peso: devo rifare il piano da capo?** «Nuova versione»: si apre una copia in bozza e quella in uso resta com'era. *C'è*
+**39. È cambiato il peso: devo rifare il piano da capo?** «Cambia il piano»: si apre una copia in bozza e quella in uso resta com'era. *C'è*
 
-**40. Che cosa avevo cambiato l'ultima volta?** «Cosa cambia nel menù» elenca le differenze fra le due versioni; energia e macro sono già in vista con la differenza. *C'è*
+**40. Che cosa avevo cambiato l'ultima volta?** Nel Percorso, «cosa cambia» accanto a Piano alimentare apre l'elenco delle differenze fra le due versioni. *C'è*
 
-**41. I grammi scritti non arrivano alle kcal del piano.** Sotto l'energia si legge «scritte 1.670 kcal, −130». Dal menu si portano i grammi alla cifra, in proporzione e a passi di 5 g. *C'è*
+**41. I grammi scritti non arrivano alle kcal del piano.** Sotto l'energia si legge «Nel menù ci sono 1.670 kcal, −130». Dal menu si portano i grammi alla cifra, in proporzione e a passi di 5 g. *C'è*
 
 **42. Aggiungo riso e olio: due ricerche?** Una riga: `riso 80, olio 10`. *C'è*
 
@@ -118,7 +115,7 @@ Le prove sono state fatte sui sette pazienti di `test/pazienti.js` e su 301 copi
 
 **46. Un'altra formula dà un altro numero. Quale prende Rotta?** Quella che hai scelto. Le cinque sono affiancate; in nero c'è quella in uso, che all'inizio è Mifflin–St Jeor. *C'è*
 
-**47. Ho il piano davanti e voglio il calcolo del fabbisogno.** «Calcoli» si apre di fianco. Prima, a 1440 px, schiacciava i campi della scheda; ora i dettagli scendono sotto e i campi restano leggibili. *Corretto*
+**47. Ho il piano davanti e voglio il calcolo del fabbisogno.** «Calcoli» si apre al posto della colonna verde: i pasti non si spostano. *Corretto*
 
 **48. Micronutrienti e indicazioni scritte?** Nel menu del piano, perché non servono ogni volta. *C'è*
 
@@ -178,30 +175,30 @@ Le prove sono state fatte sui sette pazienti di `test/pazienti.js` e su 301 copi
 
 **75. E con tre pazienti?** Tre righe della stessa altezza in cima. Nessuna scheda gigante per riempire. *C'è*
 
-## Obiettivi e scenari
-**76. «Vorrei arrivare a 78 chili per aprile».** Si trascina la maniglia dopo oggi: valore in verticale, data in orizzontale. Di fianco cambiano kcal e grammi. *C'è*
+## Obiettivi
+**76. «Vorrei arrivare a 78 chili per aprile».** Si trascina la maniglia nel verde: valore in verticale, data in orizzontale. Sotto si legge la frase «da 84,6 a 78 kg entro il 1 aprile» e le kcal al giorno. *C'è*
 
 **77. È una previsione?** No, ed è scritto. È la divisione fra chili, giorni e 7.700 kcal per chilo, con la fonte. Il corpo non segue una retta. *C'è*
 
-**78. Trascinare è impreciso: voglio 80,5 esatti.** I due campi Valore ed Entro sono lì accanto. Con la tastiera le frecce muovono la maniglia. *C'è*
+**78. Trascinare è impreciso: voglio 80,5 esatti.** Nella frase valore e data sono due campi. Con la tastiera le frecce muovono la maniglia. *Corretto*
 
-**79. Preferisco partire dalle calorie.** Si trascina la maniglia sulle kcal e il conto va al contrario. *C'è*
+**79. Preferisco partire dalle calorie.** Si scrive il numero grande delle kcal e il conto va al contrario. *C'è*
 
-**80. Gli mostro due strade.** Fino a tre scenari, A, B e C, sullo stesso grafico e in elenco. *C'è*
+**80. Gli mostro due strade.** «Prova un'altra strada»: fino a tre, A, B e C, sullo stesso grafico. *C'è*
 
-**81. L'etichetta copriva la linea.** Con due scenari vicini al bordo i numeri finivano sul tratto. Ora l'etichetta sta sopra o sotto la maniglia, dalla parte libera. *Corretto*
+**81. L'etichetta copriva la linea.** Il numero sta sopra la maniglia, o sotto quando in alto non c'è posto. *Corretto*
 
 **82. Confermo: il piano che sta seguendo cambia?** No. Si scrive l'obiettivo e nasce una bozza. Quello in uso resta identico. *C'è, con una prova*
 
 **83. Tengo ferme le proteine e tolgo dal resto?** «Ripartizione: Proteine ferme». *C'è*
 
-**84. Lo scenario dà 900 kcal. Rotta mi ferma?** No, il numero è scritto grande e la decisione è tua. Non ci sono soglie che bloccano. *C'è, per scelta*
+**84. Il conto dà 900 kcal. Rotta mi ferma?** No, il numero è scritto grande e la decisione è tua. Non ci sono soglie che bloccano. *C'è, per scelta*
 
-**85. Non ha un piano: lo scenario funziona?** Dà la differenza al giorno, senza un totale inventato. Se c'è il piano di un altro professionista, parte da quello e lo dice. *C'è*
+**85. Non ha un piano: il conto funziona?** Dà la differenza al giorno, senza un totale inventato. Se c'è il piano di un altro professionista, parte da quello e lo dice. *C'è*
 
 **86. Vale anche per i carichi?** Sì: dai 70 agli 80 kg in otto settimane diventa una versione della scheda con i carichi scritti settimana per settimana. *C'è*
 
-**87. Ho cambiato idea.** «Togli» lo scenario, oppure ⌘Z dopo la conferma. *C'è*
+**87. Ho cambiato idea.** «Togli», oppure ⌘Z dopo aver creato il piano. *C'è*
 
 ## Allenamento e altri professionisti
 **88. Seguo solo l'alimentazione. Vedo riquadri vuoti di allenamento?** No. Le righe e i fogli esistono solo se ci sono dati. *C'è*
@@ -212,24 +209,24 @@ Le prove sono state fatte sui sette pazienti di `test/pazienti.js` e su 301 copi
 
 **91. Il carico riportato è diverso da quello scritto.** Nel diario i due valori stanno affiancati, senza commento. *C'è*
 
-**92. Posso dire che la panca sale perché mangia di più?** Rotta mostra le due linee sullo stesso tempo e non lo dice. Che una causi l'altra non si vede da un grafico. *C'è, per scelta*
+**92. Posso dire che la panca sale perché mangia di più?** Rotta può mettere le due linee una sotto l'altra e non lo dice. Che una causi l'altra non si vede da un grafico. *C'è, per scelta*
 
 ## Telefono e tablet
 **93. Dal telefono apro Calcoli e non succede niente.** Vero: il pannello si apriva largo 1 px, anche sui tablet. Ora sale dal basso sul telefono e si apre di lato sul tablet. *Corretto*
 
-**94. Apro il piano e il titolo è nascosto.** La fascia del tempo stava 45 px troppo in basso e lo copriva. *Corretto*
+**94. Apro il piano e il titolo è nascosto.** Non c'è più niente che lo copra: in cima c'è solo la riga delle date. *Corretto*
 
-**95. Nel diario devo scorrere tre paragrafi prima di vedere la giornata.** Ora viene prima la giornata, poi il riepilogo. Lo stesso per la scheda. *Corretto*
+**95. Nel telefono devo scorrere tutto il menù per arrivare a «Cambia il piano»?** No: prima vengono l'azione e il totale del giorno, poi i pasti, poi il resto. *Corretto*
 
-**96. Le settimane della scheda si sovrapponevano.** Ora scorrono di lato, ciascuna intera. *Corretto*
+**96. La scheda sul telefono si legge?** Sì: il nome dell'esercizio sopra, serie e carico sotto, a tutta larghezza. Le settimane scorrono di lato. *Corretto*
 
 **97. «Accanto a un altro» su 375 px ha senso?** No, due menù affiancati non si leggono. Sul telefono il pulsante non c'è; le differenze restano nell'elenco. *Corretto*
 
-**98. Le date si coprono a vicenda.** Sul telefono si scrivono senza l'anno e «oggi» cede il posto quando non ci sta. *Corretto*
+**98. Le date si coprono a vicenda.** Restano la prima, l'ultima e quella scelta; le altre compaiono al passaggio o al tocco. *C'è*
 
 **99. Con il pollice prendo la maniglia o scorro la pagina?** In verticale scorre la pagina, sulla maniglia si trascina. Prima il dito in verticale avrebbe fatto scorrere la pagina anche lì. Corretto nelle regole del tocco, ma provato solo con il mouse a misura di telefono. *Aperto finché non si prova con un dito vero*
 
-**100. Quante righe vedo sul telefono?** Tre misure più i piani, poi i controlli. Le altre da «Righe». *C'è*
+**100. Quante misure vedo sul telefono?** Cinque in tabella, più piano e allenamento. Il resto da «Tutte le misure». *C'è*
 
 ## Sbagliare e tornare indietro
 **101. Ho fatto cinque modifiche e solo la prima era sbagliata.** ⌘Z torna indietro una alla volta, fino a 40. Non si può togliere solo la prima. *C'è, con questo limite*
@@ -247,33 +244,33 @@ Le prove sono state fatte sui sette pazienti di `test/pazienti.js` e su 301 copi
 
 **107. Il piano fatto qui si stampa come gli altri?** Sì, usa gli stessi campi. Due prove lo controllano per piano e scheda. *C'è*
 
-**108. Note, scenari e dati esterni finiscono sul foglio del paziente?** No. Le stampe sono identiche con o senza. *C'è, con una prova*
+**108. Note, obiettivi e dati esterni finiscono sul foglio del paziente?** No. Le stampe sono identiche con o senza. *C'è, con una prova*
 
 **109. Posso stampare questo grafico?** No, il centro stampa ha i suoi grafici corporei. Portarci la linea vorrebbe dire modificarlo, e non va toccato. *Aperto*
 
-**110. Lo mostro al paziente girando lo schermo?** Regge: numeri grandi, nessun giudizio. Attenzione alla colonna di destra, che contiene le tue note. *Aperto: servirebbe una vista che le nasconde*
+**110. Lo mostro al paziente girando lo schermo?** Regge: numeri grandi, nessun giudizio. Attenzione alla cartella e alle note, sotto la tabella. *Aperto: servirebbe una vista che le nasconde*
 
 ## Con l'occhio di un designer Apple
-**111. Qual è la prima cosa che vedo?** Il peso di oggi, il numero più grande della riga in primo piano. Prima era la forma della linea, che da sola non dice niente. *Corretto*
+**111. Qual è la prima cosa che vedo?** La linea, con i numeri sopra, che entra nel verde. Poi il pulsante nero. *Corretto*
 
-**112. Gli elementi stanno fermi?** Le voci in alto non si muovono cambiando foglio. Prima erano sotto il grafico e scendevano con la sua altezza. *Corretto*
+**112. Gli elementi stanno fermi?** I fogli in alto, la casella e la colonna verde sono sempre allo stesso posto. *C'è*
 
-**113. Il colore vuol dire una cosa sola?** Sì: petrolio è il futuro e ciò che stai scrivendo. Il passato è inchiostro. Il pallino verde del salvataggio viene dall'app, non da Rotta. *C'è*
+**113. Il colore vuol dire una cosa sola?** Sì: verde acqua è «dopo», cioè ciò che puoi fare o scrivere. Non vuol dire mai «bene». *Corretto*
 
-**114. Un comando nascosto è un comando che non esiste. La maniglia si capisce?** Ha un più e la scritta «trascina». Chi non la usa ha «Nuovo», «Scenario». Ogni gesto ha il suo comando visibile. *C'è*
+**114. Un comando nascosto è un comando che non esiste. La maniglia si capisce?** Ha un più e la scritta «trascina per un obiettivo». Chi non la usa trova «Fissa un obiettivo» tra le azioni. Ogni gesto ha il suo comando scritto. *C'è*
 
-**115. Un tocco su una riga che cosa fa?** Il nome la porta in primo piano, la linea sceglie una data. Sono due effetti nella stessa riga: la differenza è nel suggerimento del puntatore, sul telefono si impara provando. *Aperto*
+**115. Un tocco sulla linea che cosa fa?** Una cosa sola: porta quella data nella prima colonna del confronto. *Corretto*
 
-**116. Ci sono dettagli tagliati?** Le barre strette abbreviano il nome («Ricomposizi…»). Il nome intero è nella colonna accanto e al passaggio del puntatore. *C'è, compromesso*
+**116. Ci sono dettagli tagliati?** Le barre strette sotto la linea abbreviano il nome del piano («Ricomposizi…»). Il nome intero è nella tabella e al passaggio del puntatore. *C'è, compromesso*
 
-**117. Il testo si legge?** Mai sotto i 14 px, quattro misure in tutto, cifre allineate in colonna. Sul telefono i campi sono a 16 px e non fanno ingrandire la pagina. *C'è*
+**117. Il testo si legge?** Mai sotto i 14 px, cinque misure in tutto, cifre allineate in colonna. Sul telefono i campi sono a 16 px e non fanno ingrandire la pagina. *C'è*
 
 **118. I bersagli sono abbastanza grandi?** Sul telefono 44 px per pulsanti e campi. I punti delle visite sono piccoli, ma si può toccare la linea vicino. *C'è*
 
-**119. Senza mouse si fa tutto?** Lista, date, fogli, scenari, stampa e annulla hanno un tasto. I punti sul grafico e la maniglia hanno un nome per i lettori di schermo, ma non sono stati provati con uno. *Aperto*
+**119. Senza mouse si fa tutto?** Lista, date, fogli, obiettivo, stampa e annulla hanno un tasto. La maniglia ha un nome per i lettori di schermo, ma non è stata provata con uno. *Aperto*
 
 **120. Tema scuro?** Non c'è: Rotta è solo chiara. I colori sono in poche variabili, ma le forme piene e vuote vanno ridisegnate, non invertite. *Aperto*
 
-**121. Se tolgo il nome, si riconosce?** La riga di «oggi» che attraversa tutti i pazienti e resta al suo posto quando ne apri uno. È la firma, e serve: a sinistra ciò che è successo, a destra ciò che scrivi tu. *C'è*
+**121. Se tolgo il nome, si riconosce?** La colonna verde sempre allo stesso posto, attraversata dalla linea. È la firma, e serve: a sinistra ciò che è stato, a destra ciò che puoi fare. *C'è*
 
 **122. È perfetto?** No. Restano aperte le voci qui sopra. Le tre che peserebbero di più in studio sono gli esami del sangue (36), una vista da mostrare al paziente senza le tue note (110) e una prova con un telefono vero (99).
