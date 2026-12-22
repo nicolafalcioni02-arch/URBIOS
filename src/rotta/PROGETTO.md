@@ -33,6 +33,8 @@ paziente (nome in alto = ricerca)      Aggiungi · Calcoli · Stampa · Altro
  └─ Diario         giorni riportati accanto a ciò che era in vigore, note tali e quali, importazioni annullabili
 pannelli a destra: visita e misure · dato esterno · importa diario · obiettivo · calcoli · AI esterna
 ```
+Da «Altro»: Agenda, Chef e Fatture, montati da soli e interi (sono dello studio, non del paziente): un paziente aperto da lì torna in Rotta.
+
 Le voci Alimentazione, Allenamento e Diario compaiono **quando esiste qualcosa** (o quando si sceglie da «Aggiungi»).
 
 ## Un ambito, l'altro, entrambi, dati parziali
