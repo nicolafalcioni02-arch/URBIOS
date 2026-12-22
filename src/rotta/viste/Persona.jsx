@@ -76,11 +76,11 @@ export const Persona = ({ p, oggi, inds, v, setV, bozza, modifica, vai, avvisa }
         return { ...da, sue: { ...da.sue, ...sue }, note: { ...da.note, ...sue }, statura: lati.altezza || da.statura, peso: lati.peso || da.peso || ult?.peso || null, mg: lati.peso ? null : da.mg || ult?.mg };
     })() : null;
     const c = live || base, i = l.indexOf(scelta), rif = l.find((x) => x.t === v.da) || l[0] || null, conRif = rif && (rif.t < (c.t ?? Infinity)) ? rif : null;
-    const h = Math.max(260, Math.min(m.h || 520, 640)), W = Math.max(150, h * 0.4);
+    const stretta = m.w > 0 && m.w < 480, h = stretta && aperta ? 380 : Math.max(200, Math.min(m.h || 520, stretta ? 420 : 640)), W = Math.max(150, h * 0.4);
 
     const peso = inds.find((x) => x.id === 'peso'), mis = peso && { ...peso, punti: peso.punti.filter((x) => x.origine !== 'paziente') }, soloRip = !c.peso && peso?.punti[peso.punti.length - 1];
     const vp = mis?.punti.length && c.t ? variazione(mis, conRif?.t ?? c.t, c.t) : null, delta = live ? (ult?.peso && c.peso ? c.peso - ult.peso : null) : vp?.delta ?? null;
-    const vita = !aperta && c.note.cm_vita_min, dv = vita && conRif?.note.cm_vita_min ? vita - conRif.note.cm_vita_min : null;
+    const vita = !aperta && c.note.cm_vita_min, prima = live ? ult : conRif, dv = vita && prima?.note.cm_vita_min ? vita - prima.note.cm_vita_min : null;
 
     // ---- scrivere: la visita di oggi nasce con il primo valore ----
     const visita = scelta?.v || null, d = visita?.dettagli || {};
@@ -114,7 +114,7 @@ export const Persona = ({ p, oggi, inds, v, setV, bozza, modifica, vai, avvisa }
                     {vita && <p className="rt-voce" style={{ top: h * 0.385, left: `calc(50% + ${h * 0.215}px)` }}><b>{it(vita, 1)}</b> vita{dv && Math.abs(dv) > 0.04 ? <em>{segno(dv, 1)}</em> : ''}</p>}
                     {aperta && POSTI[set] && Object.entries(POSTI[set]).map(([k, [lato, y]]) => { const f = campo(k), lati = f.lati && (num(d[`${k}_sx`]) || num(d[`${k}_dx`])); return (
                         <label key={k} className={`rt-eti ${lato}`} style={{ top: h * y, [lato === 'dx' ? 'left' : 'right']: `calc(50% + ${h * 0.2}px)` }}>
-                            {lati ? <span className="due">{casella(`${k}_sx`, `${f.nome} sinistro`)}{casella(`${k}_dx`, `${f.nome} destro`)}</span> : casella(k, `${set === 'pliche' ? 'Plica ' : ''}${f.nome}`)}<span>{f.nome.replace('Sottoscapolare', 'Sottoscap.').toLowerCase()}{diff(k)}</span>
+                            {lati ? <span className="due">{casella(`${k}_sx`, `${f.nome} sinistro`)}{casella(`${k}_dx`, `${f.nome} destro`)}</span> : casella(k, `${set === 'pliche' ? 'Plica ' : ''}${f.nome}`)}<span>{f.nome.replace('Sottoscapolare', 'Sottoscap.').replace(stretta ? 'Avambraccio' : '~', 'Avambr.').replace(stretta ? ' media' : '~', '').toLowerCase()}{diff(k)}</span>
                         </label>
                     ); })}
                     {aperta && <label className="rt-eti alto" style={{ left: `calc(50% + ${h * 0.09}px)` }}>{casella('altezza', 'Altezza')}<span>altezza</span></label>}

@@ -74,16 +74,23 @@ export const leggiPasto = (riga, precedente) => {
         if (/^spun?t/.test(n) || distanza('spuntino', n, 2) <= 2) return { pasto: ['Pranzo', 'Spuntino Pomeriggio'].includes(precedente) || (m[2] && +m[2] >= 13) ? 'Spuntino Pomeriggio' : precedente === 'Cena' ? 'Spuntino Sera' : 'Spuntino Mattina', ora: ora(m[2], m[3]), resto: r.slice(m[0].length).trim() };
     }
     // «a pranzo pasta 80g» · «pranzo pasta 80g»
-    const x = r.match(/^(?:a |per )?(colazione|pranzo|cena|merenda|spuntino|dopocena)\b\s*(?:(?:ore|h|alle)\s*(\d{1,2})(?:[:.](\d{2}))?|(\d{1,2})[:.](\d{2}))?\s*(?:ho mangiato|mangiato|con)?[\s:,\-–]*(.*)$/i);
+    const x = r.replace(/^((?:a |per )?(?:colaz|spunt|merend|pranz))\.?(?=\s)/i, '$1:').replace(/^((?:a |per )?)(colaz|spunt|merend|pranz):/i, (_, a, b) => `${a}${{ c: 'colazione', s: 'spuntino', m: 'merenda', p: 'pranzo' }[b[0].toLowerCase()]}`).match(/^(?:a |per )?(colazione|pranzo|cena|merenda|spuntino|dopocena)\b\s*(?:(?:ore|h|alle)\s*(\d{1,2})(?:[:.](\d{2}))?|(\d{1,2})[:.](\d{2}))?\s*(?:ho mangiato|mangiato|con)?[\s:,\-–]*(.*)$/i);
     if (x) { const t = leggiPasto(`${x[1]}:`, precedente); return { pasto: t.pasto, ora: ora(x[2] ?? x[4], x[3] ?? x[5]), resto: x[6].trim() }; }
     return null;
 };
 
 const NOTA = /^[\s*•\-–]*(?:n\.?b\.?|not[ae]|comment[oi]|osservazioni|sensazioni|come mi sento|come sto)\b\s*(?:del giorno|di oggi|generali)?\s*[:\-–.]?\s*/i;
-const STATO = /^[\s*•\-–]*(fame|saziet[aà]|sonno|umore|energie?|stanchezza|stress|digestione|gonfiore|dolor[ei]|acqua bevuta|ciclo|dormito)\b/i;
+const STATO = /^[\s*•\-–]*(fame|nott[ei]|svegliat[oa]|saziet[aà]|sonno|umore|energie?|stanchezza|stress|digestione|gonfiore|dolor[ei]|acqua bevuta|ciclo|dormito)\b/i;
 const PESO = /^[\s*•\-–]*(?:peso|pesat[ao]|mi sono pesat[ao]|bilancia)\b[^\d]{0,25}(\d{2,3}(?:[.,]\d{1,2})?)\s*(?:kg|kili|chili)?\s*(?:$|[,.;(])/i;
 const SEDUTA = /^[\s*•\-–]*(allenamento|allenament[oi]|palestra|seduta|workout|sessione|scheda|giorno|day)\b\s*([a-g]\b|\d\b)?\s*(?:\(([^)]*)\))?\s*[:\-–]?\s*(.*)$/i;
 const SALTATO = /^(?:[\s:.\-–]*)(?:(?:pasto |seduta |allenamento )?saltat[oaie]|non (?:fatt[oa]|mangiato|cenato|pranzato|andat[oa]|allenat[oa])|niente|nulla|digiuno|riposo|no)\b[\s.!]*(.*)$/i;
+// «saltata colazione», «niente pranzo»
+const PASTO_SALTATO = /^[\s*•\-–]*(?:ho )?(?:saltat[oa]|niente|no)\s+(?:la |il |lo )?(colazione|pranzo|cena|merenda|spuntino)\b[\s:,.\-–]*(.*)$/i;
+// «palestra: panca 4x8 70»: il titolo della seduta davanti al primo esercizio
+const TITOLO = /^[\s*•\-–]*(allenamento|palestra|seduta|workout|sessione)\s*([a-g]\b|\d\b)?\s*[:\-–]\s*(?=\S)/i;
+const conSerie = (x) => !!leggiEsercizio(x)?.serie.some((s) => s.reps || s.sec);
+// più esercizi sulla stessa riga, divisi da virgole: solo se almeno due hanno serie proprie; il resto si riattacca al precedente
+const dividiEsercizi = (s) => { const l = s.split(/\s*,\s+(?=[a-zà-ú])/i); return l.filter(conSerie).length < 2 ? [s] : l.reduce((a, x) => (a.length && !conSerie(x) ? [...a.slice(0, -1), `${a[a.length - 1]}, ${x}`] : [...a, x]), []); };
 const FRASE = /(?:^|\s)(?:ho|mi|ero|non|avevo|stavo|sono|c'era|era|perch[eé]|poi|abbiamo|siamo|sentivo|troppo|meglio|peggio|quando|però|quindi)(?:\s|$)/i;
 // voci di un diario che sono sensazioni o contesto, non cibo
 const parole = (t) => t.trim().split(/\s+/).length;
@@ -116,11 +123,13 @@ export const leggi = (testo, { oggi = oggiIso(), primoGiorno = null } = {}) => {
         if (!s || /^[-=_*#~.]{2,}$/.test(s)) return;
         let m;
         if ((m = s.match(PESO)) && !leggiEsercizio(s)?.serie.some((x) => x.reps)) { inNota = false; righe.push(nuovaRiga({ ...base(n), pasto: '', seduta: '', tipo: 'peso', testo: s, kg: num(m[1]) })); return; }
+        if ((m = s.match(PASTO_SALTATO))) { const q = leggiPasto(`${m[1]}:`, contesto?.pasto); contesto = { pasto: q.pasto, ora: '' }; inNota = false; righe.push(nuovaRiga({ ...base(n), tipo: 'saltato', testo: s, nota: m[2].replace(/^[(]+|[)]+$/g, '') })); return; }
+        if ((m = s.match(TITOLO)) && conSerie(s.slice(m[0].length))) { contesto = { seduta: m[2] ? `Seduta ${m[2].toUpperCase()}` : 'Allenamento' }; inNota = false; una(s.slice(m[0].length), n); return; }
         const p = leggiPasto(s, contesto?.pasto);
         if (p) { contesto = { pasto: p.pasto, ora: p.ora }; inNota = false; if (p.resto) alimenti(p.resto, n); return; }
         m = s.match(NOTA);
         if (m && m[0].trim() && (/[:\-–]\s*$/.test(m[0]) || s.length === m[0].trim().length || /^not[ae]\b/i.test(s))) { inNota = !s.slice(m[0].length).trim(); nota(s.slice(m[0].length), n); return; }
-        if (STATO.test(s) && !leggiEsercizio(s)) { nota(s, n); return; }
+        if (STATO.test(s) && !leggiEsercizio(s)) { nota(s, n, /^\W*nott/i.test(s) ? { pasto: '', ora: '', seduta: '' } : {}); return; }
         m = s.match(SEDUTA);
         if (m && !leggiEsercizio(s)?.serie.some((x) => x.reps) && !(/^giorno|^day/i.test(m[1]) && !/[a-g]/i.test(m[2] || ''))) {
             const resto = m[4].trim(), salt = resto.match(SALTATO);
@@ -134,7 +143,7 @@ export const leggi = (testo, { oggi = oggiIso(), primoGiorno = null } = {}) => {
         }
         m = s.match(/^[\s*•\-–]*(?:durata|tempo totale)?\s*:?\s*(\d{2,3})\s*(?:min(?:uti)?|')\s*(?:totali|di allenamento)?\s*(?:,?\s*rpe\s*(\d+(?:[.,]\d)?))?$/i) || s.match(/^[\s*•\-–]*rpe\s*(?:seduta)?\s*:?\s*()(\d+(?:[.,]\d)?)$/i);
         if (m && contesto?.seduta) { righe.push(nuovaRiga({ ...base(n), tipo: 'seduta', testo: s, minuti: m[1] ? +m[1] : null, rpe: m[2] ? num(m[2]) : null })); return; }
-        const pezzi = s.split(/\s*;\s*|\s+\+\s+/).filter(Boolean);
+        const pezzi = s.split(/\s*;\s*|\s+\+\s+/).filter(Boolean).flatMap(dividiEsercizi);
         const es = pezzi.map((x) => leggiEsercizio(x));
         if (es.every((e) => e && (e.serie.length || e.km)) && (contesto?.seduta || !contesto || es.every((e) => e.serie.some((x) => x.reps && x.kg) || e.minuti))) {
             if (!contesto?.seduta) contesto = { seduta: 'Allenamento' };

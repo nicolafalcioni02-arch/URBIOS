@@ -9,11 +9,12 @@ import { Menu } from '../ui/parti';
 import { Tratto } from '../ui/tratti';
 import { useMisura } from '../ui/moto';
 
+// cinque colonne bastano per cominciare; le altre sono in «Colonne»
+const PRIME = ['peso', 'fm', 'vita', 'kcal', 'volume', 'ffm'], posto = (x) => { const i = PRIME.indexOf(x.id); return i < 0 ? 9 : i; };
 const TIPO = { paziente: 'vuoto', esterno: 'tratt' };
-const PASSO = 40; // distanza minima fra due date scritte
 
 // le date con un evento hanno il loro posto; il resto cade fra l'una e l'altra in proporzione
-const scalaDate = (date, alto) => {
+const scalaDate = (date, alto, PASSO) => { // PASSO: distanza minima fra due date scritte
     const a = date[0], b = date[date.length - 1], y = [];
     const resto = Math.max(0, alto - PASSO * (date.length - 1)); // prima il posto per scriverle tutte, poi le distanze vere
     date.forEach((t, i) => y.push(i ? y[i - 1] + PASSO + ((t - date[i - 1]) / (b - a || 1)) * resto : 0));
@@ -31,7 +32,7 @@ const Colonna = ({ ind, sopra, di, tot, da, oggi, attiva, onTocca, obiettivo }) 
     const u = ind.punti[ind.punti.length - 1];
     return (
         <button className={`rt-col ${attiva ? 'attiva' : ''}`} aria-pressed={attiva} onClick={onTocca} aria-label={`${ind.nome}: ${it(u.v, ind.dec)} ${ind.unita}`}>
-            <span className="capo"><small>{ind.nome}{sopra ? ` e ${sopra.nome.toLowerCase()}` : ''}</small><b>{it((x?.fino || x?.b || u).v, ind.dec)}<small> {ind.unita}</small></b><em>{x?.a && Math.abs(x.delta) >= 0.5 * 10 ** -ind.dec ? `${segno(x.delta, ind.dec)}${uDelta(ind)}${x.fino ? ` al ${giornoBreve(x.fino.t, false)}` : ''}` : ''}</em></span>
+            <span className="capo"><small>{ind.nome}{sopra ? <i> e {sopra.nome.toLowerCase()}</i> : ''}</small><b>{it((x?.fino || x?.b || u).v, ind.dec)}<small> {ind.unita}</small></b><em>{x?.a && Math.abs(x.delta) >= 0.5 * 10 ** -ind.dec ? `${segno(x.delta, ind.dec)}${uDelta(ind)}${x.fino ? ` al ${giornoBreve(x.fino.t, false)}` : ''}` : ''}</em></span>
             <span className="campo" style={{ height: tot + 24 }}>
                 {ind.punti.map((q, i) => { const y = di(q.t); return <span key={i} className="p" style={{ top: y }}><Tratto v={q.v} max={M} meta={q === ultimo ? obiettivo?.valore : 0} rif={!sopra && q.t > da && q.origine !== 'paziente' ? rif : 0} tipo={TIPO[q.origine] || ''} fino={ind.punti.length > 24} />{attiva && scritti.includes(y) && <i>{it(q.v, ind.dec)}</i>}</span>; })}
                 {sopra?.punti.map((q, i) => <span key={`s${i}`} className="p sopra" style={{ top: di(q.t) + 6 }}><Tratto v={q.v} max={maxS} fino /></span>)}
@@ -48,9 +49,9 @@ export const Tempo = ({ p, oggi, inds, v, setV, vai, apri, togliAppunto }) => {
         if (giorni.length) { const t = Math.min(...giorni); per.set(t, [...(per.get(t) || []), { id: 'diario', tipo: 'diario', titolo: 'Diario', testo: plurale(giorni.length, 'giorno', 'giorni') }]); }
         return [...per.entries()].map(([t, l]) => ({ t, l })).sort((a, b) => a.t - b.t);
     }, [p]);
-    const ob = memoria(p).obiettivi, viste = visibili(inds, scelte), gradini = barre(p, oggi).length;
+    const ob = memoria(p).obiettivi, prime = visibili(inds).sort((a, b) => posto(a) - posto(b)).slice(0, 5), viste = inds.filter((x) => scelte[x.id] ?? prime.includes(x)), gradini = barre(p, oggi).length;
     if (!righe.length) return <div className="rt-tempo vuota"><p className="rt-invito">La storia comincia con la prima cosa scritta qui sotto.</p></div>;
-    const date = [...new Set([...righe.map((r) => r.t), Math.max(...inds.flatMap((x) => x.punti.map((q) => q.t)), righe[righe.length - 1].t)])].sort((a, b) => a - b), { di, tot } = scalaDate(date, Math.max(0, (m.h || 600) - 236));
+    const date = [...new Set([...righe.map((r) => r.t), Math.max(...inds.flatMap((x) => x.punti.map((q) => q.t)), righe[righe.length - 1].t)])].sort((a, b) => a - b), { di, tot } = scalaDate(date, Math.max(0, (m.h || 600) - (m.w < 720 ? 320 : 236)), m.w < 720 ? 58 : 40);
     const primo = Math.min(...inds.flatMap((x) => x.punti.map((q) => q.t)), Infinity), da = v.da || (Number.isFinite(primo) ? primo : righe[0].t);
     const tocca = (id) => { setInsieme(false); setAttive((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id].slice(-2))); };
     const due = insieme && attive.length === 2, sopra = due ? inds.find((x) => x.id === attive[1]) : null, col = viste.filter((x) => !(due && x.id === attive[1]));

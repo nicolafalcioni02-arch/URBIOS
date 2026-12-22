@@ -54,6 +54,7 @@ export const Pannello = ({ titolo, sotto, onChiudi, children, piede }) => {
 };
 
 // Menu a tendina: bottone + voci. Frecce, Invio, Esc.
+const fondoDi = (el) => (el.closest('.rt-corpo, .rt-p-corpo')?.getBoundingClientRect().bottom ?? window.innerHeight) - 8;
 export const Menu = ({ etichetta, voci, classe = 'rt-p', destra, su: sopra, titolo, children }) => {
     const [su, setSu] = useState(false), ref = useRef(null);
     useEffect(() => {
@@ -62,7 +63,7 @@ export const Menu = ({ etichetta, voci, classe = 'rt-p', destra, su: sopra, tito
         document.addEventListener('pointerdown', fuori);
         ref.current?.querySelector('[role^=menuitem]')?.focus();
         const t = ref.current?.querySelector('.rt-tendina'), r = t?.getBoundingClientRect(); // vicino al fondo si apre verso l'alto
-        if (r && r.bottom > window.innerHeight - 12) t.classList.add('sopra');
+        if (r && r.bottom > fondoDi(ref.current)) t.classList.add('sopra');
         if (r && r.left < 8) t.classList.remove('destra');
         if (r && r.right > window.innerWidth - 8) t.classList.add('destra');
         return () => document.removeEventListener('pointerdown', fuori);
@@ -106,7 +107,7 @@ export const Ricerca = React.forwardRef(({ cerca, onScegli, onTesto, nome, segna
                 }}
             />
             {voci.length > 0 && (
-                <ul id={id} role="listbox" className="rt-elenco">
+                <ul id={id} role="listbox" className="rt-elenco" ref={(el) => { if (el && !el.classList.contains('sopra') && el.getBoundingClientRect().bottom > fondoDi(el)) el.classList.add('sopra'); }}>
                     {voci.map((v, j) => <li key={`${v.name}|${j}`} id={`${id}-${j}`} role="option" aria-selected={j === k} onPointerDown={(e) => { e.preventDefault(); fatto(v); }} onPointerMove={() => j !== k && setI(j)}><span>{v.name}</span>{dettaglio && <small>{dettaglio(v)}</small>}</li>)}
                 </ul>
             )}
@@ -116,3 +117,4 @@ export const Ricerca = React.forwardRef(({ cerca, onScegli, onTesto, nome, segna
 Ricerca.displayName = 'Ricerca';
 
 export const FONDO = 'URBIOS è uno strumento di calcolo e organizzazione dei dati. Le scelte professionali restano del professionista.';
+export const FONDO_BREVE = 'Calcola e organizza. Decide il professionista.';

@@ -210,12 +210,8 @@ export const Calcoli = ({ p, db, vista, inizio, onChiudi, onUsa, onMassimale }) 
     const piano = p ? pianiDieta(p).filter((x) => x.bozza).slice(-1)[0] || inVigore(pianiDieta(p), Date.now()) || (est && num(est.kcal) ? { kcal: num(est.kcal) } : null) : null;
     const usa = p ? onUsa : null;
     return (
-        <Pannello titolo="Calcoli" sotto={d.del ? `Valori del ${giornoBreve(d.del)}, si possono cambiare.` : 'Scrivi i valori: non si salvano.'} onChiudi={onChiudi}>
+        <Pannello titolo={<Sel nome="Quale calcolo" value={quale} onChange={setQuale} voci={[...VOCI[primo], ...VOCI[altro]]} />} sotto={d.del ? `Valori del ${giornoBreve(d.del)}, si possono cambiare.` : 'Scrivi i valori: non si salvano.'} onChiudi={onChiudi}>
             <div className="rt-modulo">
-                <nav className="rt-quali" aria-label="Calcoli">
-                    {VOCI[primo].map(([k, t]) => <button key={k} aria-pressed={quale === k} onClick={() => setQuale(k)}>{t}</button>)}
-                    <Sel nome={altro === 'allenamento' ? 'Calcoli per l’allenamento' : 'Calcoli per l’alimentazione'} className={`lieve ${VOCI[altro].some(([k]) => k === quale) ? 'on' : ''}`} value={VOCI[altro].some(([k]) => k === quale) ? quale : ''} onChange={(v) => v && setQuale(v)} voci={[['', altro === 'allenamento' ? 'Per l’allenamento' : 'Per l’alimentazione'], ...VOCI[altro]]} />
-                </nav>
                 {quale === 'energia' && <Energia d={d} set={set} onUsa={usa} />}
                 {quale === 'macro' && <Macro d={d} set={set} piano={piano} onUsa={usa} />}
                 {quale === 'scenario' && <Scenario piano={piano} onUsa={usa} />}

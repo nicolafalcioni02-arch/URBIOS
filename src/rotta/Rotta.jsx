@@ -14,7 +14,7 @@ import { Paziente } from './pannelli/Paziente';
 import { AiEsterna, Obiettivo, Tasti } from './pannelli/Brevi';
 import { Riga } from './ui/Riga';
 import { Sagoma } from './ui/Figura';
-import { FONDO, Menu } from './ui/parti';
+import { FONDO, FONDO_BREVE, Menu } from './ui/parti';
 import { Altro, Indietro } from './ui/icone';
 import { indicatori } from './logic/quadro';
 import { capisci, leggiMisure } from './logic/riga';
@@ -156,15 +156,15 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
     };
 
     // ---- la riga: tutto ciò che si può fare ha un nome che si può scrivere. `subito` = compare già a riga vuota ----
-    const PAROLE = p ? [['cibo', 'Alimentazione', ci.cibo], ['lavoro', 'Allenamento', ci.lavoro], ['tempo', 'Nel tempo', ci.tempo], ['diario', 'Diario', ci.diario]].filter(([k, , c]) => c || k === dove) : [];
+    const PAROLE = p ? [['cibo', 'Piano', ci.cibo], ['lavoro', 'Scheda', ci.lavoro], ['tempo', 'Tempo', ci.tempo], ['diario', 'Diario', ci.diario]].filter(([k, , c]) => c || k === dove) : [];
     const voci = [
         ...(p ? [
             { id: 'visita', nome: 'Visita di oggi', sotto: 'misure sulla figura', subito: true, altri: ['nuova visita', 'misure', 'pliche', 'bia', 'circonferenze'], fai: () => { const o = visitaDiOggi(p); setImporta(null); setV({ dove: 'persona', aperta: true, visita: o && corpi(p).some((x) => x.id === o.id) ? o.id : 'nuova', nasce: Date.now() }); } },
-            { id: 'dieta', nome: 'Piano alimentare', sotto: 'nuovo', subito: true, altri: ['dieta', 'nuovo piano', 'menù'], fai: () => creaPiano() },
-            { id: 'scheda', nome: 'Scheda di allenamento', sotto: 'nuova', subito: true, altri: ['nuova scheda', 'programma'], fai: () => creaScheda() },
+            { id: 'dieta', nome: 'Nuovo piano alimentare', sotto: 'una giornata da riempire', subito: true, altri: ['dieta', 'nuovo piano', 'menù'], fai: () => creaPiano() },
+            { id: 'scheda', nome: 'Nuova scheda', sotto: 'una seduta da riempire', subito: true, altri: ['nuova scheda', 'programma'], fai: () => creaScheda() },
             { id: 'esterno', nome: 'Dato di un altro professionista', sotto: 'alimentazione o allenamento', subito: true, altri: ['esterno', 'professionista esterno'], fai: () => apri('esterno', { ambito: ci.lavoro && !ci.cibo ? 'dieta' : 'allenamento' }) },
             { id: 'importa', nome: 'Diario della persona', sotto: 'da testo o da file', subito: true, altri: ['importa', 'incolla', 'diario'], fai: () => apri('importa') },
-            ...PAROLE.map(([k, n]) => ({ id: `v-${k}`, nome: n, sotto: 'apri', fai: () => vai(k) })),
+            ...PAROLE.map(([k, n]) => ({ id: `v-${k}`, nome: n, sotto: 'apri', altri: { cibo: ['alimentazione', 'dieta'], lavoro: ['allenamento'], tempo: ['storico', 'andamento', 'nel tempo'], diario: [] }[k], fai: () => vai(k) })),
             { id: 'obiettivo', nome: 'Obiettivo', sotto: 'un valore scritto da te', altri: ['traguardo'], fai: () => apri('obiettivo') },
             { id: 'stampa', nome: 'Stampa', altri: ['consegna', 'pdf'], fai: () => apri('stampa') },
             { id: 'paziente', nome: 'Dati della persona', altri: ['anagrafica', 'sesso', 'nascita'], fai: () => apri('paziente') },
@@ -242,9 +242,9 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
                             {(!inCasa || v.aperta) && <button className="casa" onClick={() => { setImporta(null); vai('persona'); }} aria-label={`Torna alla figura di ${nomePaziente(p)}`} title="Torna alla figura"><Sagoma corpo={c} sesso={sessoDi(p)} h={stretta ? 44 : 60} passo={0.05} /></button>}
                             <span><button className="nome" onClick={gente} title="Tutte le persone">{nomePaziente(p)}</button><button className="dati" onClick={() => apri('paziente')} title="Dati della persona">{[eta !== null && `${eta} anni`, c?.statura && `${it(c.statura, 1)} cm`].filter(Boolean).join(', ') || 'aggiungi età e sesso'}</button></span>
                         </div>
-                    ) : <div className="chi"><span><b className="nome">{new Date(oggi).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })}</b><small className="dati">{ore.size ? `${plurale(ore.size, 'persona', 'persone')} oggi, ${it(elenco.length)} in tutto` : plurale(elenco.length, 'persona', 'persone')}</small></span></div>}
+                    ) : <div className="chi"><span><b className="nome">{new Date(oggi).toLocaleDateString('it-IT', { weekday: stretta ? 'short' : 'long', day: 'numeric', month: 'long' })}</b><small className="dati">{ore.size ? `${plurale(ore.size, 'persona', 'persone')} oggi, ${it(elenco.length)} in tutto` : plurale(elenco.length, 'persona', 'persone')}</small></span></div>}
                     <div className="oltre">
-                        {dopo && <button className="rt-dopo" onClick={() => passo(1)} title="Persona successiva">{ore.get(dopo.id) && <small>{ore.get(dopo.id)}</small>}<span>{nomePaziente(dopo)}</span></button>}
+                        {dopo && <button className="rt-dopo" onClick={() => passo(1)} title="Persona successiva"><small>{ore.get(dopo.id) || 'poi'}</small><span>{nomePaziente(dopo)}</span></button>}
                         <ArchiveStatusChip orb />
                         <Menu destra classe="rt-ic" titolo="Studio e impostazioni" voci={['nuovo', 'paziente', 'agenda', 'chef', 'fatture', 'ai', 'tasti', 'imp', 'area', 'esci'].map((id) => voci.find((x) => x.id === id)).filter(Boolean).map((x) => ({ nome: x.nome, fai: x.fai }))}><Altro /></Menu>
                     </div>
@@ -269,7 +269,7 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
                         <nav aria-label="Strumenti" className="dx"><button aria-pressed={T === 'calcoli'} onClick={() => (T === 'calcoli' ? chiudi() : apri('calcoli'))}>Calcoli</button>{p && <button onClick={di('stampa')}>Stampa</button>}</nav>
                     </footer>
                 )}
-                <p className="rt-fondo">{FONDO}</p>
+                <p className="rt-fondo">{stretta ? FONDO_BREVE : FONDO}</p>
 
                 {T === 'esterno' && <Esterno key={pannello.k} p={p} id={pannello.id} ambito={pannello.ambito} dati={pannello.dati} onChiudi={chiudi} onSalva={(e) => { modifica((q) => salvaEsterno(q, e), 'Dato esterno salvato'); chiudi(); }} onElimina={(e) => { modifica((q) => togliEsterno(q, e.id), 'Dato esterno tolto'); chiudi(); }} onCostruisci={costruisci} />}
                 {T === 'calcoli' && <Calcoli key={`${pannello.k}${p?.id}`} p={p} db={db} vista={dove} inizio={pannello} onChiudi={chiudi} onUsa={usaNelPiano} onMassimale={p ? (n, kg, m) => modifica((q) => salvaMassimale(q, n, kg, m), `Massimale di ${n} salvato`) : null} />}

@@ -33,7 +33,7 @@ const Riga = ({ r, prima, foodDB, exDB, set, cambia, unisci, date }) => {
     const m = r.match, dubbia = daGuardare(r), [su, setSu] = useState(false), [cercaSu, setCercaSu] = useState(false), [testo, setTesto] = useState(r.testo);
     React.useEffect(() => setTesto(r.testo), [r.testo]);
     const scegli = (x) => { set({ match: x ? { ...m, stato: 'ok', scelta: x } : { ...m, stato: 'libero', scelta: null } }); setCercaSu(false); };
-    const alternative = m?.stato === 'libero' ? [] : [...new Map([m?.scelta, ...(m?.alternative || [])].filter(Boolean).map((a) => [a.name, a])).values()].slice(0, 3);
+    const alternative = m?.stato === 'libero' ? [] : [...new Map([m?.scelta, ...(m?.alternative || [])].filter(Boolean).map((a) => [a.name, a])).values()].slice(0, 2);
     const kcal = r.tipo === 'alimento' && m?.stato === 'ok' && r.grammi > 0 ? valoriVoce({ per100: foodValues(m.scelta), grammi: r.grammi }).kcal : null;
     const capito = { peso: () => `peso ${it(r.kg, 1)} kg`, nota: () => 'nota', grezzo: () => 'non capito, resta come testo', saltato: () => `${r.pasto || r.seduta || 'Allenamento'}, segnato come saltato`, seduta: () => [r.seduta, r.minuti && `${r.minuti} min`, r.rpe && `RPE ${it(r.rpe, 1)}`].filter(Boolean).join(', '),
         esercizio: () => [m?.stato === 'ok' ? m.scelta.name : r.nome, descriviSerie(r.serie) || (r.minuti ? `${r.minuti} min` : 'serie non lette'), r.km && `${it(r.km, 1)} km`].filter(Boolean).join(', '),
@@ -44,7 +44,7 @@ const Riga = ({ r, prima, foodDB, exDB, set, cambia, unisci, date }) => {
                 <input type="checkbox" checked={r.tieni} aria-label={`Tieni la riga: ${r.testo}`} title="Tieni o scarta" onChange={(e) => set({ tieni: e.target.checked })} />
                 <button className="rt-n" aria-expanded={su} onClick={() => setSu(!su)}><span>{r.testo}</span><b>{capito}</b></button>
             </div>
-            {!su && r.tieni && (m?.stato === 'scegli' || m?.stato === 'no') && <div className="rt-parole">{alternative.map((a) => <button key={a.name} className="rt-p" onClick={() => scegli(a)}>{a.name}</button>)}<button className="rt-p" onClick={() => { setSu(true); setCercaSu(true); }}>{alternative.length ? 'Un altro' : 'Cerca'}</button><button className="rt-p" onClick={() => scegli(null)}>Resta testo</button></div>}
+            {!su && r.tieni && (m?.stato === 'scegli' || m?.stato === 'no') && <div className="rt-parole">{alternative.map((a) => <button key={a.name} className="rt-p" onClick={() => scegli(a)}>{a.name}</button>)}<button className="rt-p" onClick={() => { setSu(true); setCercaSu(true); }}>{alternative.length ? 'Altro' : 'Cerca nell’archivio'}</button></div>}
             {su && (
                 <div className="rt-dentro">
                     <input aria-label="Testo scritto dal paziente" value={testo} onChange={(e) => setTesto(e.target.value)} onBlur={() => testo.trim() && testo !== r.testo && cambia(rifai(r, r.tipo, testo.trim()))} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
@@ -79,13 +79,12 @@ export const Importa = ({ p, db, demo, inizio = '', file: primoFile, onChiudi, o
     if (!righe)
         return (
             <div className="rt-importa">
-                <button className="rt-p" onClick={onChiudi}>Torna a {p.nome}</button>
                 <h1 className="rt-frase">Incolla il diario di {p.nome}.</h1>
                 <p className="rt-g">Va bene come l’ha scritto: alimentazione, allenamento o tutti e due. Prima di entrare si controlla riga per riga.</p>
                 <textarea autoFocus aria-label="Testo del diario" value={testo} onChange={(e) => setTesto(e.target.value)} placeholder={'Lunedì 7 dicembre\nColazione: yogurt 125 g, una mela\nPranzo: riso 80 g, pollo 150 g\nPalestra: panca 4x8 60 kg'} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { if (e.dataTransfer.files[0]) { e.preventDefault(); apriFile(e.dataTransfer.files[0]); } }} />
                 {errore && <p className="rt-errore" role="alert">{errore}</p>}
                 <div className="rt-parole"><button className="rt-b" disabled={!testo.trim()} onClick={() => mostra(leggiTesto(testo, { oggi: oggiIso() }))}>Leggi</button><button className="rt-p" onClick={() => file.current.click()}>Apri un file</button><input ref={file} type="file" hidden accept={ACCETTA} onChange={(e) => { apriFile(e.target.files[0]); e.target.value = ''; }} /><button className="rt-p" aria-expanded={mod} onClick={() => setMod(!mod)}>Modello per il paziente</button></div>
-                <p className="rt-g">File letti: testo (.txt), tabella (.csv), PDF creato dall’app paziente di URBIOS. Tutto resta su questo dispositivo.</p>
+                <p className="rt-g">Si aprono .txt, .csv e il PDF dell’app paziente. Tutto resta su questo dispositivo.</p>
                 {demo && <p className="rt-g">Due diari di prova: <button className="rt-p" onClick={() => setTesto(esempioCibo)}>alimentazione</button> <button className="rt-p" onClick={() => setTesto(esempioSala)}>allenamento</button></p>}
                 {mod && <div className="rt-modellotesto"><pre tabIndex={0}>{modello}</pre><button className="rt-p" onClick={async () => { try { await navigator.clipboard.writeText(modello); setCopiato('Copiato.'); } catch { setCopiato('Copia non riuscita: seleziona il testo e copialo.'); } }}>Copia il modello</button><button className="rt-p" onClick={() => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([modello], { type: 'text/plain' })); a.download = 'diario.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }}>Salva come .txt</button>{copiato && <span role="status">{copiato}</span>}</div>}
             </div>
@@ -109,16 +108,16 @@ export const Importa = ({ p, db, demo, inizio = '', file: primoFile, onChiudi, o
                 {incerte.length > 0 && <button className="rt-p" onClick={() => setRighe((l) => l.map((r) => (r.tieni && r.match?.stato === 'scegli' && r.match.scelta ? { ...r, match: { ...r.match, stato: 'ok' } } : r)))}>Accetta il primo abbinamento per {plurale(incerte.length, 'riga', 'righe')}</button>}
                 {info.avvisi.length > 0 && date0.length > 0 && <label className="rt-primo">Primo giorno <input type="date" value={date0[0]} max={oggiIso()} onChange={(e) => spostaTutto(e.target.value)} /></label>}
             </div>
-            <div className="rt-fatti">{info.avvisi.map((a) => <p key={a}>{a}</p>)}{gia.length > 0 && <p>Il diario ha già voci per {gia.slice(0, 4).map((x) => giornoBreve(x, false)).join(', ')}{gia.length > 4 ? ` e altri ${gia.length - 4} giorni` : ''}: queste si aggiungono, non le sostituiscono.</p>}<p>Le voci senza grammi o senza abbinamento entrano come testo e restano fuori dai totali.</p></div>
+            <div className="rt-g">{info.avvisi.filter((a) => !/^Alcune date/.test(a)).map((a) => <p key={a}>{a}</p>)}{gia.length > 0 && <p>Il diario ha già voci per {gia.slice(0, 4).map((x) => giornoBreve(x, false)).join(', ')}{gia.length > 4 ? ` e altri ${gia.length - 4} giorni` : ''}: queste si aggiungono, non le sostituiscono.</p>}</div>
             {filtro === 'dubbie' && !dubbie.length && <p className="rt-g">Non c’è altro da guardare.</p>}
             {giorni.slice(0, quante).map((g) => (
                 <section key={g || 'senza'} className="rt-giornata">
-                    <header><h2>{g ? giornoLungo(g) : 'Senza data'}</h2><input type="date" aria-label="Cambia la data di questo giorno" value={g || ''} max={oggiIso()} onChange={(e) => spostaGiorno(g, e.target.value)} />{lista.some((r) => r.data === g && r.dataPresunta) && <small>data ricavata, da controllare</small>}</header>
+                    <header><h2>{g ? giornoLungo(g) : 'Senza data'}</h2>{(!g || lista.some((r) => r.data === g && r.dataPresunta)) && <><small>{g ? 'data ricavata' : 'scegli il giorno'}</small><input type="date" aria-label="Cambia la data di questo giorno" value={g || ''} max={oggiIso()} onChange={(e) => spostaGiorno(g, e.target.value)} /></>}</header>
                     <ul>{lista.filter((r) => r.data === g).map((r) => <Riga key={r.id} r={r} prima={righe.indexOf(r) > 0 && filtro === 'tutte'} foodDB={foodDB} exDB={exDB} date={date} set={set(r.id)} cambia={cambia(r.id)} unisci={unisci(r.id)} />)}</ul>
                 </section>
             ))}
             {giorni.length > quante && <button className="rt-p" onClick={() => setQuante(quante + 21)}>Mostra altri giorni ({giorni.length - quante})</button>}
-            <footer className="rt-conferma"><button className="rt-b" disabled={!tenute.length || senzaData > 0} onClick={() => onImporta({ formato: info.formato, file: info.file, voci: tenute.map(voceDaRiga) })}>Importa {plurale(tenute.length, 'riga', 'righe')}</button><button className="rt-p" onClick={onChiudi}>Annulla</button><span>{senzaData > 0 ? `${plurale(senzaData, 'riga è', 'righe sono')} senza data: scegline una o scarta.` : dubbie.length ? `${plurale(dubbie.length, 'riga', 'righe')} da guardare: si possono lasciare come testo.` : 'Si annulla in blocco in qualsiasi momento.'}</span></footer>
+            <footer className="rt-conferma"><button className="rt-b" disabled={!tenute.length || senzaData > 0} onClick={() => onImporta({ formato: info.formato, file: info.file, voci: tenute.map(voceDaRiga) })}>Importa {plurale(tenute.length, 'riga', 'righe')}</button><button className="rt-p" onClick={onChiudi}>Annulla</button><span>{senzaData > 0 ? `${plurale(senzaData, 'riga è', 'righe sono')} senza data: scegline una o scarta.` : dubbie.length ? `${plurale(dubbie.length, 'riga', 'righe')} da guardare: lasciate così entrano come testo, fuori dai totali.` : 'Si annulla in blocco in qualsiasi momento.'}</span></footer>
         </div>
     );
 };

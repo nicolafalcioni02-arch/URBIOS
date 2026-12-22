@@ -187,6 +187,12 @@ test('quantità, serie e carichi', () => {
     assert.deepEqual(e('lat machine 3x10-12 @45').serie[0], { reps: '10-12', kg: 45 });
     assert.equal(righe('10/12\nPranzo (13:15) riso 80 g')[0].ora, '13:15');
 });
+test('abbreviazioni, pasti saltati e più esercizi sulla stessa riga', () => {
+    const r = leggiTesto('lun 14/12 - colaz. yogurt greco 170 + 2 fette bisc, caffe\npranzo: pasta 90 g\nnotte: fame, dormito male\nmartedì\nsaltata colazione, ero in treno\npalestra: panca 4x8 70, squat 5x5 90 kg, blorf 3x10, bene', { oggi: '2026-12-20' }).righe;
+    assert.deepEqual(r.map((x) => [x.tipo, x.pasto || x.seduta]), [['alimento', 'Colazione'], ['alimento', 'Colazione'], ['alimento', 'Colazione'], ['alimento', 'Pranzo'], ['nota', ''], ['saltato', 'Colazione'], ['esercizio', 'Allenamento'], ['esercizio', 'Allenamento'], ['esercizio', 'Allenamento']]);
+    assert.deepEqual(r.filter((x) => x.tipo === 'esercizio').map((x) => [x.nome, x.serie.length, x.serie[0].kg ?? null]), [['panca', 4, 70], ['squat', 5, 90], ['blorf', 3, null]]);
+    assert.equal(r.find((x) => x.tipo === 'saltato').nota, 'ero in treno'); assert.ok(r[r.length - 1].testo.includes('bene'));
+});
 test('una voce non riconosciuta resta testo e non entra nei totali', () => {
     const p = importa(vuoto(), '10/12\npranzo: riso brillato 80 g, zxqwblorf 200 g, biscotti della nonna', db), g = giorniDiario(p)[0].alimenti;
     assert.equal(g.tot.voci, 3); assert.equal(g.tot.completo, false);
