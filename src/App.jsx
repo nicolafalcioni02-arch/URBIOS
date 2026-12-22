@@ -39,7 +39,7 @@ const AppShell = () => {
     useLayoutEffect(() => {
         if (a.status !== 'open') { setWelcomeDone(false); setMode(null); return; }
         const area = localStorage.getItem('urbios_area');
-        if (area) setMode(area);
+        if (area === 'lab' || area === 'sport') setMode(area);
     }, [a.status]);
     const scegliArea = useCallback((id) => { localStorage.setItem('urbios_area', id); setMode(id); }, []);
 
@@ -55,7 +55,7 @@ const AppShell = () => {
                 <Lab db={a.db} onUpdateDb={a.setDb} onBack={() => setMode(null)} />
             </div>
         );
-    else if (mode === 'rotta' || lookOf(a.db) === 'rotta') content = <Rotta db={a.db} onUpdateDb={a.setDb} onSwitchArea={() => setMode(null)} onExit={a.openExitDialog} />;
+    else if (lookOf(a.db) === 'rotta') content = <Rotta db={a.db} onUpdateDb={a.setDb} onSwitchArea={() => setMode(null)} onExit={a.openExitDialog} />;
     else
         content = (
             <div className="h-screen overflow-hidden">

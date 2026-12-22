@@ -1,7 +1,7 @@
 # Rotta — mappa dei file
 Quarta schermata di Sport & Nutrizione: tutto il lavoro sul paziente in un posto solo. Calcola, mostra, confronta, ricorda; non dice cosa fare.
 Concept e scelte: `PROGETTO.md`. Problemi reali e limiti: `DOMANDE.md`. Perimetro e parole ammesse: `docs/regolamentazione-dispositivo-medico.md`.
-Ingressi: una voce in `src/views/ModeSelect.jsx`, la voce `rotta` in `src/looks/looks.js`, una condizione in `src/App.jsx`.
+È un aspetto, non un’area: si sceglie in Impostazioni → Aspetto e vale per Sport & Nutrizione. Ingressi: la voce `rotta` in `src/looks/looks.js` e una condizione in `src/App.jsx`.
 
 | Cartella / file | Cosa contiene |
 |---|---|
