@@ -26,7 +26,10 @@ import { useCompact } from '../hooks/useCompact';
 import { isActive, sameDay, startOf } from '../components/agenda/agendaLogic';
 import { ArchiveStatusChip } from '../components/archive/ArchiveStatusChip';
 import { SettingsModal } from '../views/settings/SettingsModal';
-import { ProfessionalSuite } from '../views/ProfessionalSuite';
+import { AgendaView } from '../views/agenda/AgendaView';
+import { Chef } from '../chef/Chef';
+import { InvoicesView } from '../invoices/InvoicesView';
+import { dateKey } from '../components/agenda/agendaLogic';
 import { PrintCenterProvider, usePrintCenter } from '../components/reports/printCenter/PrintCenterProvider';
 
 const mezzogiorno = () => new Date().setHours(12, 0, 0, 0);
@@ -62,7 +65,7 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
 
     const [pannello, setPannello] = useState(null); // { tipo, ... }
     const [cerco, setCerco] = useState(false);
-    const [fuori, setFuori] = useState(false);
+    const [fuori, setFuori] = useState(null); // 'agenda' | 'chef' | 'fatture': strumenti dello studio, montati da soli
     const [avviso, setAvviso] = useState(null);
     const [importa, setImporta] = useState(null);
     const storia = useRef([]), stampaRef = useRef(null), corpo = useRef(null);
@@ -154,6 +157,7 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
         if (tipo === 'scheda') return creaScheda();
         if (tipo === 'importa') { chiudi(); return setImporta({ k: Date.now() }); }
         if (tipo === 'stampa') { chiudi(); return stampaRef.current?.(aperto || null); }
+        if (stretta) setAvviso(null); // sul telefono coprirebbe i campi
         return setPannello({ tipo, ...dati, k: Date.now() });
     };
     const aggiungi = [
@@ -171,7 +175,9 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
         ...(p ? [{ id: 'ai', nome: 'AI esterna', altri: ['ponte', 'chat'], fai: () => apri('ai') }] : []),
         { id: 'tasti', nome: 'Scorciatoie', tasto: '?', fai: () => apri('tasti') },
         { id: 'imp', nome: 'Impostazioni', fai: () => apri('impostazioni') },
-        { id: 'studio', nome: 'Agenda, Chef e contabilità', altri: ['agenda', 'chef', 'fatture'], fai: () => setFuori(true) },
+        { id: 'agenda', nome: 'Agenda', altri: ['appuntamenti', 'calendario'], fai: () => setFuori('agenda') },
+        { id: 'chef', nome: 'Chef', altri: ['cucina', 'menù', 'ricette'], fai: () => setFuori('chef') },
+        { id: 'fatture', nome: 'Fatture', altri: ['contabilità', 'conti', 'spese'], fai: () => setFuori('fatture') },
         ...(onSwitchArea ? [{ id: 'area', nome: 'Cambia area', fai: onSwitchArea }] : []),
         ...(onExit ? [{ id: 'esci', nome: 'Esci', fai: onExit }] : []),
     ];
@@ -193,7 +199,7 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
             if (s.fuori || s.pannello?.tipo === 'impostazioni' || document.querySelector('.pc-main, .report-overlay')) return;
             const cmd = e.metaKey || e.ctrlKey, scrive = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
             if (cmd && e.key.toLowerCase() === 'k') { e.preventDefault(); setCerco(true); return; }
-            if (e.key === 'Escape' && !e.defaultPrevented) { if (s.pannello) chiudi(); return; }
+            if (e.key === 'Escape' && !e.defaultPrevented) { if (s.cerco) setCerco(false); else if (s.pannello) chiudi(); return; }
             if (cmd && e.key.toLowerCase() === 'z' && !e.shiftKey && !(scrive && s.importa)) { e.preventDefault(); if (scrive) e.target.blur(); annulla(); return; }
             if (e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); passo(e.key === 'ArrowDown' ? 1 : -1); return; }
             if (scrive || cmd || e.altKey || s.cerco) return;
@@ -206,8 +212,17 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
         return () => window.removeEventListener('keydown', giu);
     });
 
-    // Agenda, Chef e contabilità non sono lavoro sul paziente: restano dove sono, con il ritorno in vista
-    if (fuori) return <div className="rt-tutto"><ProfessionalSuite data={db} onUpdateDb={onUpdateDb} onSwitchArea={onSwitchArea} /><button className="rt-torna" onClick={() => setFuori(false)}><Indietro size={16} />Rotta</button></div>;
+    // agenda, cucina e fatture sono dello studio, non del paziente: si aprono intere e un paziente aperto da lì torna qui
+    if (fuori) {
+        const qui = { db, onUpdateDb, onBack: () => setFuori(null), onOpenPatient: (id) => { setFuori(null); vai(id); } };
+        return (
+            <div className="rt-tutto">
+                {fuori === 'agenda' ? <AgendaView {...qui} initial={{ date: dateKey(new Date()) }} onOpenSettings={() => apri('impostazioni')} /> : fuori === 'chef' ? <Chef {...qui} /> : <InvoicesView {...qui} />}
+                {fuori === 'agenda' && stretta && <button className="rt-torna" onClick={qui.onBack}><Indietro size={16} />Rotta</button>}
+                {pannello?.tipo === 'impostazioni' && <SettingsModal db={db} onUpdateDb={onUpdateDb} onClose={chiudi} />}
+            </div>
+        );
+    }
 
     const T = pannello?.tipo;
     return (

@@ -27,10 +27,9 @@ test('nessuna rete, nessun dato in localStorage', () => {
     const t = sorgenti.filter((x) => /jsx?$/.test(x.f)).flatMap(({ f, t: s }) => (senzaCommenti(s).match(/\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorage|https?:\/\//g) || []).map((m) => `${f}: ${m}`));
     assert.deepEqual(t, []);
 });
-test('non si riaprono i vecchi moduli: unica uscita, Agenda, Chef e contabilità', () => {
+test('non si riaprono i vecchi moduli: né la vecchia lista pazienti', () => {
     const imp = sorgenti.flatMap(({ f, t }) => [...t.matchAll(/from '([^']+)'/g)].map((m) => ({ f, da: m[1] })));
-    assert.deepEqual(imp.filter((x) => /DietPlan|TrainingPlan|PatientDetail|VisitForm|GuidedDiet/.test(x.da)).map((x) => `${x.f}: ${x.da}`), []);
-    assert.deepEqual(imp.filter((x) => /ProfessionalSuite/.test(x.da)).map((x) => x.f), ['Rotta.jsx']);
+    assert.deepEqual(imp.filter((x) => /DietPlan|TrainingPlan|PatientDetail|VisitForm|GuidedDiet|ProfessionalSuite/.test(x.da)).map((x) => `${x.f}: ${x.da}`), []);
 });
 test('nessun colore caldo: niente beige, crema, sabbia, grigi caldi', () => {
     const caldi = sorgenti.flatMap(({ f, t }) => (t.match(/#[0-9a-f]{6}\b/gi) || []).filter((h) => { const [r, , b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return r > b; }).map((h) => `${f}: ${h}`));

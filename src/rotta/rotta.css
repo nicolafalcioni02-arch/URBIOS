@@ -1,5 +1,6 @@
 /* Rotta. Bianco, inchiostro freddo, un accento. Verde, giallo e rosso dell'app solo per stato dell'archivio ed errori di inserimento. */
 html[data-look='rotta'] { --paper: #FFFFFF; --surface: #FFFFFF; --soft: #F3F6F9; --line: #DDE3EA; --ink: #0F151D; --muted: #566270; --accent: #2F54EB; }
+html[data-look='rotta'] .fld.fld { background-color: #F9FAFC; }
 .rt {
     --tenue: #EEF2FE; --forte: #C3CCD6; --r: 10px; --lato: 200px; --lettura: 128px;
     position: relative; display: flex; flex-direction: column; height: 100vh; height: 100dvh; width: 100%; overflow: hidden;
@@ -297,7 +298,8 @@ html[data-look='rotta'] { --paper: #FFFFFF; --surface: #FFFFFF; --soft: #F3F6F9;
 .rt .rt-cerca input { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; min-height: 58px; padding: 0 20px; font-size: 17px; outline: none; }
 .rt-cerca ul { max-height: 52vh; overflow: auto; padding: 8px; } .rt-cerca li { display: flex; align-items: baseline; gap: 12px; padding: 10px 12px; border-radius: 10px; cursor: pointer; } .rt-cerca li[aria-selected=true] { background: var(--soft); } .rt-cerca li b { font-weight: 500; } .rt-cerca li span { color: var(--muted); font-size: 13px; flex: 1; } .rt-cerca > p { padding: 18px 20px; color: var(--muted); }
 .rt-avviso { position: absolute; z-index: 50; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 18px; align-items: center; background: var(--ink); color: #fff; border-radius: 12px; padding: 11px 18px; max-width: calc(100% - 32px); animation: rt-entra .15s; } .rt-avviso button { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.rt-tutto { position: relative; height: 100vh; height: 100dvh; overflow: hidden; } .rt-torna { position: fixed; z-index: 800; right: 18px; bottom: 18px; display: inline-flex; align-items: center; gap: 7px; background: #0F151D; color: #fff; border-radius: 12px; padding: 11px 16px; font-weight: 500; }
+.rt-torna { position: fixed; z-index: 70; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 7px; min-height: 44px; background: #0F151D; color: #fff; border-radius: 12px; padding: 0 16px; font-weight: 500; }
+.rt-tutto { height: 100vh; height: 100dvh; overflow: auto; background: var(--paper); }
 
 /* ---- diario ---- */
 .rt-giornata { padding: 20px 0; border-top: 1px solid var(--line); scroll-margin-top: 10px; } .rt-giornata > header { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; min-height: 34px; } .rt-giornata h2::first-letter { text-transform: uppercase; } .rt-giornata > header span { color: var(--muted); }
@@ -341,5 +343,11 @@ html[data-look='rotta'] { --paper: #FFFFFF; --surface: #FFFFFF; --soft: #F3F6F9;
     .rt-storico li { grid-template-columns: 70px minmax(0, 1fr); } .rt-velo { padding-top: 24px; } .rt-pasto li { grid-template-columns: minmax(0, 1fr) 72px 70px 34px; } .rt-pasto h4 span { padding-right: 38px; }
     .conferma .rt-giornata li { grid-template-columns: 20px minmax(0, 1fr) 108px; } .conferma .dove { grid-column: 2 / -1; justify-content: flex-start; } .rt-tab td:last-child .rt-t { display: block; margin: 0; } .rt-tendina { max-width: calc(100vw - 24px); }
 }
-@media (max-width: 767px) { .rt .rt-avviso { left: 16px; right: 16px; transform: none; max-width: none; justify-content: space-between; } .rt .rt-nomepiano { font-size: 23px; } .rt .scheda > tbody .rt-cella { text-align: center; padding: 0 2px; } }
+@media (max-width: 767px) { .rt .rt-avviso { left: 16px; right: 16px; transform: none; max-width: none; justify-content: space-between; } .rt .rt-nomepiano { font-size: 23px; } .rt .scheda > tbody .rt-cella { text-align: center; padding: 0 2px; }
+    .rt .rt-menu-giorno.scheda > :is(thead, tbody) > tr:not(.rt-equi, .nuova) { grid-template-columns: repeat(6, minmax(0, 1fr)); } .rt .rt-menu-giorno.scheda > :is(thead, tbody) > tr > .n { width: auto !important; text-align: center; }
+    .rt .rt-menu-giorno.scheda > :is(thead, tbody) > tr:not(.rt-equi, .nuova) > :is(td, th):first-child { grid-column: 1 / 5; } .rt .rt-menu-giorno.scheda > :is(thead, tbody) > tr:not(.rt-equi, .nuova) > .az { grid-column: 5 / 7; grid-row: 1; justify-self: end; padding: 0; white-space: nowrap; }
+    .rt .scheda > tbody > tr:is(.rt-equi, .nuova) { grid-template-columns: minmax(0, 1fr) !important; } .rt-foglio, .rt-equi > td { min-width: 0; } .rt-equi > td { padding: 12px 10px !important; }
+    .rt-menu-giorno:not(.scheda) td.n:nth-child(2) .rt-num { min-width: 82px; }
+    .rt-menu-giorno .pasto th { overflow: visible; } .rt .rt-menu-giorno .pasto th > input { position: relative; z-index: 1; width: 185px; margin-right: -110px; text-overflow: ellipsis; } .rt-totale { gap: 2px 14px; } .rt-totale span + span { margin-left: 0; }
+    .rt-titolo:has(> .rt-azioni > .rt-menu:only-child) { flex-direction: row; } .rt-titolo:has(> .rt-azioni > .rt-menu:only-child) > div:first-child { width: auto; } .rt-titolo p .rt-sel.lieve select { padding-left: 2px; } }
 @media (prefers-reduced-motion: reduce) { .rt *, .rt { animation: none !important; transition: none !important; } }
