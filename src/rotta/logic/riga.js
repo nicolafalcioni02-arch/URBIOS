@@ -23,7 +23,7 @@ export const leggiMisure = (testo) => {
         misure[c.lati && lato ? `${c.k}_${/^d/.test(lato) ? 'dx' : 'sx'}` : c.k] = v;
         resto = resto.replace(m[0].replace(/^[\s,;]+/, ''), ' ');
     });
-    return { misure, resto: Object.keys(misure).length ? resto.replace(/\bmassa\b/gi, '').replace(/[\s,;]+/g, ' ').trim() : t };
+    return { misure, resto: Object.keys(misure).length ? resto.replace(/\bmassa\b/gi, '').replace(/\s+/g, ' ').replace(/\s+([,;.])/g, '$1').replace(/([,;])(?:\s*[,;])+/g, '$1').replace(/^[\s,;.]+|[\s,;]+$/g, '') : t };
 };
 export const diciMisure = (m) => Object.entries(m).map(([k, v]) => { if (k === 'bia') return `BIA ${it(v, 1)}%`; const lato = k.match(/_(dx|sx)$/), c = campo(lato ? k.slice(0, -3) : k); return `${c.gruppo === 'pliche' ? 'plica ' : ''}${c.nome.toLowerCase()}${lato ? ` ${lato[1]}` : ''} ${it(v, 1)} ${c.u}`; }).join(', ');
 

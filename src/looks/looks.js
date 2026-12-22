@@ -24,8 +24,8 @@ export const LOOKS = [
     {
         id: 'rotta', // schermata a sé: src/rotta/
         name: 'Rotta',
-        sub: 'Paziente, piani, diario e calcoli in una schermata sola',
-        swatches: ['#FFFFFF', '#F3F6F9', '#0F151D', '#2F54EB'],
+        sub: 'Il tempo del paziente su un grafico su cui si lavora',
+        swatches: ['#FFFFFF', '#F3F6F8', '#0E1A24', '#00717F'],
     },
 ];
 

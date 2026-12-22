@@ -5,22 +5,14 @@ import { memoria, kcalEsterno } from './memoria';
 import { nomePiano, pianiDieta, STATUSES } from './dieta';
 import { nomeScheda, schedeDi } from './scheda';
 import { giorniDiario } from './diario';
-import { variazione, visiteMisurate } from './quadro';
+import { visiteMisurate } from './quadro';
 import { etaAl, giornoBreve, it, ms, num, plurale, segno, sessoDi } from './base';
 
 // la differenza tra due percentuali si legge in punti
 export const uDelta = (ind) => (ind.unita === '%' ? ' punti' : ind.unita ? ` ${ind.unita}` : '');
 
-const FRASE = ['peso', 'vita', 'fm', 'ffm', 'kcal', 'volume'];
-// «peso −9,9 kg», «vita −11 cm»: al massimo tre, prima le righe del corpo, poi i carichi
-export const frase = (inds, da, al, quante = 3) => {
-    const ord = [...FRASE.map((k) => inds.find((x) => x.id === k)), ...inds.filter((x) => x.carico)].filter(Boolean);
-    return ord.map((ind) => ({ ind, x: variazione(ind, da, al) })).filter(({ x }) => x?.a).slice(0, quante)
-        .map(({ ind, x }) => ({ id: ind.id, nome: ind.nome.toLowerCase(), valore: Math.round(x.delta * 10 ** ind.dec) === 0 ? 'invariato' : `${segno(x.delta, ind.dec)}${uDelta(ind)}`, fino: x.fino ? giornoBreve(x.fino.t, false) : '', fermo: Math.round(x.delta * 10 ** ind.dec) === 0 }));
-};
-
 // Una serie che non cambia da tempo è un fatto come un altro.
-export const fermo = (ind, soglia = 0.2) => {
+const fermo = (ind, soglia = 0.2) => {
     const p = ind?.punti.filter((x) => x.origine === 'misura') || [];
     if (p.length < 2) return null;
     const u = p[p.length - 1];
@@ -66,6 +58,7 @@ export const cronaca = (p) => {
     schedeDi(p).filter((s) => !s.vuota).forEach((s) => out.push({ id: `s-${s.id}`, t: s.t, tipo: 'scheda', titolo: nomeScheda(s), testo: [plurale(s.weeks.length, 'settimana', 'settimane'), stato(s.stato).toLowerCase()].filter(Boolean).join(', '), rif: s.id }));
     m.esterni.filter((e) => ms(e.da)).forEach((e) => { const k = kcalEsterno(e).kcal; out.push({ id: `e-${e.id}`, t: ms(e.da), tipo: 'esterno', titolo: e.ambito === 'dieta' ? 'Alimentazione, dato esterno' : 'Allenamento, dato esterno', testo: [e.regime || e.tipo, k && `${it(k)} kcal`, num(e.sedute) > 0 && `${e.sedute} sedute a settimana`, e.a ? `fino al ${giornoBreve(e.a)}` : ''].filter(Boolean).join(', '), nota: e.nota, origine: `inserito da te il ${giornoBreve(e.inserito)}, da professionista esterno`, rif: e.id }); });
     giorniDiario(p).forEach((g) => out.push({ id: `g-${g.data}`, t: ms(g.data), tipo: 'diario', titolo: 'Diario del paziente', testo: [g.alimenti && plurale(g.alimenti.tot.voci, 'alimento', 'alimenti'), g.allenamento && (g.allenamento.saltato ? 'seduta segnata come non fatta' : plurale(g.allenamento.esercizi.length, 'esercizio', 'esercizi')), g.peso && `peso ${it(g.peso, 1)} kg`].filter(Boolean).join(', '), nota: g.note.map((n) => n.nota || n.nota_testo).join(' · '), chi: 'scritto dal paziente', rif: g.data }));
-    m.appunti.forEach((a) => out.push({ id: `a-${a.id}`, t: ms(a.quando), tipo: 'appunto', titolo: 'Appunto', testo: a.origine, nota: a.nota, rif: a.id }));
+    m.appunti.forEach((a) => out.push({ id: `a-${a.id}`, t: ms(a.quando), tipo: 'appunto', titolo: 'Nota', testo: a.origine, nota: a.nota, rif: a.id }));
+    m.pause.filter((x) => ms(x.da)).forEach((x) => out.push({ id: `p-${x.id}`, t: ms(x.da), tipo: 'pausa', titolo: 'Interruzione', testo: x.a ? `fino al ${giornoBreve(x.a)}` : 'in corso', nota: x.nota, rif: x.id }));
     return out.sort((a, b) => b.t - a.t);
 };

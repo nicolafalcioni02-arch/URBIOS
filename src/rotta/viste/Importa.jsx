@@ -7,6 +7,7 @@ import { foodValues } from '../../ai/foodMatcher';
 import { ACCETTA, leggiFile, leggiTesto } from '../lettori/index';
 import { abbina, cerca, voceDaRiga } from '../lettori/abbina';
 import { nuovaRiga, rigaAlimento, rigaEsercizio } from '../lettori/testo';
+import { dividiAlimenti } from '../lettori/quantita';
 import { leggiEsercizio } from '../lettori/esercizi';
 import { archivioAlimenti } from '../logic/dieta';
 import { archivioEsercizi, cercaEsercizi } from '../logic/scheda';
@@ -28,6 +29,12 @@ const rifai = (r, tipo, testo) => {
     return { ...nuovaRiga({ ...x, tipo, testo, nota: tipo === 'nota' ? testo : '', seduta: tipo === 'seduta' ? r.seduta || 'Allenamento' : r.seduta }), id: r.id };
 };
 
+// «pollo 200g insalata olio»: dopo i grammi ricomincia un altro alimento
+const DOPO_GRAMMI = /^(.+?\d\s*(?:g|gr|ml))\s+(?!(?:di|del|della|al|alla|allo|ai|con|in|a|e|o|da|crud[oaie]|cott[oaie])\b)([a-zà-ú]{3,}.*)$/i;
+const divise = (r) => { const m = r.tipo === 'alimento' && r.testo.match(DOPO_GRAMMI); return m ? `${m[1]}, ${m[2].trim().split(/\s+/).length <= 3 ? m[2].trim().split(/\s+/).join(', ') : m[2]}` : ''; };
+// una virgola aggiunta nel testo di un alimento lo divide in più righe
+const riletta = (r, testo) => { const l = r.tipo === 'alimento' ? dividiAlimenti(testo) : [testo]; return l.map((x, i) => ({ ...rifai(r, r.tipo, x), id: i ? `${r.id}-${i}-${x}` : r.id })); };
+
 // Chiusa: ciò che ha scritto, il tratto, ciò che è stato capito. Aperta: si corregge, si sposta, si unisce.
 const Riga = ({ r, prima, foodDB, exDB, set, cambia, unisci, date }) => {
     const m = r.match, dubbia = daGuardare(r), [su, setSu] = useState(false), [cercaSu, setCercaSu] = useState(false), [testo, setTesto] = useState(r.testo);
@@ -44,10 +51,10 @@ const Riga = ({ r, prima, foodDB, exDB, set, cambia, unisci, date }) => {
                 <input type="checkbox" checked={r.tieni} aria-label={`Tieni la riga: ${r.testo}`} title="Tieni o scarta" onChange={(e) => set({ tieni: e.target.checked })} />
                 <button className="rt-n" aria-expanded={su} onClick={() => setSu(!su)}><span>{r.testo}</span><b>{capito}</b></button>
             </div>
-            {!su && r.tieni && (m?.stato === 'scegli' || m?.stato === 'no') && <div className="rt-parole">{alternative.map((a) => <button key={a.name} className="rt-p" onClick={() => scegli(a)}>{a.name}</button>)}<button className="rt-p" onClick={() => { setSu(true); setCercaSu(true); }}>{alternative.length ? 'Altro' : 'Cerca nell’archivio'}</button></div>}
+            {!su && r.tieni && (m?.stato === 'scegli' || m?.stato === 'no') && <div className="rt-parole">{divise(r) && <button className="rt-p" title={divise(r)} onClick={() => cambia(riletta(r, divise(r)))}>Dividi in {divise(r).split(',').length}</button>}{alternative.map((a) => <button key={a.name} className="rt-p" onClick={() => scegli(a)}>{a.name}</button>)}<button className="rt-p" onClick={() => { setSu(true); setCercaSu(true); }}>{alternative.length ? 'Altro' : 'Cerca nell’archivio'}</button></div>}
             {su && (
                 <div className="rt-dentro">
-                    <input aria-label="Testo scritto dal paziente" value={testo} onChange={(e) => setTesto(e.target.value)} onBlur={() => testo.trim() && testo !== r.testo && cambia(rifai(r, r.tipo, testo.trim()))} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+                    <input aria-label="Testo scritto dal paziente" value={testo} onChange={(e) => setTesto(e.target.value)} onBlur={() => testo.trim() && testo !== r.testo && cambia(riletta(r, testo.trim()))} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
                     <div className="rt-parole">
                         <Sel nome="Che cos’è" value={r.tipo} voci={TIPI} onChange={(t) => cambia(rifai(r, t, r.testo))} />
                         {r.tipo === 'alimento' && <Num nome={`Grammi di ${r.nome}`} u="g" value={r.grammi} onChange={(v) => set({ grammi: v, occhio: false, senzaUnita: false })} />}
@@ -73,13 +80,13 @@ export const Importa = ({ p, db, demo, inizio = '', file: primoFile, onChiudi, o
     // testo incollato nella riga o file trascinato: si legge subito, senza un passaggio in più
     React.useEffect(() => { if (primoFile) apriFile(primoFile); else if (inizio.trim()) mostra(leggiTesto(inizio, { oggi: oggiIso() })); }, []); // eslint-disable-line react-hooks/exhaustive-deps
     const set = (id) => (patch) => setRighe((l) => l.map((r) => (r.id === id ? { ...r, ...patch } : r)));
-    const cambia = (id) => (n) => setRighe((l) => l.map((r) => (r.id === id ? abbina([n], ctx)[0] : r)));
+    const cambia = (id) => (n) => setRighe((l) => l.flatMap((r) => (r.id === id ? abbina([].concat(n), ctx) : [r])));
     const unisci = (id) => () => setRighe((l) => { const i = l.findIndex((r) => r.id === id); if (i < 1) return l; const su = l[i - 1], n = abbina([rifai(su, su.tipo, `${su.testo} ${l[i].testo}`)], ctx)[0]; return [...l.slice(0, i - 1), n, ...l.slice(i + 1)]; });
 
     if (!righe)
         return (
             <div className="rt-importa">
-                <h1 className="rt-frase">Incolla il diario di {p.nome}.</h1>
+                <h1>Incolla il diario di {p.nome}.</h1>
                 <p className="rt-g">Va bene come l’ha scritto: alimentazione, allenamento o tutti e due. Prima di entrare si controlla riga per riga.</p>
                 <textarea autoFocus aria-label="Testo del diario" value={testo} onChange={(e) => setTesto(e.target.value)} placeholder={'Lunedì 7 dicembre\nColazione: yogurt 125 g, una mela\nPranzo: riso 80 g, pollo 150 g\nPalestra: panca 4x8 60 kg'} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { if (e.dataTransfer.files[0]) { e.preventDefault(); apriFile(e.dataTransfer.files[0]); } }} />
                 {errore && <p className="rt-errore" role="alert">{errore}</p>}
@@ -102,7 +109,7 @@ export const Importa = ({ p, db, demo, inizio = '', file: primoFile, onChiudi, o
     return (
         <div className="rt-importa conferma">
             <button className="rt-p" onClick={() => setRighe(null)}>Torna al testo</button>
-            <h1 className="rt-frase">{plurale(date0.length, 'giorno', 'giorni')}, {plurale(tenute.length, 'riga', 'righe')}. <small>{[['alimento', 'alimento', 'alimenti'], ['esercizio', 'esercizio', 'esercizi'], ['nota', 'nota', 'note'], ['peso', 'peso', 'pesi'], ['saltato', 'saltato', 'saltati'], ['grezzo', 'non capita', 'non capite']].filter(([t]) => conta(t)).map(([t, a, b]) => plurale(conta(t), a, b)).join(', ')}.</small></h1>
+            <h1>{plurale(date0.length, 'giorno', 'giorni')}, {plurale(tenute.length, 'riga', 'righe')}. <small>{[['alimento', 'alimento', 'alimenti'], ['esercizio', 'esercizio', 'esercizi'], ['nota', 'nota', 'note'], ['peso', 'peso', 'pesi'], ['saltato', 'saltato', 'saltati'], ['grezzo', 'non capita', 'non capite']].filter(([t]) => conta(t)).map(([t, a, b]) => plurale(conta(t), a, b)).join(', ')}.</small></h1>
             <div className="rt-parole">
                 {dubbie.length > 0 && <Scelta nome="Righe mostrate" voci={[['tutte', 'Tutte'], ['dubbie', `Da guardare (${dubbie.length})`]]} value={filtro} onChange={setFiltro} />}
                 {incerte.length > 0 && <button className="rt-p" onClick={() => setRighe((l) => l.map((r) => (r.tieni && r.match?.stato === 'scegli' && r.match.scelta ? { ...r, match: { ...r.match, stato: 'ok' } } : r)))}>Accetta il primo abbinamento per {plurale(incerte.length, 'riga', 'righe')}</button>}

@@ -98,6 +98,8 @@ const FRASE = /(?:^|\s)(?:ho|mi|ero|non|avevo|stavo|sono|c'era|era|perch[eé]|po
 const parole = (t) => t.trim().split(/\s+/).length;
 const sembraNota = (t) => SENTE.test(t) || (parole(t) >= 4 && FRASE.test(t) && !/\d+\s*(?:g|gr|kg|ml)\b/i.test(t)) || parole(t) >= 12;
 
+const ALTRO_PASTO = /\s*[,;.]\s+(?=(?:a |per )?(?:colazione|pranzo|cena|merenda|spuntino|dopocena)\b)/i;
+
 let conta = 0;
 export const nuovaRiga = (x) => ({ id: `r${++conta}`, tipo: 'grezzo', data: null, pasto: '', ora: '', seduta: '', testo: '', tieni: true, ...x });
 
@@ -123,6 +125,9 @@ export const leggi = (testo, { oggi = oggiIso(), primoGiorno = null } = {}) => {
     const una = (t, n) => {
         const s = t.replace(/\s+/g, ' ').trim();
         if (!s || /^[-=_*#~.]{2,}$/.test(s)) return;
+        // «colazione yogurt, pranzo pasta»: due pasti sulla stessa riga
+        const pasti = s.split(ALTRO_PASTO);
+        if (pasti.length > 1 && (leggiPasto(pasti[0], contesto?.pasto) || PASTO_SALTATO.test(pasti[0]))) { pasti.forEach((x) => una(x, n)); return; }
         let m;
         if ((m = s.match(PESO)) && !leggiEsercizio(s)?.serie.some((x) => x.reps)) { inNota = false; righe.push(nuovaRiga({ ...base(n), pasto: '', seduta: '', tipo: 'peso', testo: s, kg: num(m[1]) })); return; }
         if ((m = s.match(PASTO_SALTATO))) { const q = leggiPasto(`${m[1]}:`, contesto?.pasto); contesto = { pasto: q.pasto, ora: '' }; inNota = false; righe.push(nuovaRiga({ ...base(n), tipo: 'saltato', testo: s, nota: m[2].replace(/^[(]+|[)]+$/g, '') })); return; }
@@ -163,7 +168,11 @@ export const leggi = (testo, { oggi = oggiIso(), primoGiorno = null } = {}) => {
         const d = leggiData(riga, { oggi: T, ultima, primo: numeroBase });
         if (!d) { una(riga, i + 1); return; }
         if (d.numero !== undefined) { if (numeroBase === null) numeroBase = ultima || T - 6 * GIORNO; data = numeroBase + (d.numero - 1) * GIORNO; } else data = d.t;
-        presunta = !!d.presunta; ultima = data; contesto = null; inNota = false;
+        // «martedì 23/12» quando il 23 è mercoledì: si tiene la data scritta, ma lo si dice e si può cambiare
+        const w = d.numero === undefined ? giornoSett(riga.match(/[a-zà-ú']+/i)?.[0] || '') : -1, storta = w >= 0 && new Date(data).getDay() !== w;
+        if (storta) avvisi.push(`«${riga.trim().split(/\s+/).slice(0, 2).join(' ')}»: quel giorno è ${['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'][new Date(data).getDay()]}. Si può cambiare la data.`);
+        if (data > T + GIORNO / 2) avvisi.push(`${isoDi(data).split('-').reverse().join('/')} è dopo oggi.`);
+        presunta = !!d.presunta || storta || data > T + GIORNO / 2; ultima = data; contesto = null; inNota = false;
         una(d.resto, i + 1);
     });
     // ciò che sta prima della prima data (un titolo, una premessa) si attacca al primo giorno: non si perde

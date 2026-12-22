@@ -15,7 +15,7 @@ export const Esterno = ({ p, id, ambito, dati, onChiudi, onSalva, onElimina, onC
     const scriviC = (i, patch) => setE({ ...e, carichi: carichi.map((c, j) => (j === i ? { ...c, ...patch } : c)).filter((c, j) => j < carichi.length - 1 || c.nome || c.kg) });
     return (
         <Pannello
-            titolo="Dato esterno" sotto="Inserito da te, da un altro professionista. Sulla figura ha il tratto tratteggiato." onChiudi={onChiudi}
+            titolo="Dato esterno" sotto="Inserito da te, da un altro professionista. Sulla linea ha il segno quadrato." onChiudi={onChiudi}
             piede={<><button className="rt-b" disabled={!pieno || !ordine || !e.da} onClick={() => onSalva(e)}>Salva</button>{vecchio && <button className="rt-p" onClick={() => onElimina(vecchio)}>Togli</button>}</>}
         >
             <form className="rt-modulo" onSubmit={(x) => { x.preventDefault(); if (pieno && ordine) onSalva(e); }}>

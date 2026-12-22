@@ -14,19 +14,24 @@ import { aggiornaDettagli, archivioAlimenti, nuovaVersione, nuovoPiano, pianiDie
 import { aggiornaScheda, archivioEsercizi, esercizioDa, nuovaScheda, schedeDi, versioneScheda } from '../logic/scheda';
 import { contestoDiario, giorniDiario } from '../logic/diario';
 import { conMemoria, memoria, salvaAppunto, salvaEsterno, salvaImportazione, togliImportazione } from '../logic/memoria';
-import { barre, indicatori, variazione } from '../logic/quadro';
+import { barre } from '../logic/quadro';
 import { creaPacchetto } from '../logic/ponte';
 import { ACCETTA, leggiFile, leggiTesto } from '../lettori/index';
 import { abbina, voceDaRiga } from '../lettori/abbina';
 import { leggiEsercizio } from '../lettori/esercizi';
-import { Persona } from '../viste/Persona';
-import { Gente } from '../viste/Gente';
-import { Tempo } from '../viste/Tempo';
-import { Cibo } from '../viste/Cibo';
-import { Lavoro } from '../viste/Lavoro';
+import { Pazienti } from '../viste/Pazienti';
+import { Accanto, Cartella, CARTELLA, Tabella } from '../viste/Confronto';
+import { Scenari } from '../viste/Scenari';
+import { Misure } from '../viste/Misure';
+import { Piano } from '../viste/Piano';
+import { Scheda } from '../viste/Scheda';
+import { Grafico } from '../ui/Grafico';
+import { corsie, differenza, estensione, eventi, iniziali, leggi, livelli, primoGiorno } from '../logic/livelli';
+import { calcola, conferma, daKcal, salvaScenario, scenari, togliScenario } from '../logic/scenario';
+import { appuntamenti, ORDINI, seleziona, VISTE } from '../logic/elenco';
+import { finestra } from '../logic/tempo';
 import { capisci, leggiMisure } from '../logic/riga';
 import { corpi, scriviVisita, togliVisita } from '../logic/visita';
-import { disegna, rapporti, riempi } from '../logic/figura';
 import { leggiSerie, testoSerie } from '../logic/scheda';
 import { Diario } from '../viste/Diario';
 import { availability, buildHtml } from '../../components/reports/printCenter/catalog';
@@ -109,10 +114,13 @@ test('dati esterni e diario non cambiano di una virgola le stampe', () => {
 test('ogni vista regge con un ambito solo, dati esterni, diario parziale, niente', () => {
     const f = () => {};
     [...tutti, vuoto(), { id: 'y', nome: 'Solo' }, salvaEsterno(vuoto(), { id: 'e', ambito: 'allenamento', da: '2026-12-01', tipo: 'Corsa', sedute: 2 }), salvaAppunto(vuoto(), 'ciao'), nuovoPiano(vuoto())[0], nuovaScheda(vuoto())[0]].forEach((p) => {
+        const livs = livelli(p, oggi), A = primoGiorno(p, livs, oggi), date = ['prima', 'oggi'], sotto = corsie(p, oggi), q = livs.some((l) => l.id === 'peso') ? salvaScenario(p, { id: 's', nome: 'A', ind: 'peso', valore: 78, entro: '2027-03-01' }) : p, traccia = scenari(q).map((sc) => ({ sc, r: calcola(q, sc, oggi) })).filter((x) => x.r);
         const html = [
-            ...[{}, { aperta: true }, { aperta: true, visita: 'nuova', set: 'pliche' }, { aperta: true, set: 'indici' }].map((v) => <Persona p={p} oggi={oggi} inds={indicatori(p, oggi)} v={v} setV={f} modifica={f} vai={f} avvisa={f} />),
-            <Persona p={p} oggi={oggi} inds={indicatori(p, oggi)} v={{}} bozza={{ peso: 80, cm_vita_min: 90 }} setV={f} modifica={f} vai={f} avvisa={f} />, <Gente pazienti={[p]} ore={new Map()} filtro="" onApri={f} nuovo={f} />, <Tempo p={p} oggi={oggi} inds={indicatori(p, oggi)} v={{}} setV={f} vai={f} apri={f} togliAppunto={f} />,
-            <Cibo p={p} db={db} setScelto={f} modifica={f} nuovo={f} versione={f} apri={f} elimina={f} />, <Lavoro p={p} db={db} setScelto={f} modifica={f} nuova={f} versione={f} apri={f} elimina={f} />, <Diario p={p} setScelto={f} importa={f} togliImportazione={f} togliVoce={f} />,
+            <Pazienti righe={seleziona([p], new Map(), {}, oggi)} totale={1} oggi={oggi} stato={{ filtri: {}, ordine: 'nome', linea: 'peso' }} setStato={f} salvate={[]} salva={f} togli={f} testo="" scelta={0} setScelta={f} onApri={f} periodo={365} nuovo={f} memoria={{ current: 0 }} />,
+            ...[false, true].map((insieme) => <Grafico oggi={oggi} livs={livs} attivi={iniziali(livs)} insieme={insieme} dom={finestra(oggi, 365, { primo: A })} inizio={A} ultima={0} da={null} al={null} corsie={sotto} eventi={eventi(p)} pause={[]} app={null} obiettivi={memoria(p).obiettivi} traccia={traccia} scelto="s" on={{}} />),
+            <Accanto p={p} livs={livs} date={date} a={A} b={oggi} apri={f} togliNota={f} />, <Tabella livs={livs} a={A} b={oggi} date={date} ultima={0} />, <Cartella p={p} quali={CARTELLA.map(([k]) => k)} apri={f} />,
+            <Scenari traccia={traccia} scelto="s" scegli={f} scrivi={f} togli={f} conferma={f} oggi={oggi} />, <Misure p={p} scegli={f} modifica={f} avvisa={f} />, <Misure p={p} scelta="nuova" scegli={f} modifica={f} avvisa={f} />,
+            <Piano p={p} db={db} modifica={f} nuovo={f} versione={f} apri={f} elimina={f} cartella={f} />, <Scheda p={p} db={db} modifica={f} nuova={f} versione={f} apri={f} elimina={f} />, <Diario p={p} scegli={f} importa={f} togliImportazione={f} togliVoce={f} />,
         ].map((x) => renderToStaticMarkup(x)).join('');
         assert.ok(!/NaN|undefined|Infinity|\[object/.test(html), `${p.cognome || p.id}: ${html.match(/.{60}(?:NaN|undefined|Infinity|\[object).{40}/)?.[0]}`);
     });
@@ -120,6 +128,7 @@ test('ogni vista regge con un ambito solo, dati esterni, diario parziale, niente
 test('la riga legge una visita intera, un dato esterno, un nome, e non perde ciò che non capisce', () => {
     const m = leggiMisure('peso 81,2 vita 88 plica addome 18 braccio dx 33 stanco');
     assert.deepEqual(m.misure, { peso: 81.2, cm_vita_min: 88, pl_addome: 18, circ_braccio_dx: 33 }); assert.equal(m.resto, 'stanco');
+    assert.equal(leggiMisure('peso 82,4 vita 91, dorme poco, salta la colazione').resto, 'dorme poco, salta la colazione');
     assert.equal(leggiMisure('altezza 1,78').misure.altezza, 178); assert.equal(leggiMisure('BIA 22').misure.bia, 22);
     assert.deepEqual(leggiMisure('peso 810').misure, {}, 'un valore impossibile non diventa una misura');
     const c = (t) => capisci(t, { pazienti: tutti, voci: [], conPaziente: true });
@@ -134,10 +143,37 @@ test('una visita scritta dalla riga ha la stessa forma di sempre e si toglie', (
     assert.equal(id2, id, 'la seconda misura del giorno entra nella stessa visita'); assert.equal(q.visite.find((x) => x.id === id).dettagli.cm_vita_min, '88');
     assert.equal(togliVisita(q, q.visite.find((x) => x.id === id)).visite.length, vuoto().visite?.length || 0);
 });
-test('la figura è in scala con le misure e non si spezza se mancano', () => {
-    const f = (vita) => disegna(riempi(rapporti({ cm_vita_min: vita }, 180, 'M')), 'M').tratto('cm_vita_min')[0], l = (x) => x[2] - x[1];
-    vicino(l(f(100)) / l(f(80)), 1.25, 0.001, 'vita 100 è larga 1,25 volte vita 80');
-    ['M', 'F'].forEach((s) => assert.ok(disegna(riempi(rapporti({}, null, s)), s).fili.flat().every(Number.isFinite)));
+test('allora, oggi e differenza escono dalla stessa serie di misure', () => {
+    tutti.forEach((p) => livelli(p, oggi).forEach((l) => {
+        const a = primoGiorno(p, livelli(p, oggi), oggi), d = differenza(l, a, oggi), v = leggi(l, oggi);
+        if (d.b && v) vicino(d.b.v, v.v, 1e-9, `${p.cognome} ${l.id}`);
+        if (d.a && d.b && d.delta !== null) vicino(d.delta, d.b.v - d.a.v, 1e-9, `${p.cognome} ${l.id}`);
+        const e = estensione(l, finestra(oggi, 365, { primo: a })); assert.ok(!e || (Number.isFinite(e.a) && e.b > e.a));
+    }));
+});
+test('la finestra del tempo non mostra mesi vuoti e lascia vedere ciò che è scritto più avanti', () => {
+    const G = 864e5, d = finestra(oggi, 730, { primo: oggi - 90 * G }); assert.ok(oggi - d.da < 100 * G); assert.ok(d.a - oggi > 0 && d.a - oggi < 90 * G);
+    assert.ok(finestra(oggi, 365, { primo: oggi - 300 * G, fino: oggi + 200 * G }).a >= oggi + 200 * G);
+});
+test('uno scenario è aritmetica, va nei due versi, e confermarlo non tocca il piano in uso', () => {
+    const s = { id: 's', nome: 'A', ind: 'peso', valore: 81, entro: '2027-03-02' }, p = salvaScenario(tutti[0], s), r = calcola(p, s, oggi);
+    vicino(r.delta, 81 - 84.6, 1e-9); vicino(r.settimane, 10, 0.1); vicino(r.energia, (-3.6 * 7700) / 70, 5, 'kcal al giorno');
+    assert.equal(r.kcal, Math.round(1800 + r.energia)); vicino(r.grammi.p * 4 + r.grammi.c * 4 + r.grammi.f * 9, r.kcal, 1);
+    vicino(calcola(p, daKcal(p, s, r.kcal, oggi), oggi).valore, 81, 0.1);
+    const prima = pianiDieta(p), [n, vista] = conferma(p, s, oggi), dopo = pianiDieta(n), nuovo = dopo.find((x) => String(x.id) === String(vista.id));
+    assert.equal(dopo.length, prima.length + 1); assert.ok(nuovo.bozza); assert.equal(scenari(n).length, 0);
+    prima.forEach((x) => assert.deepEqual(n.visite.find((v) => v.id === x.id), p.visite.find((v) => v.id === x.id), 'le versioni di prima restano identiche'));
+    assert.deepEqual(togliScenario(p, 's').visite, tutti[0].visite); assert.equal(calcola(p, { ...s, entro: '2026-12-01' }, oggi), null, 'una data passata non dà un calcolo');
+});
+test('trecento pazienti: ordine, filtri e ricerca in un batter d’occhio', () => {
+    const l = Array.from({ length: 301 }, (_, i) => { const x = tutti[i % 7]; return { ...x, id: `p${i}`, cognome: `${x.cognome} ${i}`, anagrafica: undefined }; }), giorno = 864e5;
+    const agenda = [[5, 2], [9, 1], [12, 30]].map(([i, g]) => { const d = new Date(oggi + g * giorno); return { id: `a${i}`, pid: `p${i}`, start: d.toISOString(), date: d.toISOString().slice(0, 10), time: '12:00', duration: 30 }; }), app = appuntamenti(agenda, oggi);
+    seleziona(l, app, {}, oggi); const t0 = performance.now();
+    ORDINI.forEach(([ordine]) => assert.equal(seleziona(l, app, { ordine }, oggi).length, 301));
+    assert.deepEqual(seleziona(l, app, {}, oggi).slice(0, 3).map((x) => x.p.id), ['p9', 'p5', 'p12']);
+    assert.deepEqual(seleziona(l, app, VISTE[1], oggi).map((x) => x.p.id), ['p9', 'p5']);
+    assert.ok(seleziona(l, app, { testo: 'bianca nutrizione 15' }, oggi)[0].p.cognome.endsWith(' 15'));
+    assert.ok(seleziona(l, app, VISTE[2], oggi).every((x) => x.r.ultima < oggi - 60 * giorno)); assert.ok(performance.now() - t0 < 800);
 });
 test('una serie scritta come testo si rilegge identica', () => {
     const e = esercizioDa(leggiEsercizio('panca piana 4x8 60 rec 90', { scheda: true }), archivioEsercizi(db)), t = testoSerie(e), n = leggiSerie(e, t);
@@ -151,8 +187,8 @@ test('i dati esterni stanno sulla stessa scala dei piani, marcati come esterni',
     assert.equal(memoria(p).esterni.length, 1);
 });
 test('un peso riportato dal paziente non si sottrae a uno misurato in visita', () => {
-    const peso = indicatori(tutti[0], oggi).find((x) => x.id === 'peso'), x = variazione(peso, peso.punti[0].t, oggi);
-    assert.equal(x.b.origine, 'paziente'); vicino(x.delta, 84.6 - 94.5, 0.01); assert.equal(x.fino.v, 84.6);
+    const l = livelli(tutti[0], oggi).find((x) => x.id === 'peso'), d = differenza(l, l.punti[0].t, oggi);
+    assert.ok(l.punti.some((x) => x.origine === 'paziente')); vicino(d.delta, 84.6 - 94.5, 0.01); assert.equal(leggi(l, oggi).v, 84.6);
 });
 test('il giorno di diario con voci non calcolate è dichiarato parziale', () => {
     const g = giorniDiario(tutti[0]).filter((x) => x.alimenti);
@@ -192,6 +228,11 @@ test('abbreviazioni, pasti saltati e più esercizi sulla stessa riga', () => {
     assert.deepEqual(r.map((x) => [x.tipo, x.pasto || x.seduta]), [['alimento', 'Colazione'], ['alimento', 'Colazione'], ['alimento', 'Colazione'], ['alimento', 'Pranzo'], ['nota', ''], ['saltato', 'Colazione'], ['esercizio', 'Allenamento'], ['esercizio', 'Allenamento'], ['esercizio', 'Allenamento']]);
     assert.deepEqual(r.filter((x) => x.tipo === 'esercizio').map((x) => [x.nome, x.serie.length, x.serie[0].kg ?? null]), [['panca', 4, 70], ['squat', 5, 90], ['blorf', 3, null]]);
     assert.equal(r.find((x) => x.tipo === 'saltato').nota, 'ero in treno'); assert.ok(r[r.length - 1].testo.includes('bene'));
+});
+test('due pasti sulla stessa riga, e un giorno che non combacia con la data è detto', () => {
+    const r = leggiTesto('lun colazione yogurt e 2 fette biscottate, pranzo pasta al sugo\nmartedi 23/12 cena riso 80 g', { oggi: OGGI });
+    assert.deepEqual(r.righe.filter((x) => x.tipo === 'alimento').map((x) => x.pasto), ['Colazione', 'Colazione', 'Pranzo', 'Cena']);
+    assert.ok(r.avvisi.some((x) => /mercoledì/.test(x)) && r.avvisi.some((x) => /dopo oggi/.test(x))); assert.ok(r.righe.at(-1).dataPresunta);
 });
 test('sera senza due punti, stati d’animo e «un po di»', () => {
     const r = leggiTesto('lun 14 dic\ncolaz. yogurt greco 170 e un po di miele\nsera pizza con amici\nmi sentivo stanca', { oggi: '2026-12-20' }).righe;

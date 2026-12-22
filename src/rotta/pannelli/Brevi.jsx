@@ -1,9 +1,9 @@
-// Pannelli brevi: obiettivo, appunto, ponte con un'AI esterna, scorciatoie.
+// Pannelli brevi: obiettivo, interruzione, ponte con un'AI esterna, scorciatoie.
 import React, { useRef, useState } from 'react';
 import { memoria } from '../logic/memoria';
-import { giornoBreve, it, segno } from '../logic/base';
+import { giornoBreve, it, oggiIso, segno } from '../logic/base';
 import { creaPacchetto, USI } from '../logic/ponte';
-import { Area, Campo, FONDO, Num, Pannello, Scelta, Sel } from '../ui/parti';
+import { Area, Campo, Num, Pannello, Scelta, Sel } from '../ui/parti';
 
 export const Obiettivo = ({ p, inds, ind, onChiudi, onSalva, onTogli }) => {
     const voci = inds.filter((x) => x.gruppo !== 'alimentazione' && !x.massimale);
@@ -24,6 +24,20 @@ export const Obiettivo = ({ p, inds, ind, onChiudi, onSalva, onTogli }) => {
     );
 };
 
+// un periodo da ricordare guardando la linea: una vacanza, uno stop. Solo date e parole di chi scrive.
+export const Pausa = ({ p, id, onChiudi, onSalva, onTogli }) => {
+    const vecchia = memoria(p).pause.find((x) => x.id === id), [x, setX] = useState(vecchia || { da: oggiIso(), a: '', nota: '' }), ok = x.da && (!x.a || x.a >= x.da);
+    return (
+        <Pannello titolo="Interruzione" sotto="Un periodo segnato sulla linea del tempo." onChiudi={onChiudi} piede={<><button className="rt-b" disabled={!ok} onClick={() => onSalva(x)}>Salva</button>{vecchia && <button className="rt-p" onClick={() => onTogli(vecchia.id)}>Togli</button>}</>}>
+            <form className="rt-modulo" onSubmit={(e) => { e.preventDefault(); if (ok) onSalva(x); }}>
+                <button type="submit" hidden />
+                <div className="rt-campi"><Campo nome="Dal"><input type="date" value={x.da} onChange={(e) => setX({ ...x, da: e.target.value })} /></Campo><Campo nome="Al" sotto={ok ? 'vuoto = ancora in corso' : 'la fine è prima dell’inizio'}><input type="date" value={x.a} aria-invalid={!ok || undefined} onChange={(e) => setX({ ...x, a: e.target.value })} /></Campo></div>
+                <Campo nome="Nota" sotto="facoltativa, si legge sul grafico"><input data-inizio="" value={x.nota} placeholder="vacanza" onChange={(e) => setX({ ...x, nota: e.target.value })} /></Campo>
+            </form>
+        </Pannello>
+    );
+};
+
 export const AiEsterna = ({ p, db, attivo, onAttiva, onChiudi, onNota }) => {
     const [uso, setUso] = useState('studio'), [t, setT] = useState(''), [r, setR] = useState(''), [copiato, setCopiato] = useState(null), pre = useRef(null);
     const pac = t.trim() ? creaPacchetto({ uso, testo: t, paziente: p, db }) : null, u = USI.find((x) => x.id === uso);
@@ -38,8 +52,8 @@ export const AiEsterna = ({ p, db, attivo, onAttiva, onChiudi, onNota }) => {
                         <Campo nome={u.id === 'studio' ? 'La domanda' : 'Il testo'} sotto="Senza nomi, luoghi, numeri o condizioni di salute."><Area value={t} onChange={(v) => { setT(v); setCopiato(null); }} righe={3} placeholder={u.esempio} aria-invalid={pac?.errore ? true : undefined} /></Campo>
                         {pac?.errore && <p className="rt-errore" role="alert">{pac.errore}</p>}
                         {pac?.testo && <><p className="rt-et">Esattamente ciò che verrà copiato</p><pre ref={pre} tabIndex={0}>{pac.testo}</pre><button type="button" className="rt-p" onClick={copia}>Copia</button>{copiato && <p className="rt-g" role="status">{copiato}</p>}</>}
-                        <Campo nome="La risposta" sotto="Diventa un appunto di testo. Non modifica piani, schede o calcoli."><Area value={r} onChange={setR} righe={3} /></Campo>
-                        <button type="button" className="rt-p" disabled={!r.trim() || !p} onClick={() => onNota(r.trim(), 'risposta di un’AI esterna, incollata da te')}>Salva come appunto</button>
+                        <Campo nome="La risposta" sotto="Diventa una nota di testo. Non modifica piani, schede o calcoli."><Area value={r} onChange={setR} righe={3} /></Campo>
+                        <button type="button" className="rt-p" disabled={!r.trim() || !p} onClick={() => onNota(r.trim(), 'risposta di un’AI esterna, incollata da te')}>Salva come nota</button>
                     </>
                 )}
             </div>
@@ -47,9 +61,13 @@ export const AiEsterna = ({ p, db, attivo, onAttiva, onChiudi, onNota }) => {
     );
 };
 
-const TASTI = [['una lettera', 'da qualsiasi punto si comincia a scrivere nella riga'], ['peso 81,2 vita 88', 'la visita di oggi, anche intera'], ['plica addome 18', 'una plica, in millimetri'], ['2100 kcal', 'un dato di un altro professionista'], ['corsa 3 volte 45 min', 'lo stesso, per l’allenamento'], ['un testo incollato', 'il diario del paziente, da confermare'], ['Alt ← →', 'persona precedente o successiva'], ['Alt 1 … 5', 'persona, alimentazione, allenamento, tempo, diario'], ['⌘Z', 'annullare'], ['⌘P', 'stampare ciò che si guarda'], ['Esc', 'tornare indietro']];
+const TASTI = [
+    ['Sul grafico', [['un tocco', 'sceglie «allora»: ogni riga mostra allora, oggi e la differenza'], ['trascinare', 'sceglie un intervallo'], ['la maniglia dopo oggi', 'traccia uno scenario: valore in verticale, data in orizzontale'], ['la maniglia sulle kcal', 'il conto al contrario, dall’energia al valore'], ['le barre in basso', 'aprono il piano o la scheda di allora'], ['il nome di una riga', 'la porta in primo piano, in grande'], ['due dita di lato', 'scorrono il tempo; con Ctrl o pizzicando cambia il periodo']]],
+    ['Scrivendo', [['peso 81,2 vita 88', 'la visita di oggi, anche intera'], ['plica addome 18', 'una plica, in millimetri'], ['2100 kcal', 'un dato di un altro professionista'], ['corsa 3 volte 45 min', 'lo stesso, per l’allenamento'], ['un testo incollato', 'il diario del paziente, da confermare']]],
+    ['Tasti', [['↑ ↓ Invio', 'nella lista, scegliere e aprire'], ['← →', 'sul paziente, «allora» alla data prima o dopo'], ['Alt ← →', 'paziente precedente o successivo'], ['Alt 1 … 5', 'andamento, misure, piano, scheda, diario'], ['⌘K', 'cercare o scrivere'], ['⌘Z', 'annullare'], ['⌘P', 'stampare ciò che si guarda'], ['Esc', 'tornare indietro, fino alla lista']]],
+];
 export const Tasti = ({ onChiudi }) => (
-    <Pannello titolo="Si scrive così" sotto="Ogni cosa ha anche il suo comando visibile." onChiudi={onChiudi}>
-        <dl className="rt-tasti">{TASTI.map(([k, t]) => <div key={k}><dt><kbd>{k}</kbd></dt><dd>{t}</dd></div>)}</dl>
+    <Pannello titolo="Gesti e tasti" sotto="Ogni cosa ha anche il suo comando visibile." onChiudi={onChiudi}>
+        {TASTI.map(([n, l]) => <section key={n}><h3>{n}</h3><dl className="rt-tasti">{l.map(([k, t]) => <div key={k}><dt>{k}</dt><dd>{t}</dd></div>)}</dl></section>)}
     </Pannello>
 );

@@ -60,7 +60,7 @@ export const indicatori = (p, oggi = Date.now()) => {
     const out = [
         riga('peso', 'Peso', 'kg', 1, 'corpo', [...mis((c) => c.peso), ...giorni.filter((g) => g.peso).map((g) => ({ t: ms(g.data), v: g.peso, origine: 'paziente' }))]),
         riga('fm', 'Massa grassa', '%', 1, 'corpo', corpo.map((c) => ({ t: c.t, v: c.m?.fm, origine: 'calcolo', metodo: c.m?.nome, id: c.v.id })), { altre: corpo.flatMap((c) => c.mg.filter((m) => m !== c.m).map((m) => ({ t: c.t, v: m.fm, metodo: m.nome, id: c.v.id }))) }),
-        riga('fmkg', 'Massa grassa', 'kg', 1, 'corpo', calc((c) => c.x.fmkg, conMetodo)),
+        riga('fmkg', 'Massa grassa in kg', 'kg', 1, 'corpo', calc((c) => c.x.fmkg, conMetodo)),
         riga('ffm', 'Massa magra', 'kg', 1, 'corpo', calc((c) => c.x.ffm, conMetodo)),
         ...['cm_vita_min', 'cm_fianchi_max', 'cm_collo', 'cm_torace', 'circ_braccio', 'circ_avambr', 'circ_coscia', 'circ_polpaccio'].map((k) => riga({ cm_vita_min: 'vita', cm_fianchi_max: 'fianchi' }[k] || k, campo(k).nome, 'cm', 1, 'corpo', mis((c) => misura(c.d, k)))),
         riga('imc', 'IMC', 'kg/m²', 1, 'corpo', calc((c) => c.x.imc), { formula: 'peso ÷ altezza² (Quetelet)' }),
@@ -109,20 +109,6 @@ export const indicatori = (p, oggi = Date.now()) => {
     return out.filter((x) => x.punti.length);
 };
 
-// quali righe si vedono subito: le altre restano a un tocco («+ Collo»)
-const SUBITO = ['peso', 'fm', 'ffm', 'vita', 'kcal', 'volume'];
-export const visibili = (inds, scelte = {}) => {
-    const carichi = inds.filter((x) => x.carico && x.punti.length > 1).slice(0, 3).map((x) => x.id);
-    const base = new Set([...SUBITO, ...carichi]);
-    if (inds.filter((x) => base.has(x.id)).length < 4) ['fianchi', 'imc', 'serie', 'sedute'].forEach((k) => base.add(k));
-    return inds.filter((x) => scelte[x.id] ?? base.has(x.id));
-};
-
-// Note del paziente e del professionista sulla linea del tempo.
-export const note = (p) => [
-    ...memoria(p).diario.voci.filter((v) => v.tipo === 'nota' || v.tipo === 'grezzo' || (v.nota && v.tipo !== 'alimento')).map((v) => ({ id: v.id, t: ms(v.data), testo: v.nota || v.nota_testo, dove: v.pasto || v.seduta || '', chi: 'paziente' })),
-].filter((x) => x.t && x.testo).sort((a, b) => a.t - b.t);
-
 // ---- letture a una data ----
 // Per ogni riga e data: l'ultimo punto fino a quel giorno. All'inizio dell'intervallo, se non c'è, il primo dopo.
 const ordine = { misura: 0, calcolo: 0, scheda: 0, esterno: 1, paziente: 2 };
@@ -138,15 +124,7 @@ export const variazione = (ind, da, al) => {
     const pari = { ...ind, punti: ind.punti.filter((x) => x.origine === b.origine && x.metodo === b.metodo) };
     const a = punto(pari, da, { avanti: true });
     if (!a || a.t >= b.t) {
-        // niente di pari all'ultimo dato: la differenza è quella della serie misurata, con la data a cui si ferma
-        const mis = { ...ind, punti: ind.punti.filter((x) => x.origine !== 'paziente') }, c = b.origine === 'paziente' ? punto(mis, al) : null, d = c && punto({ ...ind, punti: mis.punti.filter((x) => x.metodo === c.metodo && x.origine === c.origine) }, da, { avanti: true });
-        if (d && d.t < c.t) return { a: d, b, fino: c, delta: c.v - d.v };
         return { a: null, b, delta: null, nonConfrontabile: ind.punti.some((x) => x.t < b.t && x.t >= da) };
     }
     return { a, b, delta: b.v - a.v };
-};
-export const dateDi = (inds) => [...new Set(inds.flatMap((x) => x.punti.map((q) => q.t)))].sort((a, b) => a - b);
-export const estremi = (inds, bs, oggi = Date.now()) => {
-    const t = [...dateDi(inds), ...bs.flatMap((b) => b.voci.map((x) => x.t))];
-    return t.length ? { da: Math.min(...t), a: Math.max(oggi, ...dateDi(inds)) } : null;
 };

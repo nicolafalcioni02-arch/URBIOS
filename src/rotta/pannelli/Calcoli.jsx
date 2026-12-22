@@ -11,7 +11,7 @@ import { foodValues } from '../../ai/foodMatcher';
 import { calculateIdealWeight, getAdjustedWeight } from '../../components/patient/diet/logic/clinicalFormulas';
 import { etaAl, giornoBreve, it, num, segno, sessoDi } from '../logic/base';
 import { Campo, Num, Pannello, Ricerca, Scelta, Sel } from '../ui/parti';
-import { macro, Tratto } from '../ui/tratti';
+import { Barretta, macro } from '../ui/linea';
 
 const Esito = ({ v, u, nota, children }) => <div className="rt-risultato"><output><b>{v}</b>{u && <span>{u}</span>}</output>{nota && <p>{nota}</p>}{children}</div>;
 const Fonte = ({ children }) => <p className="rt-g">{children}</p>;
@@ -32,7 +32,7 @@ const Energia = ({ d, set, onUsa }) => {
                 <Campo nome="Peso usato" sotto={quale === 'actual' ? '' : `${it(kg, 1)} kg`}><Sel nome="Peso usato" value={quale} onChange={setQuale} voci={C.PESI} /></Campo>
             </div>
             <div className="rt-formule" role="radiogroup" aria-label="Metabolismo a riposo, formule a confronto">
-                {tutte.map((x) => <button type="button" key={x.id} role="radio" aria-checked={f?.id === x.id} disabled={!x.kcal} onClick={() => setFormula(x.id)}><span>{x.nome}</span>{x.kcal ? <><Tratto v={x.kcal} max={Math.max(...tutte.map((y) => y.kcal || 0))} fino /><b>{it(x.kcal)}</b></> : <small>{x.manca}</small>}</button>)}
+                {tutte.map((x) => <button type="button" key={x.id} role="radio" aria-checked={f?.id === x.id} disabled={!x.kcal} onClick={() => setFormula(x.id)}><span>{x.nome}</span>{x.kcal ? <><Barretta v={x.kcal} max={Math.max(...tutte.map((y) => y.kcal || 0))} /><b>{it(x.kcal)}</b></> : <small>{x.manca}</small>}</button>)}
             </div>
             {f && <Fonte>{f.scritta}. {f.fonte}.</Fonte>}
             <div className="rt-campi">
@@ -65,7 +65,7 @@ const Macro = ({ d, set, piano, onUsa }) => {
             {r && r.somma !== 100 && <p className="rt-errore">Le percentuali sommano {it(r.somma)}, non 100.</p>}
             {r && (
                 <Esito v={it(modo === 'pct' && r.somma === 100 ? num(kcal) : r.tot)} u="kcal al giorno">
-                    <Tratto parti={macro(r.g)} max={r.tot} /><table className="rt-tab"><tbody>{[['p', 'Proteine', 4], ['c', 'Carboidrati', 4], ['f', 'Grassi', 9]].map(([k, n, e]) => <tr key={k}><td>{n}</td><td className="n"><b>{it(r.g[k])} g</b></td><td className="n">{it(r.g[k] * e)} kcal</td><td className="n">{r.pct[k]}%</td>{r.perKg && <td className="n">{it(r.perKg[k], 2)} g/kg</td>}</tr>)}</tbody></table>
+                    <Barretta parti={macro(r.g)} max={r.tot} /><table className="rt-tab"><tbody>{[['p', 'Proteine', 4], ['c', 'Carboidrati', 4], ['f', 'Grassi', 9]].map(([k, n, e]) => <tr key={k}><td>{n}</td><td className="n"><b>{it(r.g[k])} g</b></td><td className="n">{it(r.g[k] * e)} kcal</td><td className="n">{r.pct[k]}%</td>{r.perKg && <td className="n">{it(r.perKg[k], 2)} g/kg</td>}</tr>)}</tbody></table>
                     <button className="rt-p" disabled={r.somma !== 100} onClick={() => onUsa({ kcal: r.tot, macro: modo === 'pct' ? { c: num(v.pct.c) || 0, p: num(v.pct.p) || 0, f: num(v.pct.f) || 0 } : r.pct })}>Usa nel piano</button>
                 </Esito>
             )}
@@ -195,7 +195,7 @@ const VOCI = {
     allenamento: [['massimale', 'Massimale'], ['percentuali', 'Percentuali di carico'], ['zone', 'Zone di frequenza'], ['volume', 'Volume'], ['dispendio', 'Dispendio']],
 };
 // quale gruppo sta davanti lo dicono i dati (e la vista aperta), non una scelta
-const davanti = (p, vista) => { if (vista === 'lavoro' || vista === 'cibo') return vista === 'lavoro' ? 'allenamento' : 'dieta'; const d = pianiDieta(p).length, s = schedeDi(p).filter((x) => !x.vuota).length; return s && !d ? 'allenamento' : 'dieta'; };
+const davanti = (p, vista) => { if (vista === 'scheda' || vista === 'piano') return vista === 'scheda' ? 'allenamento' : 'dieta'; const d = pianiDieta(p).length, s = schedeDi(p).filter((x) => !x.vuota).length; return s && !d ? 'allenamento' : 'dieta'; };
 
 export const Calcoli = ({ p, db, vista, inizio, onChiudi, onUsa, onMassimale }) => {
     const primo = useMemo(() => (p ? davanti(p, vista) : 'dieta'), []); // eslint-disable-line react-hooks/exhaustive-deps

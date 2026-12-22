@@ -2,7 +2,6 @@
 import { isIndependent } from '../../components/patient/diet/guided/guidedLogic';
 import { fotografia } from '../../logic/womenStatus';
 import { CAMPI, daPliche, masseGrasse, METODI, misura } from './corpo';
-import { CHIAVI } from './figura';
 import { visiteMisurate } from './quadro';
 import { etaAl, num, oggiIso, sessoDi } from './base';
 
@@ -49,18 +48,18 @@ export const scriviVisita = (p, id, patch, nuovoId = Date.now()) => {
 // una visita che contiene un piano non si toglie da qui
 export const togliVisita = (p, v) => ((v.dettagli?.diet_plan_data || []).length ? null : { ...p, visite: p.visite.filter((x) => x.id !== v.id) });
 
-// La persona visita per visita, come la disegna la figura: `sue` sono le misure prese quel giorno, `note` le ultime note fino a lì (servono alla sagoma).
+// Le visite con ciò che è stato misurato quel giorno (`sue`), statura e peso.
 const memo = new WeakMap();
 export const corpi = (p) => {
     if (!p) return [];
     if (memo.has(p)) return memo.get(p);
-    let note = {}, statura = null;
+    let statura = null;
     const vis = visiteMisurate(p), prima = vis.map(({ v }) => misura(v.dettagli, 'altezza')).find(Boolean) || null;
     const l = vis.map(({ v, t }) => {
-        const d = v.dettagli || {}, sue = Object.fromEntries(CHIAVI.map((k) => [k, misura(d, k)]).filter(([, x]) => x));
-        note = { ...note, ...sue }; statura = misura(d, 'altezza') || statura || prima;
+        const d = v.dettagli || {}, sue = Object.fromEntries(CAMPI.map((c) => [c.k, misura(d, c.k)]).filter(([, x]) => x));
+        statura = misura(d, 'altezza') || statura || prima;
         const peso = num(d.peso) || num(v.peso) || null, mg = masseGrasse(v, p)[0] || null;
-        return { id: v.id, v, t, sue, note, statura, peso, mg };
+        return { id: v.id, v, t, sue, statura, peso, mg };
     });
     memo.set(p, l);
     return l;
