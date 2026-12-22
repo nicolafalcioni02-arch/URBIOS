@@ -21,6 +21,12 @@ export const LOOKS = [
         sub: 'Ti piacciono i soliti gestionali? Allora questo ti piacerà da matti',
         swatches: ['#EEF3F7', '#FFFFFF', '#111820', '#8ECDF2'],
     },
+    {
+        id: 'rotta', // schermata a sé: src/rotta/
+        name: 'Rotta',
+        sub: 'Tiri la linea dove vuoi arrivare e il piano si riscrive da solo',
+        swatches: ['#F6F5F2', '#FFFFFF', '#121317', '#2F54EB'],
+    },
 ];
 
 export const DEFAULT_LOOK = 'vetro';

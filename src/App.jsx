@@ -14,6 +14,8 @@ import { ArchiveStatusChip } from './components/archive/ArchiveStatusChip';
 import { useKeyboardInset } from './hooks/useKeyboardInset';
 import { useLook } from './looks/useLook';
 import { applyColore, coloreOf } from './stile/colore';
+import { lookOf } from './looks/looks';
+import { Rotta } from './rotta/Rotta';
 
 // Il database NON è più salvato in chiaro nel browser: vive in memoria e nel file archivio dell'utente
 // (vedi src/storage/). Qui si decide solo quale schermata mostrare.
@@ -53,6 +55,7 @@ const AppShell = () => {
                 <Lab db={a.db} onUpdateDb={a.setDb} onBack={() => setMode(null)} />
             </div>
         );
+    else if (lookOf(a.db) === 'rotta') content = <Rotta db={a.db} onUpdateDb={a.setDb} onSwitchArea={() => setMode(null)} onExit={a.openExitDialog} />;
     else
         content = (
             <div className="h-screen overflow-hidden">
