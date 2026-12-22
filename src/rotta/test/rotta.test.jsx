@@ -163,6 +163,9 @@ test('uno scenario è aritmetica, va nei due versi, e confermarlo non tocca il p
     assert.equal(daKcal(p, lontano, 100, oggi), lontano, 'un peso sotto zero non si scrive');
     const prima = pianiDieta(p), [n, vista] = conferma(p, s, oggi), dopo = pianiDieta(n), nuovo = dopo.find((x) => String(x.id) === String(vista.id));
     assert.equal(dopo.length, prima.length + 1); assert.ok(nuovo.bozza); assert.equal(scenari(n).length, 0);
+    const dopoUnaPesata = scriviVisita(p, null, { peso: 81.2 })[0], [m, v2] = conferma(dopoUnaPesata, s, oggi);
+    const bozza = m.visite.find((v) => String(v.id) === String(v2.id));
+    assert.deepEqual([bozza.peso, bozza.dettagli.diet_calc_data.weight], [81.2, 81.2], 'la bozza parte dal peso di oggi');
     prima.forEach((x) => assert.deepEqual(n.visite.find((v) => v.id === x.id), p.visite.find((v) => v.id === x.id), 'le versioni di prima restano identiche'));
     assert.deepEqual(togliScenario(p, 's').visite, tutti[0].visite); assert.equal(calcola(p, { ...s, entro: '2026-12-01' }, oggi), null, 'una data passata non dà un calcolo');
 });

@@ -65,9 +65,10 @@ export const nuovoPiano = (p, { kcal = null, macro = null, calc: extra = {}, nom
     if (nome) v.dettagli.diet_meta.name = nome;
     return [{ ...p, visite: [v, ...(p.visite || [])] }, v.id];
 };
-export const nuovaVersione = (p, piano) => {
+// kg: il peso su cui nasce la copia, quando serve diverso da quello del piano copiato
+export const nuovaVersione = (p, piano, kg) => {
     const d = piano.visita.dettagli;
-    const v = makeIndependentVisit({ calcData: copia(d.diet_calc_data || calcVuoto(p)), targets: copia(d.diet_targets || {}), dietDays: copia(d.diet_plan_data || []), savedReports: [], dateIso: oggiIso() });
+    const v = makeIndependentVisit({ calcData: { ...copia(d.diet_calc_data || calcVuoto(p)), ...(kg > 0 ? { weight: kg } : {}) }, targets: copia(d.diet_targets || {}), dietDays: copia(d.diet_plan_data || []), savedReports: [], dateIso: oggiIso() });
     v.dettagli.diet_meta = { ...v.dettagli.diet_meta, ...(piano.nome ? { name: piano.nome } : {}) };
     if (d.diet_supplements) v.dettagli.diet_supplements = copia(d.diet_supplements);
     if (d.diet_notes) v.dettagli.diet_notes = copia(d.diet_notes);

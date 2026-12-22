@@ -1,6 +1,6 @@
 /* Rotta. Sistema in PROGETTO.md: tre zone sempre allo stesso posto: a sinistra (velo) si sceglie, al centro (bianco) si legge, a destra (verde acqua) si fa. Cinque misure di testo (14 16 20 28 44), due pesi, un accento. */
-html[data-look='rotta'] { --paper: #FFFFFF; --surface: #FFFFFF; --soft: #EDF2F6; --line: #DFE6EC; --ink: #0B1B2B; --muted: #526373; --accent: #0B1B2B; }
-html[data-look='rotta'] .fld.fld { background-color: #EDF2F6; }
+html[data-look='rotta']:not([data-area='lab']) { --paper: #FFFFFF; --surface: #FFFFFF; --soft: #EDF2F6; --line: #DFE6EC; --ink: #0B1B2B; --muted: #526373; --accent: #0B1B2B; }
+html[data-look='rotta']:not([data-area='lab']) .fld.fld { background-color: #EDF2F6; }
 
 .rt {
     --inc: #0B1B2B; --sec: #526373; --filo: #DFE6EC; --velo: #EDF2F6; --verde: #C6F3E9; --verde2: #AEE8DB; --campo: var(--velo);

@@ -2,7 +2,7 @@
 // Vivono in paziente.rotta.scenari finché non se ne conferma uno.
 import { cloneWeeks } from '../../components/patient/training/logic/trainingModel';
 import { daEnergia, daPeso } from './calcoli';
-import { aggiornaDettagli, grammiDi, inVigore, nomePiano, nuovaVersione, nuovoPiano, percentualiDa, pianiDieta, scala, scriviObiettivi } from './dieta';
+import { datiCalcolo, aggiornaDettagli, grammiDi, inVigore, nomePiano, nuovaVersione, nuovoPiano, percentualiDa, pianiDieta, scala, scriviObiettivi } from './dieta';
 import { aggiornaScheda, nomeScheda, normName, schedeDi, versioneScheda } from './scheda';
 import { conMemoria, kcalEsterno, memoria, salvaObiettivo } from './memoria';
 import { leggi, livelli } from './livelli';
@@ -75,7 +75,7 @@ export const conferma = (p, s, oggi, { grammi = true } = {}) => {
         const macro = r.grammi ? percentualiDa(r.grammi).macro : r.base.macro;
         let id;
         if (r.base.piano) {
-            [n, id] = nuovaVersione(n, r.base.piano);
+            [n, id] = nuovaVersione(n, r.base.piano, Number(datiCalcolo(p).weight)); // la bozza parte dal peso di oggi
             n = aggiornaDettagli(n, id, (d) => { const y = { ...d, ...scriviObiettivi(d, { kcal: r.kcal, macro }) }; return grammi ? { ...y, diet_plan_data: (y.diet_plan_data || []).map((g) => ((g.meals || []).some((m) => m.items.length) ? scala(g, r.kcal) : g)) } : y; });
         } else [n, id] = nuovoPiano(n, { kcal: r.kcal, macro });
         vista = { foglio: 'piano', id };
