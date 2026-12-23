@@ -31,7 +31,8 @@ export const openEnvelope = async (bytes, ctx) => {
         if (h.recipient !== ctx.self.record.deviceId) return fail('recipient');            // 4
         step = 'sender';                                                                      // 3
         const rec = ctx.getSenderRecord(h.sender);
-        if (!rec || rec.deviceId !== h.sender || !verifyDeviceRecord(rec, now)) return fail('sender');
+        // La chiave è già fissata al collegamento: non smette di valere da sola (a toglierla è la revoca), qui si controlla la firma.
+        if (!rec || rec.deviceId !== h.sender || !verifyDeviceRecord(rec, rec.notBefore)) return fail('sender');
         if (ctx.revocations.isRevoked(h.sender)) return fail('revoked');
         step = 'signature';                                                                   // 5
         const pk = { ed: b64u.dec(rec.sigPk.ed), pq: b64u.dec(rec.sigPk.pq) };

@@ -14,7 +14,7 @@ const TABS = [
 const PatientNavMobile = ({ onBack, patient, status, view, readOnly, onAi, printButton, onCloseVisit }) => {
     const inVisit = view === 'visit';
     return (
-        <header className="m-nav is-solid">
+        <header className="m-nav is-solid" data-paziente={patient.id} data-vista={view}>
             <div className="m-nav-side">
                 {inVisit ? (
                     <Button className="m-gbtn-text" onClick={onCloseVisit} aria-label="Torna alla scheda" icon={<i className="ph ph-caret-left"></i>}>Scheda</Button>
@@ -78,7 +78,7 @@ const PatientHeaderFull = ({ onBack, patient, setView, status, view, readOnly = 
     const docsPending = !readOnly && !docsSummary(patient).completo;
 
     return (
-        <div className="ph-head bg-[var(--paper)]/90 backdrop-blur-xl border-b border-[color:var(--line)] px-4 sm:px-8 py-3 sm:py-4 sticky top-0 z-30 flex flex-col lg:grid lg:grid-cols-[1fr_auto_1fr] items-stretch lg:items-center flex-none gap-3 sm:gap-4">
+        <div data-paziente={patient.id} data-vista={view} className="ph-head bg-[var(--paper)]/90 backdrop-blur-xl border-b border-[color:var(--line)] px-4 sm:px-8 py-3 sm:py-4 sticky top-0 z-30 flex flex-col lg:grid lg:grid-cols-[1fr_auto_1fr] items-stretch lg:items-center flex-none gap-3 sm:gap-4">
             <div className="ph-head-id flex items-center gap-3 w-full lg:w-auto min-w-0">
                 <button onClick={onBack} className="vw-chip !px-0 w-10 !h-10 justify-center flex-none" aria-label="Torna ai pazienti">
                     <i className="ph ph-arrow-left"></i>

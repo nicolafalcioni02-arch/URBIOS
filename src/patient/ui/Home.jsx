@@ -44,13 +44,14 @@ export const Home = ({ rt, onNav, onAct, onReconnect }) => {
     return (
         <>
             <header className="pt-top" aria-hidden="true" />
-            {!st.linked && <Note tone="warn">Il professionista ha chiuso il collegamento: i piani già ricevuti restano qui, ma non arriveranno aggiornamenti.
-                <div className="pt-btns"><button type="button" className="pt-btn" onClick={onReconnect}>Collega di nuovo</button></div></Note>}
-            {conflicts > 0 && <Note tone="warn">Due versioni dello stesso piano non coincidono. Mostro quella ricevuta per prima: chiedi conferma al professionista.</Note>}
-            {docs.length === 0 && <div className="pt-empty">Quando il professionista ti invia un piano comparirà qui.</div>}
             <div className="hm2">
                 <div className="hm2-brand"><UrbiosLogo size={22} /><span>URBIOS</span></div>
                 <span className="hm2-date">{dayTag()}</span>
+                {(!st.linked || conflicts > 0) && <div className="hm2-alerts">
+                {!st.linked && <Note tone="warn">Il professionista ha chiuso il collegamento: i piani già ricevuti restano qui, ma non arriveranno aggiornamenti.
+                    <div className="pt-btns"><button type="button" className="pt-btn" onClick={onReconnect}>Collega di nuovo</button></div></Note>}
+                {conflicts > 0 && <Note tone="warn">Due versioni dello stesso piano non coincidono. Mostro quella ricevuta per prima: chiedi conferma al professionista.</Note>}
+                </div>}
                 <Mark />
                 {hero ? (
                     <div className="hm2-next" role="group" aria-label={(hero.st.state === 'done' ? 'Ultimo allenamento' : hero.st.state === 'part' ? 'Allenamento iniziato' : 'Prossimo allenamento') + ': ' + hero.day.titolo}>
@@ -65,6 +66,11 @@ export const Home = ({ rt, onNav, onAct, onReconnect }) => {
                     <div className="hm2-next" role="group" aria-label={(meal ? 'Prossimo pasto' : 'Pasti di oggi') + ': ' + (mealName || 'Tutto registrato')}>
                         <div className="hm2-t"><span className="hm2-ic is-eat"><Icon name="fork" size={20} /></span><div><b>{mealName || 'Tutto registrato'}</b></div></div>
                         <button type="button" className="hm2-go" onClick={() => onAct('eat')}>{meal ? 'Registra' : 'Apri la dieta'}<Icon name="chev" size={18} /></button>
+                    </div>
+                ) : docs.length === 0 ? (
+                    <div className="hm2-next">
+                        <div className="hm2-t"><div><b className="is-long">In attesa del piano</b></div></div>
+                        <span className="hm2-s">Quando il professionista te lo invia compare qui.</span>
                     </div>
                 ) : null}
                 <nav className="hm2-q" aria-label="Azioni rapide">

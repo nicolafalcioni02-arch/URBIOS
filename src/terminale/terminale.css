@@ -1,0 +1,217 @@
+/* Hacker mode: terminale puro. Nero, un solo colore fosforo, spigoli vivi.
+   Niente sfarfallii: si legge per ore. Tutto sotto .tm; colori, carattere e grandezza arrivano da stile.js. */
+.tm {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    background: var(--paper); color: var(--ink); line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 6px color-mix(in srgb, var(--ok) 55%, transparent);
+    padding-top: env(safe-area-inset-top); padding-bottom: var(--kb, env(safe-area-inset-bottom));
+}
+.tm *, .tm *::before, .tm *::after { border-radius: 0 !important; }
+.tm * { scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+.tm ::selection { background: var(--ok); color: var(--paper); text-shadow: none; }
+.tm button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.tm button:disabled { opacity: .4; cursor: default; }
+.tm :focus-visible { outline: 2px solid var(--ok); outline-offset: 2px; }
+.tm-icona { flex: none; }
+
+/* ---- testata: una riga di stato, uguale qualunque grandezza si scelga per il testo ---- */
+.tm-testa { font-size: 13px; display: flex; align-items: center; gap: 4px; height: 40px; flex: none; padding: 0 12px 0 20px; border-bottom: 1px solid var(--ok); white-space: nowrap; }
+.tm-testa > button { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 7px; color: var(--muted); text-transform: lowercase; }
+.tm .tm-testa button:hover, .tm .tm-avvio button:hover, .tm .tm-suggerimenti button:hover, .tm .tm-suggerimenti button.on { background: var(--ok); color: var(--paper); text-shadow: none; }
+.tm-marchio { flex: none; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: .3em; margin-right: 12px; }
+.tm-dove { margin-right: auto; min-width: 0; display: flex; }
+/* le parole cliccabili dentro una frase non si allungano sul tocco */
+.tm .tm-avvio button { min-height: 0; }
+.tm-salvato { color: var(--muted); margin-right: 8px; }
+.tm-punto { width: 7px; height: 7px; background: var(--ok); flex: none; }
+.tm-punto.no { background: var(--warn); }
+@media (min-width: 1100px) {
+    .tm-testa > button:not(.tm-salvato) .tm-icona { display: none; }
+    .tm-testa > button:not(.tm-salvato) span::before { content: '['; }
+    .tm-testa > button:not(.tm-salvato) span::after { content: ']'; }
+}
+
+/* ---- schermo ---- */
+.tm-corpo { flex: 1; min-height: 0; display: flex; }
+.tm-schermo { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tm-colonna { width: 100%; }
+.tm-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; padding: 8px 28px 0; }
+.tm-log > .tm-colonna { margin-top: auto; }
+.tm-blocco { padding: 5px 0 9px; }
+.tm-comando { display: flex; align-items: baseline; gap: 1ch; margin: 0 0 3px; font-weight: 600; overflow-wrap: anywhere; }
+.tm-ps1 { flex: none; white-space: nowrap; font-weight: 700; color: var(--ok); }
+.tm-ps1 i { font-style: normal; font-weight: 400; color: var(--muted); }
+
+.tm-riga { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1ch; max-width: 76ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tm-riga > span { flex: 1; min-width: 0; }
+.tm-esito { flex: none; white-space: pre; font-weight: 700; }
+.tm-riga.titolo { font-weight: 600; }
+.tm-riga.muted { color: var(--muted); font-size: .93em; margin-top: 2px; }
+.tm-riga.muted + .tm-riga.muted { margin-top: 0; }
+.tm-riga.acc { color: var(--ok); }
+.tm-riga.warn { color: var(--warn); }
+.tm-riga.bad { color: var(--bad); }
+.tm-riga.risposta { font-weight: 600; }
+.tm-riga.risposta span::before { content: '› '; color: var(--ok); }
+.tm-riga.quadro { display: block; border: 1px dashed var(--line2); padding: 12px 16px; margin: 8px 0; max-width: 80ch; }
+.tm-riga a { color: var(--ok); text-decoration: underline; text-underline-offset: 3px; margin-right: 8px; }
+.tm-sezione { font: inherit; font-weight: 600; margin: 18px 0 4px; text-transform: uppercase; }
+.tm-sezione:first-child { margin-top: 0; }
+.tm-sezione::before { content: '== '; }
+.tm-sezione::after { content: ' =='; }
+
+/* ---- tabelle ---- */
+.tm-scorre { overflow-x: auto; margin: 6px 0; }
+.tm-tab { border-collapse: collapse; min-width: min(460px, 100%); }
+.tm-tab th { text-align: left; font-weight: 400; font-size: .86em; text-transform: uppercase; color: var(--muted); padding: 0 28px 4px 0; border-bottom: 1px dashed var(--ok); white-space: nowrap; }
+.tm-tab td { padding: 1px 28px 1px 0; vertical-align: top; }
+.tm-tab tbody tr:first-child td { padding-top: 4px; }
+.tm-tab tr > :first-child { padding-left: 2px; }
+.tm-tab tr > :last-child { padding-right: 10px; }
+.tm-tab .num { text-align: right; white-space: nowrap; }
+/* griglia: i gruppi di misure uno sotto l'altro tengono le colonne alla stessa larghezza */
+.tm-tab.griglia tr > :first-child { width: 30ch; min-width: 30ch; white-space: nowrap; }
+.tm-tab.griglia tr > :not(:first-child) { min-width: 13ch; }
+.tm-tab.elenco { width: 100%; }
+.tm-tab.elenco td:first-child { width: 52%; }
+.tm-tab.elenco td + td { color: var(--ok); }
+.tm-tab tr.apribile { cursor: pointer; }
+.tm-tab td button { text-align: left; font-weight: 600; }
+.tm-tab.elenco td button { font-weight: 400; }
+.tm .tm-tab tr.apribile:hover td, .tm .tm-tab tr.apribile:hover button { background: var(--ok); color: var(--paper); text-shadow: none; }
+
+/* ---- scelte pronte ---- */
+.tm-prove { display: flex; flex-wrap: wrap; column-gap: 1ch; width: 100%; margin: 6px 0; white-space: normal; }
+.tm .tm-prova { text-align: left; }
+.tm-prova::before { content: '['; }
+.tm-prova::after { content: ']'; }
+.tm .tm-prova:hover { background: var(--ok); color: var(--paper); text-shadow: none; }
+
+/* ---- elenco pazienti: tante colonne, il nome resta fermo se si scorre di lato ---- */
+.tm-tab.anagrafe { font-size: .9em; }
+.tm-tab.anagrafe th, .tm-tab.anagrafe td { padding-right: 14px; }
+.tm-tab.anagrafe td.largo { white-space: pre-line; min-width: 24ch; }
+.tm-tab.anagrafe td { white-space: pre; padding-top: 5px; padding-bottom: 6px; border-bottom: 1px dashed var(--line2); }
+.tm-tab.anagrafe th:nth-child(2), .tm-tab.anagrafe td:nth-child(2) { position: sticky; left: 0; background: var(--paper); white-space: pre; }
+.tm .tm-tab.anagrafe tr[data-qui] td:nth-child(2), .tm .tm-tab.anagrafe tr.apribile:hover td:nth-child(2) { background: var(--ok); }
+
+/* la scelta fatta con la tastiera: in negativo, come il passaggio del mouse */
+.tm [data-qui]:not(tr), .tm tr[data-qui] td, .tm tr[data-qui] button { background: var(--ok); color: var(--paper); text-shadow: none; }
+.tm-guida { color: var(--muted); font-size: .86em; margin: 10px 0 0; }
+
+/* ---- avvio ---- */
+.tm-avvio { padding: 4px 0 8px; }
+.tm-avvio h1 { margin: 0 0 16px; }
+.tm-avvio pre { margin: 0; font: inherit; font-size: clamp(8px, 1.9vw, 1.1em); line-height: 1.15; color: var(--ok); }
+.tm-avvio p { margin: 0; max-width: 80ch; }
+.tm-avvio p b { white-space: pre; }
+.tm-avvio .tm-vai { margin-top: 16px; }
+.tm-avvio .tm-nota { color: var(--muted); }
+.tm .tm-avvio button { color: var(--ok); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---- riga dei comandi: solo prompt e cursore ---- */
+.tm-basso { flex: none; padding: 6px 28px 14px; }
+.tm-suggerimenti { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 0 8px; }
+.tm .tm-suggerimenti button { flex: none; white-space: nowrap; font-size: .93em; border: 1px solid var(--line2); padding: 2px 10px; }
+.tm-barra { border-top: 1px dashed var(--line2); }
+.tm-quesito { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 8px 16px 0; }
+.tm-quesito small { flex: none; color: var(--muted); font-size: .86em; }
+.tm-prompt { display: flex; align-items: center; gap: 1ch; padding: 10px 16px; }
+.tm .tm-prompt input { flex: 1; min-width: 0; height: auto; background: transparent; border: 0; padding: 0; color: var(--ink); font: inherit; font-size: max(16px, 1.14em); caret-color: var(--ok); caret-shape: block; box-shadow: none; }
+.tm .tm-prompt input:focus { background: transparent; border: 0; outline: none; box-shadow: none; }
+.tm-assistente { margin: 0; padding: 4px 16px 0; color: var(--muted); font-size: .86em; }
+
+.tm-incolla { margin: 8px 0 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+.tm .tm-incolla textarea { width: 100%; background: var(--surface); color: var(--ink); border: 1px solid var(--line2); padding: 12px 16px; font: inherit; }
+.tm .tm-incolla textarea:focus { background: var(--surface); border-color: var(--ok); }
+.tm .tm-incolla button { border: 1px solid var(--line2); padding: 6px 14px; }
+
+/* ---- colori e carattere ---- */
+.tm-aspetto { width: 320px; flex: none; overflow-y: auto; border-left: 1px solid var(--line2); background: var(--paper); padding: 14px 18px 24px; }
+.tm-aspetto header { display: flex; align-items: center; justify-content: space-between; }
+.tm-aspetto h2 { font: inherit; font-weight: 600; margin: 0; }
+.tm .tm-aspetto header button { display: inline-flex; padding: 6px; color: var(--muted); }
+.tm-aspetto h3 { font: inherit; font-size: .9em; color: var(--muted); margin: 20px 0 8px; }
+.tm-temi { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tm .tm-temi button { display: grid; gap: 4px; text-align: left; font-size: .9em; }
+.tm-temi button span { display: block; padding: 10px 12px; border: 1px solid var(--line2); white-space: nowrap; text-shadow: none; }
+.tm-temi button i { font-style: normal; font-weight: 700; }
+.tm-temi button[aria-pressed="true"] span { outline: 2px solid var(--ok); outline-offset: 1px; }
+.tm-scelte { display: flex; flex-wrap: wrap; gap: 8px; }
+.tm .tm-scelte button, .tm .tm-grandezza button, .tm .tm-reset { border: 1px solid var(--line2); padding: 5px 12px; }
+.tm .tm-scelte button[aria-pressed="true"] { border-color: var(--ok); background: var(--ok-velo); }
+.tm-grandezza { display: flex; align-items: center; gap: 12px; }
+.tm .tm-grandezza button { width: 38px; padding: 5px 0; }
+.tm-colori { display: flex; gap: 16px; }
+.tm-colori label { display: grid; justify-items: center; gap: 4px; font-size: .9em; cursor: pointer; }
+.tm .tm-colori input { width: 46px; height: 34px; padding: 2px; background: none; border: 1px solid var(--line2); cursor: pointer; }
+.tm-poco { color: var(--warn); font-size: .9em; margin: 10px 0 0; }
+.tm .tm-reset { margin-top: 24px; width: 100%; }
+
+/* le righe battono una dopo l'altra */
+.tm-avvio > *, .tm-blocco:last-child .tm-riga, .tm-blocco:last-child .tm-tab tr { animation: tm-batte 1ms steps(1) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.tm-avvio > * { animation-delay: calc(var(--i, 0) * 130ms); }
+@keyframes tm-batte { from { opacity: 0; } }
+
+@media (max-width: 1099px) {
+    .tm-testa > button:not(.tm-salvato) span { display: none; }
+}
+@media (max-width: 699px) {
+    .tm-testa { padding: 0 6px 0 12px; }
+    .tm-marchio { margin-right: 4px; }
+    .tm-marchio span, .tm-ps1 i { display: none; }
+    .tm-salvato { margin-right: 0; }
+    .tm-salvato span:not(.tm-punto) { display: none; }
+    .tm-suggerimenti { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .tm-log { padding: 8px 14px 0; }
+    .tm-basso { padding: 6px 10px 10px; }
+    .tm-tab th, .tm-tab td { padding-right: 16px; }
+    .tm-tab.griglia { font-size: .84em; min-width: 0; }
+    .tm-tab.griglia th, .tm-tab.griglia td { padding-right: 10px; }
+    .tm-tab.griglia tr > :first-child { width: 14ch; min-width: 14ch; }
+    .tm-tab.griglia tr > :not(:first-child) { min-width: 9ch; }
+    .tm-corpo { position: relative; }
+    .tm-aspetto { position: absolute; inset: auto 0 0 0; width: auto; max-height: 65%; border-left: 0; border-top: 1px solid var(--line2); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .tm-avvio > *, .tm-blocco:last-child .tm-riga, .tm-blocco:last-child .tm-tab tr { animation: none; }
+}
+
+/* ---- agenda, contabilità e Chef aperte sopra il terminale: con i loro colori di sempre ---- */
+.tm-vista { position: fixed; inset: 0; z-index: 40; overflow: auto; background: var(--paper); }
+.tm-torna { position: fixed; z-index: 90; left: 12px; bottom: 12px; display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 20px; border: 0; background: var(--ink); color: var(--paper); font: 600 14px/1 system-ui, sans-serif; cursor: pointer; }
+
+/* ---- elenco visite: tante colonne, righe fitte; le note vanno a capo ---- */
+.tm-tab.fitta { font-size: .9em; }
+.tm-tab.fitta th, .tm-tab.fitta td { padding-right: 14px; }
+.tm-tab.fitta td { white-space: pre; padding-top: 3px; padding-bottom: 3px; border-bottom: 1px dashed var(--line2); }
+.tm-tab.fitta td.largo { white-space: normal; min-width: 22ch; }
+
+/* ---- le linguette dei terminali ---- */
+/* i terminali non in vista restano al loro posto, invisibili: così lo schermo resta scorso dov’era */
+.tm-corpo { position: relative; }
+.tm-schermo[data-via] { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+.tm-dove { align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tm-scheda { display: inline-flex; align-items: center; flex: 0 1 auto; min-width: 0; height: 28px; padding: 0 4px 0 0; border: 1px solid var(--line2); color: var(--muted); }
+.tm-scheda.on { border-color: var(--ok); color: var(--ink); box-shadow: inset 0 -2px 0 var(--ok); }
+.tm .tm-testa .tm-scheda button, .tm .tm-testa .tm-piu { min-height: 0; }
+.tm-nome { display: inline-flex; align-items: center; gap: 8px; min-width: 0; height: 26px; padding: 0 8px; }
+.tm-nome i { font-style: normal; color: var(--muted); }
+.tm-nome b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; max-width: 22ch; }
+.tm-nome small { color: var(--muted); }
+.tm .tm-testa .tm-nome:hover :is(i, small) { color: var(--paper); }
+.tm-x { display: inline-flex; padding: 4px; color: var(--muted); }
+.tm-piu { flex: none; width: 28px; height: 28px; border: 1px solid var(--line2) !important; color: var(--muted) !important; }
+@media (max-width: 700px) { .tm-nome small { display: none; } .tm-nome b { max-width: 12ch; } .tm-marchio > span { display: none; } }
+/* con tante linguette il posto va ai nomi */
+.tm-dove:has(.tm-scheda:nth-child(3)) .tm-nome small { display: none; }
+
+/* la domanda prima di chiudere un terminale */
+.tm-velo { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; background: color-mix(in srgb, var(--paper) 75%, transparent); }
+.tm-conferma { width: min(46ch, 100%); background: var(--paper); border: 1px solid var(--ok); padding: 16px 20px; }
+.tm-conferma p { margin: 0; font-weight: 600; }
+.tm-conferma p.tm-nota { margin-top: 4px; font-weight: 400; font-size: .93em; color: var(--muted); }
+.tm-conferma div { display: flex; gap: 12px; margin-top: 16px; }
+.tm .tm-conferma button { border: 1px solid var(--line2); padding: 5px 14px; }
+.tm .tm-conferma button:hover, .tm .tm-conferma button:focus { background: var(--ok); color: var(--paper); text-shadow: none; }

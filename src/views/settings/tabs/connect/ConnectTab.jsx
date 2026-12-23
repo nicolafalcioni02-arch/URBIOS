@@ -2,7 +2,11 @@ import React, { useState, useSyncExternalStore } from 'react';
 import { useArchive } from '../../../../storage/ArchiveProvider';
 import { connectManager } from '../../../../connect/manager';
 import { Page, Group, Btn, Field, Note, Status, Segmented } from '../../ui/kit';
-import { PairPatient } from './PairPatient';
+import { ServiceChoice } from './ServiceChoice';
+import { ServiceHealth } from './ServiceHealth';
+import { LinkedPatients } from './LinkedPatients';
+import { ExplainCopy } from './ExplainCopy';
+import { isRelayUrl, splitRelay } from '../../../../connect/transport/urls';
 import { HelpButton } from '../../../../connect/ui/HelpButton';
 import { diary } from '../../../../connect/help/diary';
 import { Disclosure } from '../../../../connect/ui/Disclosure';
@@ -19,30 +23,32 @@ export const ConnectTab = ({ db, onUpdateDb }) => {
     const [pwd, setPwd] = useState('');
     const [msg, setMsg] = useState(null);
     const [busy, setBusy] = useState(false);
-    const [pairing, setPairing] = useState(false);
     const accepted = !!(cur.accettato && cur.accettato.versione === DISCLOSURE_VERSION);
     const [reading, setReading] = useState(false);
     const [confirmReset, setConfirmReset] = useState(false);
     const api = st.status === 'on' ? connectManager.api() : null;
-    const patients = ((db && db.pazienti) || []).filter((p) => !p.esempio);
-    const linked = api ? api.peers.list() : [];
-    const setLink = (id, conn) => onUpdateDb((prev) => ({ ...prev, pazienti: (prev.pazienti || []).map((p) => { if (p.id !== id) return p; const { connessione, ...rest } = p; return conn ? { ...rest, connessione: conn } : rest; }) }));
-    const unlink = async (p) => { const r = await api.peers.unlink(p.connessione.pid); diary.record('scollega', r && r.notified ? 'paziente scollegato e avvisato' : 'paziente scollegato, avviso non consegnato'); setLink(p.id, null); setMsg(r && r.notified ? { text: 'Paziente scollegato e avvisato.' } : { text: 'Paziente scollegato da qui. Non sono riuscito ad avvisarlo: la sua app resterà collegata finché non elimina il collegamento da sé.', tone: 'warn' }); };
+    const hasLinked = ((db && db.pazienti) || []).some((p) => !p.esempio && p.connessione);
+    const address = url.trim().replace(/\s+/g, ' ');
+    // chi è già collegato conosce solo il servizio di prima: continua a ricevere se il nuovo ne condivide almeno uno
+    const before = cur.relayUrl ? splitRelay(cur.relayUrl) : [];
+    const moved = hasLinked && before.length > 0 && address !== cur.relayUrl;
+    const shared = moved && splitRelay(address).some((u) => before.includes(u));
 
-    const changed = want !== cur.mode || (want === 'online' && url !== (cur.relayUrl || ''));
+    const changed = want !== cur.mode || (want === 'online' && address !== (cur.relayUrl || ''));
     const confirm = async () => {
         setMsg(null);
         if (want === 'online' && !accepted) return setMsg({ text: 'Per attivare la modalità Online devi prima leggere e accettare l\'informativa.', bad: true });
-        if (want === 'online' && !/^(https|wss):\/\/[^\s/]+/.test(url)) return setMsg({ text: 'Indirizzo non valido: serve https://… oppure wss://… (broker MQTT)', bad: true });
+        if (want === 'online' && !address) return setMsg({ text: 'Scegli un servizio di scambio.', bad: true });
+        if (want === 'online' && !isRelayUrl(address)) return setMsg({ text: 'Indirizzo non valido: serve https://… oppure wss://…; per usarne due, due wss:// separati da uno spazio.', bad: true });
         setBusy(true);
         let ok = true;
         try { await a.verifyPassword(pwd); } catch { ok = false; } // lancia WRONG_SECRET se errata
         setBusy(false);
         if (!ok) { diary.record('attivazione', 'password dell\'archivio non corretta'); return setMsg({ text: 'Password non corretta.', bad: true }); }
         diary.record('attivazione', want === 'online' ? 'richiesta modalità Online' : 'richiesta modalità Offline');
-        onUpdateDb((prev) => ({ ...prev, connect: { ...(prev.connect || {}), mode: want, relayUrl: want === 'online' ? url : (prev.connect && prev.connect.relayUrl) || '' } }));
+        onUpdateDb((prev) => ({ ...prev, connect: { ...(prev.connect || {}), mode: want, relayUrl: want === 'online' ? address : (prev.connect && prev.connect.relayUrl) || '' } }));
         setPwd('');
-        setMsg({ text: want === 'online' ? 'Connettività attivata.' : 'Connettività disattivata: nessuna connessione aperta.' });
+        setMsg({ text: want !== 'online' ? 'Connettività disattivata: nessuna connessione aperta.' : cur.mode === 'online' ? 'Servizio cambiato.' : 'Connettività attivata.' });
     };
 
     const label = { off: 'Offline', starting: 'Avvio…', on: 'Online', error: 'Errore' }[st.status];
@@ -50,6 +56,7 @@ export const ConnectTab = ({ db, onUpdateDb }) => {
 
     return (
         <Page title="Connettività" actions={<HelpButton db={db} />} intro="Collega l'app del paziente e gli altri tuoi dispositivi. Spenta di default: URBIOS resta completamente offline.">
+            <ExplainCopy connect={cur} />
             <Group title="Modalità" icon="link">
                 <p className="mb-3">
                     <Status tone={tone}>{label}</Status>
@@ -85,14 +92,18 @@ export const ConnectTab = ({ db, onUpdateDb }) => {
                         {want === 'online' && !accepted && reading && (
                             <Disclosure onCancel={() => { setReading(false); setWant(cur.mode); }} onAccept={(acc) => { diary.record('informativa', 'accettata nelle Impostazioni'); onUpdateDb((prev) => ({ ...prev, connect: { ...(prev.connect || { mode: 'offline', relayUrl: '' }), accettato: acc } })); setReading(false); }} />
                         )}
-                        {want === 'online' && accepted && (
-                            <Field className="max-w-md mb-3" label="Indirizzo del relay (https://) o del broker (wss://)" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" autoComplete="off" />
+                        {want === 'online' && accepted && st.status === 'on' && api && <ServiceHealth api={api} />}
+                        {want === 'online' && accepted && <ServiceChoice value={url} onChange={setUrl} />}
+                        {want === 'online' && moved && (
+                            <Note tone="warn" className="mb-3">{shared
+                                ? 'I pazienti già collegati continuano a ricevere dal servizio in comune. Per usare anche quello nuovo, ricollegali con un nuovo QR.'
+                                : 'I pazienti già collegati usano il servizio di prima: cambiandolo andranno ricollegati con un nuovo QR.'}</Note>
                         )}
                         {changed && (want !== 'online' || accepted) && (
                             <>
                                 <Field className="max-w-sm mb-3" label="Password dell'archivio per confermare" type="password" value={pwd} onChange={(e) => setPwd(e.target.value)} autoComplete="current-password" />
                                 <div className="st-btns">
-                                    <Btn icon="check" disabled={busy || !pwd} onClick={confirm}>{want === 'online' ? 'Attiva' : 'Disattiva'}</Btn>
+                                    <Btn icon="check" disabled={busy || !pwd} onClick={confirm}>{want !== 'online' ? 'Disattiva' : cur.mode === 'online' ? 'Salva' : 'Attiva'}</Btn>
                                 </div>
                             </>
                         )}
@@ -100,25 +111,10 @@ export const ConnectTab = ({ db, onUpdateDb }) => {
                     </>
                 )}
             </Group>
-            {st.status === 'on' && api && (
-                <Group title="Pazienti collegati" icon="link">
-                    {patients.filter((p) => p.connessione).map((p) => {
-                        const peer = linked.find((x) => x.pid === p.connessione.pid);
-                        return (
-                            <div key={p.id} className="st-row">
-                                <span>{`${p.cognome || ''} ${p.nome || ''}`.trim()}{' '}
-                                    {peer ? <Status tone="ok">collegato{peer.queued ? ` · ${peer.queued} in uscita` : ''}</Status> : <Status tone="warn">da ricollegare</Status>}</span>
-                                <Btn variant="ghost" onClick={() => unlink(p)}>Scollega</Btn>
-                            </div>
-                        );
-                    })}
-                    {!pairing && <div className="st-btns mt-3"><Btn icon="plus" disabled={!patients.length} onClick={() => setPairing(true)}>Collega un paziente</Btn></div>}
-                    {pairing && <PairPatient api={api} patients={patients.filter((p) => !p.connessione)} onClose={() => setPairing(false)} onLinked={(id, pid) => setLink(id, { pid, collegatoIl: Date.now() })} />}
-                </Group>
-            )}
+            {st.status === 'on' && api && <LinkedPatients db={db} api={api} onUpdateDb={onUpdateDb} />}
             <Group title="Cosa succede" hint="In breve">
                 <p className="st-hint mb-2">Offline: nessuna connessione, nessun dato esce dal computer.</p>
-                <p className="st-hint mb-2">Online: il relay vede solo messaggi cifrati e codici anonimi, mai nomi né contenuti. Il paziente non ha il nome nell'app.</p>
+                <p className="st-hint mb-2">Online: il servizio di scambio vede solo messaggi cifrati e codici anonimi, mai nomi né contenuti. Il paziente non ha il nome nell'app.</p>
                 <p className="st-hint">Per attivarla si deve leggere e accettare un'informativa tecnica dettagliata: la modalità Online è facoltativa e ci si assume la piena responsabilità dell'uso.</p>
             </Group>
         </Page>

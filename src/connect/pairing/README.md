@@ -12,3 +12,6 @@ File: `qrPayload.js`, `transcript.js` (hash record, transcript, SAS, HMAC), `doc
 
 ## Aggiornamento: pairing su relay (`flow.js`, 4 test)
 `startDoctorPairing` / `startPatientPairing`: record, risposta e conferme viaggiano su **caselle derivate dal segreto del QR** (`transport/topics.pairingTopic`, non ruotano, durata = scadenza del pairing). Macchine a stati interrogabili con `poll()`; tutto ciò che arriva è dato non fidato (validato da `doctorSession/patientSession`). Scaduto o SAS rifiutata ⇒ `failed`, nessun risultato. Il seme di sessione esce solo dopo la doppia conferma.
+
+## Aggiornamento D-20 (2026-12-22)
+`box.js`: i messaggi del pairing sono cifrati con una chiave derivata dal segreto del QR. Il medico non vede il codice di verifica sul suo schermo: **scrive** le 12 cifre lette sul telefono (`checkCode`, tre errori annullano). QR valido 240 s. Test: `test/sicurezza.test.js`.

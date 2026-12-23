@@ -1,6 +1,6 @@
 # transport/mqtt/ — cassetta postale su broker MQTT pubblico (gratis)
-**Fa:** stessa interfaccia del relay HTTP (`put(topic, bytes)` / `fetchNew(topic, after)`), ma su un broker MQTT pubblico via WebSocket sicuro (`wss://`). Nessun account, nessun server nostro.
-Esempi di indirizzo da scrivere in Impostazioni → Connettività: `wss://broker.hivemq.com:8884/mqtt` · `wss://broker.emqx.io:8084/mqtt` (verificare che siano ancora attivi).
+**Fa:** stessa interfaccia del relay HTTP (`put(topic, bytes)` / `fetchNew(topic)`; qui non c'è cursore, ciò che si legge si cancella), ma su un broker MQTT pubblico via WebSocket sicuro (`wss://`). Nessun account, nessun server nostro.
+Indirizzo da scrivere in Impostazioni → Connettività: `wss://broker.hivemq.com:8884/mqtt`. **Non usare `broker.emqx.io`:** il 22/12/2026 confermava i messaggi ma non li riconsegnava (D-19). Prima del QR, `check()` scrive e rilegge un messaggio a perdere e rifiuta un servizio che non conserva.
 | File | Ruolo |
 |---|---|
 | `packets.js` | MQTT 3.1.1 minimo: CONNECT, PUBLISH, SUBSCRIBE, PUBACK, lettore a flusso con tetti sulle lunghezze (il broker è ostile) |

@@ -12,6 +12,7 @@ const same = (a, b) => { const x = canonicalBytes(a), y = canonicalBytes(b); ret
 export const createDocStore = ({ allowedSenders }) => {
     const docs = new Map();    // docId -> { versions: Map rev -> content, current, withdrawn:Set, conflicts:[] }
     const events = [];
+    const gone = new Set();    // "docId#rev" ritirati prima di essere arrivati
     const get = (id) => docs.get(id);
     return {
         apply(msg, from) {
@@ -39,7 +40,7 @@ export const createDocStore = ({ allowedSenders }) => {
             }
             if (msg.t === 'doc.withdraw') {
                 const d = get(msg.docId);
-                if (!d || !d.versions.has(msg.rev)) return { status: 'unknown' };
+                if (!d || !d.versions.has(msg.rev)) { if (gone.size < MAX_DOCS) gone.add(`${msg.docId}#${msg.rev}`); return { status: 'unknown' }; }
                 d.withdrawn.add(msg.rev);
                 return { status: 'withdrawn' };
             }
@@ -48,15 +49,16 @@ export const createDocStore = ({ allowedSenders }) => {
         // Vista per l'interfaccia: documento corrente non ritirato.
         current(docId) {
             const d = get(docId);
-            if (!d || d.withdrawn.has(d.current)) return null;
+            if (!d || d.withdrawn.has(d.current) || gone.has(`${docId}#${d.current}`)) return null;
             return { docId, kind: d.kind, rev: d.current, ...d.versions.get(d.current) };
         },
         list: () => [...docs.keys()].map((id) => get(id) && { docId: id, kind: get(id).kind, rev: get(id).current }),
         conflicts: () => [...docs].flatMap(([id, d]) => d.conflicts.map((c) => ({ docId: id, ...c }))),
         events: () => events.slice(),
-        snapshot: () => ({ docs: [...docs].map(([id, d]) => [id, d.kind, [...d.versions], d.current, [...d.withdrawn], d.conflicts]) }),
+        snapshot: () => ({ docs: [...docs].map(([id, d]) => [id, d.kind, [...d.versions], d.current, [...d.withdrawn], d.conflicts]), gone: [...gone] }),
         restore(s) {
-            docs.clear();
+            docs.clear(); gone.clear();
+            for (const k of s.gone || []) gone.add(k);
             for (const [id, kind, v, current, w, conflicts] of s.docs) docs.set(id, { kind, versions: new Map(v), current, withdrawn: new Set(w), conflicts });
         },
     };

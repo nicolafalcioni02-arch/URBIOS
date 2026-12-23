@@ -11,7 +11,7 @@ import { findFoods, loadFoods, GENERIC, prodFoods } from './foods.js';
 const kc = (e) => (e.b ? Math.round(e.kcal * e.g / e.b) : 0);
 // Scelta dell'alimento: cerca nel prontuario. Con `instant` toccare un risultato lo sceglie subito (i grammi si correggono nella riga);
 // senza, dopo la scelta resta il passo grammi e «Salva». Le kcal le calcola l'app.
-const FoodForm = ({ title, onDone, onCancel, target, instant, prods, onProd }) => {
+const FoodForm = ({ title, onDone, onCancel, target, instant, prods, onProd, alts }) => {
     const [q, setQ] = useState(''), [f, setF] = useState(null), [g, setG] = useState(100);
     const [all, setAll] = useState(null), [scan, setScan] = useState(''), [miss, setMiss] = useState(false);
     useEffect(() => { let on = true; loadFoods().then((l) => on && setAll([...prodFoods(prods), ...l])); return () => { on = false; }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -35,6 +35,7 @@ const FoodForm = ({ title, onDone, onCancel, target, instant, prods, onProd }) =
             {f ? <div className="pt-food-sel"><span>{f.n}</span><button type="button" onClick={() => setF(null)}>Cambia</button></div>
                 : <div className="pt-food-q"><input className="pt-input" placeholder="Cerca alimento" aria-label={title} value={q} maxLength={40} autoFocus onChange={(e) => setQ(e.target.value)} /><button type="button" aria-label="Leggi il codice a barre" onClick={() => { setMiss(false); setScan('on'); }}><Icon name="barcode" size={18} /></button>{onCancel && <button type="button" aria-label="Annulla" onClick={onCancel}><Icon name="close" size={18} /></button>}</div>}
             {miss && !f && <span className="pt-food-no">Prodotto non trovato</span>}
+            {!f && !q.trim() && alts && alts.length > 0 && <><span className="pt-food-no">Indicate dal professionista</span>{alts.map((a, i) => <button key={i} type="button" className="pt-food-h" onClick={() => onDone(a)}>{a.n} · {a.g} g</button>)}</>}
             {!f && hits.map((h) => <button key={h.n} type="button" className="pt-food-h" onClick={() => pick(h)}>{h.n}</button>)}
             {!f && q.trim() && all && !hits.length && <><span className="pt-food-no">Non lo trovo: scegli il più simile</span>{GENERIC.map((h) => <button key={h.n} type="button" className="pt-food-h" onClick={() => pick(h)}>{h.n}</button>)}</>}
             {f && <><Step dark value={g} onChange={setG} step={10} min={10} max={2000} unit="g" label="Grammi" /><button type="button" className="pt-cta" onClick={() => onDone({ n: f.n, g, kcal: Math.round(f.k * g / 100), mm: f.mm })}>Salva</button></>}
@@ -51,14 +52,22 @@ export const MealSheet = ({ rt, docId, d, m, date, onClose }) => {
     const [list, setList] = useState(() => (prev && prev.list ? prev.list : base().map((e, i) => (prev ? { ...e, g: prev.items[i] } : e))));
     const [form, setForm] = useState(null);
     if (!meal) return null;
+    // Alternative scritte dal professionista per la voce `i`; dopo un cambio si può anche tornare all'alimento del piano.
+    // Il confronto sul nome scarta un registro salvato prima che il piano cambiasse.
+    const altsOf = (i) => {
+        const e = list[i], v = arr(meal.voci)[i];
+        if (!e || !v || (e.was || e.n) !== v.n) return [];
+        return [...(e.was ? [{ n: v.n, g: v.g, kcal: v.kcal, orig: true }] : []), ...arr(meal.alternative).filter((a) => a.i === i && a.n !== e.n)];
+    };
     const set = (i, x) => setList((a) => a.map((y, j) => (j === i ? { ...y, g: Math.max(0, Math.min(2000, x)) } : y)));
     const save = async (l) => { const k = l.reduce((s, e) => s + kc(e), 0); await rt.log.update((r) => { r.meals[key] = { items: l.map((e) => e.g), list: l, kcal: k, at: Date.now() }; }); onClose(); };
     const apply = (x) => {
+        if (x.orig) { setList((a) => a.map((y, j) => (j === form ? { n: x.n, kcal: x.kcal, b: x.g, g: x.g, p: x.g } : y))); setForm(null); return; }
         const e = { n: x.n, g: x.g, b: x.g, kcal: x.kcal, p: null, mm: x.mm };
         setList((a) => (form === 'add' ? [...a, e] : a.map((y, j) => (j === form ? { ...e, p: y.p, was: y.was || y.n } : y))));
         setForm(null);
     };
-    const FORM = <FoodForm instant prods={prods} onProd={(pr) => rt.log.update((l) => { addProd(l, pr); })} target={typeof form === 'number' && list[form] ? kc(list[form]) : 0} title={form === 'add' ? 'Aggiungi un alimento' : 'Sostituisci con'} onDone={apply} onCancel={() => setForm(null)} />;
+    const FORM = <FoodForm instant prods={prods} onProd={(pr) => rt.log.update((l) => { addProd(l, pr); })} target={typeof form === 'number' && list[form] ? kc(list[form]) : 0} title={form === 'add' ? 'Aggiungi un alimento' : 'Sostituisci con'} alts={typeof form === 'number' ? altsOf(form) : null} onDone={apply} onCancel={() => setForm(null)} />;
     return (
         <Sheet title={meal.nome} extra={<em className="pt-sh-k">{list.reduce((t, e) => t + kc(e), 0)} kcal</em>} onClose={onClose}>
                 {list.map((v, i) => (
@@ -66,7 +75,7 @@ export const MealSheet = ({ rt, docId, d, m, date, onClose }) => {
                         {v.p === null && !v.was
                             ? <button type="button" className="pt-food-x" aria-label="Togli" onClick={() => setList((a) => a.filter((_, j) => j !== i))}><Icon name="close" size={18} /></button>
                             : <button type="button" className="pt-food-x" aria-label="Sostituisci" onClick={() => setForm(i)}><Icon name="swap" size={18} /></button>}
-                        <div className="pt-food-n"><b>{v.n}</b>{v.was ? <s>{v.was}</s> : null}{v.p && v.g !== v.p ? <s>{v.p} g</s> : null}</div>
+                        <div className="pt-food-n"><b>{v.n}</b>{v.was ? <s>{v.was}</s> : null}{v.p && v.g !== v.p ? <s>{v.p} g</s> : null}{!v.was && altsOf(i).length > 0 && <small>{altsOf(i).map((a) => `o ${a.n} ${a.g} g`).join(', ')}</small>}</div>
                         <Step dark hot={!!v.p && v.g !== v.p} value={v.g} onChange={(x) => set(i, x)} step={5} min={0} max={2000} unit="g" label="Grammi" />
                     </div>
                 ))}

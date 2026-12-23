@@ -6,6 +6,7 @@ import { dietToDocument } from '../documents/dietDoc';
 import { trainingToDocument } from '../documents/trainingDoc';
 import { buildPut, buildWithdraw, forbiddenTermsOf } from '../documents/outgoing';
 import { summarizeSets } from '../../components/patient/training/logic/trainingModel';
+import { dayTarget } from '../../components/patient/diet/guided/guidedLogic';
 
 // Passo «Invio» della finestra «Invia all'app paziente»: invia il piano aperto, mostra lo STATO di ciò che il paziente
 // vede nell'app (in attesa / ricevuto / ritirato / non consegnato) e permette di ritirare. Mai nome né dati clinici.
@@ -21,15 +22,20 @@ const labelOf = (patient, key) => {
 // stato di un documento in base alla coda in uscita del collegamento
 export const stateOf = (link, info) => {
     const gone = link.ritirato === link.rev;
-    if (link.ref && info && info.failedRefs.includes(link.ref)) return { id: 'fail', text: gone ? 'Ritiro non consegnato' : 'Non consegnato: riprova più tardi' };
-    if (link.ref && info && info.pendingRefs.includes(link.ref)) return { id: 'wait', text: gone ? 'Ritiro in attesa di consegna' : 'In attesa di consegna' };
-    return gone ? { id: 'gone', text: 'Ritirato: il paziente non lo vede' } : { id: 'ok', text: `Il paziente lo vede · versione ${link.rev}` };
+    if (!info) return { id: 'wait', text: 'Stato non disponibile: collegamento spento' };
+    if (link.ref && info.failedRefs.includes(link.ref)) return { id: 'fail', text: gone ? 'Ritiro non consegnato in 7 giorni: ritira di nuovo' : 'Non consegnato in 7 giorni: invialo di nuovo' };
+    if (link.ref && info.pendingRefs.includes(link.ref)) {
+        if (info.sendError) return { id: 'wait', text: 'Il servizio di scambio non risponde: riprovo da solo' };
+        return { id: 'wait', text: gone ? 'Ritiro in attesa di consegna' : 'In attesa di consegna' };
+    }
+    return gone ? { id: 'gone', text: 'Ritirato: il paziente non lo vede' } : { id: 'ok', text: `Il paziente lo vede · versione ${link.n || link.rev}` };
 };
 
 export const SendAction = ({ patient, kind, source, status, onUpdateDb }) => {
     const st = useSyncExternalStore(connectManager.subscribe, connectManager.getState);
     const [busy, setBusy] = useState(false);
     const [msg, setMsg] = useState(null);
+    const [names, setNames] = useState(false);   // il testo contiene parole uguali al nome: serve una conferma a mano
     const [, tick] = useState(0);
     useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 2500); return () => clearInterval(t); }, []);
     const conn = patient.connessione;
@@ -42,17 +48,23 @@ export const SendAction = ({ patient, kind, source, status, onUpdateDb }) => {
 
     const setLink = (k, link) => onUpdateDb((d) => ({ ...d, pazienti: (d.pazienti || []).map((x) => x.id !== patient.id ? x : { ...x, connessione: { ...x.connessione, documenti: { ...(x.connessione.documenti || {}), [k]: link } } }) }));
     const toDoc = () => (kind === 'diet'
-        ? dietToDocument({ days: source.visit.dettagli.diet_plan_data || [], targets: source.visit.dettagli.diet_targets })
+        ? dietToDocument({ days: source.visit.dettagli.diet_plan_data || [], targets: source.visit.dettagli.diet_targets, targetOf: (d) => dayTarget(d, source.visit.dettagli.diet_targets), notes: source.visit.dettagli.diet_notes, supplements: source.visit.dettagli.diet_supplements })
         : trainingToDocument({ scheda: source.scheda, summarizeSets }));
 
-    const send = async () => {
-        setBusy(true); setMsg(null);
+    const send = async (anyway = false) => {
+        setBusy(true); setMsg(null); setNames(false);
         try {
-            const { msg: m, link } = buildPut({ doc: toDoc(), link: prev, forbidden: forbiddenTermsOf(patient), maxBytes: api.cfg.maxPayloadBytes });
+            const { msg: m, link } = buildPut({ doc: toDoc(), link: prev, forbidden: anyway ? [] : forbiddenTermsOf(patient), maxBytes: api.cfg.maxPayloadBytes });
             await api.peers.sendDocument(conn.pid, m);
             setLink(key, link);
             diary.record('invio', `${kind === 'diet' ? 'dieta' : 'scheda'} versione ${link.rev} accodata`);
-        } catch (e) { setMsg(e && e.message ? e.message : 'Invio non riuscito.'); diary.record('errore', 'invio: ' + (e && e.message ? e.message : 'non riuscito')); }
+        } catch (e) {
+            const big = e && /troppo (grande|complesso)/.test(e.message);
+            setMsg(big ? (kind === 'diet' ? 'Il piano è troppo grande per essere inviato: togli qualche alternativa o qualche giorno.' : 'Il piano è troppo grande per essere inviato: dividilo in due (per esempio per mesociclo).') : e && e.message ? e.message : 'Invio non riuscito.');
+            setNames(!!e && e.code === 'IDENTIFIERS');
+            // nel diario (che si può incollare a un'AI) non finisce il messaggio con i nomi trovati
+            diary.record('errore', 'invio: ' + (e && e.code === 'IDENTIFIERS' ? 'il testo contiene il nome del paziente' : e && e.message ? e.message : 'non riuscito'));
+        }
         setBusy(false);
     };
     const withdraw = async (k) => {
@@ -72,11 +84,12 @@ export const SendAction = ({ patient, kind, source, status, onUpdateDb }) => {
     const noun = kind === 'diet' ? 'diete' : 'schede';
     return (
         <div className="sp-cell">
-            <button type="button" className="dg-action sp-tile" disabled={busy || !api} onClick={send}>
+            <button type="button" className="dg-action sp-tile" disabled={busy || !api} onClick={() => send()}>
                 <i className="ph ph-paper-plane-tilt"></i>
                 <span className="flex-1 text-left"><b>{title}</b><small>Cifrato, senza nome né dati clinici.</small></span>
             </button>
             {msg && <p className="sp-err" role="alert">{msg}</p>}
+            {names && <button type="button" className="sp-link" disabled={busy || !api} onClick={() => send(true)}>Non identificano il paziente: invia lo stesso</button>}
             <section className="sp-list" aria-label={`Cosa vede il paziente nell'app`}>
                 <h4>Cosa vede il paziente nell'app</h4>
                 {sameKind.length === 0 && <p className="sp-empty">Nessuna {kind === 'diet' ? 'dieta' : 'scheda'} inviata finora.</p>}

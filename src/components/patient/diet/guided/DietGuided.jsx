@@ -9,7 +9,7 @@ import { RecipeModal } from './RecipeModal';
 import { PlanLinkModal } from './PlanLinkModal';
 import { DietBookModal } from './DietBookModal';
 import { MeasuresModal } from '../../MeasuresModal';
-import { addItems, applyGoals, goalsReady, makeIndependentVisit, planDateInfo, planLabel, planName, planSummaryOf, statusOf, todayIso, patchVisit, visiteConMisure, sumPct, sumDist, MEAL_PRESETS, isIndependent } from './guidedLogic';
+import { addItems, applyGoals, applyTargets, goalsReady, makeIndependentVisit, planDateInfo, planLabel, planName, planSummaryOf, statusOf, todayIso, patchVisit, visiteConMisure, sumPct, sumDist, MEAL_PRESETS, isIndependent } from './guidedLogic';
 import { PlanHome } from '../../../../stile/PatientNav';
 import { guidedCss } from './guidedStyles';
 import { AiPage } from '../../../../ai/aiPage';
@@ -127,14 +127,21 @@ export const DietGuided = ({
     // un passo non ancora disponibile porta agli obiettivi, senza avvisi
     // Gli obiettivi si salvano da soli passando a un altro passo (solo se cambiati, per non toccare il menù senza motivo)
     const goalsSig = () => JSON.stringify([calcData.age, calcData.weight, calcData.height, calcData.sex, calcData.laf, calcData.kcalAdjustPct, calcData.macroTargets, calcData.distribution, calcData.formula, calcData.weightTarget, calcData.fatPct, calcData.guided, dietDays.map((d) => [d.id, d.laf])]); // anche aggiungere una giornata va applicato
-    const entrySig = useRef('');
+    const entry = useRef({}); // com'erano gli obiettivi quando ci si è entrati, e di quale piano
     const ready = goalsReady(calcData) && (configured || !!calcData.guided?.activity);
+    const sig = goalsSig();
+    // di un piano già impostato l'obiettivo cambiato vale subito: chi esce dagli Obiettivi senza passare al Menù non lo perde
+    useEffect(() => {
+        if (step !== 'goals' || !configured || !ready || entry.current.id !== selectedVisitaId || entry.current.sig === sig) return;
+        applyTargets({ calcData, setTargets, setDietDays });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [sig, step]);
     const go = (id) => {
         if (id === 'goals') {
-            if (step !== 'goals') entrySig.current = goalsSig();
+            if (step !== 'goals') entry.current = { id: selectedVisitaId, sig };
             return setStep(id);
         }
-        if (step === 'goals' && ready && (!configured || goalsSig() !== entrySig.current)) {
+        if (step === 'goals' && ready && (!configured || sig !== entry.current.sig)) {
             applyGoals({ calcData, setCalcData, setTargets, setDietDays });
             return setStep(id);
         }

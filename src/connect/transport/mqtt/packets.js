@@ -12,7 +12,8 @@ const cat = (...a) => { const out = new Uint8Array(a.reduce((n, x) => n + x.leng
 const frame = (first, body) => cat(Uint8Array.from([first]), varint(body.length), body);
 
 export const encode = {
-    connect: ({ clientId, keepAlive = 30 }) => frame(T.CONNECT << 4, cat(str('MQTT'), Uint8Array.from([4, 0x02]), u16(keepAlive), str(clientId))),
+    connect: ({ clientId, keepAlive = 30, user = null, pass = null }) => frame(T.CONNECT << 4, cat(str('MQTT'),
+        Uint8Array.from([4, user ? 0xC2 : 0x02]), u16(keepAlive), str(clientId), ...(user ? [str(user), str(pass)] : []))),
     publish: ({ topic, payload, qos = 0, retain = false, id = 0 }) => frame((T.PUBLISH << 4) | (qos << 1) | (retain ? 1 : 0), cat(str(topic), qos ? u16(id) : new Uint8Array(0), payload)),
     subscribe: ({ id, topic }) => frame((T.SUBSCRIBE << 4) | 2, cat(u16(id), str(topic), Uint8Array.from([0]))),
     pingreq: () => Uint8Array.from([T.PINGREQ << 4, 0]),

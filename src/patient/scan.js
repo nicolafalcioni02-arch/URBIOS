@@ -3,9 +3,11 @@ import jsQR from 'jsqr';
 
 export const startScan = async (video, onText) => {
     const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-    video.srcObject = stream;
-    video.setAttribute('playsinline', 'true');
-    await video.play();
+    try {
+        video.srcObject = stream;
+        video.setAttribute('playsinline', 'true');
+        await video.play();
+    } catch (e) { stream.getTracks().forEach((t) => t.stop()); throw e; }   // mai lasciare la fotocamera accesa
     const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
     let stopped = false, timer = null;
     const stop = () => { stopped = true; clearTimeout(timer); stream.getTracks().forEach((t) => t.stop()); video.srcObject = null; };

@@ -5,7 +5,7 @@ Stato: ☐ da fare · ◐ in corso · ☑ fatto+testato. Sezioni = numeri della 
 |---|---|---|---|---|
 | SEC-01 | Local-first, offline-first, nessun server che veda chiaro | 1 | tutti | ☐ |
 | SEC-02 | Ruolo ≠ autenticazione: permessi da prove crittografiche, minimo privilegio | 1 | identity | ☐ |
-| SEC-03 | Niente endpoint/chiavi/credenziali hardcoded | 1,26 | config | ◐ |
+| SEC-03 | Niente endpoint/chiavi/credenziali hardcoded (servizi di scambio proposti e scelti dal professionista: D-20) | 1,26 | config | ◐ |
 | SEC-10 | AES-256-GCM, nonce 96 bit mai riusati (anche dopo restore/sync) | 3,15 | crypto | ◐ |
 | SEC-11 | KDF passphrase: Argon2id, fallback PBKDF2 ≥600k (**già in `storage/cryptoVault.js`**) | 3 | crypto/storage | ◐ |
 | SEC-12 | HKDF-SHA256, contesti distinti per ogni scopo | 3,8 | crypto | ☑ |
@@ -24,8 +24,8 @@ Stato: ☐ da fare · ◐ in corso · ☑ fatto+testato. Sezioni = numeri della 
 | SEC-25 | Recupero senza backdoor né chiavi universali | 23 | identity | ☐ |
 | SEC-30 | Pairing fuori banda: QR mostrato dal medico in studio, scansionato dal paziente, monouso, a scadenza (D-10) | 7 | pairing | ◐ |
 | SEC-31 | QR senza dati clinici/personali | 7 | pairing | ☑ |
-| SEC-32 | SAS dal transcript completo, visibile su entrambi | 7 | pairing | ◐ |
-| SEC-33 | Conferma esplicita di entrambi, limite tentativi, timeout | 7 | pairing | ◐ |
+| SEC-32 | SAS dal transcript completo, visibile su entrambi (il professionista scrive il codice mostrato dal telefono: D-20) | 7 | pairing | ◐ |
+| SEC-33 | Conferma esplicita di entrambi, limite tentativi, timeout (messaggi del pairing cifrati col segreto del QR: D-20) | 7 | pairing | ◐ |
 | SEC-34 | Resistenza a riuso/sostituzione/duplicazione QR | 7 | pairing | ◐ |
 | SEC-40 | Ratchet continuo: Double (X25519) + sparse PQ (ML-KEM) | 9 | ratchet | ◐ |
 | SEC-41 | Chiave per messaggio da catena unidirezionale, poi eliminata | 9 | ratchet | ☑ |
@@ -53,8 +53,8 @@ Stato: ☐ da fare · ◐ in corso · ☑ fatto+testato. Sezioni = numeri della 
 | SEC-80 | WebRTC preferito + MQTT/WSS fallback, stessa busta E2EE | 12 | transport | ◐ |
 | SEC-81 | Signaling non fidato, non può cambiare identità/parametri | 12 | transport | ◐ |
 | SEC-82 | STUN/TURN/broker non fidati; opzioni per ridurre esposizione IP | 12 | transport | ◐ |
-| SEC-83 | Topic MQTT = HMAC con rotazione oraria + overlap; permessi per dispositivo | 13 | transport | ◐ |
-| SEC-84 | TTL (default 72 h), conferme applicative, at-least-once + dedup | 13,18 | transport | ◐ |
+| SEC-83 | Topic MQTT = HMAC con rotazione oraria + overlap (qui ogni 7 giorni, D-19); permessi per dispositivo | 13 | transport | ◐ |
+| SEC-84 | TTL (default 72 h; qui 7 giorni, D-19), conferme applicative, at-least-once + dedup | 13,18 | transport | ◐ |
 | SEC-85 | Macchina a stati del messaggio (8 stati), conferme autenticate | 18 | transport/sync | ◐ |
 | SEC-86 | Backoff, code persistenti, priorità, anti-flooding | 25 | transport | ◐ |
 | SEC-90 | Log append-only a catena di hash, senza segreti/dati clinici | 20 | audit | ◐ |

@@ -8,9 +8,9 @@ export const encryptWith = async (s, plaintext) => {
     if (s.needSend) startEpoch(s);
     if (!s.cks) throw new Error('sessione non pronta');
     const mk = nextKey(s, 'cks');
-    const first = s.ns === 0;
-    const hb = headerBytes({ v: 1, sid: s.sid, eid: s.sendEid, n: s.ns, pn: s.pn, ...(first ? s.pending : {}) });
-    if (first) s.pending = null;
+    // Il materiale del giro (tid, ct, npk) viaggia in OGNI messaggio finché il peer non risponde (startEpoch lo sostituisce):
+    // se stesse solo nel primo e quello si perdesse, tutti i successivi sarebbero illeggibili per sempre.
+    const hb = headerBytes({ v: 1, sid: s.sid, eid: s.sendEid, n: s.ns, pn: s.pn, ...(s.pending || {}) });
     s.ns++;
     const sealed = await seal(mk, plaintext, hb);
     s.garbage.push(mk);
@@ -29,8 +29,7 @@ export const decryptWith = async (s, bytes) => {
     if (s.skipped.has(sk)) {
         mk = s.skipped.get(sk); s.skipped.delete(sk);
     } else {
-        if (h.ct) {
-            if (h.eid === s.recvEid) throw new Error('replay');
+        if (h.ct && h.eid !== s.recvEid) {          // primo messaggio che ARRIVA di questo giro, qualunque sia il suo numero
             if (s.ckr) skipTo(s, s.recvEid, h.pn);
             enterEpoch(s, h);
         } else if (h.eid !== s.recvEid) throw new Error('epoca sconosciuta');

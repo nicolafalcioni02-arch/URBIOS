@@ -94,9 +94,9 @@ test('sessione diversa o epoca sconosciuta ⇒ rifiuto', async () => {
     const a = pair(), b = pair(), c = pair();
     await assert.rejects(b.pat.decrypt(await c.doc.encrypt(utf8('x'))));
     const m0 = await a.doc.encrypt(utf8('0')), m1 = await a.doc.encrypt(utf8('1'));
-    await assert.rejects(a.pat.decrypt(m1)); // epoca non ancora iniziata (manca m0 con la KEM)
+    assert.equal(dec(await a.pat.decrypt(m1)), '1');   // m0 in ritardo o perso: m1 porta da sé il materiale del giro
     assert.equal(dec(await a.pat.decrypt(m0)), '0');
-    assert.equal(dec(await a.pat.decrypt(m1)), '1');
+    await assert.rejects(a.pat.decrypt(m1));            // ripetuto
 });
 
 import { createSession } from '../session.js';

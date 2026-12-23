@@ -16,6 +16,8 @@ import { useLook } from './looks/useLook';
 import { applyColore, coloreOf } from './stile/colore';
 import { lookOf } from './looks/looks';
 import { Rotta } from './rotta/Rotta';
+import { Terminale } from './terminale/Terminale';
+import { RetroDesk } from './looks/RetroDesk';
 
 // Il database NON è più salvato in chiaro nel browser: vive in memoria e nel file archivio dell'utente
 // (vedi src/storage/). Qui si decide solo quale schermata mostrare.
@@ -55,6 +57,7 @@ const AppShell = () => {
                 <Lab db={a.db} onUpdateDb={a.setDb} onBack={() => setMode(null)} />
             </div>
         );
+    else if (mode !== 'rotta' && lookOf(a.db) === 'terminale') content = <Terminale db={a.db} onUpdateDb={a.setDb} onSwitchArea={() => setMode(null)} onExit={a.openExitDialog} />;
     else if (lookOf(a.db) === 'rotta') content = <Rotta db={a.db} onUpdateDb={a.setDb} onSwitchArea={() => setMode(null)} onExit={a.openExitDialog} />;
     else
         content = (
@@ -69,8 +72,10 @@ const AppShell = () => {
             {a.pendingRecoveryCode && <RecoveryCodeModal code={a.pendingRecoveryCode} onConfirm={a.acknowledgeRecoveryCode} />}
             {a.status === 'open' && <FolderNotice />}
             {a.exitDialogOpen && a.status === 'open' && <ExitDialog />}
-            {a.status === 'open' && welcomeDone && mode !== 'lab' && <ArchiveStatusChip />}
+            {/* Hacker mode ha il suo "salva" in testata: la pastiglia coprirebbe la riga dei comandi */}
+            {a.status === 'open' && welcomeDone && mode !== 'lab' && !(mode && mode !== 'rotta' && lookOf(a.db) === 'terminale') && <ArchiveStatusChip />}
             {a.status === 'open' && <SaveReminder />}
+            {a.status === 'open' && welcomeDone && mode !== 'rotta' && lookOf(a.db) === 'retro' && <RetroDesk db={a.db} onUpdateDb={a.setDb} />}
         </>
     );
 };

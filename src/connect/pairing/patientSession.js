@@ -1,6 +1,6 @@
 // Lato paziente (app): scansiona il QR, verifica il record del medico contro l'hash del QR, risponde con prova.
 import { b64u, equal } from '../crypto/bytes.js';
-import { verifyDeviceRecord } from '../identity/deviceKeys.js';
+import { verifyDeviceRecord, CLOCK_SKEW_MS } from '../identity/deviceKeys.js';
 import { decodeOffer } from './qrPayload.js';
 import { recordHash, sasDigits, mac, sessionSeed } from './transcript.js';
 
@@ -8,7 +8,7 @@ import { recordHash, sasDigits, mac, sessionSeed } from './transcript.js';
 // `doctorRecord`: record pubblico ricevuto dal trasporto; si accetta SOLO se l'hash coincide col QR.
 export const createPatientPairing = ({ qr, doctorRecord, identity, now = Date.now() }) => {
     const offer = decodeOffer(qr, now);
-    if (recordHash(doctorRecord) !== offer.dh || doctorRecord.deviceId !== offer.doc || !verifyDeviceRecord(doctorRecord, now)) {
+    if (recordHash(doctorRecord) !== offer.dh || doctorRecord.deviceId !== offer.doc || !verifyDeviceRecord(doctorRecord, now, { skewMs: CLOCK_SKEW_MS })) {
         throw new Error('record del medico non corrisponde al QR');
     }
     let state = 'sas', localOk = false, peerOk = false;

@@ -103,11 +103,7 @@ export const typeTargetKcal = (calc, id) => computeTdee({ ...calc, laf: typeLaf(
 // ripartizione dei pasti: quella del tipo di giornata (se diversa) oppure quella comune
 export const distFor = (calc, type) => (type && calc.guided?.distByType?.[type]) || calc.distribution || [];
 
-export const macroGrams = (kcal, pct) => ({
-    c: Math.round((kcal * pct.c) / 100 / 4),
-    p: Math.round((kcal * pct.p) / 100 / 4),
-    f: Math.round((kcal * pct.f) / 100 / 9),
-});
+export { macroGrams } from '../logic/macros';
 
 // Riempie SOLO i campi vuoti con i dati già noti (anagrafica e ultima visita), senza sovrascrivere nulla.
 export const prefillCalc = (calc, known) => {
@@ -152,28 +148,58 @@ const syncMeals = (day, distribution) => {
 // LAF proprio di una giornata (vuoto = vale l'attività scelta per il piano)
 export const dayLaf = (day) => parseFloat(String(day?.laf ?? (day?.type ? day.lafType : '') ?? '').replace(',', '.')) || 0;
 
+// obiettivo di una giornata: le sue kcal se ha un'attività propria, altrimenti quelle del piano
+const withGoals = (day, calc, tdee) => {
+    const macro = calc.macroTargets;
+    const own = calc.guided?.dayMode === 'same' ? 0 : dayLaf(day); // "tutte uguali": il LAF delle giornate resta scritto ma non conta
+    if (own > 0) {
+        const kcal = computeTdee({ ...calc, laf: own });
+        return { ...day, laf: String(own).replace('.', ','), type: 'own', typeLabel: `${kcal} kcal`, lafType: own, targets: { kcal, ...macro } };
+    }
+    if (day.type === 'custom' && day.laf === undefined) return day;
+    return { ...day, type: undefined, typeLabel: undefined, lafType: undefined, targets: { kcal: tdee, ...macro } };
+};
+
+// Solo gli obiettivi (pasti e alimenti non si toccano): vale subito, anche se si esce senza passare al Menù.
+export const applyTargets = ({ calcData, setTargets, setDietDays }) => {
+    const tdee = computeTdee(calcData);
+    const { c, p, f } = calcData.macroTargets;
+    setTargets((t) => (t?.isConfigured && t.kcal === tdee && t.c === c && t.p === p && t.f === f ? t : { kcal: tdee, c, p, f, isConfigured: true }));
+    setDietDays((days) => {
+        const next = days.map((d) => withGoals(d, calcData, tdee));
+        return JSON.stringify(next) === JSON.stringify(days) ? days : next;
+    });
+};
+
 // Scrive gli obiettivi e allinea le giornate: l'elenco è quello degli Obiettivi, ognuna con le sue kcal
 // e con la stessa ripartizione dei pasti.
 export const applyGoals = ({ calcData, setCalcData, setTargets, setDietDays }) => {
     const tdee = computeTdee(calcData);
     const calc = { ...calcData, matrixMode: 'global', activeMatrixDayId: null, dailyConfigs: {}, guided: { ...(calcData.guided || {}), distByType: undefined } };
     setCalcData(calc);
-    const macro = calc.macroTargets;
-    setTargets({ kcal: tdee, c: macro.c, p: macro.p, f: macro.f, isConfigured: true });
+    const { c, p, f } = calc.macroTargets;
+    setTargets({ kcal: tdee, c, p, f, isConfigured: true });
 
     setDietDays((days) =>
-        (days.length ? days : [{ id: genId(), title: 'Giorno tipo', meals: [] }]).map((day) => {
-            const own = calc.guided?.dayMode === 'same' ? 0 : dayLaf(day); // "tutte uguali": il LAF delle giornate resta scritto ma non conta
-            const base = { ...day };
-            if (own > 0) {
-                const kcal = computeTdee({ ...calc, laf: own });
-                Object.assign(base, { laf: String(own).replace('.', ','), type: 'own', typeLabel: `${kcal} kcal`, lafType: own, targets: { kcal, ...macro } });
-            } else if (!(day.type === 'custom' && day.laf === undefined)) {
-                Object.assign(base, { type: undefined, typeLabel: undefined, lafType: undefined, targets: { kcal: tdee, ...macro } });
-            }
-            return { ...base, meals: syncMeals(day, calc.distribution) };
-        })
+        (days.length ? days : [{ id: genId(), title: 'Giorno tipo', meals: [] }]).map((day) => ({ ...withGoals(day, calc, tdee), meals: syncMeals(day, calc.distribution) }))
     );
+};
+
+// Piani salvati prima: due giornate con lo stesso codice (si confondevano tra loro) e grammi scritti con la virgola.
+export const fixDays = (days) => {
+    const seen = new Set();
+    let changed = false;
+    const out = (days || []).map((d) => {
+        let next = d;
+        if (seen.has(d.id)) next = { ...next, id: genId() };
+        seen.add(next.id);
+        if ((d.meals || []).some((m) => (m.items || []).some((i) => String(i.weight).includes(',')))) {
+            next = { ...next, meals: next.meals.map((m) => ({ ...m, items: m.items.map((i) => (String(i.weight).includes(',') ? { ...i, weight: String(i.weight).replace(',', '.') } : i)) })) };
+        }
+        if (next !== d) changed = true;
+        return next;
+    });
+    return changed ? out : days;
 };
 
 // ---- totali di piano ----
@@ -197,8 +223,13 @@ export const addFood = (days, dayId, mealId, food, grams = 100) => {
     return mapMeal(days, dayId, mealId, (m) => ({ ...m, items: [...m.items, { id: genId(), name: food.name, weight: grams, kcal: v.kcal, p: v.p, c: v.c, f: v.f }] }));
 };
 export const addItems = (days, dayId, mealId, items) => mapMeal(days, dayId, mealId, (m) => ({ ...m, items: [...m.items, ...items] }));
+// cambiando i grammi di un alimento si ricalcolano le sue alternative, così restano equivalenti
+export const withGrams = (item, grams) => {
+    const next = { ...item, weight: typeof grams === 'string' ? grams.replace(',', '.') : grams }; // «12,5» vale 12,5
+    return item.subs?.length ? { ...next, subs: item.subs.map((s) => (s.mode ? { ...s, weight: subWeight(next, s, s.mode) } : s)) } : next;
+};
 export const setGrams = (days, dayId, mealId, itemId, grams) =>
-    mapMeal(days, dayId, mealId, (m) => ({ ...m, items: m.items.map((i) => (i.id === itemId ? { ...i, weight: grams } : i)) }));
+    mapMeal(days, dayId, mealId, (m) => ({ ...m, items: m.items.map((i) => (i.id === itemId ? withGrams(i, grams) : i)) }));
 export const removeItem = (days, dayId, mealId, itemId) => mapMeal(days, dayId, mealId, (m) => ({ ...m, items: m.items.filter((i) => i.id !== itemId) }));
 
 // ---- pasti di un giorno: aggiungere, rinominare, spostare, eliminare ----
@@ -229,7 +260,8 @@ export const scaleDayTo = (day, targetKcal) => {
     const cur = dayTotals(day).kcal;
     if (!(cur > 0 && targetKcal > 0)) return day;
     const f = targetKcal / cur;
-    return { ...day, meals: day.meals.map((m) => ({ ...m, items: m.items.map((i) => ({ ...i, weight: Math.max(5, Math.round(((parseFloat(i.weight) || 0) * f) / 5) * 5) })) })) };
+    // le dosi sotto i 5 g (spezie, voci a zero) restano come sono
+    return { ...day, meals: day.meals.map((m) => ({ ...m, items: m.items.map((i) => ((parseFloat(i.weight) || 0) < 5 ? i : withGrams(i, Math.max(5, Math.round((parseFloat(i.weight) * f) / 5) * 5)))) })) };
 };
 
 // Stato di un giorno rispetto all'obiettivo: ok entro ±8%, altrimenti lontano.
@@ -459,6 +491,6 @@ export const planFromBookEntry = (entry, calcData) => {
     const tdee = computeTdee(calc);
     const configured = tdee > 0;
     const targets = configured ? { kcal: tdee, ...calc.macroTargets, isConfigured: true } : { kcal: 0, p: 0, c: 0, f: 0, isConfigured: false };
-    const days = reId(entry.plan).map((d) => ({ ...d, targets: configured ? { kcal: tdee, ...calc.macroTargets } : undefined }));
+    const days = reId(entry.plan).map((d) => (configured ? withGoals(d, calc, tdee) : { ...d, targets: undefined }));
     return { calc, targets, days };
 };

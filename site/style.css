@@ -399,3 +399,5 @@ nav .who-link{margin-left:auto}
 @media (max-width:860px){.show:not(.sec){padding-bottom:56px}.show:not(.sec)>.win{margin:0 6%}.show:not(.sec) .phone{width:84px}.half .art-phones img{width:130px}.half .art-win img,.sport .art-win img{width:88%}}
 
 @media (max-width:1200px){nav{flex-wrap:wrap;border-radius:28px}nav .seg{order:3;width:100%;flex-wrap:wrap;justify-content:center}}
+/* con sei voci la barra del telefono resta su una riga */
+@media (min-width:361px) and (max-width:480px){nav .seg{flex-wrap:nowrap}}

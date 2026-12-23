@@ -24,6 +24,12 @@ export const sasDigits = (offer, patientRecord) => {
     return `${d.slice(0, 4)}-${d.slice(4, 8)}-${d.slice(8)}`;
 };
 
+// Confronto fra il codice calcolato qui e quello scritto a mano leggendolo sul telefono (spazi e trattini ignorati).
+export const sameCode = (sas, typed) => {
+    const digits = (s) => String(s).replace(/[\s-]/g, '');
+    return /^\d{12}$/.test(digits(typed)) && digits(typed) === digits(sas);
+};
+
 const macKey = (offer, patientRecord, purpose) =>
     hkdfSha256(b64u.dec(offer.ps), { salt: sha256(transcriptBytes(offer, patientRecord)), purpose });
 

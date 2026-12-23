@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aspetti, URBIOS</title>
+<meta name="description" content="URBIOS ha sei aspetti: Retrò, Hacker mode, Rotta, Il solito gestionale ma fatto meglio, Vetro e Classico. Stessi dati, stesso archivio.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="aspetti.css">
+</head>
+<body class="asp">
+<div class="bar"><nav><a class="brand" href="index.html"><svg viewBox="304.2 290.6 647.1 647.1" fill="currentColor" aria-hidden="true"><path d="M945.28,614.13 A317.54,317.54 0 1,0 940.29,670.16 A92.62,92.62 0 1,0 757.31,641.74 A211.69,211.69 0 0,1 378.07,741.14 A145.54,145.54 0 0,1 403.97,539.87 L534.29,436.27 A277.85,277.85 0 0,1 783.13,386.57 A105.85,105.85 0 0,1 859.53,478.14 A52.92,52.92 0 0,0 887.94,520.05 A105.85,105.85 0 0,1 945.28,614.13 Z"/></svg>URBIOS</a><div class="seg"><a href="nutrizione.html">Sport e Nutrizione</a><a href="aspetti.html" aria-current=page>Aspetti</a><a href="laboratorio.html">Laboratorio</a><a href="sicurezza.html">Sicurezza</a><a href="tutorial.html">Aiuto</a><a href="chi-siamo.html">Chi siamo</a></div><a class="btn" href="professionista/">Apri il programma</a></nav></div>
+<main>
+<div class="wrap hero"><h1>Un programma. <br>Sei facce.</h1><p class="lead">Stesso archivio, stessi pazienti. L’aspetto lo scegli tu, e lo cambi quando vuoi.</p></div>
+<div data-giostra></div>
+
+<section class="mondo" id="retro"><div class="in">
+<div class="r-cielo"><h2><img width="907" height="340" src="img/aspetti/retro-titolo.png" alt="Retrò"></h2><p class="lead">Finestre, pixel e tramonti a griglia: il computer di quando eri piccolo.</p></div>
+<div class="r-win"><div class="r-barra"><span>pazienti.exe</span><i aria-hidden="true">_</i><i aria-hidden="true">□</i><i aria-hidden="true">×</i></div><img width="1600" height="1000" src="img/aspetti/retro-feste.jpg" alt="L’elenco dei pazienti con l’aspetto Retrò" loading="lazy"></div>
+<div class="scelte" role="group" aria-label="Sfondo"><button type="button" data-sfondo="feste" aria-pressed="true">Festa</button><button type="button" data-sfondo="cielo" aria-pressed="false">Cielo</button><button type="button" data-sfondo="cuori" aria-pressed="false">Cuori</button><button type="button" data-sfondo="cassette" aria-pressed="false">Cassette</button><button type="button" data-sfondo="onde" aria-pressed="false">Tramonto</button><button type="button" class="r-piu">Attacca uno sticker</button></div>
+<p class="r-aiuto">Sticker e post-it si spostano: prova a trascinarli.</p>
+</div><div class="r-banco"></div></section>
+
+<section class="mondo" id="terminale"><canvas class="t-pioggia" aria-hidden="true"></canvas><div class="in">
+<h2>Hacker mode</h2><p class="lead">Scrivi quello che ti serve, a comandi o a parole, e lui esegue. Qui sotto puoi provarlo.</p>
+<div class="t-win"><div class="t-testa">URBIOS<span>paziente di esempio</span></div><div class="t-out" aria-live="off"></div>
+<form class="t-riga" autocomplete="off"><label class="t-prompt" for="t-campo">urbios:~$</label><input id="t-campo" spellcheck="false" autocapitalize="off" placeholder="scrivi qui" enterkeyhint="send"></form></div>
+<div class="scelte" role="group" aria-label="Comandi di prova"><button type="button" data-cmd="apri citosi">apri citosi</button><button type="button" data-cmd="quanto ha perso">quanto ha perso</button><button type="button" data-cmd="visite">visite</button><button type="button" data-cmd="peso 81,2 vita 88">peso 81,2 vita 88</button><button type="button" data-cmd="annulla">annulla</button><button type="button" data-cmd="allergie">allergie</button></div>
+<div class="t-fosfori" role="group" aria-label="Colore del fosforo">Fosforo <button type="button" data-fosforo="#39ff6a" aria-pressed="true" aria-label="Verde" style="background:#39ff6a"></button><button type="button" data-fosforo="#ffb000" aria-pressed="false" aria-label="Ambra" style="background:#ffb000"></button><button type="button" data-fosforo="#4cc9ff" aria-pressed="false" aria-label="Azzurro" style="background:#4cc9ff"></button><button type="button" data-fosforo="#f2f2f2" aria-pressed="false" aria-label="Bianco" style="background:#f2f2f2"></button></div>
+</div></section>
+
+<section class="mondo" id="rotta"><div class="in">
+<h2><span>Prima,</span> <span>oggi,</span> <span>dopo.</span></h2><p class="lead">Il percorso del paziente in tre tempi. Trascini il punto d’arrivo sul grafico e Rotta fa il conto: il piano lo decidi tu.</p>
+<div class="o-foto"><img width="1600" height="1000" src="img/aspetti/rotta.jpg" alt="Il percorso del paziente in Rotta: peso, misure e piani in uso" loading="lazy"><img width="1600" height="1000" src="img/aspetti/rotta-obiettivo.jpg" alt="Rotta con un obiettivo fissato sul grafico e il conto delle calorie" loading="lazy"><button type="button" class="o-piu" aria-label="Fissa un obiettivo"></button></div>
+<div class="scelte" role="group" aria-label="Schermata"><button type="button" data-stato="0" aria-pressed="true">Oggi</button><button type="button" data-stato="1" aria-pressed="false">Con un obiettivo</button></div>
+<div class="o-zone"><div><b>A sinistra scegli.</b><span>Le misure e le date da mettere a confronto.</span></div><div><b>Al centro leggi.</b><span>La linea nel tempo, con sotto ciò che era in uso.</span></div><div><b>A destra decidi.</b><span>La visita di oggi, l’obiettivo, il piano.</span></div></div>
+</div></section>
+
+<section class="mondo" id="gestionale"><div class="g-dietro" aria-hidden="true">Fucsia fluo</div><div class="in">
+<h2>Il solito gestionale,<br>ma fatto meglio.</h2><p class="lead">Ti piacciono i soliti gestionali? Allora questo ti piacerà da matti.</p>
+<div class="g-win"><img width="1600" height="1000" src="img/aspetti/nuovo-fucsia.jpg" alt="Riepilogo del paziente nell’aspetto gestionale, con la barra colorata" loading="lazy"></div>
+<p class="g-ora" aria-live="polite"><b class="g-nome">Fucsia fluo</b><span class="g-motto">Impossibile non vederti</span></p>
+<div class="g-tasche" role="group" aria-label="Colore"><button type="button" aria-pressed="false" data-img="azzurro" data-colore="#8ECDF2" data-nome="Azzurro" data-motto="Quello di casa" aria-label="Azzurro"><i style="background:#8ECDF2"></i></button><button type="button" aria-pressed="true" data-img="fucsia" data-colore="#FF2DAA" data-nome="Fucsia fluo" data-motto="Impossibile non vederti" aria-label="Fucsia fluo"><i style="background:#FF2DAA"></i></button><button type="button" aria-pressed="false" data-img="verde" data-colore="#39FF14" data-nome="Verde acido" data-motto="Si vede anche dalla sala d’attesa" aria-label="Verde acido"><i style="background:#39FF14"></i></button><button type="button" aria-pressed="false" data-img="arancio" data-colore="#FF6A00" data-nome="Arancio fluo" data-motto="Come un gilet catarifrangente" aria-label="Arancio fluo"><i style="background:#FF6A00"></i></button><button type="button" aria-pressed="false" data-img="viola" data-colore="#8A2BE2" data-nome="Viola elettrico" data-motto="Il pallino dei creativi" aria-label="Viola elettrico"><i style="background:#8A2BE2"></i></button></div>
+</div></section>
+
+<section class="mondo" id="vetro"><div class="v-bolle" aria-hidden="true"><i></i><i></i><i></i></div><div class="in">
+<h2>Vetro.</h2><p class="lead">Per i più creativi e vivaci, che amano il colore: vetro, sfumature e un pizzico di follia.</p>
+<div class="v-scena"><div class="v-lastra"><img width="1600" height="1000" src="img/aspetti/vetro.jpg" alt="Storico delle visite con l’aspetto Vetro" loading="lazy"></div><div class="v-goccia a" aria-hidden="true">Peso attuale<b>84,6 kg</b></div><div class="v-goccia b" aria-hidden="true">Dalla prima visita<b>−9,9 kg</b></div></div>
+</div></section>
+
+<section class="mondo" id="classico"><div class="in">
+<h2>Classico.</h2><p class="lead">Per i più seri, che amano l’eleganza: carta calda, inchiostro e niente fronzoli.</p>
+<div class="c-win"><img width="1600" height="1000" src="img/aspetti/classico.jpg" alt="Storico delle visite con l’aspetto Classico" loading="lazy"></div>
+</div></section>
+
+<section class="wrap"><div class="finale"><div class="head" style="margin:0"><h2>Quale sei?</h2><p class="lead" style="color:#c9c7c2">Si cambia in Impostazioni, Aspetto.</p><div class="actions"><a class="btn" href="professionista/">Apri il programma</a><a class="btn alt" href="installa.html">Installalo sul computer</a></div></div></div></section>
+</main>
+<div class="dove" role="navigation" aria-label="Gli aspetti"><a href="#retro">Retrò</a><a href="#terminale">Hacker mode</a><a href="#rotta">Rotta</a><a href="#gestionale">Gestionale</a><a href="#vetro">Vetro</a><a href="#classico">Classico</a></div>
+<footer class="wrap"><a class="brand" href="index.html"><svg viewBox="304.2 290.6 647.1 647.1" fill="currentColor" aria-hidden="true"><path d="M945.28,614.13 A317.54,317.54 0 1,0 940.29,670.16 A92.62,92.62 0 1,0 757.31,641.74 A211.69,211.69 0 0,1 378.07,741.14 A145.54,145.54 0 0,1 403.97,539.87 L534.29,436.27 A277.85,277.85 0 0,1 783.13,386.57 A105.85,105.85 0 0,1 859.53,478.14 A52.92,52.92 0 0,0 887.94,520.05 A105.85,105.85 0 0,1 945.28,614.13 Z"/></svg>URBIOS</a></footer>
+<script src="giostra.js"></script>
+<script src="aspetti.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

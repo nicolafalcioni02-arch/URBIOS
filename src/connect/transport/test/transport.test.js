@@ -43,7 +43,7 @@ test('invio e ricezione; nessun duplicato al secondo poll; ordine', async () => 
 });
 
 test('cambio ora: il messaggio inviato prima del cambio si riceve dopo (overlap)', async () => {
-    const r = rig();
+    const r = rig({ ttlMs: 2 * EPOCH_MS });
     await r.doc.send(new Uint8Array([7]));
     r.tick(EPOCH_MS);
     assert.deepEqual((await r.pat.poll()).messages.map((m) => m[0]), [7]);

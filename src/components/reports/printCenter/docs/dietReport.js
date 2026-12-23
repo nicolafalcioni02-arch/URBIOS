@@ -1,4 +1,4 @@
-import { planDateInfo, planName } from '../../../patient/diet/guided/guidedLogic';
+import { dayTarget, planDateInfo, planName } from '../../../patient/diet/guided/guidedLogic';
 import { defaultFoodDB } from '../../../patient/diet/data/defaultFoodDB';
 import { esc, fmt, fmtDate, num } from '../logic/visits';
 import { mastheadHtml, signHtml, titleHtml } from './visitReport';
@@ -151,9 +151,11 @@ export const buildDietHtml = ({ patient: p, prof, visit: v, opts = {}, foods = d
         out.push(mastheadHtml(prof));
         out.push(titleHtml({ kicker: 'Piano alimentare', title: `${p.nome || ''} ${p.cognome || ''}`.trim(), sub: name || `${days.length} ${days.length === 1 ? 'giornata tipo' : 'giornate tipo'}`, dateLabel: 'Valido dal', date: di.none ? '' : fmtDate(di.iso) }));
         if (t.isConfigured) {
-            const g = { c: (t.kcal * t.c) / 400, p: (t.kcal * t.p) / 400, f: (t.kcal * t.f) / 900 };
+            // le giornate possono avere kcal diverse: in copertina va la media vera
+            const kcal = days.length ? days.reduce((a, d) => a + Number(dayTarget(d, t).kcal), 0) / days.length : t.kcal;
+            const g = { c: (kcal * t.c) / 400, p: (kcal * t.p) / 400, f: (kcal * t.f) / 900 };
             out.push(`<div class="d-kpis d-kpis-4">
-                <div class="d-kpi"><span>Energia</span><b>${Math.round(t.kcal)}<small> kcal</small></b><em>al giorno, in media</em></div>
+                <div class="d-kpi"><span>Energia</span><b>${Math.round(kcal)}<small> kcal</small></b><em>al giorno, in media</em></div>
                 <div class="d-kpi"><span>Carboidrati</span><b>${Math.round(g.c)}<small> g</small></b><em>${t.c}% dell'energia</em></div>
                 <div class="d-kpi"><span>Proteine</span><b>${Math.round(g.p)}<small> g</small></b><em>${t.p}% dell'energia</em></div>
                 <div class="d-kpi"><span>Grassi</span><b>${Math.round(g.f)}<small> g</small></b><em>${t.f}% dell'energia</em></div>

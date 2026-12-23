@@ -1,6 +1,6 @@
 // Informativa tecnica che si deve leggere per attivare la modalità Online. Va tenuta ALLINEATA al codice (src/connect, docs/sicurezza):
 // se cambia qualcosa di ciò che descrive, si cambia il testo E la versione (chi l'aveva accettata la deve rileggere).
-export const DISCLOSURE_VERSION = '2026-11-v1';
+export const DISCLOSURE_VERSION = '2026-12-v4';
 
 export const DISCLOSURE = [
     { h: 'A cosa serve', p: [
@@ -8,7 +8,9 @@ export const DISCLOSURE = [
     ] },
     { h: 'Chi è coinvolto (e chi no)', p: [
         'Tre parti: il tuo URBIOS, l\'app del paziente (una pagina web statica, pubblicata su GitHub Pages, che gira solo sul telefono del paziente) e un servizio di scambio pubblico e gratuito (broker MQTT oppure una cassetta postale HTTP).',
-        'Noi non gestiamo nessun server e non esiste nessuna azienda nostra in mezzo: il servizio di scambio è di terzi, lo scegli tu scrivendone l\'indirizzo. Non abbiamo accesso ai tuoi dati, non possiamo vederli, recuperarli o cancellarli. È una conseguenza diretta della scelta di essere un software gratuito.',
+        'Noi non gestiamo nessun server e non esiste nessuna azienda nostra in mezzo: il servizio di scambio è di terzi e lo scegli tu, fra quelli proposti o scrivendone l\'indirizzo. Puoi sceglierne due insieme: la consegna è più affidabile, ma entrambi vedono indirizzi di rete e orari. Le condizioni d\'uso di quei servizi sono loro, e i servizi pubblici proposti sono pensati per prove, senza garanzie.',
+        'La scelta del servizio e l\'uso che ne fai sono una tua responsabilità.',
+        'Non abbiamo accesso ai tuoi dati, non possiamo vederli, recuperarli o cancellarli. È una conseguenza diretta della scelta di essere un software gratuito.',
         'Il tuo computer e il telefono del paziente si collegano solo IN USCITA verso il servizio di scambio; nessuno si collega al tuo computer dall\'esterno.',
     ] },
     { h: 'Identità: nessun nome, solo codici', p: [
@@ -17,8 +19,8 @@ export const DISCLOSURE = [
     ] },
     { h: 'Collegamento di un paziente (QR)', p: [
         'Quando premi «Collega un paziente» compare un QR di breve durata, monouso. Contiene: un identificativo del collegamento, la scadenza, il codice anonimo del paziente e il tuo, l\'impronta (hash) del tuo record dispositivo, un segreto di collegamento casuale e l\'indirizzo del servizio di scambio. Non contiene chiavi private, né nomi, né dati clinici.',
-        'Il paziente lo inquadra. I due dispositivi si scambiano i rispettivi record (con le chiavi pubbliche) passando dal servizio di scambio, su argomenti derivati dal segreto del QR. Poi entrambi calcolano un codice di verifica di 12 cifre (derivato con HKDF-SHA256 dall\'intero scambio e dal segreto): deve essere identico sui due schermi e va confermato da entrambe le parti. Se qualcuno si fosse infilato nello scambio, i codici non coinciderebbero.',
-        'Il QR scade, vale una sola volta e ha un numero massimo di tentativi. Chi ne ottiene una foto prima della scansione non basta per collegarsi di nascosto, perché il codice di verifica deve essere confermato da te davanti al paziente: non confermare mai se i codici non coincidono o se non sei tu ad avere iniziato il collegamento.',
+        'Il paziente lo inquadra. I due dispositivi si scambiano i rispettivi record (con le chiavi pubbliche) passando dal servizio di scambio: questi messaggi sono cifrati con una chiave derivata dal segreto del QR, quindi il servizio non li legge. Poi il telefono del paziente mostra un codice di verifica di 12 cifre (derivato con HKDF-SHA256 dall\'intero scambio e dal segreto) e tu lo SCRIVI sul tuo computer: il collegamento si completa solo se coincide con quello calcolato da te. Se avesse risposto un altro telefono, le cifre non coinciderebbero.',
+        'Il QR vale 4 minuti, una sola volta, con un numero massimo di tentativi. Una foto del QR non basta per collegarsi di nascosto, perché serve anche il codice che compare su quel telefono. Leggilo tu dal telefono del paziente, che deve essere davanti a te: non scrivere mai un codice dettato o inviato da lontano.',
     ] },
     { h: 'Come viaggia ogni messaggio', p: [
         'Ogni messaggio è cifrato con AES-256-GCM (chiave usata una volta sola, nonce casuale a 96 bit). Le chiavi si rinnovano di continuo con un meccanismo a «cricchetto» (ratchet): a ogni cambio di direzione si esegue un nuovo scambio X-Wing, così un\'eventuale chiave rubata non apre i messaggi passati (segretezza in avanti) e smette di valere per quelli futuri appena la conversazione prosegue (recupero dopo compromissione).',
@@ -26,19 +28,19 @@ export const DISCLOSURE = [
         'In ricezione i controlli seguono un ordine fisso, dai più economici ai più costosi: scambio di chiave, intestazione, destinatario, mittente e revoca, doppia firma, freschezza (data), anti-replay, decifratura, forma del contenuto. Un messaggio che fallisce un passo viene scartato.',
     ] },
     { h: 'Che cosa vede il servizio di scambio', p: [
-        'Vede: il tuo indirizzo IP e quello del paziente, gli orari dei collegamenti, la dimensione approssimata dei messaggi e degli argomenti anonimi (derivati con HMAC-SHA256 e cambiati ogni ora) su cui passano.',
-        'NON vede: il contenuto, i nomi, i codici dei dispositivi (l\'intestazione è cifrata), né può collegare tra loro due messaggi della stessa coppia.',
-        'Può invece: perdere messaggi, ritardarli, duplicarli, cambiarne l\'ordine, rifiutarli o smettere di funzionare. Non può leggerli, modificarli né falsificarne uno senza che venga scartato. Se un messaggio si perde, la dieta resta «in uscita» nel programma (manca la conferma di ricezione) e va rimandata: la consegna NON è garantita.',
-        'Con un broker MQTT pubblico chiunque conosca un argomento può scrivervi sopra; l\'argomento è casuale e segreto e ogni messaggio estraneo viene scartato perché non valido, ma potrebbe occupare spazio. I broker pubblici hanno limiti di dimensione (qui 96 KB per messaggio, 80 KB per documento) e possono cambiare o chiudere senza preavviso.',
+        'Vede: il tuo indirizzo IP e quello del paziente, gli orari dei collegamenti, la dimensione approssimata dei messaggi e degli argomenti anonimi (derivati con HMAC-SHA256 e cambiati ogni 7 giorni) su cui passano.',
+        'NON vede: il contenuto, i nomi, i codici dei dispositivi (l\'intestazione è cifrata), né, dagli argomenti, può collegare tra loro messaggi scambiati in settimane diverse (dall\'indirizzo IP invece può). Quelli della stessa settimana passano dallo stesso argomento e risultano collegati.',
+        'Può invece: perdere messaggi, ritardarli, duplicarli, cambiarne l\'ordine, rifiutarli o smettere di funzionare. Non può leggerli, modificarli né falsificarne uno senza che venga scartato. Finché manca la conferma di ricezione il programma, quando è aperto, rimanda da solo il messaggio per 7 giorni; poi lo segna «non consegnato» e va inviato di nuovo. Il paziente deve aprire l\'app entro quei 7 giorni: la consegna NON è garantita.',
+        'Un broker MQTT pubblico è aperto a tutti: chiunque, non solo chi lo gestisce, può mettersi in ascolto di tutto il traffico e vede argomenti e blocchi cifrati. Non può leggerli né falsificarli, ma può cancellarli o aggiungere spazzatura, ritardando o impedendo la consegna: il programma rimanda da solo, e con due servizi è più difficile. I broker pubblici hanno limiti di dimensione (un documento fino a 80 KB; con il solo shiftr.io circa 50 KB, e con due servizi un piano oltre quella soglia viaggia solo sull\'altro) e possono cambiare o chiudere senza preavviso.',
     ] },
     { h: 'Che cosa viene inviato', p: [
-        'Dieta: alimenti, grammi, calorie, pasti per giorno e obiettivo giornaliero. Scheda: esercizi, serie, carichi, recuperi e note. Non vengono mai inviati: anagrafica, peso e misure, diagnosi, referti, note cliniche, nome del paziente.',
-        'Il titolo e le note li scrivi tu: prima di ogni invio il programma cerca nome, cognome e soprannome del paziente e blocca l\'invio se li trova. È solo una rete di sicurezza: un testo può identificare una persona in altri modi (per esempio «la signora del terzo piano»). Cosa scrivi lì resta una tua responsabilità.',
+        'Dieta: alimenti, grammi, calorie, alternative agli alimenti, pasti per giorno, obiettivo giornaliero, le tue indicazioni e gli integratori (prodotto, dose, quando; il motivo non parte). Scheda: esercizi, serie, carichi, recuperi e note. Non vengono mai inviati: anagrafica, peso e misure, diagnosi, referti, note cliniche, nome del paziente.',
+        'Il titolo, le note, le indicazioni e gli integratori li scrivi tu: prima di ogni invio il programma cerca nome, cognome e soprannome del paziente (parole intere) e, se li trova, si ferma: si procede solo confermando a mano che non identificano il paziente. È solo una rete di sicurezza: un testo può identificare una persona in altri modi (per esempio «la signora del terzo piano»). Cosa scrivi lì resta una tua responsabilità.',
         'Un dato dell\'alimentazione o dell\'allenamento riferito a una persona può essere un dato sulla salute: anche se anonimo per il servizio di scambio, per il paziente resta un dato personale.',
     ] },
     { h: 'Sul tuo computer e sul telefono del paziente', p: [
         'Per attivare la modalità serve un archivio cifrato: le chiavi di connessione sono a loro volta cifrate con una chiave derivata da quella dell\'archivio, con un contatore anti-ripristino che segnala se lo stato viene riportato indietro (in quel caso i collegamenti vanno rifatti). Ogni evento importante finisce in un registro con catena di impronte che rende evidenti le modifiche; non rileva però il taglio delle ultime righe.',
-        'L\'app del paziente chiede una passphrase di almeno 12 caratteri (PBKDF2 con 600.000 iterazioni e AES-GCM), si blocca dopo 5 minuti senza azioni e chiede il consenso al trattamento. Non esiste recupero della passphrase: se il paziente la perde, i dati locali sono persi e vanno rinviati da te. L\'app non funziona offline e non è stata provata su tutti i browser e telefoni.',
+        'L\'app del paziente chiede una passphrase di almeno 12 caratteri (PBKDF2 con 600.000 iterazioni e AES-GCM), si blocca dopo 5 minuti senza azioni e chiede il consenso al trattamento. Non esiste recupero della passphrase: se il paziente la perde, i dati locali sono persi e vanno rinviati da te. L\'app si apre anche senza rete, che serve solo a ricevere i piani; non è stata provata su tutti i browser e telefoni.',
         'La pagina dell\'app paziente applica una politica di sicurezza dei contenuti (CSP) dichiarata nella pagina, ma GitHub Pages non permette di impostare tutte le protezioni (per esempio contro l\'incorniciamento in altre pagine).',
     ] },
     { h: 'Ritiro e scollegamento', p: [

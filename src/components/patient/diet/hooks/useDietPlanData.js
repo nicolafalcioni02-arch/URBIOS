@@ -2,6 +2,7 @@ import { inMenopausa } from '../../../../logic/womenStatus';
 import { useState, useEffect, useRef } from 'react';
 import { defaultFoodDB } from '../data/defaultFoodDB';
 import { defaultDrv } from '../data/defaultDrv';
+import { fixDays } from '../guided/guidedLogic';
 
 // Dati del piano: paziente/visita attiva, calcData, targets, giorni, report, database; autosave sul DB centrale
 export const useDietPlanData = ({ db, onUpdateDb, patient, initialVisitId = null }) => {
@@ -21,10 +22,8 @@ export const useDietPlanData = ({ db, onUpdateDb, patient, initialVisitId = null
     // --- Inizializzazione Stati integrati con la visita attiva ---
     // --- Inizializzazione Stati integrati con la visita attiva ---
     // --- Inizializzazione Stati integrati con la visita attiva ---
-    const [calcData, setCalcData] = useState(() => {
-        // Se la visita selezionata ha già i suoi dati salvati, usa quelli
-        if (visitaAttiva?.dettagli?.diet_calc_data) return visitaAttiva.dettagli.diet_calc_data;
-
+    // dati di calcolo di partenza per una visita che non ne ha ancora di suoi
+    const calcIniziale = () => {
         // Cerca nello storico l'ultima visita reale che contenga almeno un'antropometria
         const ultimaVisitaReale = listaVisite.find((v) => v.dettagli && (v.dettagli.altezza || v.dettagli.cm_vita_min || v.dettagli.peso));
 
@@ -71,14 +70,16 @@ export const useDietPlanData = ({ db, onUpdateDb, patient, initialVisitId = null
             activeMatrixDayId: null,
             dailyConfigs: {},
         };
-    });
+    };
+    // Se la visita selezionata ha già i suoi dati salvati, usa quelli
+    const [calcData, setCalcData] = useState(() => visitaAttiva?.dettagli?.diet_calc_data || calcIniziale());
 
     const [targets, setTargets] = useState(() => {
         return visitaAttiva?.dettagli?.diet_targets || { kcal: 0, p: 0, c: 0, f: 0, isConfigured: false };
     });
 
     const [dietDays, setDietDays] = useState(() => {
-        return visitaAttiva?.dettagli?.diet_plan_data || [];
+        return fixDays(visitaAttiva?.dettagli?.diet_plan_data || []);
     });
 
     const [savedReports, setSavedReports] = useState(() => {
@@ -123,9 +124,9 @@ export const useDietPlanData = ({ db, onUpdateDb, patient, initialVisitId = null
     useEffect(() => {
         if (!visitaAttiva) return;
         skipAutosave.current = true;
-        if (visitaAttiva.dettagli?.diet_calc_data) setCalcData(visitaAttiva.dettagli.diet_calc_data);
+        setCalcData(visitaAttiva.dettagli?.diet_calc_data || calcIniziale()); // mai i dati del piano di prima
         setTargets(visitaAttiva.dettagli?.diet_targets || { kcal: 0, p: 0, c: 0, f: 0, isConfigured: false });
-        setDietDays(visitaAttiva.dettagli?.diet_plan_data || []);
+        setDietDays(fixDays(visitaAttiva.dettagli?.diet_plan_data || []));
         setSavedReports(visitaAttiva.dettagli?.diet_saved_reports || []);
     }, [selectedVisitaId]);
 

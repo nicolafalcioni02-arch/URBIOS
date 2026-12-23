@@ -6,10 +6,11 @@ import { connectManager } from '../manager';
 import { diary } from '../help/diary';
 import { buildHelpPrompt, buildUpdate } from '../help/prompt';
 import { stateOf } from './SendAction';
+import { splitRelay, hostOf } from '../transport/urls';
 
 // «Ho bisogno di aiuto»: prepara un testo da incollare a un'AI di fiducia, che poi guida passo passo. L'AI non vede lo schermo:
 // «vede» il diario ANONIMO delle azioni fatte qui (help/diary.js) e lo stato attuale, che si riincollano con «Copia aggiornamento».
-const hostOf = (u) => { try { return new URL(u).host; } catch { return null; } };
+const serviceOf = (u) => splitRelay(u).map((x) => `${x.startsWith('wss://') ? 'broker MQTT' : 'relay HTTP'} ${hostOf(x) || '?'}`).join(' + ');   // mai credenziali
 
 const collect = ({ db, patient, encrypted }) => {
     const st = connectManager.getState();
@@ -21,7 +22,7 @@ const collect = ({ db, patient, encrypted }) => {
     return {
         modo: cur.mode === 'online' ? 'online' : 'offline', stato: st.status, errore: st.error ? String(st.error).slice(0, 160) : null, codice: st.code || null,
         archivioCifrato: !!encrypted,
-        trasporto: !url ? null : url.startsWith('wss://') ? `broker MQTT (${hostOf(url) || '?'})` : `relay HTTP (${hostOf(url) || '?'})`,
+        trasporto: !url ? null : serviceOf(url),
         informativa: db ? !!(cur.accettato && cur.accettato.versione) : null,
         pazienteCollegato: patient ? !!info : null,
         inUscita: info ? info.queued : null, falliti: info ? info.failed : null, documenti: docs,

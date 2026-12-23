@@ -1,7 +1,7 @@
 // Rotta — piani alimentari. Legge e scrive gli stessi campi della Dieta (visita.dettagli.diet_*): archivio, centro stampa e app paziente non cambiano.
 import { DEFAULT_DISTRIBUTION, dietContext } from '../../ai/dietSection';
 import { foodValues } from '../../ai/foodMatcher';
-import { computeRmr, dayTotals, isIndependent, makeIndependentVisit, planDateInfo, planName, scaleDayTo } from '../../components/patient/diet/guided/guidedLogic';
+import { computeRmr, dayTotals, isIndependent, makeIndependentVisit, planDateInfo, planName, scaleDayTo, withGrams } from '../../components/patient/diet/guided/guidedLogic';
 import { genId, STATUSES } from '../../components/patient/shared/planCommon';
 import { defaultFoodDB } from '../../components/patient/diet/data/defaultFoodDB';
 import { defaultDrv } from '../../components/patient/diet/data/defaultDrv';
@@ -105,4 +105,5 @@ export const kcalObiettivo = (day, d) => (day?.type && num(day.targets?.kcal) > 
 export const voceDa = (food, grammi) => { const v = foodValues(food); return { id: genId(), name: food.name, weight: grammi, kcal: v.kcal, p: v.p, c: v.c, f: v.f }; };
 export const valori = (i, grammi = i.weight) => { const w = (num(grammi) || 0) / 100; return { kcal: (num(i.kcal) || 0) * w, c: (num(i.c) || 0) * w, p: (num(i.p) || 0) * w, f: (num(i.f) || 0) * w }; };
 export const scala = scaleDayTo;
+export const conGrammi = withGrams;
 export const mediaGiorni = (giorni) => { const k = (giorni || []).map(dayTotals).filter((x) => x.kcal > 0); return k.length ? ['kcal', 'c', 'p', 'f'].reduce((o, m) => ({ ...o, [m]: k.reduce((a, x) => a + x[m], 0) / k.length }), {}) : null; };

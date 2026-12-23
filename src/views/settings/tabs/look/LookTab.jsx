@@ -4,9 +4,35 @@ import { COLORI, coloreOf, testoSu } from '../../../../stile/colore';
 import { Page } from '../../ui/kit';
 import { Icon } from '../../ui/icons';
 
+// Retrò: un piccolo desktop a quadretti con due finestre
+const RetroPreview = ({ colors: [bg, pink, blue, lime] }) => (
+    <div style={{ background: `linear-gradient(rgba(122,27,224,.1) 1px, transparent 1px) 0 0 / 16px 16px, linear-gradient(90deg, rgba(122,27,224,.1) 1px, transparent 1px) 0 0 / 16px 16px, ${bg}`, height: 120, borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 8, overflow: 'hidden' }}>
+        <div style={{ fontFamily: "'Pixelify Sans', monospace", fontWeight: 600, fontSize: 18, color: '#161021', background: pink, border: '2px solid #161021', borderRadius: 6, padding: '0 8px', alignSelf: 'stretch' }}>Pazienti</div>
+        <div style={{ display: 'flex', gap: 8, flex: 1 }}>
+            {[blue, lime].map((bar) => (
+                <div key={bar} style={{ flex: 1, background: '#FFFFFF', border: '2px solid #161021', borderRadius: 6, boxShadow: '3px 3px 0 #161021', overflow: 'hidden' }}>
+                    <div style={{ height: 14, background: bar, borderBottom: '2px solid #161021' }} />
+                    <div style={{ height: 4, width: '65%', margin: 9, background: 'rgba(22,16,33,.25)' }} />
+                </div>
+            ))}
+        </div>
+    </div>
+);
+
 // Mini anteprima disegnata con i colori dell'aspetto (niente immagini)
 const Preview = ({ look }) => {
     const [bg, a, b, c] = look.swatches;
+    if (look.id === 'terminale') {
+        return (
+            <div style={{ background: bg, color: b, height: 120, borderRadius: 16, padding: '14px 16px', font: '12px/1.9 ui-monospace, Menlo, monospace', overflow: 'hidden' }}>
+                <div style={{ color: c }}>› apri rossi</div>
+                <div>Mario Rossi</div>
+                <div style={{ color: c }}>› peso 81,2 vita 88</div>
+                <div style={{ color: c }}>› <span style={{ background: c, display: 'inline-block', width: 7, height: 13, verticalAlign: -2 }} /></div>
+            </div>
+        );
+    }
+    if (look.id === 'retro') return <RetroPreview colors={look.swatches} />;
     const glass = look.id === 'vetro';
     const back = glass
         ? `radial-gradient(70% 60% at 90% 0%, ${a}cc, transparent 60%), radial-gradient(60% 60% at 0% 60%, ${b}, transparent 60%), radial-gradient(60% 50% at 70% 110%, ${c}, transparent 60%), ${bg}`
@@ -104,6 +130,7 @@ export const LookTab = ({ db, onUpdateDb }) => {
                     );
                 })}
             </div>
+            {current === 'retro' && <p className="mt-4 text-[13.5px] text-[color:var(--muted)]">Sticker, post-it, sfondo ed effetti: tocca il computerino sul bordo destro dello schermo.</p>}
             {current === 'nuovo' && <ColorPicker value={coloreOf(db)} onPick={(colore) => onUpdateDb((prev) => ({ ...prev, colore }))} />}
         </Page>
     );

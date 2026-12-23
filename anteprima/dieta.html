@@ -1,0 +1,57 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anteprima Dieta</title>
+<style>
+:root{--ink:#121317;--muted:#6E6D69;--line:#E6E4DE;--acc:#BDE3F8}
+*{box-sizing:border-box;margin:0}body{font:13px/1.4 -apple-system,system-ui,sans-serif;color:var(--ink);background:#fff;font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-columns:130px minmax(0,1fr) 220px;min-height:100vh}
+nav,aside{padding:16px 12px}nav{border-right:1px solid var(--line)}.tot{border-left:1px solid var(--line);position:sticky;top:0;align-self:start;height:100vh}
+b.logo{display:block;margin:0 8px 20px;letter-spacing:.08em}
+nav a{display:block;padding:7px 8px;color:var(--muted);cursor:pointer}nav a.on{color:var(--ink);background:var(--acc);font-weight:600}
+h2{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:8px}
+input{font:inherit;color:inherit;border:0;background:none;width:100%;outline:0}input:focus{box-shadow:inset 0 -2px var(--acc)}
+.search{border-bottom:1px solid var(--line);padding:6px 0;margin-bottom:8px}
+.foods button{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;padding:6px 0;cursor:pointer}.foods button:hover{background:var(--acc)}
+main{padding:16px 14px;min-width:0}header{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:17px}
+.save{font:inherit;font-weight:600;background:var(--acc);color:var(--ink);border:0;border-radius:0;padding:6px 16px}
+.days{display:flex;gap:18px;border-bottom:1px solid var(--line);margin:14px 0}.days span{padding:6px 0;color:var(--muted);cursor:pointer}.days span.on{color:var(--ink);border-bottom:3px solid var(--acc)}
+table{width:100%;border-collapse:collapse}th{font-weight:500;color:var(--muted);font-size:11px}
+th,td{padding:5px 5px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left;padding-left:0}
+tr.meal td{font-weight:700;padding-top:18px;border-bottom-color:var(--ink)}tr.sub td{font-weight:600}
+td.q input{width:52px;text-align:right}.x{color:var(--muted);cursor:pointer;width:20px}
+td.f{cursor:pointer}td.f:hover{text-decoration:underline}.tot table{margin-bottom:20px}
+nav{background:#8ECDF2;border:0}nav a{color:var(--ink)}nav a.on{background:#fff;color:var(--ink)}
+b.logo{display:flex;align-items:center;gap:8px;margin:0 6px 22px;font-size:11px;font-weight:500;letter-spacing:.4em}
+</style>
+<div class="app">
+<nav><b class="logo"><svg width="30" height="30" viewBox="304.2 290.6 647.1 647.1" fill="currentColor" aria-hidden="true"><path d="M945.28,614.13 A317.54,317.54 0 1,0 940.29,670.16 A92.62,92.62 0 1,0 757.31,641.74 A211.69,211.69 0 0,1 378.07,741.14 A145.54,145.54 0 0,1 403.97,539.87 L534.29,436.27 A277.85,277.85 0 0,1 783.13,386.57 A105.85,105.85 0 0,1 859.53,478.14 A52.92,52.92 0 0,0 887.94,520.05 A105.85,105.85 0 0,1 945.28,614.13 Z"/></svg>URBIOS</b><a>Pazienti</a><a>Agenda</a><a>Visite</a><a class="on">Dieta</a><a>Allenamento</a><a>Fatture</a><a>Impostazioni</a></nav>
+<main><header><h1>Piano alimentare di Paziente demo</h1><button class="save">Salva</button></header>
+<div class="days" id="days"></div>
+<table><thead><tr><th>Alimento</th><th>g</th><th>Proteine</th><th>Carbo</th><th>Grassi</th><th>kcal</th><th></th></tr></thead><tbody id="body"></tbody></table></main>
+<aside class="tot"><h2>Totale del giorno</h2><table id="tot"></table><div id="alt"></div></aside>
+</div>
+<datalist id="foods"></datalist>
+<script>
+// valori indicativi per 100 g: proteine, carbo, grassi, kcal
+const F={"Yogurt greco":[10,4,2,74],"Cereali integrali":[10,70,3,350],"Miele":[0,80,0,320],"Mandorle":[20,10,50,570],"Kiwi":[1,12,0.5,55],"Pasta integrale":[12,70,2,346],"Petto di pollo":[22,0,2,106],"Zucchine":[1.3,3,0.3,22],"Olio extravergine":[0,0,100,899],"Merluzzo":[17,0,0.7,75],"Pane integrale":[9,48,2,250],"Mela":[0.3,13,0.2,52]};
+const day=()=>[["Colazione",[["Yogurt greco",150],["Cereali integrali",60],["Miele",15]]],["Spuntino",[["Mandorle",20],["Kiwi",150]]],["Pranzo",[["Pasta integrale",80],["Petto di pollo",100],["Zucchine",150],["Olio extravergine",15]]],["Merenda",[["Mela",150]]],["Cena",[["Merluzzo",150],["Pane integrale",80],["Zucchine",200],["Olio extravergine",15]]]];
+const names=["Lun","Mar","Mer","Gio","Ven","Sab","Dom"],W=names.map(day),GOAL=[110,240,65,2000];let d=0;
+const $=i=>document.getElementById(i),n=v=>v.toLocaleString("it",{maximumFractionDigits:1});
+const cells=a=>a.map((v,i)=>`<td>${n(i==3?Math.round(v):v)}</td>`).join("");
+const vals=([k,g])=>F[k].map(v=>v*g/100),sum=a=>a.reduce((t,r)=>t.map((v,i)=>v+r[i]),[0,0,0,0]);
+function draw(){
+ $("days").innerHTML=names.map((x,i)=>`<span class="${i==d?'on':''}" data-d="${i}">${x}</span>`).join("");
+ $("body").innerHTML=W[d].map(([t,rows],a)=>`<tr class="meal"><td colspan="7">${t}</td></tr>`+rows.map((r,b)=>`<tr><td class="f" data-f="${r[0]}" data-g="${r[1]}">${r[0]}</td><td class="q"><input value="${r[1]}" inputmode="numeric" data-a="${a}" data-b="${b}"></td>${cells(vals(r))}<td class="x" data-a="${a}" data-b="${b}">×</td></tr>`).join("")+`<tr><td colspan="7"><input class="add" list="foods" placeholder="+" aria-label="Aggiungi alimento a ${t}" data-a="${a}"></td></tr><tr class="sub"><td>Totale</td><td></td>${cells(sum(rows.map(vals)))}<td></td></tr>`).join("");
+ const t=sum(W[d].flatMap(x=>x[1].map(vals)));
+ $("tot").innerHTML='<tr><th></th><th>Piano</th><th>Obiettivo</th></tr>'+["Proteine g","Carbo g","Grassi g","kcal"].map((x,i)=>`<tr><td>${x}</td><td>${n(Math.round(t[i]))}</td><td>${n(GOAL[i])}</td></tr>`).join("");
+}
+$("foods").innerHTML=Object.keys(F).map(k=>`<option value="${k}">`).join("");
+$("days").onclick=e=>{if(e.target.dataset.d){d=+e.target.dataset.d;draw()}};
+$("body").onclick=e=>{if(e.target.className=="x"){W[d][e.target.dataset.a][1].splice(e.target.dataset.b,1);draw()}};
+$("body").onchange=e=>{const t=e.target;if(t.className=="add"){const k=Object.keys(F).find(k=>k.toLowerCase()==t.value.trim().toLowerCase());if(k){const r=W[d][t.dataset.a][1];r.push([k,100]);draw();const q=document.querySelector(`.q input[data-a="${t.dataset.a}"][data-b="${r.length-1}"]`);q.focus();q.select()}return}W[d][e.target.dataset.a][1][e.target.dataset.b][1]=Math.max(0,parseFloat(e.target.value)||0);draw()};
+draw();
+// alternative (grammi equivalenti per energia), mostrate solo al clic sull'alimento
+const ALT={"Yogurt greco":[["Skyr naturale",65],["Quark magro",69]],"Pasta integrale":[["Riso integrale",350],["Farro",340]],"Petto di pollo":[["Fesa di tacchino",107],["Merluzzo",75]],"Mela":[["Pera",58],["Kiwi",55]]};
+let sel="";
+$("body").addEventListener("click",e=>{const c=e.target.closest(".f");if(!c)return;const {f,g}=c.dataset;sel=sel==f?"":f;
+$("alt").innerHTML=sel?`<h2>Alternative: ${f}</h2><table>`+(ALT[f]||[]).map(([k,kc])=>`<tr><td>${k}</td><td>${Math.round(g*F[f][3]/kc/5)*5} g</td></tr>`).join("")+(ALT[f]?"":"<tr><td>Nessuna</td></tr>")+"</table>":""});
+$("days").addEventListener("click",()=>{sel="";$("alt").innerHTML=""});
+</script></html>

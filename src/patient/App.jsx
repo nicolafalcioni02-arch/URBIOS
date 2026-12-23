@@ -46,11 +46,20 @@ export default function App() {
     };
     const lock = () => { if (stage === 'demo') { setRt(null); setStage('welcome'); return; } if (rtRef.current) rtRef.current.stop(); rtRef.current = null; setRt(null); setStage('unlock'); };
     useIdleLock(stage === 'main', lock);
+    // tornando sull'app si controlla subito, senza aspettare il giro dei 30 secondi
+    useEffect(() => {
+        if (stage !== 'main' || !rt) return undefined;
+        const vis = () => { if (document.visibilityState === 'visible') rt.sync().then(bump); };
+        document.addEventListener('visibilitychange', vis);
+        return () => document.removeEventListener('visibilitychange', vis);
+    }, [stage, rt]);
 
-    if (stage === 'boot') return <div className="pt-app" />;
+    if (stage === 'boot') return <div className="pt-app pt-boot" />;
+    // il collegamento è una schermata di accesso anche quando la cassaforte è già aperta: sfondo chiaro come le altre
+    const pairing = stage === 'main' && !!rt && ((!rt.status().linked && rt.docs.list().length === 0) || view.name === 'pair');
     return (
         <main className="pt-app">
-            <Backdrop light={stage !== 'main' && stage !== 'demo' && stage !== 'boot'} />
+            <Backdrop light={pairing || (stage !== 'main' && stage !== 'demo')} />
             {stage === 'demo' && rt && <><Shell rt={rt} onRefresh={() => {}} onReconnect={() => {}} onLock={lock} onForget={lock} /></>}
             {stage === 'welcome' && <Welcome onStart={() => setStage('consent')} />}
             {stage === 'consent' && <Consent onContinue={(c) => { setConsent(c); setStage('setup'); }} />}
@@ -61,7 +70,7 @@ export default function App() {
                 <Note tone="warn">Senza la passphrase i dati non si possono recuperare. Puoi cancellare questa app e ricollegarti al professionista, che ti invierà di nuovo i piani.
                     <div className="pt-btns"><button type="button" className="pt-btn danger" onClick={async () => { resume.current = null; for (const k of ['vault', 'identity', 'state', 'anchor']) await kv.delete(k); setView({ name: 'home' }); setStage('welcome'); }}>Cancella e ricomincia</button></div></Note>
             )}
-            {stage === 'main' && rt && ((!rt.status().linked && rt.docs.list().length === 0) || view.name === 'pair' ? <Pair rt={rt} onDone={() => { setView({ name: 'home' }); bump(); }} /> : (
+            {stage === 'main' && rt && (pairing ? <Pair rt={rt} onDone={() => { setView({ name: 'home' }); bump(); }} onCancel={rt.status().linked || rt.docs.list().length ? () => setView({ name: 'home' }) : null} /> : (
                 <Shell rt={rt} initial={resume.current} onWhere={(x) => { resume.current = x; }} onRefresh={() => rt.sync().then(bump)} onReconnect={() => setView({ name: 'pair' })} onLock={lock} onForget={async () => { resume.current = null; await rt.forgetAll(); rtRef.current = null; setRt(null); setStage('welcome'); }} />
             ))}
         </main>

@@ -51,6 +51,15 @@ const Extras = ({ rt, date }) => {
     return <div className="pt-xt"><b>Fuori piano</b>{l.map((x, i) => <div key={i}><span><b>{x.n}{x.g ? ` (${x.g} g)` : ''}</b><small>{x.when || 'Fuori pasto'}</small></span><em>{x.kcal} kcal</em><button type="button" aria-label="Togli" onClick={() => del(i)}><Icon name="close" size={16} /></button></div>)}</div>;
 };
 
+// Ciò che il professionista scrive accanto al piano
+const Guide = ({ body }) => {
+    const notes = arr(body.indicazioni), supp = arr(body.integratori);
+    return (<>
+        {notes.length > 0 && <div className="pt-xt pt-gd"><b>Indicazioni per te</b><ul>{notes.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
+        {supp.length > 0 && <div className="pt-xt"><b>Integratori</b>{supp.map((x, i) => <div key={i}><span><b>{x.nome}</b><small>{[x.dose, x.quando].filter(Boolean).join(', ')}</small></span></div>)}</div>}
+    </>);
+};
+
 // Dieta del giorno. Il diario dei pasti resta sul telefono: il professionista non lo riceve.
 export const Nutrition = ({ rt, id, onMeal, onExtra }) => {
     const docs = rt.docs.list().filter((d) => d.kind === 'diet');
@@ -58,7 +67,7 @@ export const Nutrition = ({ rt, id, onMeal, onExtra }) => {
     const doc = cur && rt.docs.get(cur);
     if (!doc || !doc.body) return <><header className="pt-top"><b className="pt-hi">Nutrizione</b></header><div className="pt-empty">Nessuna dieta ricevuta ancora.</div></>;
     const days = arr(doc.body.giorni), log = rt.log.get(), date = ymd(), di = di0 ?? dietDayToday(log, cur, days), day = days[Math.min(di, days.length - 1)], meals = arr(day.pasti);
-    const o = doc.body.obiettivo, target = (o && o.kcal) || meals.reduce((t, m) => t + mealKcal(m), 0), eaten = dayKcal(log, date);
+    const o = day.obiettivo || doc.body.obiettivo, target = (o && o.kcal) || meals.reduce((t, m) => t + mealKcal(m), 0), eaten = dayKcal(log, date);
     const tl = toolsOf(log), dm = dayMacros(log, date);
     return (
         <div className="pt-sp">
@@ -89,6 +98,7 @@ export const Nutrition = ({ rt, id, onMeal, onExtra }) => {
                     );
                 })}
                 <Extras rt={rt} date={date} />
+                <Guide body={doc.body} />
                 <div className="pg pg-lt"><MealsWeek log={log} docId={cur} total={meals.length} /></div>
             </div></div>
             {hist && (

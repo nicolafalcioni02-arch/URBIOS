@@ -11,12 +11,16 @@ export const createMailbox = ({ relay, outTopicKey, inTopicKey, sid, now = () =>
     const seen = new Set();         // id già consegnati in questa sessione (limitato)
     return {
         async send(bytes) { return relay.put(sendTopic(outTopicKey, sid, now()), bytes); },
+        topics: () => listenTopics(inTopicKey, sid, now()),
         // Ritorna i nuovi messaggi (byte opachi). Un topic che fallisce non blocca gli altri.
-        async poll() {
+        // `fetch`: per chi ha già letto più argomenti insieme (vedi runtime.js); di norma si chiede al relay.
+        async poll(fetch = (topic) => relay.fetchNew(topic, cursors.get(topic) || '')) {
             const out = [], errors = [];
-            for (const topic of listenTopics(inTopicKey, sid, now())) {
+            const topics = listenTopics(inTopicKey, sid, now());
+            for (const t of cursors.keys()) if (!topics.includes(t)) cursors.delete(t);   // argomenti passati: non servono più
+            for (const topic of topics) {
                 try {
-                    const items = await relay.fetchNew(topic, cursors.get(topic) || '');
+                    const items = await fetch(topic);
                     for (const i of items) {
                         cursors.set(topic, cursorFor(i.id));
                         if (seen.has(`${topic}|${i.id}`)) continue;

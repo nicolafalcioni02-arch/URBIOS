@@ -7,13 +7,13 @@ import { shareSummary } from './summaryPdf.js';
 import { UrbiosLogo } from '../../brand/UrbiosLogo.jsx';
 
 
-export const Settings = ({ rt, onBack, onLock, onForget, onRefresh, onAct }) => {
+export const Settings = ({ rt, onBack, onLock, onForget, onRefresh, onAct, onReconnect }) => {
     const st = rt.status(), tl = toolsOf(rt.log.get()), dv = daysTo(tl.visit), nn = arr(tl.notes).length, hasDiet = rt.docs.list().some((d) => d.kind === 'diet');
     const rows = [['visit', 'calendar', 'Prossimo controllo', dv === null ? 'Imposta la data' : dv < 0 ? 'Data passata' : dv === 0 ? 'Oggi' : dv === 1 ? 'Domani' : `Tra ${dv} giorni`], ...(hasDiet ? [['shop', 'cart', 'Lista della spesa', 'Dalla tua dieta']] : []), ['notes', 'note', 'Da dire al professionista', nn ? `${nn} appunt${nn === 1 ? 'o' : 'i'}` : 'Scrivi un promemoria']];
     const [busy, setBusy] = useState(false), [msg, setMsg] = useState('');
     const send = async () => { if (busy) return; setBusy(true); setMsg(''); try { const r = await shareSummary(rt); if (r === 'saved') setMsg('PDF salvato nei file'); else if (r === 'shared') setMsg('Riassunto inviato'); } catch (e) { setMsg('Non sono riuscito a creare il PDF'); } setBusy(false); };
     const [sure, setSure] = useState(false), [about, setAbout] = useState(false), [spin, setSpin] = useState(false);
-    const refresh = () => { setSpin(true); setTimeout(() => setSpin(false), 600); onRefresh(); };
+    const refresh = async () => { setSpin(true); setMsg(''); await Promise.all([onRefresh(), new Promise((ok) => setTimeout(ok, 600))]); setSpin(false); if (rt.status().lastError) setMsg('Non riesco a collegarmi ora: riprova più tardi.'); };   // gira finché il controllo non è finito
     return (
         <div className="pt-prof">
             <Head title="Profilo" />
@@ -21,6 +21,7 @@ export const Settings = ({ rt, onBack, onLock, onForget, onRefresh, onAct }) => 
                 <div className="pt-set-r"><Icon name="link" size={22} /><b>{st.linked ? 'Collegato' : 'Non collegato'}</b><i className={'pt-set-dot' + (st.linked ? '' : ' is-off')} aria-hidden="true" /></div>
                 <button type="button" className={'pt-set-r' + (busy ? ' is-busy' : '')} onClick={send} disabled={busy}><Icon name="doc" size={22} /><b>Riassunto PDF</b><span className="pt-set-e"><Icon name="share" size={20} /></span></button>
                 {onRefresh && <button type="button" className={'pt-set-r' + (spin ? ' is-spin' : '')} onClick={refresh}><Icon name="refresh" size={22} /><b>Aggiorna</b></button>}
+                <button type="button" className="pt-set-r" onClick={onReconnect}><Icon name="qr" size={22} /><b>{st.linked ? 'Collega di nuovo' : 'Collega il professionista'}</b><span className="pt-set-e"><Icon name="chev" size={18} /></span></button>
                 <button type="button" className="pt-set-r" onClick={onLock}><Icon name="lock" size={22} /><b>Blocca</b></button>
                 <button type="button" className="pt-set-r" onClick={() => setAbout(true)}><UrbiosLogo size={22} /><b>URBIOS</b><span className="pt-set-e"><Icon name="chev" size={18} /></span></button>
             </div>

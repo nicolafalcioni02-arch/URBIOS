@@ -27,7 +27,7 @@ export const GROUPS = [
     {
         label: 'App',
         items: [
-            { id: 'aspetto', label: 'Aspetto', sub: 'Classico, Vetro o Nuovo', icon: 'palette', Component: LookTab },
+            { id: 'aspetto', label: 'Aspetto', sub: 'Come si presenta URBIOS', icon: 'palette', Component: LookTab },
             { id: 'formule', label: 'Formule', sub: 'Equazioni per i calcoli', icon: 'function', Component: FormulasTab },
         ],
     },

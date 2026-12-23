@@ -1,11 +1,12 @@
 // Topic/caselle opache (SEC-83): topic = HMAC-SHA256(chiave_topic, sid || epoca). La chiave deriva dal seme
-// della sessione (HKDF) ⇒ chi non conosce il seme non può ricavare né collegare i topic; cambiano ogni ora.
+// della sessione (HKDF) ⇒ chi non conosce il seme non può ricavare né collegare i topic; cambiano ogni 7 giorni.
+// NON accorciare l'epoca senza ascoltarne di più: chi riceve può essere spento per giorni, e ascolta solo epoca ±1.
 // L'OPACITÀ NON È AUTORIZZAZIONE: chiunque indovini/abbia un topic può scriverci; la sicurezza vera è nella busta firmata.
 import { hkdfSha256 } from '../crypto/kdf.js';
 import { hmacSha256 } from '../crypto/mac.js';
 import { b64u, concat, utf8, u32be } from '../crypto/bytes.js';
 
-export const EPOCH_MS = 3600 * 1000;
+export const EPOCH_MS = 7 * 24 * 3600 * 1000;   // = finestra di accettazione (config.freshnessWindowMs)
 export const TOPIC_RE = /^[A-Za-z0-9_-]{43}$/;
 export const DIRECTIONS = ['d2p', 'p2d'];   // medico→paziente, paziente→medico
 

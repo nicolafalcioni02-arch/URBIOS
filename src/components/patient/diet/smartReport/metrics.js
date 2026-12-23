@@ -1,6 +1,7 @@
 // Catalogo delle metriche del Report grafico.
 // Una metrica è: un valore singolo (`keys` = campi del database alimenti, oppure `item` = campo già presente sulla riga del piano)
 // oppure un pannello (`panel` = elenco di altre metriche da confrontare).
+// `of: 'proteins' | 'lipids'` → il database non dà grammi: gli aminoacidi sono per 100 g di proteine, gli acidi grassi in % dei grassi.
 // `percent: true` → il pannello è espresso come % del fabbisogno giornaliero (unità diverse non si possono mettere sullo stesso asse).
 // Gli id sono gli stessi dei report già salvati.
 
@@ -23,29 +24,29 @@ export const METRICS = {
 
     // ── Grassi ────────────────────────────────────────────
     lipid_panel: m('Acidi grassi: SFA, MUFA, PUFA, EPA, DHA', 'g', 'Grassi', { panel: ['sfa', 'mufa', 'pufa', 'epa', 'dha'] }),
-    sfa: m('Saturi (SFA)', 'g', 'Grassi', { keys: ['Saturated_fatty_acids'], fallback: SAT_CHAIN }),
-    mufa: m('Monoinsaturi (MUFA)', 'g', 'Grassi', { keys: ['monounsaturated_fatty_acids'] }),
-    pufa: m('Polinsaturi (PUFA)', 'g', 'Grassi', { keys: ['polyunsaturated_fatty_acids'] }),
-    epa: m('EPA (ω-3)', 'g', 'Grassi', { keys: ['C20:5_eicosapentaenoic_acid_EPA'] }),
-    dha: m('DHA (ω-3)', 'g', 'Grassi', { keys: ['C22:6_docosahexaenoic_acid_DHA'] }),
-    la: m('Acido linoleico (ω-6)', 'g', 'Grassi', { keys: ['C18:2_linoleic_acid'] }),
-    ala: m('Acido α-linolenico (ω-3)', 'g', 'Grassi', { keys: ['C18:3_linolenic_acid'] }),
-    oleic: m('Acido oleico', 'g', 'Grassi', { keys: ['C18:1_oleic_acid'] }),
-    palmit: m('Acido palmitico', 'g', 'Grassi', { keys: ['C16:0_palmitic_acid'] }),
-    steari: m('Acido stearico', 'g', 'Grassi', { keys: ['C18:0_stearic_acid'] }),
+    sfa: m('Saturi (SFA)', 'g', 'Grassi', { of: 'lipids', keys: ['Saturated_fatty_acids'], fallback: SAT_CHAIN }),
+    mufa: m('Monoinsaturi (MUFA)', 'g', 'Grassi', { of: 'lipids', keys: ['monounsaturated_fatty_acids'] }),
+    pufa: m('Polinsaturi (PUFA)', 'g', 'Grassi', { of: 'lipids', keys: ['polyunsaturated_fatty_acids'] }),
+    epa: m('EPA (ω-3)', 'g', 'Grassi', { of: 'lipids', keys: ['C20:5_eicosapentaenoic_acid_EPA'] }),
+    dha: m('DHA (ω-3)', 'g', 'Grassi', { of: 'lipids', keys: ['C22:6_docosahexaenoic_acid_DHA'] }),
+    la: m('Acido linoleico (ω-6)', 'g', 'Grassi', { of: 'lipids', keys: ['C18:2_linoleic_acid'] }),
+    ala: m('Acido α-linolenico (ω-3)', 'g', 'Grassi', { of: 'lipids', keys: ['C18:3_linolenic_acid'] }),
+    oleic: m('Acido oleico', 'g', 'Grassi', { of: 'lipids', keys: ['C18:1_oleic_acid'] }),
+    palmit: m('Acido palmitico', 'g', 'Grassi', { of: 'lipids', keys: ['C16:0_palmitic_acid'] }),
+    steari: m('Acido stearico', 'g', 'Grassi', { of: 'lipids', keys: ['C18:0_stearic_acid'] }),
     chol: m('Colesterolo', 'mg', 'Grassi', { keys: ['cholesterol'] }),
 
     // ── Aminoacidi ────────────────────────────────────────
     amino_panel: m('Aminoacidi essenziali', 'g', 'Aminoacidi', { panel: ['leu', 'ile', 'val', 'lys', 'met', 'phe', 'thr', 'trp', 'his'] }),
-    leu: m('Leucina', 'g', 'Aminoacidi', { keys: ['leucine'] }),
-    ile: m('Isoleucina', 'g', 'Aminoacidi', { keys: ['isoleucine'] }),
-    val: m('Valina', 'g', 'Aminoacidi', { keys: ['valine'] }),
-    lys: m('Lisina', 'g', 'Aminoacidi', { keys: ['lysine'] }),
-    met: m('Metionina', 'g', 'Aminoacidi', { keys: ['methionine'] }),
-    phe: m('Fenilalanina', 'g', 'Aminoacidi', { keys: ['phenylalanine'] }),
-    thr: m('Treonina', 'g', 'Aminoacidi', { keys: ['threonine'] }),
-    trp: m('Triptofano', 'g', 'Aminoacidi', { keys: ['tryptophan'] }),
-    his: m('Istidina', 'g', 'Aminoacidi', { keys: ['histidine'] }),
+    leu: m('Leucina', 'g', 'Aminoacidi', { of: 'proteins', keys: ['leucine'] }),
+    ile: m('Isoleucina', 'g', 'Aminoacidi', { of: 'proteins', keys: ['isoleucine'] }),
+    val: m('Valina', 'g', 'Aminoacidi', { of: 'proteins', keys: ['valine'] }),
+    lys: m('Lisina', 'g', 'Aminoacidi', { of: 'proteins', keys: ['lysine'] }),
+    met: m('Metionina', 'g', 'Aminoacidi', { of: 'proteins', keys: ['methionine'] }),
+    phe: m('Fenilalanina', 'g', 'Aminoacidi', { of: 'proteins', keys: ['phenylalanine'] }),
+    thr: m('Treonina', 'g', 'Aminoacidi', { of: 'proteins', keys: ['threonine'] }),
+    trp: m('Triptofano', 'g', 'Aminoacidi', { of: 'proteins', keys: ['tryptophan'] }),
+    his: m('Istidina', 'g', 'Aminoacidi', { of: 'proteins', keys: ['histidine'] }),
 
     // ── Minerali (con riferimento EFSA) ───────────────────
     micro_panel: m('Minerali: % del fabbisogno', '%', 'Minerali', { panel: ['ca', 'fe', 'mg', 'zn', 'k', 'se', 'cu', 'iod'], percent: true }),

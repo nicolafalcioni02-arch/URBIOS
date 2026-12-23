@@ -427,7 +427,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                 </div>}
 
                 {/* Titolo e azione principale */}
-                <div className="flex flex-wrap items-end justify-between gap-4 mb-5 rise" style={{ animationDelay: '.05s' }}>
+                <div className="home-head flex flex-wrap items-end justify-between gap-4 mb-5 rise" style={{ animationDelay: '.05s' }}>
                     <div className="home-title">
                         <h1 className="display text-[38px] sm:text-[48px] text-[color:var(--ink)]">
                             Pazienti

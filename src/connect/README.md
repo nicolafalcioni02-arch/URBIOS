@@ -47,14 +47,14 @@ Stato: **solo scheletro** (README per modulo). Vedi `docs/sicurezza/requisiti.md
 
 ## Collegamento all'app (fatto)
 - `manager.js` (leggero, importato dall'app) → `runtime.js` (import dinamico, solo Online): chiave dati dall'archivio, identità del dispositivo (cifrata), audit a catena, persistenza. 3 test.
-- Impostazioni → **Connettività** (`src/views/settings/tabs/connect/`): interruttore, relay https, conferma con password. `db.connect = { mode, relayUrl }`.
+- Impostazioni → **Connettività** (`src/views/settings/tabs/connect/`): interruttore, scelta del servizio di scambio (D-20), «Controlla il collegamento», spiegazione da copiare per un'AI, conferma con password. `db.connect = { mode, relayUrl }`.
 - `ArchiveProvider`: sottochiave HKDF dalla master; Blocca/Esci/archivio non cifrato ⇒ stop.
 - **Non verificato nel browser/Vite** (niente build per regola del progetto): sintassi controllata con esbuild, logica con i test Node. Da provare a mano: attivazione, riavvio, Blocca, IndexedDB (`idbKv`).
 - **Manca:** gestione dei pazienti (un ratchet + mailbox + outbox per paziente), UI di pairing (QR da mostrare/leggere), invio documenti, app paziente, cancellazione dei dati di connessione.
 - Nel file HTML unico il codice di `connect/` è incluso ma **inerte** in Offline (nessun fetch/timer/chiave).
 
 ## Aggiornamento: pazienti e pairing (fatto lato medico)
-`peers/` (registro dei collegamenti), `pairing/flow.js` (pairing su relay), `runtime.js` espone `pairing.start()`, `peers.sendDocument/list/unlink`, `pumpAll()` (giro ogni 20 s solo Online). Impostazioni → Connettività: «Collega un paziente» (QR, codice di verifica, conferma), elenco collegati, «Scollega».
+`peers/` (registro dei collegamenti), `pairing/flow.js` (pairing su relay), `runtime.js` espone `pairing.start()`, `peers.sendDocument/list/unlink`, `pumpAll()` (giro ogni 20 s solo Online). Impostazioni → Connettività: «Collega un paziente» (QR → il professionista scrive le 12 cifre lette sul telefono), elenco collegati, «Scollega».
 **Non c'è ancora:** l'app paziente (HTML a parte), la mappatura di dieta/scheda reali in `doc.put` e il bottone «Invia al paziente» nelle loro schermate, la risoluzione conflitti da UI, il multidispositivo (D-07).
 
 ## Invio dall'interfaccia: «Invia all'app paziente» (`ui/`)
@@ -62,3 +62,9 @@ Riquadro nel passo Consegna di Dieta e Training (`SendToPatient.jsx`). **Compare
 
 ## Aiuto guidato
 Vedi `help/README.md` (tasto «Ho bisogno di aiuto», diario anonimo, prompt per un'AI).
+
+## Collegamento con l'app paziente: regole da non rompere (2026-12-22, D-19)
+- Chi riceve può essere spento per giorni: non accorciare `EPOCH_MS` (topics), TTL, freschezza, anti-replay o la vita dell'outbox senza allungare l'ascolto.
+- Una sola finestra del programma tiene la connettività (Web Locks in `manager.js`): due sullo stesso stato si ruberebbero i messaggi e rovinerebbero il ratchet.
+- Ciò che si legge dal servizio è già cancellato lì: **si salva prima di inviare** e `stop()` aspetta il giro in corso.
+- Le conferme del pairing possono arrivare in qualunque ordine: si tengono da parte, non si scartano.

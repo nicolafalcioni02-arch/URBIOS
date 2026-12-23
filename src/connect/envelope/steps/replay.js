@@ -4,7 +4,7 @@
 // (serve nuova sessione autenticata, SEC-45), altrimenti i replay recenti tornerebbero accettabili.
 const MAX_JUMP = 10000;
 
-export const createReplayState = ({ window = 64, retentionMs = 72 * 3600 * 1000 } = {}) => {
+export const createReplayState = ({ window = 64, retentionMs = 7 * 24 * 3600 * 1000 } = {}) => {
     const lanes = new Map();   // "sender|session" -> { high, seen:Set }
     const ids = new Map();     // msgId -> ts
     const lane = (s, ses) => lanes.get(`${s}|${ses}`);

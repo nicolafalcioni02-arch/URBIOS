@@ -9,11 +9,14 @@ import { findIdentifiers } from '../sync/identifiers.js';
 export const buildPut = ({ doc, link, forbidden = [], maxBytes, now = Date.now() }) => {
     const found = findIdentifiers(doc, forbidden);
     if (found.length) { const e = new Error('Il documento contiene dati che identificano il paziente: ' + found.join(', ')); e.code = 'IDENTIFIERS'; e.found = found; throw e; }
-    const rev = (link?.rev || 0) + 1;
+    // La revisione è anche l'ora dell'invio: se l'archivio viene ripristinato da un backup, i nuovi invii restano «più
+    // recenti» di quelli già sul telefono. `n` è il numero che si mostra a chi invia.
+    const rev = Math.max((link?.rev || 0) + 1, Math.floor(now / 1000));
+    const n = (link?.n || link?.rev || 0) + 1;
     const docId = link?.docId || 'c1.' + b64u.enc(randomBytes(16));
-    const msg = { v: 1, t: 'doc.put', ref: b64u.enc(randomBytes(16)), docId, kind: doc.kind, rev, parentRev: rev > 1 ? rev - 1 : null, title: doc.title.slice(0, 120), body: doc.body, at: Math.floor(now / 1000) };
+    const msg = { v: 1, t: 'doc.put', ref: b64u.enc(randomBytes(16)), docId, kind: doc.kind, rev, parentRev: link?.rev ?? null, title: doc.title.slice(0, 120), body: doc.body, at: Math.floor(now / 1000) };
     encodeMessage(msg, maxBytes);                        // valida schema e dimensione prima di accodare
-    return { msg, link: { docId, rev, ref: msg.ref } };
+    return { msg, link: { docId, rev, n, ref: msg.ref } };
 };
 
 // Termini da vietare ricavati dal paziente (nome, cognome, soprannome): MAI inviati, solo confrontati in locale.

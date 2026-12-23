@@ -1,6 +1,6 @@
 # peers/
 **Fa:** un `peer` per collegamento (paziente lato medico; medico lato paziente): ratchet + anti-replay + coda in uscita + casella + canale, con snapshot/restore. `registry.js` li raccoglie ed è una parte di persistenza `sessionBound` (rollback ⇒ si svuota ⇒ nuovo pairing).
-**API peer:** `sendMessage(msg)` (doc.put/withdraw), `sendAck(of)`, `pump()` (invia ciò che è in scadenza + legge la casella), `info()`, `snapshot()`.
+**API peer:** `sendMessage(msg)` (doc.put/withdraw), `sendAck(of)`, `pump(save)` (prima legge la casella, salva, poi invia ciò che è in scadenza), `info()`, `snapshot()`.
 **Regole apprese dai test:**
 - Le operazioni sul ratchet sono **serializzate** (`ratchet/session.js`): due cifrature/decifrature sovrapposte perdevano un aggiornamento di stato.
 - `sendMessage` e `pump` hanno **code separate**: il gestore dei messaggi in arrivo (dentro `pump`) mette in coda gli ack; con una coda sola `pump` aspettava sé stesso (deadlock).

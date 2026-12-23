@@ -11,13 +11,15 @@ import { idbKv } from './persist/kv.js';
 import { loadIdentity } from './identity/store.js';
 import { createAuditLog, verifyChain } from './audit/chain.js';
 import { createTransport } from './transport/index.js';
+import { splitRelay } from './transport/urls.js';
+import { maxDocumentOf } from './transport/services.js';
 import { createPeerRegistry } from './peers/registry.js';
 import { startDoctorPairing } from './pairing/flow.js';
 
 export const startRuntime = async ({ settings, deriveKey, kv = idbKv(), now = () => Date.now(), fetchImpl = globalThis.fetch && globalThis.fetch.bind(globalThis), WebSocketImpl, pumpEveryMs = 20000 }) => {
     const relayUrl0 = settings && settings.relayUrl;
-    // broker pubblici: provato dal vivo, EMQX perde in silenzio i messaggi da ~128 KB ⇒ tetto 80 KB (la busta aggiunge ~7 KB)
-    const cfg = loadConfig({ mode: 'online', relayUrl: relayUrl0, ...(typeof relayUrl0 === 'string' && relayUrl0.startsWith('wss://') ? { maxPayloadBytes: 80 * 1024 } : {}) });   // valida https, ecc.
+    // broker pubblici: messaggi piccoli (vedi transport/services.js); il tetto del documento dipende dai servizi scelti
+    const cfg = loadConfig({ mode: 'online', relayUrl: relayUrl0, ...(typeof relayUrl0 === 'string' && relayUrl0.startsWith('wss://') ? { maxPayloadBytes: maxDocumentOf(splitRelay(relayUrl0)) } : {}) });   // valida https, ecc.
     const dek = await deriveKey('connect/dek-v1');
     if (!dek) throw new Error('archivio non cifrato o bloccato');
     try {
@@ -42,27 +44,30 @@ export const startRuntime = async ({ settings, deriveKey, kv = idbKv(), now = ()
         const track = (p) => { inflight.add(p); const done = () => inflight.delete(p); p.then(done, done); return p; };
         const save = () => (stopped ? Promise.resolve() : track(persistence.save()));
         // Un solo giro alla volta; salva se qualcosa è cambiato (il ratchet avanza anche ricevendo).
-        let pumping = false;
-        const pumpAll = () => (stopped ? Promise.resolve({ skipped: true }) : track(pumpAllInner()));
+        // Chi chiede un giro mentre ce n'è uno in corso ne ottiene UN altro subito dopo (così un invio appena accodato parte).
+        let running = null, next = null;
+        const pumpAll = () => {
+            if (stopped) return Promise.resolve({ skipped: true });
+            if (!running) return (running = track(pumpAllInner().finally(() => { running = null; })));
+            return next || (next = running.catch(() => {}).then(() => { next = null; return pumpAll(); }));
+        };
         const pumpAllInner = async () => {
-            if (pumping) return { skipped: true };
-            pumping = true;
-            try {
-                const out = {};
-                for (const p of registry.all()) {
-                    const r = await p.pump();
-                    out[p.pid] = r;
-                    if (r.received || r.rejected) audit.record(r.rejected ? 'sync.reject' : 'sync.receive', { n: r.received + r.rejected });
-                    if (r.sent) audit.record('sync.send', { n: r.sent });
-                }
-                await save();
-                return out;
-            } finally { pumping = false; }
+            const out = {};
+            const fetch = registry.batchFetch();
+            for (const p of registry.all()) {
+                const r = await p.pump(() => persistence.save(), fetch);   // anche durante stop(): la chiave c'è finché il giro non finisce
+                out[p.pid] = r;
+                if (r.received || r.rejected) audit.record(r.rejected ? 'sync.reject' : 'sync.receive', { n: r.received + r.rejected });
+                if (r.sent) audit.record('sync.send', { n: r.sent });
+            }
+            await save();
+            return out;
         };
         const timer = pumpEveryMs > 0 ? setInterval(() => { pumpAll().catch(() => {}); }, pumpEveryMs) : null;
         let pairingActive = null;
         const api = {
             pumpAll,
+            health: () => relay.health(),                  // [{host, ok}]: prova reale dei servizi di scambio
             peers: {
                 list: () => registry.list(),
                 // DOCUMENTO: salva PRIMA di consegnare al trasporto (ratchet e coda su disco), poi il giro di rete.
@@ -78,7 +83,7 @@ export const startRuntime = async ({ settings, deriveKey, kv = idbKv(), now = ()
                         try {
                             await p.sendMessage({ v: 1, t: 'peer.unlink', ref: b64u.enc(randomBytes(16)) });
                             await save();                                   // prima si salva, poi si consegna
-                            const r = await p.pump(); notified = r.sent > 0 && r.errors.length === 0;
+                            const r = await p.pump(); notified = r.sent > 0 && r.sendErrors === 0;
                         } catch { notified = false; }
                     }
                     registry.remove(pid); audit.record('device.revoke', { n: 1 }); await save();
@@ -89,6 +94,7 @@ export const startRuntime = async ({ settings, deriveKey, kv = idbKv(), now = ()
                 // Avvia il collegamento di un paziente: ritorna uno stato interrogabile con poll() (anche dal componente UI).
                 async start() {
                     if (pairingActive) pairingActive.cancel();
+                    if (relay.check) await relay.check();          // un QR su un servizio che non conserva resterebbe appeso
                     const c = await startDoctorPairing({ relay, doctor: identity, cfg, now });
                     let registered = false;
                     pairingActive = c;
@@ -106,6 +112,7 @@ export const startRuntime = async ({ settings, deriveKey, kv = idbKv(), now = ()
                             return st;
                         },
                         confirmSas: (m) => c.confirmSas(m),
+                        checkCode: (typed) => c.checkCode(typed),
                         cancel: () => c.cancel(),
                     };
                 },

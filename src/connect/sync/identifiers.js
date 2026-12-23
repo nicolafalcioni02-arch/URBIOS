@@ -14,5 +14,6 @@ const strings = (v, out = []) => {
 // Ritorna l'elenco dei termini trovati (vuoto = ok).
 export const findIdentifiers = (doc, forbidden) => {
     const hay = ` ${strings({ title: doc.title, body: doc.body }).map(norm).join(' | ')} `;
-    return forbidden.map(norm).filter((t) => t.length >= 2 && hay.includes(` ${t} `) || (t.length >= 4 && hay.includes(t)));
+    // Solo parole intere: a pezzi di parola «Tina» bloccava «gelatina», «Rino» «mandarino».
+    return [...new Set(forbidden.map(norm))].filter((t) => t.length >= 2 && hay.includes(` ${t} `));
 };

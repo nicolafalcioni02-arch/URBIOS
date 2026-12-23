@@ -110,6 +110,7 @@ export const Schede = ({ rt, docs, onOpen }) => {
                 </div>
                 <div className="pt-stage" key={tab + range}>
                     {tab === 'a' && <div className="pg pg-lt"><Streak log={log} /></div>}
+                    {(tab === 'a' || tab === 's') && !hasData && <p className="pt-sp-e">Dopo il primo allenamento qui trovi sedute e serie.</p>}
                     {tab === 's' && hasData && <><div className="pt-cd"><WeekBars data={wk} /></div><div className="pg pg-lt"><RpeMix hist={log.hist} /></div></>}
                     {tab === 'm' && <><div className="pt-cd"><BodyMap sets={sets} full={range === 7 ? 10 : 40} /></div><div className="pt-cd"><MuscleBars sets={sets} /></div></>}
                     {tab === 'f' && <><div className="pg pg-lt"><ExProgress hist={log.hist} /><Records hist={log.hist} /></div>{st.avg == null && <p className="pt-sp-e">Servono due periodi per il confronto</p>}</>}

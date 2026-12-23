@@ -44,6 +44,8 @@ Rilevato con analisi automatica dei riferimenti. Non rimosso nel riordino per no
 - [ ] `reports/reportPreview/logic/buildReportHtml.js`: variabili `rB`, `fm_kg`, `ffm_kg`.
 - [ ] `components/charts/BivaChart.jsx`: `chartRef`; `components/charts/SmartPlotModal.jsx`: import `useRef`, `useEffect` inutilizzati; `history/modals/VisitDetailModal.jsx`: import `DEFAULT_RANGE_EMATO`; `views/PatientDetail.jsx`: `setStatus`; `views/analisi/Analisi.jsx`: `handleChange`.
 
+- [ ] **Diametri: cm o mm?** — `views/newVisit/sections/AnthropometrySection.jsx` chiede i diametri in mm, `components/patient/MeasuresModal.jsx` li mostra in cm (e l’archivio di esempio ha valori da cm). In Hacker mode (`misure`) escono senza unità finché non si decide.
+
 ## Risolti
 
 - [x] **Le schede di allenamento non venivano salvate** — ora vivono in `paziente.allenamento.schede` (più schede per paziente), si salvano in automatico e finiscono nell'archivio e negli export. Il pulsante "Schede Salvate" è attivo (apri, duplica, elimina, nuova).
@@ -54,3 +56,5 @@ Rilevato con analisi automatica dei riferimenti. Non rimosso nel riordino per no
 - [x] **Importare un JSON perdeva `diet_food_db`, `diet_meal_library`, `diet_drv_db`** — il vecchio `safeImport` ricostruiva il db con 4 sole chiavi: database alimenti/DRV/libreria pasti personalizzati sparivano al ricaricamento. `normalizeDb` ora conserva tutte le chiavi.
 
 - [x] **Import con percorso assoluto della macchina** — `components/reports/ReportPreviewModal.jsx` importava `'/Users/nicolafalcioni/URBIOS/src/logic/db_defaults.js'`: su qualsiasi altro computer il build si rompeva. Ora è relativo (`reportPreview/logic/buildReportHtml.js`).
+
+- Storico: una scheda caricata dal libro (Lombalgia ricorrente) compare con data "Invalid Date" ("Senza data" nel menu a sinistra). Causa non ancora individuata: schedaFromBook imposta gia la data.

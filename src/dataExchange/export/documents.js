@@ -1,6 +1,7 @@
 // Documenti leggibili: testo semplice (.txt) o "Word semplice" (.doc = HTML minimale, font di default, nessuna formattazione).
 // Si costruiscono dei "blocchi" neutri e poi si rendono nel formato scelto.
 import { flattenScalars, humanize, toNum } from '../util';
+import { macroGrams } from '../../components/patient/diet/logic/macros.js';
 
 const fmt = (n) => (Number.isFinite(n) ? String(Math.round(n * 10) / 10).replace('.', ',') : '');
 const val = (v) => (v === undefined || v === null ? '' : Array.isArray(v) ? v.join(', ') : String(v));
@@ -106,13 +107,14 @@ export const dietBlocks = (p, v) => {
     const b = [{ type: 'title', text: `Piano alimentare - visita del ${when}` }];
     const t = d.diet_targets || {};
     if (t.isConfigured) {
+        const g = macroGrams(toNum(t.kcal), { p: toNum(t.p), c: toNum(t.c), f: toNum(t.f) }); // nel piano sono percentuali
         b.push({
             type: 'kv',
             rows: nonEmpty([
                 ['Obiettivo kcal', fmt(toNum(t.kcal))],
-                ['Proteine (g)', fmt(toNum(t.p))],
-                ['Carboidrati (g)', fmt(toNum(t.c))],
-                ['Grassi (g)', fmt(toNum(t.f))],
+                ['Proteine (g)', fmt(g.p)],
+                ['Carboidrati (g)', fmt(g.c)],
+                ['Grassi (g)', fmt(g.f)],
             ]),
         });
     }

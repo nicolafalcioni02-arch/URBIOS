@@ -233,7 +233,7 @@ const paziente = {
     farmaci: 'Nessun farmaco. Integratori: vitamina D3 2000 UI, omega 3.',
     allergie: 'Intolleranza al lattosio lieve (tollera yogurt e formaggi stagionati).',
     anamnesi_familiare: 'Padre (Fago Citosi): diabete tipo 2 e ipertensione. Madre (Eso Citosi): ipercolesterolemia. Fratello (Endo): in perfetta salute.',
-    anamnesi_verificata: true,
+    anamnesi_verificata: '2026-10-06',
     note: 'Paziente motivato e costante. Tende a inglobare tutto quello che trova nel frigo: va educato a scegliere. Preferisce pasti semplici da portare al lavoro, mangia fuori 2 volte a settimana.',
     documenti: { incarico: { stato: 'firmato', dataConsegna: '2026-02-10', dataFirma: '2026-02-10' }, privacy: { stato: 'firmato', dataConsegna: '2026-02-10', dataFirma: '2026-02-10' } },
     // il professionista dei documenti di Pino: inventato e completo, usato solo per lui (il profilo vero non si tocca).

@@ -14,7 +14,7 @@ export const ModeSelect = ({ data, onSelect, onExit }) => {
     const compact = useCompact(639);
     const nome = nomeProf(data?.utente);
     return (
-        <div className="h-screen w-full bg-[var(--paper)] overflow-y-auto font-sans relative">
+        <div className="mode-select h-screen w-full bg-[var(--paper)] overflow-y-auto font-sans relative">
             <div className="w-full max-w-3xl mx-auto px-4 sm:px-6 flex flex-col" style={{ minHeight: '100%', paddingTop: 0, paddingBottom: 0 }}>
                 <div className="flex items-center justify-between rise absolute left-0 right-0 top-0 px-4 sm:px-6 max-w-3xl mx-auto" style={{ paddingTop: compact ? 'calc(20px + env(safe-area-inset-top))' : 48 }}>
                     <span className="inline-flex items-center gap-2.5 text-[13px] font-semibold tracking-[0.32em] text-[color:var(--ink)]"><UrbiosLogo size={26} />URBIOS</span>

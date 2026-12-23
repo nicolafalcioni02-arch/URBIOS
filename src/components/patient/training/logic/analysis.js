@@ -322,7 +322,7 @@ export const buildWarnings = (weeks, goal, level) => {
                     add(
                         w,
                         'info',
-                        `Solo il ${Math.round(inside * 100)}% delle serie è nel range di ripetizioni tipico per ${goal.label.toLowerCase()} (${goal.reps[0]}-${goal.reps[1]}).`
+                        `Poche serie nel range di ripetizioni tipico per ${goal.label.toLowerCase()} (${goal.reps[0]}-${goal.reps[1]}): ${Math.round(inside * 100)}%.`
                     );
             }
             const rests = w.days.flatMap((d) => d.rests);

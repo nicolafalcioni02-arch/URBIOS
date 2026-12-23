@@ -1,5 +1,6 @@
 // Costruzione delle tabelle (colonne + righe) a partire dal database. Ogni tabella diventa un CSV.
 import { ageAt, flattenScalars, isPlainObject, toNum } from '../util';
+import { macroGrams } from '../../components/patient/diet/logic/macros.js';
 
 const round = (n, d = 2) => (Number.isFinite(n) ? Math.round(n * 10 ** d) / 10 ** d : '');
 const cellValue = (v) => (Array.isArray(v) ? (v.every((x) => typeof x !== 'object') ? v.join(' | ') : '') : isPlainObject(v) ? '' : v);
@@ -173,15 +174,17 @@ export const buildDietTargetTable = (db) => {
             if (!d.diet_targets && !d.diet_calc_data) return;
             const t = d.diet_targets || {};
             const c = d.diet_calc_data || {};
+            // nell'obiettivo i macro sono percentuali: nelle colonne «_g» vanno i grammi
+            const g = t.kcal > 0 ? macroGrams(t.kcal, t) : {};
             rows.push({
                 paziente_id: p.id,
                 visita_id: v.id,
                 data: v.data,
                 giorni_da_prima_visita: v.giorni_da_prima_visita,
                 target_kcal: t.kcal,
-                target_proteine_g: t.p,
-                target_carboidrati_g: t.c,
-                target_grassi_g: t.f,
+                target_proteine_g: g.p,
+                target_carboidrati_g: g.c,
+                target_grassi_g: g.f,
                 configurato: t.isConfigured,
                 sesso: c.sex,
                 eta: c.age,

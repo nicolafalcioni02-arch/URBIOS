@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, Step, Lst } from './bits.jsx';
 import { TempoBar, parseTempo } from './Tempo.jsx';
 import { Clamp } from './Clamp.jsx';
-import { arr, mmss, parseSets, parseRest, sessionKey, suggestLoad, fmtDay, fmtKg, ymd, workoutSummary, sessionDate, HYPE_END } from './logic.js';
+import { arr, mmss, parseSets, parseRest, repsOfSet, sessionKey, suggestLoad, fmtDay, fmtKg, ymd, workoutSummary, sessionDate, HYPE_END } from './logic.js';
 
 // Allenamento guidato, un esercizio alla volta. Ogni serie fatta (carico, RPE, nota) si salva SUBITO sul telefono, anche senza rete.
 // Non c'è video né calorie consumate: non fanno parte di ciò che il professionista invia. Il diario resta qui.
@@ -24,12 +24,13 @@ export const Live = ({ rt, id, w, d, onExit }) => {
     const doc = rt.docs.get(id), wk = arr(doc && doc.body && doc.body.settimane)[w], day = arr(wk && wk.giorni)[d];
     const list = useMemo(() => arr(day && day.esercizi).map((e) => {
         const s = parseSets(e.serie);
-        return { name: e.nome, n: s.n, reps: s.reps, rest: parseRest(e.rec), kg0: parseFloat(String(e.carico).replace(',', '.')) || 0, note: e.note, rpe: e.rpe, tempo: e.tempo, pct: e.pct, ss: e.ss };
+        return { name: e.nome, n: s.n, reps: s.reps, rest: parseRest(e.rec), kg0: parseFloat(String(e.carico).replace(',', '.')) || 0, note: e.note, rpe: e.rpe, tempo: e.tempo, pct: e.pct, ss: e.ss, scala: String(e.carico || '').includes('/') ? e.carico : null };
     }), [day]);
     const sDate = useRef(sessionDate(rt.log.get(), id, w, d, day)).current;   // fissata all'apertura: la chiave non salta a metà seduta
     const key = sessionKey(id, w, d, sDate);
     const sugOf = (i) => (list[i] ? suggestLoad(rt.log.get().hist, list[i].name, list[i].kg0) : null);
-    const kgOf = (i) => { const s = sugOf(i); return s ? s.kg : (list[i] ? list[i].kg0 : 0); };
+    // carico «40 / 50 / 60»: ogni serie ha il suo, quello indicato dal professionista
+    const kgOf = (i, serie) => { const p = list[i] && list[i].scala ? parseFloat(String(repsOfSet(list[i].scala, serie ?? doneOf(i).length)).replace(',', '.')) : 0; if (p > 0) return p; const s = sugOf(i); return s ? s.kg : (list[i] ? list[i].kg0 : 0); };
     const doneOf = (i) => ((rt.log.get().sessions[key] || {}).sets || {})[i] || [];
     const start = useMemo(() => {                       // riprende da dove avevi lasciato (anche se hai saltato esercizi), altrimenti dalla prima serie non fatta
         const all = list.every((e, i) => doneOf(i).length >= e.n); if (all) return { ex: 0, set: 0, fresh: true };
@@ -40,7 +41,7 @@ export const Live = ({ rt, id, w, d, onExit }) => {
     }, []);
     const [ex, setEx] = useState(start.ex), [setNo, setSetNo] = useState(start.set), [phase, setPhase] = useState('work');
     const [rest, setRest] = useState(0), [setSecs, setSetSecs] = useState(0), [elapsed, setElapsed] = useState(start.secs || 0);
-    const [paused, setPaused] = useState(false), [listOpen, setListOpen] = useState(false), [fin, setFin] = useState(false), [kg, setKg] = useState(() => kgOf(start.ex));
+    const [paused, setPaused] = useState(false), [listOpen, setListOpen] = useState(false), [fin, setFin] = useState(false), [kg, setKg] = useState(() => kgOf(start.ex, start.set));
     const [note, setNote] = useState(''), [panel, setPanel] = useState(null), [hit, setHit] = useState(0);
     const [hype, setHype] = useState(null);
     const [edit, setEdit] = useState(null), bak = useRef(undefined);      // modifica di una serie già fatta: { ret } = dove tornare
@@ -101,7 +102,7 @@ export const Live = ({ rt, id, w, d, onExit }) => {
         if (f) { openEdit(i, Math.max(0, Math.min(s, list[i].n - 1)), retPos()); return; }
         go(i, s);
     };
-    const go = (i, s) => { rt.log.update((l) => { const q = l.sessions[key] || (l.sessions[key] = { sets: {}, started: Date.now() }); q.pos = { ex: i }; q.secs = elapsed; }); setEx(i); setSetNo(s); setKg(kgOf(i)); setNote(''); setPhase('work'); setSetSecs(0); setRest(0); T.current.restEnd = 0; T.current.setAt = Date.now(); T.current.lastBeep = null; };
+    const go = (i, s) => { rt.log.update((l) => { const q = l.sessions[key] || (l.sessions[key] = { sets: {}, started: Date.now() }); q.pos = { ex: i }; q.secs = elapsed; }); setEx(i); setSetNo(s); setKg(kgOf(i, s)); setNote(''); setPhase('work'); setSetSecs(0); setRest(0); T.current.restEnd = 0; T.current.setAt = Date.now(); T.current.lastBeep = null; };
     const openEdit = (exI, idx, ret) => {
         const rec = doneOf(exI)[idx]; if (!rec) return;
         if (bak.current === undefined) bak.current = lastSet.current;
@@ -153,7 +154,7 @@ export const Live = ({ rt, id, w, d, onExit }) => {
         total.current += 1; buzz(30); beep(740, 90);
         setNote(''); setLastRpe(preRpe); setPreRpe(null); lastSet.current = { exI, name: cur.name, date }; setHit((x) => x + 1);
         let more = true;
-        if (setNo + 1 < cur.n) setSetNo(setNo + 1); else more = nextEx(ex);
+        if (setNo + 1 < cur.n) { setSetNo(setNo + 1); if (cur.scala) setKg(kgOf(ex, setNo + 1)); } else more = nextEx(ex);
         if (!more) { setFin(true); buzz([80, 50, 80, 50, 200]); return; }
         setPhase('rest'); setRest(cur.rest); T.current.restEnd = Date.now() + cur.rest * 1000; T.current.restTot = cur.rest; T.current.lastBeep = null;
     };
@@ -179,7 +180,7 @@ export const Live = ({ rt, id, w, d, onExit }) => {
                 <h1>Allenamento completato!</h1>
                 <div className="pt-win-v"><CountUp n={sm.vol} /><small>kg sollevati</small></div>
                 {diff !== null && diff !== 0 && <span className={'pt-win-d' + (diff > 0 ? ' is-up' : '')}>{diff > 0 ? '+' : ''}{diff} kg rispetto all'ultima volta</span>}
-                <div className="pt-win-g"><div><b>{sm.sets}</b><span>serie</span></div><div><b>{Math.max(1, Math.round(elapsed / 60))}</b><span>minuti</span></div><div><b>{list.length}</b><span>esercizi</span></div></div>
+                <div className="pt-win-g"><div><b>{sm.sets}</b><span>serie</span></div><div><b>{Math.max(1, Math.round(elapsed / 60))}</b><span>{Math.round(elapsed / 60) > 1 ? 'minuti' : 'minuto'}</span></div><div><b>{list.length}</b><span>esercizi</span></div></div>
                 {sm.records.slice(0, 2).map((r) => <span key={r.name} className="pt-win-r">Nuovo record: {r.name}, {r.kg} kg</span>)}
                 <p>{msg}</p>
                 {lastSet.current && <div className="pt-win-rpe"><span className="pt-fl">RPE</span><div className="pt-rpe">{RPES.map((r) => <button key={r} type="button" className={lastRpe === r ? 'is-on' : ''} aria-pressed={lastRpe === r} onClick={() => pickRpe(r)}>{r}</button>)}</div></div>}
@@ -226,7 +227,7 @@ export const Live = ({ rt, id, w, d, onExit }) => {
             <section className="pt-sheet pt-sh2">
                 <svg className="pt-sw" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V36Q0 26 18 26H62C118 26 132 12 200 12S282 26 338 26H382Q400 26 400 36V40Z" fill="#fff" /></svg>
                 {!isRest && !edit && <div className="pt-t2"><b>{mmss(setSecs)}</b></div>}
-                {!isRest && <div className="pt-rk">{cur.reps ? <span className={'pt-reps' + (String(cur.reps).length > 3 ? ' is-s' : '')}><b>{cur.reps}</b><i>×</i></span> : null}{stepKg}</div>}
+                {!isRest && <div className="pt-rk">{cur.reps ? <span className={'pt-reps' + (repsOfSet(cur.reps, setNo).length > 3 ? ' is-s' : '')}><b>{repsOfSet(cur.reps, setNo)}</b><i>×</i></span> : null}{stepKg}</div>}
                 {!isRest && !edit && lastT && <button type="button" className="pt-lastb" onClick={() => setPanel('storia')}><span>{String(lastT.date).split('-').reverse().slice(0, 2).join('/')} · {fmtKg(lastKg)} kg</span><Icon name="chev" size={16} /></button>}
                 {!isRest && rpeRow}
                 {isRest && nx && <div className="pt-nxt" aria-label={'Prossimo: ' + nx.name}><Icon name="chev" size={18} /><b>{nx.name}</b><span>{Math.min(setNo + 1, nx.n)}/{nx.n}</span></div>}

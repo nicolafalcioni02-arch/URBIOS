@@ -23,7 +23,7 @@ diet/
 │                             clinicalAnalysis/, DrvEditor
 ├── printReport/              dietDocument (DietDocBody) + sheets/ (copertina, impostazioni, giorni, spesa, finale) + logic/printLayout
 ├── ui/                       icons, MacroProgressBar, MiniReportChart
-├── logic/                    clinicalFormulas (RMR, BMI, WHR...), dietTotals
-├── test/                     prove delle formule: node --test src/components/patient/diet/test/clinicalFormulas.test.js
+├── logic/                    clinicalFormulas (RMR, BMI, WHR...), dietTotals, macros (percentuali → grammi)
+├── test/                     node --test src/components/patient/diet/test/*.test.js (formule; unità del report: aminoacidi per 100 g di proteine, acidi grassi in % dei grassi)
 └── data/                     defaultFoodDB, nutrientMapping
 ```

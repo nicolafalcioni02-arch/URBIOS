@@ -1,0 +1,149 @@
+/* La scrivania di Retrò (RetroDesk.jsx): sfondi a scelta, sticker, post-it, pannello, scintille e freccia.
+   I colori base stanno in retro.css; qui le varianti. Solo a schermo: in stampa sparisce tutto. */
+
+@media print { .rd-root, .rd-spark { display: none !important; } }
+
+@media screen {
+
+/* ---------- sfondi ---------- */
+html[data-look='retro'][data-sfondo='cielo'] {
+    --paper: #DDF4FF; --soft: #CFEBFB; --line: #A9D3EC;
+    --r-tile: url('./retro-sfondo-cielo.svg');
+    --r-glow1: rgba(255, 255, 255, .9); --r-glow2: rgba(199, 166, 255, .45);
+}
+html[data-look='retro'][data-sfondo='cuori'] {
+    --paper: #FFE6F6; --soft: #FFD6EF; --line: #F2B3DC;
+    --r-tile: url('./retro-sfondo-cuori.svg');
+    --r-glow1: rgba(199, 166, 255, .5); --r-glow2: rgba(255, 119, 212, .35);
+}
+html[data-look='retro'][data-sfondo='cassette'] {
+    --paper: #DFFBF2; --soft: #CDF4E8; --line: #9EDCCB;
+    --r-tile: url('./retro-sfondo-cassette.svg');
+    --r-glow1: rgba(69, 230, 236, .4); --r-glow2: rgba(226, 248, 60, .5);
+}
+html[data-look='retro'][data-sfondo='onde'] {
+    --paper: #F1E4FF; --soft: #E9D7FC; --line: #CFB2F0;
+    --r-tile: url('./retro-sfondo-onde.svg');
+    --r-tile-size: 480px 180px; --r-tile-repeat: repeat-x; --r-tile-pos: center bottom;
+    --r-glow1: rgba(255, 119, 212, .4); --r-glow2: rgba(69, 230, 236, .4);
+}
+
+/* ---------- sticker e post-it ---------- */
+.rd-layer { position: fixed; inset: 0; z-index: 45; pointer-events: none; overflow: hidden; --rd-k: 1; }
+.rd-item { position: absolute; width: 68px; height: 68px; transform: translate(-50%, -50%) rotate(var(--r)) scale(calc(var(--s) * var(--rd-k))); }
+.rd-item.is-note { width: 150px; height: 130px; }
+.rd-art { display: block; overflow: visible; filter: drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff) drop-shadow(0 -1.6px 0 #fff) drop-shadow(2px 3px 0 rgba(22, 16, 33, .3)); }
+.rd-layer.is-edit .rd-item { pointer-events: auto; cursor: grab; touch-action: none; }
+.rd-layer.is-edit .rd-item:active { cursor: grabbing; }
+.rd-item.is-sel { outline: 2px dashed #161021; outline-offset: 5px; }
+@media (max-width: 639px) { .rd-layer { --rd-k: .8; } }
+
+.rd-note { width: 100%; height: 100%; display: flex; flex-direction: column; border: 2px solid #161021; box-shadow: 4px 4px 0 rgba(22, 16, 33, .35); color: #161021; }
+.rd-note-bar { height: 16px; flex: none; border-bottom: 2px solid #161021; background: rgba(22, 16, 33, .1); }
+/* in modalità gioco la testatina è la presa per trascinare: alta, con i tre trattini */
+.rd-layer.is-edit .rd-note-bar { height: 28px; background: rgba(22, 16, 33, .1) linear-gradient(#161021, #161021) center 8px / 28px 2px no-repeat; }
+.rd-layer.is-edit .rd-note-bar::after { content: ''; display: block; width: 28px; height: 8px; margin: 13px auto 0; border-block: 2px solid #161021; }
+.rd-note p, html[data-look='retro'] body .rd-note textarea {
+    flex: 1; min-height: 0; margin: 0; padding: 6px 9px; width: 100%; overflow: hidden; resize: none;
+    font-family: 'Pixelify Sans', ui-monospace, monospace; font-size: 15px; line-height: 1.25; white-space: pre-wrap; overflow-wrap: anywhere;
+    background: transparent; border: 0; border-radius: 0; box-shadow: none; outline: 0; color: #161021;
+}
+
+/* ---------- il computerino sul bordo ---------- */
+html[data-look='retro'] body .rd-buddy {
+    position: fixed; right: 0; top: 62%; z-index: 46; width: 46px; height: 48px; padding: 4px 2px 4px 5px;
+    background: var(--r-pink); border: var(--r-edge); border-right: 0; border-radius: 12px 0 0 12px; box-shadow: -3px 3px 0 var(--ink);
+    transform: translateX(8px); transition: transform .18s;
+}
+html[data-look='retro'] body .rd-buddy:is(:hover, :focus-visible, .is-on) { transform: translateX(0); }
+/* mai aperto: ogni 12 secondi salta fuori, si agita e lancia un richiamo (la prima volta dopo un secondo) */
+html[data-look='retro'] body .rd-buddy.is-new { transform: translateX(0); animation: rd-hello 12s ease-in-out infinite; }
+.rd-bubble {
+    position: fixed; right: 62px; top: calc(62% + 4px); z-index: 46; margin: 0; padding: 7px 11px; max-width: 190px; pointer-events: none;
+    font-family: var(--r-pixel); font-size: 15px; line-height: 1.2; color: var(--ink); background: var(--r-yellow);
+    border: var(--r-edge); border-radius: 10px; box-shadow: var(--r-shadow); opacity: 0; transform-origin: right center; animation: rd-bubble 12s ease-in-out infinite;
+}
+.rd-bubble::after { content: ''; position: absolute; right: -7px; top: 13px; width: 10px; height: 10px; background: inherit; border-top: var(--r-edge); border-right: var(--r-edge); transform: rotate(45deg); }
+.rd-eyes { transform-origin: 20px 16px; animation: rd-blink 4s infinite; }
+@keyframes rd-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes rd-hello {
+    0%, 7%, 30%, 100% { translate: 0 0; rotate: 0deg; scale: 1; box-shadow: -3px 3px 0 var(--ink); }
+    10% { translate: -16px 0; rotate: -14deg; scale: 1.35; box-shadow: -3px 3px 0 var(--ink), 0 0 0 8px rgba(255, 232, 31, .8); }
+    13% { translate: -10px -14px; rotate: 12deg; scale: 1.35; }
+    16% { translate: -16px 0; rotate: -10deg; scale: 1.35; box-shadow: -3px 3px 0 var(--ink), 0 0 0 14px rgba(255, 232, 31, 0); }
+    19% { translate: -10px -10px; rotate: 9deg; scale: 1.3; }
+    23% { translate: -8px 0; rotate: -5deg; scale: 1.15; }
+}
+@keyframes rd-bubble { 0%, 8%, 48%, 100% { opacity: 0; scale: .6; } 11%, 45% { opacity: 1; scale: 1; } }
+
+/* ---------- la scatola dei giochi ---------- */
+.rd-panel {
+    position: fixed; right: 54px; top: 92px; z-index: 905; width: 312px; max-height: calc(100vh - 150px); max-height: calc(100dvh - 150px);
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--surface); color: var(--ink); border: var(--r-edge); border-radius: 12px; box-shadow: 6px 6px 0 var(--ink);
+}
+.rd-panel header { display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 12px; background: var(--r-pink); border-bottom: var(--r-edge); }
+.rd-panel header b { flex: 1; font-family: var(--r-pixel); font-size: 17px; }
+html[data-look='retro'] body .rd-panel header button { width: 26px; height: 26px; min-height: 0; display: grid; place-items: center; background: var(--surface); border: var(--r-edge); border-radius: 6px; }
+.rd-panel.is-mini header { border-bottom: 0; }
+.rd-body { overflow-y: auto; padding: 10px 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.rd-say { font-family: var(--r-pixel); font-size: 15px; line-height: 1.25; }
+.rd-hint { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.rd-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+html[data-look='retro'] body .rd-panel :is(.rd-tabs button, .rd-wide, .rd-tools button) { min-height: 34px; background: var(--surface); border: var(--r-edge); border-radius: 8px; box-shadow: var(--r-shadow-sm); font-size: 13px; font-weight: 600; }
+html[data-look='retro'] body .rd-panel .rd-tabs button.on { background: var(--r-blue); color: #fff; }
+html[data-look='retro'] body .rd-panel .rd-postit { flex: none; background: #FFF27A; }
+.rd-panel button:disabled { opacity: .4; }
+.rd-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+html[data-look='retro'] body .rd-panel .rd-grid button { aspect-ratio: 1; min-height: 0; padding: 5px; background: var(--soft); border: 1.5px solid var(--line); border-radius: 10px; }
+html[data-look='retro'] body .rd-panel .rd-grid button:hover { border-color: var(--ink); background: var(--surface); }
+.rd-grid button:hover .rd-art { transform: rotate(-8deg) scale(1.08); }
+.rd-tools { display: flex; gap: 6px; }
+.rd-tools button { flex: 1; display: grid; place-items: center; }
+html[data-look='retro'] body .rd-panel .rd-tools .rd-del { background: var(--bad); color: #fff; }
+.rd-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.rd-walls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+html[data-look='retro'] body .rd-panel .rd-walls button { display: flex; flex-direction: column; gap: 4px; align-items: stretch; padding: 4px; font-size: 12.5px; font-weight: 600; background: transparent; border: 2px solid transparent; border-radius: 10px; }
+html[data-look='retro'] body .rd-panel .rd-walls button.on { border-color: var(--ink); background: var(--soft); }
+.rd-walls span { display: block; height: 58px; border: 1.5px solid #161021; border-radius: 7px; background-size: 130px; }
+.rd-walls [data-wall='feste'] { background-color: #ECE9FF; background-image: url('./retro-sfondo-feste.svg'); }
+.rd-walls [data-wall='cielo'] { background-color: #DDF4FF; background-image: url('./retro-sfondo-cielo.svg'); }
+.rd-walls [data-wall='cuori'] { background-color: #FFE6F6; background-image: url('./retro-sfondo-cuori.svg'); }
+.rd-walls [data-wall='cassette'] { background-color: #DFFBF2; background-image: url('./retro-sfondo-cassette.svg'); }
+.rd-walls [data-wall='onde'] { background: #F1E4FF url('./retro-sfondo-onde.svg') center bottom / 120px repeat-x; }
+.rd-colors { display: flex; flex-wrap: wrap; gap: 9px; }
+html[data-look='retro'] body .rd-panel .rd-colors button { width: 36px; height: 36px; min-height: 0; border: var(--r-edge); border-radius: 9px; box-shadow: var(--r-shadow-sm); }
+html[data-look='retro'] body .rd-panel .rd-colors button.on { outline: 3px solid var(--r-blue); outline-offset: 2px; }
+.rd-fx label { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 2px; border-bottom: 1.5px solid var(--line); font-size: 14px; font-weight: 600; }
+.rd-fx label:last-child { border-bottom: 0; }
+.rd-fx input { width: 20px; height: 20px; accent-color: var(--r-blue); }
+
+/* telefono: la scatola sale dal basso, il computerino sta più in alto della barra */
+@media (max-width: 639px) {
+    .rd-panel { left: 8px; right: 8px; top: auto; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); width: auto; max-height: 46vh; max-height: 46dvh; }
+    .rd-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    html[data-look='retro'] body .rd-buddy { width: 40px; height: 42px; top: 66%; transform: translateX(10px); }
+    html[data-look='retro'] body .rd-buddy:is(.is-on, .is-new) { transform: translateX(0); }
+    .rd-bubble { right: 54px; top: calc(66% + 2px); }
+}
+
+/* ---------- scintille ---------- */
+.rd-spark { position: fixed; z-index: 30000; width: 6px; height: 6px; margin: -3px; pointer-events: none; border: 1px solid #161021; animation: rd-spark .5s ease-out forwards; }
+@keyframes rd-spark { to { transform: translate(var(--dx), var(--dy)) rotate(90deg) scale(.3); opacity: 0; } }
+
+/* ---------- freccia e manina a pixel (solo con il mouse) ---------- */
+@media (pointer: fine) {
+    html.rd-cursore body {
+        cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' stroke='%23161021' stroke-width='2' d='M3 2v17h3v-2h2v-2h2v2h2v4h4v-2h-2v-4h-2v-1h6v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2H5V2z'/%3E%3C/svg%3E") 3 2, default;
+    }
+    html.rd-cursore body :is(button, a, label, select, summary, [role='button'], [role='tab']):not(:disabled) {
+        cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' shape-rendering='crispEdges'%3E%3Cpath fill='%23FF77D4' stroke='%23161021' stroke-width='2' d='M8 2h3v8h2V8h3v2h2V9h3v3h1v6h-2v3h-2v2h-8v-2H8v-2H6v-3H4v-3H2v-3h4v2h2z'/%3E%3C/svg%3E") 9 2, pointer;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rd-eyes, html[data-look='retro'] body .rd-buddy.is-new { animation: none; }
+    .rd-bubble { animation: none; opacity: 1; }
+}
+
+}

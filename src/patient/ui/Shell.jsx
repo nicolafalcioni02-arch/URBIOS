@@ -51,7 +51,7 @@ export const Shell = ({ rt, onRefresh, onReconnect, onLock, onForget, initial, o
     else if (tab === 'home') body = <Home rt={rt} onNav={nav} onAct={act} onReconnect={onReconnect} />;
     else if (tab === 'train') body = <Schede rt={rt} docs={docs} onOpen={nav} />;
     else if (tab === 'diet') body = <Nutrition rt={rt} id={sub && sub.id} onMeal={(s) => setSheet({ kind: 'meal', ...s })} onExtra={(s) => setSheet({ kind: 'extra', ...s })} />;
-    else body = <Settings rt={rt} onAct={act} onBack={() => go('home')} onLock={onLock} onForget={onForget} onRefresh={onRefresh} />;
+    else body = <Settings rt={rt} onAct={act} onBack={() => go('home')} onLock={onLock} onForget={onForget} onRefresh={onRefresh} onReconnect={onReconnect} />;
     return (
         <>
             <div key={tab + '|' + (sub ? sub.name : '')} className={'pt-main pt-enter' + (tab === 'home' && !sub ? ' is-fit' : '')}>{body}</div>

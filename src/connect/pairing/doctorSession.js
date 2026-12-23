@@ -2,7 +2,7 @@
 import { b64u, equal } from '../crypto/bytes.js';
 import { randomBytes } from '../crypto/random.js';
 import { newOpaqueId } from '../identity/opaqueId.js';
-import { verifyDeviceRecord } from '../identity/deviceKeys.js';
+import { verifyDeviceRecord, CLOCK_SKEW_MS } from '../identity/deviceKeys.js';
 import { encodeOffer } from './qrPayload.js';
 import { recordHash, sasDigits, mac, sessionSeed } from './transcript.js';
 
@@ -23,7 +23,7 @@ export const createDoctorPairing = ({ doctorRecord, cfg, now = Date.now(), relay
             if (state !== 'offered' || !alive(t)) throw new Error('pairing non disponibile');
             let ok = false;
             try {
-                ok = resp.pid === offer.pid && verifyDeviceRecord(resp.patientRecord, t)
+                ok = resp.pid === offer.pid && verifyDeviceRecord(resp.patientRecord, t, { skewMs: CLOCK_SKEW_MS })
                     && equal(b64u.dec(resp.proof), b64u.dec(mac(offer, resp.patientRecord, 'pairing/resp')));
             } catch { ok = false; }
             if (!ok) { if (++attempts >= cfg.pairingMaxAttempts) kill(); throw new Error('pairing non valido'); }

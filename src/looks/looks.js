@@ -27,6 +27,18 @@ export const LOOKS = [
         sub: 'Prima, oggi, dopo: il percorso del paziente in tre tempi',
         swatches: ['#FFFFFF', '#EDF2F6', '#0B1B2B', '#C6F3E9'],
     },
+    {
+        id: 'terminale', // schermata a sé: src/terminale/
+        name: 'Hacker mode',
+        sub: 'Un terminale: scrivi il codice e lui esegue, con l\'assistente accanto',
+        swatches: ['#000000', '#0B1F10', '#39FF6A', '#39FF6A'],
+    },
+    {
+        id: 'retro',
+        name: 'Retrò',
+        sub: 'Finestre, pixel e tramonti a griglia: il computer di quando eri piccolo',
+        swatches: ['#ECE9FF', '#FF77D4', '#2B2BD6', '#E2F83C'],
+    },
 ];
 
 export const DEFAULT_LOOK = 'vetro';

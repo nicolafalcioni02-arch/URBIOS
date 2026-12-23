@@ -3,19 +3,25 @@ export const arr = (x) => (Array.isArray(x) ? x : []);
 export const ymd = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export const mmss = (s) => { const x = Math.max(0, Math.floor(s)); return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
 
-// «4x10», «3×8-10» → numero di serie e ripetizioni. Se non si capisce: 3 serie.
+// «4x10», «3×8-10», «4 serie: 12 / 10 / 8 / 6» → numero di serie e ripetizioni. Se non si capisce: 3 serie.
 export const parseSets = (s) => {
-    const t = String(s || '').trim();
-    const m = /^(\d{1,2})\s*[x×*]\s*(.*)$/i.exec(t);
+    const t = String(s || '').replace(/\s*\(\+.*$/, '').replace(/\s*\+\s*\d+\s*drop.*$/i, '').trim();   // riscaldamento e drop non sono ripetizioni
+    const m = /^(\d{1,2})\s*(?:[x×*]|serie\b:?)\s*(.*)$/i.exec(t);
     if (m) return { n: Math.max(1, Math.min(12, +m[1])), reps: m[2].trim() };
     if (/^\d{1,2}$/.test(t)) return { n: Math.max(1, +t), reps: '' };
     return { n: 3, reps: t };
 };
-// «90s», «2'», «1,5 min», «90» → secondi di recupero (10–600). Non indicato: 60.
+// «12 / 10 / 8»: ogni serie ha le sue ripetizioni
+export const repsOfSet = (reps, i) => { const p = String(reps || '').split('/').map((x) => x.trim()), v = p[Math.min(i, p.length - 1)]; return v === '–' ? '' : v; };
+// «90''», «90s», «1'30», «2'», «1,5 min», «90» → secondi di recupero (10–600). Non indicato: 60.
 export const parseRest = (r) => {
-    const m = /(\d+(?:[.,]\d+)?)\s*(min|m|')?/i.exec(String(r || ''));
-    if (!m) return 60;
-    const v = parseFloat(m[1].replace(',', '.')), sec = m[2] ? v * 60 : v <= 8 && !/s/i.test(String(r)) ? v * 60 : v;
+    const t = String(r || '').toLowerCase().replace(/,/g, '.').replace(/[’′]/g, "'").replace(/[″”]/g, '"');
+    let m = /(\d+)\s*'\s*(\d+)/.exec(t), sec;
+    if (m) sec = +m[1] * 60 + +m[2];
+    else if ((m = /(\d+(?:\.\d+)?)\s*(?:''|"|s)/.exec(t))) sec = +m[1];
+    else if ((m = /(\d+(?:\.\d+)?)\s*(?:'|m)/.exec(t))) sec = +m[1] * 60;
+    else if ((m = /\d+(?:\.\d+)?/.exec(t))) sec = +m[0] <= 10 ? +m[0] * 60 : +m[0];   // un numero piccolo da solo = minuti
+    else return 60;
     return Math.max(10, Math.min(600, Math.round(sec)));
 };
 export const estMinutes = (day) => Math.max(5, Math.round(arr(day && day.esercizi).reduce((t, e) => t + parseSets(e.serie).n * (40 + parseRest(e.rec)), 0) / 60));
@@ -48,7 +54,7 @@ export const dietDayToday = (log, docId, days, date = ymd()) => {
 };
 // Primo pasto di oggi non ancora registrato (prima dieta, giorno di oggi): serve a «Cosa mangiamo?»
 export const nextMeal = (docs, getDoc, log, date = ymd()) => {
-    for (const meta of docs.filter((d) => d.kind === 'diet')) {
+    for (const meta of docs.filter((d) => d.kind === 'diet').slice(0, 1)) {   // solo la dieta in corso (la più recente)
         const giorni = arr(getDoc(meta.docId) && getDoc(meta.docId).body && getDoc(meta.docId).body.giorni), d = dietDayToday(log, meta.docId, giorni, date);
         const i = arr(giorni[d] && giorni[d].pasti).findIndex((_, k) => !log.meals[mealKey(meta.docId, d, k, date)]);
         if (i >= 0) return { docId: meta.docId, d, m: i };

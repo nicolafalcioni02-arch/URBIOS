@@ -54,7 +54,7 @@ export const DeliverStep = ({ db, patient, schedaId, onUpdateDb, weeks, header, 
                                     {src.kind === 'deload' && <span className="dg-badge">scarico</span>}
                                 </p>
                                 <p className="text-[12.5px] text-[color:var(--muted)]">
-                                    {src.days.length} sedute{sep}{exs} esercizi{avg ? `${sep}circa ${avg} min a seduta` : ''}
+                                    {src.days.length} {src.days.length === 1 ? 'seduta' : 'sedute'}{sep}{exs} {exs === 1 ? 'esercizio' : 'esercizi'}{avg ? `${sep}circa ${avg} min a seduta` : ''}
                                 </p>
                             </div>
                         </div>

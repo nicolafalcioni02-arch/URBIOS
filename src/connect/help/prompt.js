@@ -20,18 +20,20 @@ export const formatSnapshot = (s) => [
 
 export const formatDiary = (items) => (items.length ? items.map((i) => `[${hh(i.t)}] ${i.type}${i.d ? ': ' + i.d : ''}`).join('\n') : '(nessuna azione registrata)');
 
-const CONTEXT = `COME FUNZIONA (fatti verificati, non inventare altro)
+export const CONTEXT = `COME FUNZIONA (fatti verificati, non inventare altro)
 URBIOS è un programma per professionisti di nutrizione/allenamento, offline di base. La modalità Online permette di inviare diete e schede all'APP DEL PAZIENTE (una pagina web separata, sul telefono del paziente). Non esiste nessun server nostro: i messaggi passano da un servizio pubblico gratuito (broker MQTT, indirizzo che inizia con wss://, oppure un relay https://), sono cifrati e firmati, senza nomi né dati clinici.
 Percorso corretto, nell'ordine:
 1. Impostazioni → «Sicurezza e archivio»: l'archivio deve essere CIFRATO (serve per proteggere le chiavi).
-2. Impostazioni → «Connettività»: scegliere «Online». Compare un'informativa da leggere fino in fondo e accettare. Poi scrivere l'indirizzo del servizio (consigliato: wss://broker.emqx.io:8084/mqtt), inserire la password dell'archivio, premere «Attiva». Lo stato diventa «Online».
-3. Collegare il paziente (in studio, con il paziente presente): nel passo «Consegna» di Dieta o Training il riquadro dice «Paziente non collegato»; il clic apre «Collega il paziente» → «Genera il codice QR». Il paziente, nella sua app, inquadra il QR oppure incolla il codice («Copia il codice» / «Mostra il codice» sotto il QR). Entrambi gli schermi mostrano un codice di verifica di 12 cifre: devono essere IDENTICI, poi si conferma su entrambi («È identico»). Il QR vale 2 minuti e una sola volta.
+2. Impostazioni → «Connettività»: scegliere «Online». Compare un'informativa da leggere fino in fondo e accettare. Poi scegliere il SERVIZIO DI SCAMBIO (consigliato: «Due servizi insieme»; la scelta è del professionista), inserire la password dell'archivio, premere «Attiva». Lo stato diventa «Online»; con «Controlla il collegamento» si verifica che il servizio funzioni davvero.
+3. Collegare il paziente (in studio, con il paziente presente): nel passo «Consegna» di Dieta o Training il riquadro dice «Paziente non collegato»; il clic apre «Collega il paziente» → «Genera il codice QR» (oppure Impostazioni → Connettività → «Collega un paziente»). Il paziente, nella sua app, tocca «Inquadra il QR» (o incolla il codice: «Copia il codice» / «Mostra il codice» sotto il QR). Sul suo telefono compaiono 12 cifre: il professionista le SCRIVE sul computer e preme «Collega», il paziente tocca «Conferma». Il QR vale 4 minuti e una sola volta.
 4. Invio: nel passo «Consegna» il riquadro diventa «Invia all'app paziente». Si riaccettano le condizioni (scorrere, spuntare), poi «Invia all'app» o «Invia aggiornamento all'app». Sotto, «Cosa vede il paziente nell'app» mostra lo stato (In attesa / Il paziente lo vede / Ritirato) e il link «Ritira».
 App del paziente: primo avvio con consenso, passphrase di almeno 12 caratteri (non recuperabile), poi «Collega» (QR o codice incollato). Controlla da sola ogni 30 secondi; c'è il tasto «Aggiorna».
 PROBLEMI NOTI
 - «aead: autenticazione fallita» / «Dati di connessione non apribili»: le chiavi salvate sul computer sono state create con un altro archivio o un'altra password (succede ad esempio con la modalità demo riavviata). In Impostazioni → Connettività c'è «Azzera i dati di connessione»: crea chiavi nuove, i pazienti già collegati vanno ricollegati.
-- «broker non risponde» / timeout: il servizio pubblico è lento o irraggiungibile; riprovare, oppure usare un altro broker (es. wss://broker.hivemq.com:8884/mqtt). Le operazioni durano da 1 a 8 secondi.
-- Documenti oltre circa 80 KB vengono rifiutati dai broker pubblici.
+- «broker non risponde» / timeout: il servizio pubblico è lento o irraggiungibile; riprovare. Le operazioni durano da 1 a 8 secondi.
+- «Il servizio di scambio non conserva i messaggi» o «Nessun servizio di scambio risponde»: controllare internet, premere «Controlla il collegamento», eventualmente scegliere un altro servizio in Impostazioni → Connettività (se cambia del tutto, i pazienti già collegati vanno ricollegati con un nuovo QR). Il servizio wss://broker.emqx.io non va: non conserva i messaggi.
+- «Il codice non corrisponde»: ricontrollare le 12 cifre sul telefono. Dopo tre errori il collegamento si annulla: si genera un QR nuovo e lo si mostra solo al paziente.
+- Documenti oltre circa 80 KB (circa 50 KB con il solo shiftr.io) non si possono inviare.
 - «In attesa di consegna» a lungo: il telefono non ha ancora aperto l'app o il broker ha perso il messaggio; si può rimandare.
 - La consegna non è garantita: il broker può perdere messaggi.
 - URBIOS non si assume alcuna responsabilità sull'uso: chi la usa risponde delle proprie scelte. Chi non sa cosa sta facendo deve chiedere una consulenza esterna.`;

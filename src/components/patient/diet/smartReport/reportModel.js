@@ -1,4 +1,4 @@
-import { METRICS, resolveType } from './metrics';
+import { METRICS, resolveType } from './metrics.js';
 
 // Dal piano alla struttura da disegnare: {labels, series, refs, unit, empty, reason, notes}.
 // Funzione pura. Regola: un dato mancante nel database alimenti NON è zero, e si dice.
@@ -20,11 +20,25 @@ const isFilled = (foodDB, k) => {
 };
 const has = (food, k, foodDB) => food[k] !== undefined && food[k] !== null && food[k] !== '' && (num(food[k]) > 0 || isFilled(foodDB, k));
 
+// gli alimenti vecchi o importati dal modello CSV hanno solo p / f
+const SHORT = { proteins: 'p', lipids: 'f' };
+const FATTY_FIELD = /^C\d+:\d|fatty_acids$/;
+
 // valore per 100 g di un alimento, oppure null se il database non ha il dato
 const readFood = (food, def, foodDB) => {
+    // da % di proteine o grassi a grammi; senza il macro di partenza la quantità non si conosce
+    const macro = def.of ? (food[def.of] ?? food[SHORT[def.of]] ?? '') : '';
+    if (def.of === 'lipids') {
+        // senza grassi non ci sono acidi grassi; con i grassi ma senza nessun acido grasso il profilo manca, non è zero
+        if (macro !== '' && num(macro) === 0) return 0;
+        if (!Object.keys(food).some((k) => FATTY_FIELD.test(k) && num(food[k]) > 0)) return null;
+    }
     let ks = def.keys.filter((k) => has(food, k, foodDB));
     if (!ks.length && def.fallback) ks = def.fallback.filter((k) => has(food, k, foodDB));
-    return ks.length ? ks.reduce((s, k) => s + num(food[k]), 0) : null;
+    if (!ks.length) return null;
+    const sum = ks.reduce((s, k) => s + num(food[k]), 0);
+    if (!def.of) return sum;
+    return macro === '' ? null : (sum * num(macro)) / 100;
 };
 
 // totale di una metrica su un gruppo di righe del piano

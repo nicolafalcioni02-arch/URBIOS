@@ -42,3 +42,22 @@ test('manager: offline di default; start/stop; errore non lascia stati a metà',
     await connectManager.stop();
     assert.equal(connectManager.getState().status, 'off');
 });
+
+test('manager: un secondo avvio mentre il primo è in corso non lascia lo stato su «Avvio…»; «Blocca» durante l’avvio spegne', async () => {
+    const dati = new Map(), dopo = (req) => setTimeout(() => req.onsuccess && req.onsuccess(), 0);
+    const store = { get: (k) => ({ result: dati.get(k) }), put: (v, k) => ({ result: dati.set(k, v.slice()) }), delete: (k) => ({ result: dati.delete(k) }) };
+    globalThis.indexedDB = { open: () => { const r = { result: { close() {}, createObjectStore() {}, transaction: () => { const t = { objectStore: () => store }; setTimeout(() => t.oncomplete(), 0); return t; } } }; dopo(r); return r; } };
+    const { connectManager } = await import('../manager.js');
+    try {
+        const settings = { relayUrl: 'https://relay.example.org' }, chiave = randomBytes(32);
+        let secondo = null;
+        const primo = connectManager.start({ settings, deriveKey: async () => { secondo = connectManager.start({ settings: { ...settings }, deriveKey: async () => chiave.slice() }); return chiave.slice(); } });
+        await primo; await secondo;
+        assert.equal(connectManager.getState().status, 'on');
+        await connectManager.stop();
+        const avvio = connectManager.start({ settings, deriveKey: async () => chiave.slice() });
+        await connectManager.stop(); await avvio;
+        assert.equal(connectManager.getState().status, 'off');
+        assert.equal(connectManager.api(), null);
+    } finally { await connectManager.stop(); delete globalThis.indexedDB; }   // spento anche se il test fallisce: il timer non resta acceso
+});

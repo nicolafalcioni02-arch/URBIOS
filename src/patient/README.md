@@ -16,7 +16,7 @@ npm run test:connect    # include i test di src/patient/test
 | `runtime.js` | logica senza UI: cassaforte (passphrase), consenso, collegamento da QR, sync, documenti. Testata in Node |
 | `App.jsx` | macchina a stati: consenso → passphrase → (collega) → home; blocco per inattività 5 min |
 | `ui/Welcome.jsx` `bits.jsx` (AuthShell) | prima schermata con logo, cornice comune di Informativa / Passphrase («Accedi») / Collegamento, con i 3 passi |
-| `ui/Shell.jsx` | dopo il collegamento: 4 tab (Home, Dieta, Schede, Profilo) con dock a capsula; `Home.jsx` (riquadro del giorno + elenco), `TrainDetail.jsx` (esercizi), `Live.jsx` (allenamento guidato: tempi calcolati dall'orologio, schermo acceso con wake lock, bip/vibrazione; un solo cronometro sul foglio, tempo come `TempoBar` con cursore, «Fatta»/riposo con livello viola che scende e ±15 s, RPE solo dopo la serie (in riposo, o a fine seduta per l'ultima), «ultima volta» apre il foglio «Storico», note in un foglio, «Suggerito» solo se diverso dal carico, «Corpo libero» se il carico è 0, pausa con «Esci»), `Nutrition.jsx` + `MealSheet.jsx` (dieta e registro pasto; il foglio peso usa `Ruler.jsx`, righello a passo 0,1), `Tools.jsx` (fogli controllo, spesa con riordino ritardato, appunti), `logic.js` (lettura «4x10», «90s», chiavi del diario) |
+| `ui/Shell.jsx` | dopo il collegamento: 4 tab (Home, Dieta, Schede, Profilo) con dock a capsula; `Home.jsx` (riquadro del giorno + elenco), `TrainDetail.jsx` (esercizi), `Live.jsx` (allenamento guidato: tempi calcolati dall'orologio, schermo acceso con wake lock, bip/vibrazione; un solo cronometro sul foglio, tempo come `TempoBar` con cursore, «Fatta»/riposo con livello viola che scende e ±15 s, RPE scelto prima di «Fatta» (si corregge modificando la serie, o a fine seduta per l'ultima; niente selettore in riposo), «ultima volta» apre il foglio «Storico», note in un foglio, «Suggerito» solo se diverso dal carico, «Corpo libero» se il carico è 0, pausa con «Esci»), `Nutrition.jsx` + `MealSheet.jsx` (dieta e registro pasto; il foglio peso usa `Ruler.jsx`, righello a passo 0,1), `Tools.jsx` (fogli controllo, spesa con riordino ritardato, appunti), `logic.js` (lettura «4x10», «90s», chiavi del diario) |
 | `ui/Consent.jsx` `Passphrase.jsx` `Pair.jsx` `Home.jsx` `DocView.jsx` `Settings.jsx` `bits.jsx` | schermate (classi `pt-*` in `patient.css`) |
 | `scan.js` | lettura QR con fotocamera (jsQR, tutto sul dispositivo) |
 | `barcode.js` `foodlookup.js` | codice a barre dei prodotti (BarcodeDetector o ZXing) e ricerca su Open Food Facts: **l'unica chiamata verso un servizio esterno**, solo il codice a barre, usata nella Spesa; prezzo e negozio li scrive il cliente (`tools.buys` nel diario, con il registro degli acquisti) e la Spesa ne ricava la stima Prodotti salvati in `tools.prods` (per 100 g, con macro) e collegati a una voce della dieta in `tools.links`: entrano nella ricerca alimenti (`ui/foods.js` `prodFoods`), i pasti partono dal prodotto collegato (`MealSheet`), le voci portano `mm` (macro per 100 g) e `dayMacros` li somma (`Nutrition`). |
@@ -25,20 +25,21 @@ Riusa `src/connect/` (stessi moduli del medico, `role: 'patient'`) e `storage/cr
 
 ## Come funziona
 1. **Primo avvio:** informativa + 3 consensi distinti (dati salute, condizioni, scambio) → passphrase ≥ 12 caratteri → cassaforte. Il consenso (versione, data) si salva cifrato.
-2. **Collegamento:** il medico mostra il QR; il paziente lo inquadra (o incolla il testo). L'indirizzo del relay è **nel QR** (nessun endpoint nel codice). Codice di verifica uguale sui due schermi → conferme → collegato.
-3. **Uso:** ogni 30 s (e col tasto Aggiorna) controlla la casella, riceve documenti, manda la conferma di ricezione. Tutto resta cifrato sul telefono (IndexedDB, chiave dalla passphrase).
-4. **Blocco:** 5 minuti senza azioni dell'utente (o al ritorno da sfondo) ⇒ chiave dalla memoria, serve la passphrase. «Elimina tutto» = revoca + cancellazione locale.
+2. **Collegamento:** il medico mostra il QR; il paziente lo inquadra (o incolla il testo). Da Profilo → «Collega di nuovo» si rifà con un QR nuovo (stesso o altro professionista: il nuovo sostituisce il vecchio; i piani ricevuti restano). L'indirizzo del servizio di scambio (o i due, D-20) è **nel QR** (nessun endpoint nel codice). Il telefono mostra 12 cifre, il paziente conferma e il professionista le scrive sul computer → collegato.
+3. **Uso:** ogni 30 s (e col tasto Aggiorna, o tornando sull'app) controlla la casella, riceve documenti, manda la conferma di ricezione. Tutto resta cifrato sul telefono (IndexedDB, chiave dalla passphrase).
+4. **Blocco:** 5 minuti senza azioni dell'utente (o al ritorno da sfondo) ⇒ chiave dalla memoria, serve la passphrase. «Elimina tutto» = cancellazione locale: il professionista non viene avvisato.
 
 ## Sicurezza: cosa c'è e cosa NO
-- CSP via `<meta>` (`script-src 'self'`, niente inline); `connect-src https:` perché il relay arriva dal QR. **`frame-ancestors` non è applicabile da `<meta>`** (GitHub Pages non permette header): clickjacking non mitigato dalla CSP.
+- CSP via `<meta>` (`script-src 'self'`, niente inline); `connect-src https: wss:` perché l'indirizzo del relay (https o broker MQTT, D-17) arriva dal QR; in `dev` la CSP è tolta, quindi va provata sulla build. **`frame-ancestors` non è applicabile da `<meta>`** (GitHub Pages non permette header): clickjacking non mitigato dalla CSP.
 - Nessun `innerHTML` nel codice dell'app (solo nodi React). Nessun font/script esterno.
 - **Service worker (`sw.js`, scritto dalla build con versione ed elenco file):** in cache solo i file statici della build (HTML, `assets/`, manifest, icone), messi all'installazione. Senza rete l'app si apre e funziona; la rete serve solo a ricevere i piani.
   Una versione nuova subentra solo alla chiusura e riapertura dell'app (niente `skipWaiting`/`claim`); pagine prima dalla rete, il resto prima dalla cache.
-  Mai in cache: risposte del relay, altre origini, dati clinici (restano in IndexedDB cifrato). Non esiste in sviluppo (solo `import.meta.env.PROD`).
+  La cache si legge con `ignoreVary` (un server con «Vary: Origin» lasciava la pagina bianca senza rete). Mai in cache: risposte del relay, altre origini, dati clinici (restano in IndexedDB cifrato). Non esiste in sviluppo (solo `import.meta.env.PROD`).
 - **Testo dell'informativa e consensi da far revisionare** a un consulente privacy/DPO (SEC-97: DPIA, titolare/responsabile, conservazione).
 - Passphrase persa = dati persi (il medico può rinviare). Nessun recupero per scelta.
 - Documenti: dieta (giorni → pasti → voci) e scheda (settimane → giorni → esercizi) hanno una vista dedicata con schede a tab; qualunque altra forma ricade nella vista generica.
-- **Non provata** su dispositivo reale né nel browser (fotocamera, IndexedDB, iOS Safari): solo logica in Node e compilazione con esbuild. Da provare: scansione, riavvio, blocco, installazione come app.
+- **Provata il 22/12/2026** nel browser (flussi completi con medico e broker finti) e nel Simulatore iOS 27 (installazione, schermo intero). **Non provata** su telefono reale: fotocamera/QR, vibrazione, audio, schermo acceso; Android.
+- iPhone, app installata: `html { min-height: 100lvh }` in `display-mode: standalone` (senza, resta una fascia vuota in basso).
 - Ereditati: ratchet scritto da noi (D-13), Worker del relay mai distribuito, nessuna revisione crittografica esterna.
 
 ## Interfaccia (tema chiaro viola/lime)
@@ -48,7 +49,7 @@ Riusa `src/connect/` (stessi moduli del medico, `role: 'patient'`) e `storage/cr
 - **Installabile:** `public/` (manifest, icone) e tag per iPhone in `patient.html`; il service worker (`sw.js`) tiene in cache la shell.
 - **Pubblicazione:** il sito sta nel ramo `gh-pages` (`paziente/` = build di `dist-patient`), il codice su `main`.
 - **Diario locale** (`rt.log`: serie fatte, carichi, pasti, fuori piano): salvato cifrato sul telefono PRIMA di tutto, anche senza rete. **Non viene mai inviato** al professionista (il canale è a senso unico: scrive solo il medico).
-- **Non presenti perché i dati non esistono** nei documenti inviati: foto/nome del paziente (anonimato), video e immagini degli esercizi, calorie bruciate, orari dei pasti, sostituzioni consentite, notifiche. Il tracker mostra serie fatte e tempo; lo sfondo è un gradiente.
+- **Non presenti perché i dati non esistono** nei documenti inviati: foto/nome del paziente (anonimato), video e immagini degli esercizi, calorie bruciate, orari dei pasti, notifiche. Il tracker mostra serie fatte e tempo; lo sfondo è un gradiente.
 - Non provata su telefono vero (vibrazione e audio dipendono dal dispositivo; iOS richiede un tocco per attivare l'audio).
 
 ## Modalità prova (solo sviluppo)

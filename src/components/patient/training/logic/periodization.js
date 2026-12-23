@@ -132,15 +132,20 @@ export const generateWeeks = (base, opts) => {
                 if (!e) return;
                 const rm = oneRmFor(massimali, e.name);
                 const tm = 0.9;
-                const template = e.sets[0] || {};
-                e.sets = wave.pct.map((p, j) => ({
+                // l'onda sostituisce solo le serie di lavoro: riscaldamento e defaticamento restano
+                const template = e.sets.find(isWorkSet) || { ...e.sets[0], tipo: '' };
+                const warm = e.sets.filter((x) => x.tipo === 'riscaldamento');
+                const cool = e.sets.filter((x) => x.tipo === 'defaticamento');
+                const onda = wave.pct.map((p, j) => ({
                     ...template,
                     id: 'id-' + Math.random().toString(36).slice(2, 11),
                     reps: wave.reps[j],
                     pct: fmt(p * tm),
                     load: rm ? String(roundTo((rm * p * tm) / 100, step)) : '',
                     rpe: '',
+                    tipo: '',
                 }));
+                e.sets = [...warm, ...onda, ...cool];
                 e.note = 'training max = 90% del massimale';
             });
         }
@@ -148,7 +153,7 @@ export const generateWeeks = (base, opts) => {
         if (model === 'rpe') {
             const r = Math.min(9, baseRpe + 0.5 * i);
             eachStrengthSet(w, (s) => {
-                s.rpe = fmt(r);
+                if (isWorkSet(s)) s.rpe = fmt(r);
             });
             w.note = 'Carico autoregolato: scegli il peso che porta allo sforzo (RPE) indicato.';
         }

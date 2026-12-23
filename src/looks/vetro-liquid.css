@@ -556,6 +556,12 @@ html body .gs-grid .dg-chip small { font-size: 13px; font-weight: 400; }
 html body .gs-grid .dg-oneline > .dg-chip { flex: 1 1 0; min-width: 0; }
 html body .gs-grid .dg-oneline > button.dg-chip.row { flex: 0 0 52px; }
 html body .gs-grid .dg-oneline small > span { flex-direction: column; gap: 0; }
+/* al telefono quattro colonne non ci stanno: due per riga, la matita a lato */
+@media (max-width: 639px) {
+    html body .gs-grid .dg-oneline { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) 44px; }
+    html body .gs-grid .dg-oneline > button.dg-chip.row { grid-column: 3; grid-row: 1 / span 2; }
+    html body .gs-grid .dg-oneline > .dg-chip:not(.row) { padding-left: 6px; padding-right: 6px; }
+}
 html body .gs-grid .gm-name { font-size: 14px; font-weight: 500; }
 html body .gs-grid .gm-line { gap: 8px; }
 html body .gs-grid .gm-meal { min-width: 100px; }

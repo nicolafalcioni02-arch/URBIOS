@@ -1,7 +1,7 @@
 import { ask } from '../../../ui/ask';
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ACTIVITY, GOALS, MACRO_PRESETS, MEAL_PRESETS, typeName, computeRmr, computeTdee, distFor, macroGrams, dayLaf, prefillCalc, sumDist, sumPct, typeTargetKcal, datiDaVisita, visiteConMisure, fmtLong } from './guidedLogic';
+import { ACTIVITY, GOALS, MACRO_PRESETS, MEAL_PRESETS, typeName, computeRmr, computeTdee, distFor, macroGrams, dayLaf, prefillCalc, sumDist, sumPct, typeTargetKcal, datiDaVisita, visiteConMisure, fmtLong, genId } from './guidedLogic';
 import { dietContext } from '../../../../ai/dietSection';
 
 // Passo 1 — Obiettivi: poche domande in parole semplici; il resto (kcal, macro, pasti) si calcola da solo.
@@ -84,7 +84,7 @@ export const GoalsStep = ({ patient, calcData, setCalcData, setTargets, dietDays
     // sesso non indicato in anagrafica: il valore di partenza è Uomo, ma va segnalato finché non lo si conferma
     const sexMissing = !['M', 'F'].includes(String(patient?.sesso || '').toUpperCase()) && !(calcData.guided || {}).sexChecked;
     // l'elenco delle giornate è uno solo: il Menù mostra esattamente queste
-    const emptyDay = () => ({ id: 'd' + Date.now(), title: 'Giorno tipo', meals: [] });
+    const emptyDay = () => ({ id: genId(), title: 'Giorno tipo', meals: [] });
     const dayList = dietDays.length ? dietDays : [{ title: 'Giorno tipo' }];
     const editDays = (fn) => setDietDays((days) => fn(days.length ? days : [emptyDay()]));
     const patchDay = (i, patch) => editDays((days) => days.map((d, j) => (j === i ? { ...d, ...patch } : d)));
@@ -341,7 +341,7 @@ export const GoalsStep = ({ patient, calcData, setCalcData, setTargets, dietDays
                         );
                     })}
                     {dayList.length < 7 && (
-                        <button type="button" className="gd-add" onClick={() => editDays((days) => [...days, { id: 'd' + Date.now(), title: `Giorno ${days.length + 1}`, meals: [] }])} aria-label="Aggiungi giornata" title="Aggiungi giornata">
+                        <button type="button" className="gd-add" onClick={() => editDays((days) => [...days, { id: genId(), title: `Giorno ${days.length + 1}`, meals: [] }])} aria-label="Aggiungi giornata" title="Aggiungi giornata">
                             <i className="ph ph-plus"></i>
                         </button>
                     )}

@@ -25,7 +25,7 @@ export const HomeMobile = ({ patients, list, query, setQuery, onOpen, onAdd, las
                 </div>
             </header>
 
-            <div className="m-large rise">
+            <div className="m-large m-home-head rise">
                 <h1>Pazienti</h1>
                 <p>{count === 0 ? 'Nessun paziente per ora' : `${count} ${count === 1 ? 'paziente' : 'pazienti'} in archivio`}</p>
             </div>

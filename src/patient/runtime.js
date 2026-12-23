@@ -41,8 +41,10 @@ export const startPatient = async ({ master, kv, consent, fetchImpl = globalThis
         let relayUrl = null, rc = null;
         const relay = {   // client creato quando l'indirizzo è noto (dal QR, poi dallo stato salvato)
             put: (...a) => client().put(...a), fetchNew: (...a) => client().fetchNew(...a),
+            get fetchMany() { return relayUrl && client().fetchMany ? (...a) => client().fetchMany(...a) : undefined; },
         };
-        const client = () => { if (!relayUrl) throw new Error('relay non configurato'); return rc || (rc = createTransport({ url: relayUrl, fetchImpl, WebSocketImpl, now })); };
+        const connectTo = (url) => createTransport({ url, fetchImpl, WebSocketImpl, now });
+        const client = () => { if (!relayUrl) throw new Error('relay non configurato'); return rc || (rc = connectTo(relayUrl)); };
         const allowed = new Set();
         const docs = createDocStore({ allowedSenders: allowed });
         let unlinkedAt = null, consentRec = consent || null, lastSync = null, lastError = null;
@@ -52,7 +54,9 @@ export const startPatient = async ({ master, kv, consent, fetchImpl = globalThis
                     if (allowed.has(from)) { unlinkedAt = now(); registry.remove(peer.pid); syncAllowed(); onChange(); }
                     return;
                 }
-                docs.apply(m, from); if (m.ref) await peer.sendAck(m.ref); onChange();
+                const { status } = docs.apply(m, from);
+                if (m.ref && !['unauthorized', 'limit', 'kind-mismatch'].includes(status)) await peer.sendAck(m.ref);   // niente «ricevuto» per ciò che è stato rifiutato
+                onChange();
             } });
         // Diario di allenamenti e pasti: SOLO su questo telefono (cifrato come il resto), non viene mai inviato al professionista.
         const normLog = (x) => ({ sessions: (x && x.sessions) || {}, meals: (x && x.meals) || {}, extras: (x && x.extras) || {}, weights: (x && Array.isArray(x.weights)) ? x.weights : [], hist: (x && x.hist) || {}, last: (x && x.last) || {}, tools: { visit: (x && x.tools && x.tools.visit) || null, notes: (x && x.tools && Array.isArray(x.tools.notes)) ? x.tools.notes : [], shop: (x && x.tools && x.tools.shop) || {}, cfg: (x && x.tools && x.tools.cfg) || { days: 7, people: 1 }, dietDay: (x && x.tools && x.tools.dietDay) || null } });
@@ -67,29 +71,36 @@ export const startPatient = async ({ master, kv, consent, fetchImpl = globalThis
         const loaded = await persistence.load();
         const syncAllowed = () => { allowed.clear(); registry.all().forEach((p) => allowed.add(p.peerRecord.deviceId)); };
         syncAllowed();
-        let stopped = false, current = null;   // dopo stop() niente salvataggi: la chiave è già azzerata
-        const save = () => (stopped ? Promise.resolve() : persistence.save());
+        // stopped: niente nuovi giri. wiped: la chiave è azzerata, niente più salvataggi.
+        let stopped = false, wiped = false, current = null;
+        const save = () => (wiped ? Promise.resolve() : persistence.save());
         await save();
 
-        let pumping = false;
-        const sync = () => { if (stopped) return Promise.resolve(); current = syncInner(); return current; };
+        // Un giro alla volta: chi chiede mentre è in corso aspetta quello (così stop() non lo lascia a metà).
+        const sync = () => {
+            if (stopped) return Promise.resolve();
+            return current || (current = syncInner().finally(() => { current = null; }));
+        };
         const syncInner = async () => {
-            if (pumping || !relayUrl) return;
-            pumping = true;
+            if (!relayUrl) return;
             try {
                 let changed = false;
-                for (const p of registry.all()) { const r = await p.pump(); changed = changed || r.received > 0 || r.rejected > 0 || r.sent > 0; lastError = r.errors[0] || null; }
+                const fetch = registry.batchFetch();
+                for (const p of registry.all()) { const r = await p.pump(save, fetch); changed = changed || r.received > 0 || r.rejected > 0 || r.sent > 0; lastError = r.errors[0] || null; }
                 lastSync = now();
                 if (changed) { await save(); onChange(); }
-            } catch (e) { lastError = e.message; } finally { pumping = false; }
+            } catch (e) { lastError = e.message; }
         };
         const timer = pumpEveryMs > 0 ? setInterval(sync, pumpEveryMs) : null;
+        // Ferma i giri e aspetta quello in corso: ciò che ha già tolto dal broker deve finire su disco.
+        const halt = async () => { stopped = true; if (timer) clearInterval(timer); try { await current; } catch { /* si ferma comunque */ } };
 
         return {
             persistStatus: loaded.status, deviceId: identity.record.deviceId,
             status: () => ({ linked: registry.all().length > 0, unlinkedAt, relayUrl, lastSync, lastError, consent: consentRec }),
             docs: {
-                list: () => docs.list().map((d) => ({ ...d, ...(docs.current(d.docId) || {}), body: undefined })).filter((d) => docs.current(d.docId)),
+                // Il più recente per primo: la dieta e la scheda proposte sono quelle dell'ultimo invio.
+                list: () => docs.list().map((d) => ({ ...d, ...(docs.current(d.docId) || {}), body: undefined })).filter((d) => docs.current(d.docId)).sort((a, b) => b.at - a.at || b.rev - a.rev),
                 get: (id) => docs.current(id),
                 conflicts: () => docs.conflicts(),
             },
@@ -100,8 +111,8 @@ export const startPatient = async ({ master, kv, consent, fetchImpl = globalThis
             async beginPairing(qrText) {
                 const qr = utf8(qrText);
                 const offer = decodeOffer(qr, now());           // valida forma, scadenza, https del relay
-                relayUrl = offer.rl; rc = null;
-                const c = await startPatientPairing({ relay, qr, identity, now });
+                // L'indirizzo nuovo vale solo a collegamento riuscito: un tentativo fallito non deve staccare quello in uso.
+                const c = await startPatientPairing({ relay: connectTo(offer.rl), qr, identity, now });
                 let registered = false;
                 return {
                     get state() { return c.state; }, get sas() { return c.sas; }, get error() { return c.error; },
@@ -109,7 +120,10 @@ export const startPatient = async ({ master, kv, consent, fetchImpl = globalThis
                         const st = await c.poll();
                         if (st === 'done' && !registered) {
                             registered = true;
-                            unlinkedAt = null;
+                            unlinkedAt = null; lastError = null;
+                            await current;                                            // il giro in corso usa ancora il vecchio collegamento
+                            registry.all().forEach((p) => registry.remove(p.pid));    // un solo professionista: il nuovo sostituisce (anche lo stesso)
+                            relayUrl = offer.rl; rc = null;
                             registry.add({ pid: c.result.doctorRecord.deviceId, peerRecord: c.result.doctorRecord, sid: c.result.sid, seed: c.result.seed });
                             syncAllowed(); await save(); onChange();
                         }
@@ -119,11 +133,11 @@ export const startPatient = async ({ master, kv, consent, fetchImpl = globalThis
                 };
             },
             async forgetAll() {
-                stopped = true; if (timer) clearInterval(timer); try { await current; } catch { /* si ferma comunque */ }
+                await halt(); wiped = true;
                 await persistence.wipe(); await kv.delete('identity'); await kv.delete('vault');
                 dek.fill(0);
             },
-            async stop() { stopped = true; if (timer) clearInterval(timer); try { await current; } catch { /* si ferma comunque */ } dek.fill(0); },
+            async stop() { await halt(); try { await save(); } finally { wiped = true; dek.fill(0); } },
         };
     } catch (e) { dek.fill(0); throw e; }
 };

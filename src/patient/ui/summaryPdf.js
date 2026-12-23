@@ -168,7 +168,7 @@ export const buildSummaryPdf = (rt) => {
     // Riquadri dati
     const lastW = s.weights[s.weights.length - 1], firstW = s.weights[0];
     const tSessions = s.trainDates.length, tSets = s.trainDates.reduce((t, d) => t + s.byDate[d].reduce((a, e) => a + e.sets.length, 0), 0);
-    const cells = [['Data di creazione', fullDate(today)], ['Peso attuale', lastW ? fmtKg(lastW.kg) + ' kg' : 'Non inserito'], ['Prossimo controllo', s.tools.visit ? fullDate(s.tools.visit) : 'Non impostato'], ['Allenamenti', tSessions + ' giorni, ' + tSets + ' serie']];
+    const cells = [['Data di creazione', fullDate(today)], ['Peso attuale', lastW ? fmtKg(lastW.kg) + ' kg' : 'Non inserito'], ['Prossimo controllo', s.tools.visit ? fullDate(s.tools.visit) : 'Non impostato'], ['Allenamenti', tSessions + (tSessions === 1 ? ' giorno' : ' giorni') + ', ' + tSets + ' serie']];
     const cw = CW / cells.length;
     cells.forEach(([l, v], i) => { const x = M + i * cw; pdf.rect(x + (i ? 4 : 0), pdf.y - 40, cw - (i === cells.length - 1 ? 0 : 4) - (i ? 0 : 0), 40, SOFT, 6); pdf.text(x + 10, pdf.y - 14, l, { size: 7.5, color: MUTED, max: cw - 18 }); pdf.text(x + 10, pdf.y - 31, v, { size: 10, bold: true, max: cw - 18 }); });
     pdf.y -= 52;

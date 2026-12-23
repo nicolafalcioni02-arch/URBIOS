@@ -1799,3 +1799,36 @@ html.pt-sim::after { content: ""; position: fixed; inset: 0; z-index: 99999; poi
 @media (prefers-reduced-motion: reduce) { html.pt-sim::after { display: none; } }
 .pt-scelta a.pt-al-sito { margin-top: 8px; align-self: center; padding: 11px 22px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .28); color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; }
 .pt-scelta a.pt-al-sito:hover { background: rgba(255, 255, 255, .13); }
+
+/* Avvio: prima che l'app sia montata lo sfondo è già lilla (niente lampo scuro) */
+html:has(#root:empty), html:has(.pt-boot), body:has(#root:empty), body:has(.pt-boot) { background: #EFEAFF; }
+
+/* Collegamento: il codice di verifica sta su UNA riga (si confronta a colpo d'occhio), risposte a tutta larghezza */
+body:has(.pt-auth) .pt-auth .pt-sas { font-size: clamp(24px, 8.4vw, 36px); letter-spacing: .02em; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.pt-auth .pt-btns { flex-direction: column; gap: 10px; margin-top: 16px; }
+.pt-auth .pt-btns .pt-btn { width: 100%; height: 52px; border-radius: 9999px; }
+
+/* Accesso: un po' d'aria tra la scritta e il campo */
+.pt-auth-word + .pt-auth-f { margin-top: 28px; }
+
+/* Schede: il riquadro della scheda si apre, la freccia punta avanti (a sinistra sembrava «indietro») */
+.pt-sh-row .pt-sc > svg:last-child { transform: none; }
+
+/* Dettaglio scheda: la settimana scelta si ingrandisce, serve spazio sopra o viene tagliata */
+.pt-td-sc .pt-wks { padding-top: 9px; }
+
+/* Passphrase dimenticata: stesso riquadro bianco delle altre schermate di accesso */
+body:has(.pt-auth) .pt-app > .pt-note { margin: 0 4px 16px; padding: 20px; border: 0; border-radius: 28px; background: #fff; box-shadow: 0 4px 18px rgba(11,12,14,.05); }
+body:has(.pt-auth) .pt-app > .pt-note .pt-btns { margin-top: 14px; }
+body:has(.pt-auth) .pt-app > .pt-note .pt-btn.danger { width: 100%; height: 52px; border-radius: 9999px; }
+
+/* Avvisi in Home: sotto marchio e data, scheda bianca senza riga colorata */
+.hm2 > .hm2-alerts { position: relative; z-index: 1; margin-top: 40px; text-align: left; }
+body:has(.pt-main) .hm2-alerts .pt-note { border: 0; border-radius: 22px; padding: 16px 18px; margin: 0 0 8px; box-shadow: 0 4px 18px rgba(11,12,14,.06); }
+body:has(.pt-main) .hm2-alerts .pt-btns { margin-top: 12px; }
+body:has(.pt-main) .hm2-alerts .pt-btn { width: 100%; height: 46px; border: 0; border-radius: 999px; background: #0B0C0E; color: #fff; box-shadow: none; }
+
+/* App installata su iPhone (barra di stato trasparente): 100lvh si ferma sopra il fondo di quanto è alta la barra in alto */
+@media (display-mode: standalone) { html { min-height: 100lvh; } }
+.pt-food-n small { font-size: 12.5px; line-height: 1.3; color: var(--u-grigio); }
+.pt-gd ul { margin: 0; padding-left: 18px; } .pt-gd li { padding: 4px 0; font-size: 15px; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; }

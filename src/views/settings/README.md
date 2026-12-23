@@ -7,7 +7,7 @@ Aggiornalo quando aggiungi/sposti file (ultima riorganizzazione: 27/10/2026).
 
 ```
 settings/
-  SettingsModal.jsx   guscio: barra laterale (PC/tablet ≥640px) o elenco a righe (telefono). Niente logica delle schede.
+  SettingsModal.jsx   guscio: barra laterale (PC/tablet ≥640px) o elenco a righe (telefono). Niente logica delle schede. `initial` = id della sezione da aprire subito (usato da Hacker mode).
   sections.js         REGISTRO: gruppi, voci, icona, componente. Per aggiungere/spostare/rinominare una sezione si tocca solo qui.
   settings.css        tutto lo stile, classi st-*. Solo token di index.css (--ink --muted --line --surface --soft --paper --ok --warn --bad).
   ui/
@@ -23,7 +23,8 @@ settings/
       ScheduleTab       Orari, durate visite, disdette
       sections/*.jsx    i singoli gruppi di campi (props: localUser, updateUser)
       templates.js      testi standard lettera di incarico e privacy
-    look/LookTab        Aspetto (Classico/Vetro) → db.aspetto, vedi src/looks/
+    look/LookTab        Aspetto (elenco in src/looks/looks.js) → db.aspetto. Retrò = src/looks/retro.css + retro-*.svg (solo a schermo)
+                        scrivania di Retrò (sticker, post-it, sfondi, effetti → db.retro): src/looks/RetroDesk.jsx, retroStickers.jsx, retroFx.js, retroAnchor.js (aggancio agli elementi), retro-desk.css
     formulas/           FormulasTab (db.formule, stato interno) + formulaPrompt.js (testo per l'assistente AI)
     dataExchange/       DataExchangeTab → ExportSection, ImportSection, AnonymizePanel (logica in src/dataExchange/)
     security/           SecurityTab (useArchive da src/storage/ArchiveProvider)
@@ -51,4 +52,4 @@ Le cartelle in `tabs/` sono indipendenti: chat diverse possono lavorarci insieme
 - **Nuovo campo profilo**: aggiungi `<InputGroup name="chiave" …/>` nella sezione giusta di `tabs/profile/sections/`; si salva in `db.utente.chiave`.
 
 ## Connettività (tabs/connect/)
-`ConnectTab` (interruttore, relay, password), `PairPatient` (QR → codice di verifica → conferma; usa `connectManager.api().pairing`), `QrView` (QR come SVG, libreria `qrcode-generator`, niente innerHTML). Il collegamento si salva in `db.pazienti[i].connessione = { pid, collegatoIl }` (`pid` = codice anonimo, mai il nome).
+`ConnectTab` (interruttore, password), `ServiceChoice` (scelta del servizio di scambio: la fa il professionista), `ServiceHealth` («Controlla il collegamento»), `ExplainCopy` (testo da copiare per un'AI, `connect/help/explain.js`), `LinkedPatients` (elenco e scollegamento), `PairPatient` (QR → il professionista scrive il codice del telefono; usa `connectManager.api().pairing`), `QrView` (QR come SVG, libreria `qrcode-generator`, niente innerHTML). Il collegamento si salva in `db.pazienti[i].connessione = { pid, collegatoIl }` (`pid` = codice anonimo, mai il nome).

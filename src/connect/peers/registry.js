@@ -32,6 +32,13 @@ export const createPeerRegistry = ({ cfg, getSelf, relay, now = () => Date.now()
         list: () => [...peers.values()].map((p) => p.info()),
         remove: (pid) => peers.delete(pid),
         all: () => [...peers.values()],
+        // Legge in un colpo solo le caselle di tutti (se il relay lo sa fare): ritorna il `fetch` da passare a peer.pump.
+        batchFetch() {
+            if (!relay.fetchMany || !peers.size) return undefined;
+            const got = relay.fetchMany([...peers.values()].flatMap((p) => p.topics()));
+            got.catch(() => {});                                  // l'errore arriva a ogni pump, che lo riporta
+            return async (topic) => (await got).get(topic) || [];
+        },
         part: {
             sessionBound: true,
             snapshot: () => [...peers.values()].map((p) => p.snapshot()),

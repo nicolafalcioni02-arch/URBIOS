@@ -71,3 +71,10 @@ test('con la casella (mailbox): invio e lettura tra due lati, nessun duplicato',
     await pat.send(Uint8Array.from([2]));
     assert.deepEqual((await doc.poll()).messages.map((m) => Array.from(m)), [[2]]);
 });
+
+test('check: un broker che conserva passa, uno che conferma ma non conserva è segnalato', async () => {
+    const buono = createFakeBroker();
+    await mk(buono).check();
+    assert.equal(buono.retained.size, 0);                       // il messaggio di prova non resta lì
+    await assert.rejects(mk(createFakeBroker({ dropRetained: true })).check(), /non conserva/);
+});

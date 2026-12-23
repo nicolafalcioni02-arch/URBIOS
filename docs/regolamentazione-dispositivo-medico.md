@@ -4,6 +4,9 @@ Documento interno, scritto il 2026-12-22 insieme alla schermata Rotta (`src/rott
 non sono state riviste con questi criteri. **La valutazione definitiva spetta a un consulente regolatorio**: qui ci sono scelte prudenti di progetto,
 non un parere.
 
+Gli stessi criteri valgono per Hacker mode (`src/terminale/`, prova in `test/domande.test.js`). Lì restano usabili, senza essere nominati, `ai <domanda>` e
+`ai paziente`: **conta anche ciò che il software fa**, quindi `ai paziente` (dati del paziente verso un’AI esterna) è da far vedere al consulente.
+
 ## Perché conta
 Un software può essere un dispositivo medico se il fabbricante lo destina a diagnosi, prevenzione, monitoraggio, previsione, prognosi, trattamento o
 attenuazione di malattie (Reg. UE 2017/745, art. 2). La regola 11 dell'allegato VIII classifica in modo severo il software che fornisce informazioni

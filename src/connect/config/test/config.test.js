@@ -15,7 +15,7 @@ test('online con endpoint sicuri ⇒ ok; http/ws in prod ⇒ errore', () => {
 test('campi ignoti, segreti e limiti fuori scala ⇒ errore', () => {
     assert.throws(() => loadConfig({ foo: 1 }));
     assert.throws(() => loadConfig({ apiKey: 'x' }));
-    assert.throws(() => loadConfig({ messageTtlHours: 100 }));
+    assert.throws(() => loadConfig({ messageTtlHours: 200 }));
     assert.throws(() => loadConfig({ enrollmentTtlSec: 600 }));
     assert.throws(() => loadConfig({ mode: 'ibrido' }));
 });

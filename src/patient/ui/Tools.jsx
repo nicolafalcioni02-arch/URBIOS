@@ -46,13 +46,15 @@ export const NotesSheet = ({ rt, onClose }) => {
     );
 };
 
-// Lista della spesa: media giornaliera degli alimenti della dieta, per i giorni e le persone scelti
+// Lista della spesa per i giorni e le persone scelti. Le giornate della dieta si dividono tra i giorni come nella stampa
+// (2 giornate su 7 giorni → 4 + 3); se sono più dei giorni richiesti, si usa la media.
 export const shopItems = (docs, get, days = 7, people = 1) => {
     const out = [];
     for (const m of docs.filter((d) => d.kind === 'diet')) {
         const map = new Map(), doc = get(m.docId), gs = arr(doc && doc.body && doc.body.giorni), n = Math.max(1, gs.length);
-        gs.forEach((g) => arr(g.pasti).forEach((p) => arr(p.voci).forEach((v) => map.set(v.n, (map.get(v.n) || 0) + (v.g || 0) / n))));
-        out.push(...[...map].sort((a, b) => a[0].localeCompare(b[0], 'it')).map(([nm, g]) => ({ k: m.docId + '|' + nm, n: nm, g: Math.max(10, Math.ceil(g * days * people / 10) * 10) })));
+        const times = (i) => (n <= days ? Math.floor(days / n) + (i < days % n ? 1 : 0) : days / n);
+        gs.forEach((g, i) => arr(g.pasti).forEach((p) => arr(p.voci).forEach((v) => map.set(v.n, (map.get(v.n) || 0) + (v.g || 0) * times(i)))));
+        out.push(...[...map].sort((a, b) => a[0].localeCompare(b[0], 'it')).map(([nm, g]) => ({ k: m.docId + '|' + nm, n: nm, g: Math.max(10, Math.ceil(g * people / 10) * 10) })));
         break;
     }
     return out;
@@ -72,7 +74,7 @@ export const Scan = ({ onCode, onBack }) => {
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
     return (
         <div className="pt-sc2">
-            <div className="pt-sc2-v"><video ref={video} muted playsInline /><i /></div>
+            {!err && <div className="pt-sc2-v"><video ref={video} muted playsInline /><i /></div>}
             {err && <p className="pt-muted">{err}</p>}
             {!man ? <button type="button" className="pt-link" onClick={() => setMan(true)}>Scrivi il numero</button>
                 : <div className="pt-sc2-m"><input className="pt-input" inputMode="numeric" aria-label="Codice a barre" placeholder="Codice a barre" maxLength={14} value={txt} onChange={(e) => setTxt(e.target.value.replace(/\D/g, ''))} /><button type="button" className="pt-cta" disabled={!validEan(txt)} onClick={() => onCode(txt)}>Cerca</button></div>}

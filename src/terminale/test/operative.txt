@@ -1,0 +1,350 @@
+# Accesso, sicurezza e privacy
+Puoi verificare se la sessione è attiva?
+Qual è l’utente attualmente collegato?
+Puoi mostrarmi i ruoli e i permessi del mio account?
+Dove trovo il registro degli accessi?
+Puoi filtrare gli accessi degli ultimi 7 giorni?
+Quali account hanno permessi di amministratore?
+Puoi verificare se la password scade?
+Dove imposto l’autenticazione a due fattori?
+Puoi mostrarmi le sessioni aperte su altri dispositivi?
+Puoi chiudere tutte le sessioni tranne questa?
+Dove trovo le impostazioni privacy del cliente?
+Puoi verificare se un consenso è stato revocato?
+Dove registro la revoca di un consenso?
+Puoi mostrarmi i documenti con scadenza privacy?
+Quali clienti hanno consenso scaduto?
+Puoi esportare il registro dei trattamenti?
+Dove trovo il log delle modifiche ai dati cliente?
+Puoi mostrarmi chi ha modificato l’ultima scheda?
+Puoi verificare se il backup notturno è riuscito?
+Dove imposto la conservazione dei documenti?
+Puoi mostrarmi le cartelle condivise con il team?
+Quali utenti hanno accesso alla cartella fatture?
+Puoi revocare l’accesso a un collaboratore?
+Dove inserisco la policy di privacy dello studio?
+Puoi generare un report sugli accessi anomali?
+# Clienti e anagrafiche
+Puoi cercare un cliente per codice?
+Puoi cercare per cognome?
+Puoi cercare per email?
+Puoi cercare per numero di telefono?
+Puoi mostrarmi i clienti senza email?
+Puoi mostrarmi i clienti senza consenso?
+Dove inserisco i dati anagrafici?
+Quali campi anagrafici sono obbligatori?
+Puoi duplicare la scheda di un cliente?
+Puoi unire due schede duplicate?
+Dove registro il contatto d’emergenza?
+Puoi mostrarmi i clienti con contatto d’emergenza mancante?
+Dove inserisco il codice fiscale?
+Puoi verificare se un codice fiscale è già presente?
+Puoi mostrarmi i clienti creati oggi?
+Puoi filtrare i clienti per stato attivo?
+Puoi filtrare i clienti per sede?
+Puoi filtrare i clienti per personal trainer?
+Puoi filtrare i clienti per nutrizionista?
+Puoi mostrarmi i clienti senza appuntamenti futuri?
+Puoi mostrarmi i clienti con appuntamenti scaduti?
+Dove inserisco l’origine del contatto?
+Puoi mostrarmi i clienti per canale di acquisizione?
+Puoi aggiungere un tag a un cliente?
+Puoi mostrarmi i clienti con tag “VIP”?
+Puoi rimuovere un tag da più clienti?
+Dove inserisco le note amministrative?
+Puoi mostrarmi le note amministrative di un cliente?
+Puoi nascondere le note ai collaboratori?
+Dove registro il consenso al marketing?
+Puoi mostrarmi i clienti senza consenso marketing?
+Puoi esportare l’elenco clienti in CSV?
+Puoi importare clienti da un file CSV?
+Puoi verificare quali righe dell’import sono errate?
+Puoi mostrarmi lo storico delle modifiche anagrafiche?
+# Agenda e appuntamenti
+Puoi mostrarmi l’agenda di oggi?
+Puoi mostrarmi l’agenda di domani?
+Puoi mostrarmi l’agenda della settimana?
+Puoi filtrare gli appuntamenti per sede?
+Puoi filtrare per professionista?
+Puoi filtrare per tipo di appuntamento?
+Dove creo un nuovo appuntamento?
+Puoi verificare se uno slot è libero?
+Puoi mostrarmi gli slot liberi di domani?
+Puoi spostare un appuntamento?
+Puoi annullare un appuntamento?
+Puoi registrare il motivo dell’annullamento?
+Puoi mostrarmi gli appuntamenti annullati della settimana?
+Puoi inviare un promemoria al cliente?
+Puoi inviare un promemoria via email?
+Puoi inviare un promemoria via SMS?
+Puoi mostrarmi i promemoria non inviati?
+Puoi impostare una lista d’attesa?
+Puoi aggiungere un cliente alla lista d’attesa?
+Puoi mostrarmi la lista d’attesa per data?
+Puoi verificare conflitti di calendario?
+Puoi mostrarmi i doppi appuntamenti?
+Puoi bloccare una fascia oraria?
+Puoi registrare ferie del professionista?
+Puoi mostrarmi le ferie del team?
+Puoi creare un appuntamento ricorrente?
+Puoi modificare solo una occorrenza ricorrente?
+Puoi mostrarmi gli appuntamenti con note?
+Puoi aggiungere una nota interna all’appuntamento?
+Puoi allegare un documento all’appuntamento?
+Puoi segnare un appuntamento come completato?
+Puoi segnare un appuntamento come no-show?
+Puoi mostrarmi il tasso di no-show per periodo?
+Puoi esportare l’agenda in iCal?
+Puoi sincronizzare l’agenda con Google Calendar?
+# Documenti, consensi e checklist
+Dove carico un documento del cliente?
+Puoi mostrarmi i documenti mancanti di un cliente?
+Puoi verificare la scadenza di un consenso?
+Puoi mostrarmi i consensi in scadenza nei prossimi 30 giorni?
+Puoi generare un consenso da template?
+Dove imposto i template dei documenti?
+Puoi duplicare un template?
+Puoi aggiungere un campo obbligatorio a un template?
+Puoi mostrarmi le versioni di un documento?
+Puoi ripristinare una versione precedente?
+Puoi confrontare due versioni?
+Dove registro la firma del cliente?
+Puoi verificare se un documento è firmato?
+Puoi mostrarmi i documenti non firmati?
+Puoi inviare un documento per firma?
+Puoi scaricare un PDF firmato?
+Puoi allegare un documento a più clienti?
+Puoi impostare la scadenza di un documento?
+Puoi mostrarmi i documenti scaduti?
+Puoi archiviare un documento?
+Puoi mostrarmi l’archivio documenti?
+Puoi cercare un documento per nome?
+Puoi cercare per tag?
+Puoi filtrare per tipo documento?
+Puoi esportare l’elenco documenti?
+Dove inserisco una nota su un documento?
+Puoi mostrarmi chi ha scaricato un documento?
+Puoi limitare il download di un documento?
+Puoi impostare una cartella condivisa per cliente?
+Puoi mostrarmi le cartelle senza proprietario?
+Puoi creare una checklist documentale?
+Puoi mostrarmi le checklist incomplete?
+Puoi assegnare una checklist a un collaboratore?
+Puoi generare un report documentale per cliente?
+Puoi eliminare definitivamente un documento?
+# Alimenti, ricette, piani e diari alimentari
+Puoi aprire il database alimenti?
+Puoi cercare un alimento per nome?
+Puoi cercare un alimento per codice?
+Puoi filtrare alimenti per categoria?
+Puoi filtrare alimenti per allergene?
+Puoi mostrarmi gli alimenti senza valori nutrizionali?
+Dove inserisco un nuovo alimento?
+Puoi duplicare un alimento?
+Puoi modificare i valori di un alimento?
+Puoi verificare chi ha modificato un alimento?
+Puoi importare alimenti da CSV?
+Puoi esportare il database alimenti?
+Puoi mostrarmi le unità di misura disponibili?
+Puoi convertire grammi in porzioni?
+Puoi mostrarmi le porzioni standard di un alimento?
+Dove creo una ricetta?
+Puoi duplicare una ricetta?
+Puoi calcolare il totale di una ricetta?
+Puoi mostrarmi gli ingredienti di una ricetta?
+Puoi filtrare ricette per allergene?
+Puoi filtrare ricette per tag?
+Puoi mostrarmi le ricette senza costi?
+Dove inserisco il costo di una ricetta?
+Puoi calcolare il costo per porzione?
+Puoi mostrarmi le ricette con ingredienti mancanti?
+Puoi creare un piano alimentare da template?
+Puoi duplicare un piano alimentare?
+Puoi mostrarmi i piani alimentari attivi?
+Puoi filtrare i piani per cliente?
+Puoi filtrare i piani per periodo?
+Dove inserisco una sostituzione alimento?
+Puoi mostrarmi le sostituzioni salvate?
+Puoi verificare se un piano contiene un allergene?
+Puoi mostrarmi gli alimenti esclusi in un piano?
+Puoi confrontare due piani alimentari?
+Puoi mostrarmi le differenze tra versioni di un piano?
+Puoi esportare un piano in PDF?
+Puoi inviare un piano al cliente?
+Puoi registrare l’invio di un piano?
+Puoi mostrarmi i piani non inviati?
+Dove inserisco il diario alimentare?
+Puoi importare un diario da file?
+Puoi mostrarmi i diari incompleti?
+Puoi filtrare i diari per data?
+Puoi mostrarmi i diari senza note?
+Puoi calcolare i totali di un diario?
+Puoi confrontare diario e piano?
+Puoi mostrarmi gli scostamenti tra diario e piano?
+Puoi esportare un diario in CSV?
+Puoi mostrarmi le foto caricate nel diario?
+Puoi creare una lista della spesa da un piano?
+Puoi esportare la lista della spesa?
+Puoi raggruppare la lista per reparto?
+Puoi mostrarmi gli ingredienti già in dispensa?
+Dove gestisco la dispensa?
+Puoi aggiungere un alimento alla dispensa?
+Puoi mostrarmi gli alimenti in scadenza in dispensa?
+Puoi generare un menu settimanale da template?
+Puoi mostrarmi i menu senza ricette?
+Puoi stampare un menu in formato A4?
+# Esercizi, schede, presenze e sedute
+Puoi aprire la libreria esercizi?
+Puoi cercare un esercizio per nome?
+Puoi filtrare esercizi per gruppo muscolare?
+Puoi filtrare esercizi per attrezzatura?
+Puoi filtrare esercizi per livello?
+Puoi mostrarmi gli esercizi senza video?
+Dove inserisco un nuovo esercizio?
+Puoi duplicare un esercizio?
+Puoi aggiungere un video a un esercizio?
+Puoi verificare chi ha modificato un esercizio?
+Puoi importare esercizi da CSV?
+Puoi esportare la libreria esercizi?
+Dove creo una scheda allenamento?
+Puoi duplicare una scheda?
+Puoi creare una scheda da template?
+Puoi mostrarmi le schede attive?
+Puoi filtrare schede per cliente?
+Puoi filtrare schede per periodo?
+Puoi filtrare schede per obiettivo?
+Dove inserisco serie, ripetizioni e recupero?
+Puoi calcolare il volume di una scheda?
+Puoi mostrarmi il totale serie per seduta?
+Puoi verificare se una scheda contiene esercizi duplicati?
+Puoi mostrarmi gli esercizi mancanti di attrezzatura?
+Puoi confrontare due schede?
+Puoi mostrarmi le differenze tra versioni di una scheda?
+Puoi esportare una scheda in PDF?
+Puoi inviare una scheda al cliente?
+Puoi registrare l’invio di una scheda?
+Puoi mostrarmi le schede non inviate?
+Dove registro la presenza a una seduta?
+Puoi segnare una seduta come completata?
+Puoi segnare una seduta come annullata?
+Puoi mostrarmi le presenze della settimana?
+Puoi filtrare le presenze per cliente?
+Puoi filtrare le presenze per istruttore?
+Puoi mostrarmi i clienti assenti da 30 giorni?
+Puoi registrare una prova gratuita?
+Puoi convertire una prova in abbonamento?
+Puoi mostrarmi le prove non convertite?
+Dove inserisco il feedback post-seduta?
+Puoi mostrarmi i feedback senza risposta?
+Puoi aggiungere una nota tecnica a una seduta?
+Puoi allegare una foto a una seduta?
+Puoi mostrarmi le foto per cliente?
+Puoi creare una routine per casa?
+Puoi filtrare esercizi per attrezzatura disponibile a casa?
+Puoi generare una lista esercizi per una seduta?
+Puoi stampare una scheda in formato A4?
+Puoi esportare le presenze in CSV?
+# Misure, progressi e check-in
+Dove inserisco le misure di un cliente?
+Puoi mostrarmi le misure mancanti?
+Puoi filtrare le misure per data?
+Puoi confrontare due misurazioni?
+Puoi mostrarmi la differenza tra due date?
+Puoi esportare le misure in CSV?
+Puoi mostrarmi le misurazioni senza note?
+Puoi aggiungere una foto progresso?
+Puoi mostrarmi le foto per data?
+Puoi confrontare due foto affiancate?
+Puoi registrare un check-in?
+Puoi mostrarmi i check-in in scadenza?
+Puoi mostrarmi i check-in non compilati?
+Puoi filtrare i check-in per cliente?
+Puoi esportare i check-in in PDF?
+Puoi creare un template di check-in?
+Puoi duplicare un template di check-in?
+Puoi mostrarmi le domande di un template?
+Puoi aggiungere un campo numerico al template?
+Puoi verificare quali template sono in uso?
+Puoi mostrarmi lo storico dei check-in di un cliente?
+Puoi confrontare due check-in?
+Puoi mostrarmi i check-in con allegati?
+Puoi scaricare tutti gli allegati di un cliente?
+Puoi registrare una misurazione in kg?
+Puoi registrare una misurazione in cm?
+Puoi mostrarmi le unità di misura impostate?
+Puoi convertire kg in libbre?
+Puoi generare un grafico delle misure?
+Puoi esportare il grafico in PNG?
+# Fatture, pagamenti e abbonamenti
+Dove creo una fattura?
+Puoi creare una fattura da template?
+Puoi duplicare una fattura?
+Puoi mostrarmi le fatture non pagate?
+Puoi filtrare le fatture per cliente?
+Puoi filtrare le fatture per periodo?
+Puoi registrare un pagamento?
+Puoi registrare un pagamento parziale?
+Puoi mostrarmi il saldo di un cliente?
+Puoi mostrarmi i clienti con saldo aperto?
+Puoi inviare una fattura via email?
+Puoi registrare l’invio di una fattura?
+Puoi scaricare una fattura in PDF?
+Puoi esportare le fatture in CSV?
+Puoi creare un abbonamento?
+Puoi modificare la durata di un abbonamento?
+Puoi mostrarmi gli abbonamenti in scadenza?
+Puoi mostrarmi gli abbonamenti scaduti?
+Puoi registrare una ricevuta?
+Puoi collegare un pagamento a una fattura?
+Puoi verificare pagamenti duplicati?
+Puoi mostrarmi lo storico pagamenti di un cliente?
+Puoi generare un report incassi mensile?
+Puoi impostare una nota di credito?
+Puoi mostrarmi le note di credito emesse?
+# Inventario, attrezzature e sedi
+Puoi mostrarmi l’inventario attrezzature?
+Puoi cercare un attrezzo per codice?
+Puoi filtrare attrezzature per sede?
+Puoi mostrarmi attrezzature non disponibili?
+Puoi registrare una manutenzione?
+Puoi mostrarmi le manutenzioni in scadenza?
+Puoi aggiungere un nuovo attrezzo?
+Puoi duplicare un attrezzo?
+Puoi assegnare un attrezzo a una sala?
+Puoi mostrarmi gli attrezzi per sala?
+Puoi registrare un prestito attrezzo?
+Puoi mostrarmi i prestiti aperti?
+Puoi registrare la restituzione di un attrezzo?
+Puoi mostrarmi l’inventario della dispensa?
+Puoi aggiungere un prodotto alla dispensa?
+Puoi mostrarmi i prodotti sotto scorta?
+Puoi impostare una scorta minima?
+Puoi generare una lista di riordino?
+Puoi esportare l’inventario in CSV?
+Puoi stampare un’etichetta attrezzo?
+# Report, export, integrazioni, backup e log
+Puoi generare un report clienti attivi?
+Puoi generare un report appuntamenti per professionista?
+Puoi generare un report no-show?
+Puoi generare un report documenti scaduti?
+Puoi generare un report piani alimentari attivi?
+Puoi generare un report schede allenamento attive?
+Puoi generare un report presenze mensili?
+Puoi generare un report incassi?
+Puoi generare un report inventario?
+Puoi esportare un report in PDF?
+Puoi esportare un report in Excel?
+Puoi programmare un report ricorrente?
+Puoi inviare un report via email?
+Puoi mostrarmi la cronologia dei report generati?
+Puoi verificare l’esito dell’ultimo backup?
+Puoi avviare un backup manuale?
+Puoi mostrarmi la data dell’ultimo ripristino?
+Puoi esportare tutti i dati di un cliente?
+Puoi importare dati da un altro software?
+Puoi verificare le integrazioni attive?
+Puoi disattivare un’integrazione?
+Puoi mostrarmi il log degli errori di sincronizzazione?
+Puoi filtrare il log per data?
+Puoi scaricare il log delle attività?
+Puoi verificare quali funzioni sono state usate di più?

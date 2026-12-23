@@ -11,8 +11,9 @@ export const FIELDS = {
     env: (v) => ENVS.includes(v),
     mode: (v) => MODES.includes(v),
     brokerUrl: (v, c) => (c.env === 'prod' ? isUrl(v, ['wss:']) : isUrl(v, ['wss:', 'ws:'])),
-    relayUrl: (v, c) => (c.env === 'prod' ? isUrl(v, ['https:', 'wss:']) : isUrl(v, ['https:', 'http:', 'wss:', 'ws:'])),
-    messageTtlHours: int(1, 72),
+    // uno, o più wss:// separati da spazio (vedi transport/urls.js)
+    relayUrl: (v, c) => typeof v === 'string' && v.split(' ').every((u) => (c.env === 'prod' ? isUrl(u, ['https:', 'wss:']) : isUrl(u, ['https:', 'http:', 'wss:', 'ws:']))),
+    messageTtlHours: int(1, 168),
     padBlockBytes: (v) => [1024, 2048, 4096, 8192].includes(v),
     maxPayloadBytes: int(1024, 16 * 1024 * 1024),
     maxDecompressedBytes: int(1024, 64 * 1024 * 1024),

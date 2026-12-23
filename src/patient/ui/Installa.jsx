@@ -35,8 +35,8 @@ export default function Installa() {
           <ol>
             {iphone ? (
               <>
-                <li><span>Tocca <b>Condividi</b>, il quadrato con la freccia in su</span></li>
-                <li><span>Scegli <b>Aggiungi alla schermata Home</b></span></li>
+                <li><span>Tocca <b>Condividi</b>, il quadrato con la freccia. Se non c'è, apri il menu accanto all'indirizzo</span></li>
+                <li><span>Scegli <b>Aggiungi alla schermata Home</b>. Se non c'è, tocca <b>Visualizza altro</b></span></li>
                 <li><span>Tocca <b>Aggiungi</b> e apri URBIOS dalla sua icona</span></li>
               </>
             ) : (

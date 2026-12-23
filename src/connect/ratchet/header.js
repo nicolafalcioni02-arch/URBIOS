@@ -1,5 +1,5 @@
 // Intestazione del messaggio ratchet (canonica, campi fissi). I tre campi di epoca (tid, ct, npk)
-// compaiono SOLO nel primo messaggio di un'epoca, tutti insieme.
+// compaiono tutti insieme, in ogni messaggio di un'epoca (vedi message.js).
 import { sha256 } from '@noble/hashes/sha2.js';
 import { b64u } from '../crypto/bytes.js';
 import { canonicalBytes } from '../crypto/canonical.js';
@@ -22,7 +22,7 @@ export const parseHeader = (bytes) => {
     if (h.v !== 1 || !isOpaqueId(h.sid, 's') || !/^[A-Za-z0-9_-]{22}$/.test(h.eid)) throw new Error('header');
     if (!Number.isSafeInteger(h.n) || h.n < 0 || !Number.isSafeInteger(h.pn) || h.pn < 0) throw new Error('header');
     if (hasEpoch) {
-        if (h.n !== 0 || !/^[A-Za-z0-9_-]{22}$/.test(h.tid)) throw new Error('header');
+        if (!/^[A-Za-z0-9_-]{22}$/.test(h.tid)) throw new Error('header');
         if (b64u.dec(h.ct).length !== kem.LENGTHS.cipherText || b64u.dec(h.npk).length !== kem.LENGTHS.publicKey) throw new Error('header');
     }
     const again = canonicalBytes(h);

@@ -14,7 +14,8 @@ self.addEventListener('fetch', (e) => {
   // Altre origini (relay), metodi non GET o fuori scope: non si toccano, vanno in rete.
   if (r.method !== 'GET' || u.origin !== self.location.origin || !u.href.startsWith(self.registration.scope)) return;
   // Pagine: prima la rete (versione più recente), copia in cache solo se manca il campo. ignoreSearch: patient.html?prova trova patient.html.
-  if (r.mode === 'navigate' || u.pathname.endsWith('.html')) { e.respondWith(fetch(r).catch(() => caches.match(r, { ignoreSearch: true }).then((m) => m || Response.error()))); return; }
+  if (r.mode === 'navigate' || u.pathname.endsWith('.html')) { e.respondWith(fetch(r).catch(() => caches.match(r, { ignoreSearch: true, ignoreVary: true }).then((m) => m || Response.error()))); return; }
   // Il resto (file con hash): prima la cache. Mai cache.put qui: la cache contiene solo ciò che è stato messo all'installazione.
-  e.respondWith(caches.match(r).then((m) => m || fetch(r)));
+  // ignoreVary: un server che risponde «Vary: Origin» farebbe mancare script e stili in cache (senza rete: pagina bianca).
+  e.respondWith(caches.match(r, { ignoreVary: true }).then((m) => m || fetch(r)));
 });

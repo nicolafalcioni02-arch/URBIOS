@@ -15,12 +15,12 @@ const LAB_IDS = ['aspetto', 'sicurezza', 'cita', 'info'];
 // Cambiando aspetto l'app ridisegna la schermata e il riquadro si rimonta: la scheda aperta si ricorda qui
 let lastTab = null;
 
-export const SettingsModal = ({ db, onUpdateDb, onClose, scope }) => {
+export const SettingsModal = ({ db, onUpdateDb, onClose, scope, initial }) => {
     const GROUPS = scope === 'lab' ? ALL_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => LAB_IDS.includes(i.id)) })).filter((g) => g.items.length) : ALL_GROUPS;
     const SECTIONS = GROUPS.flatMap((g) => g.items);
     const compact = useCompact(639);
     // su telefono si parte dall'elenco (tab = null) e si entra con un tocco
-    const [tab, setTabState] = useState(() => (SECTIONS.some((s) => s.id === lastTab) ? lastTab : compact ? null : SECTIONS[0].id));
+    const [tab, setTabState] = useState(() => (SECTIONS.some((s) => s.id === initial) ? initial : SECTIONS.some((s) => s.id === lastTab) ? lastTab : compact ? null : SECTIONS[0].id));
     const setTab = (id) => {
         lastTab = id;
         setTabState(id);

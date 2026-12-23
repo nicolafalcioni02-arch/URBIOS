@@ -1,0 +1,524 @@
+/* ============================================================
+   ASPETTO «RETRÒ»
+   Computer anni 80/90: finestre con la barra del titolo, contorni neri, ombre nette, carta a quadretti,
+   un tramonto a griglia nei punti d'ingresso. Il colore sta nelle cornici: dietro ai dati resta la carta chiara.
+   Vale solo con <html data-look="retro"> e solo a schermo (stampe e PDF restano identici).
+   ============================================================ */
+
+@media screen {
+
+html[data-look='retro'] {
+    --ink: #161021;
+    --paper: #ECE9FF;
+    --surface: #FFFFFF;
+    --soft: #E5E1FC;
+    --line: #C5BDEF;
+    --muted: #5C5270;
+    --accent: #2B2BD6;
+    --ok: #0A7446;
+    --warn: #FFE81F;
+    --bad: #BE1558;
+
+    --r-pink: #FF77D4;
+    --r-blue: #2B2BD6;
+    --r-violet: #7A1BE0;
+    --r-cyan: #45E6EC;
+    --r-lime: #E2F83C;
+    --r-yellow: #FFE81F;
+
+    --r-edge: 2px solid var(--ink);
+    --r-shadow: 4px 4px 0 var(--ink);
+    --r-shadow-sm: 2px 2px 0 var(--ink);
+    --r-pixel: 'Pixelify Sans', ui-monospace, Menlo, monospace;
+    --r-text: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    --r-tile: url('./retro-sfondo-feste.svg');
+    --r-tile-size: 420px 420px;
+    --r-tile-repeat: repeat;
+    --r-tile-pos: 0 0;
+    --r-glow1: rgba(226, 248, 60, .45);
+    --r-glow2: rgba(255, 119, 212, .28);
+    --r-grid:
+        linear-gradient(rgba(122, 27, 224, .08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(122, 27, 224, .08) 1px, transparent 1px);
+}
+
+/* i fogli da stampare (e il riquadro che li misura) tengono i colori di sempre: l'anteprima è identica alla stampa.
+   :where = peso zero, così i temi dei documenti vincono comunque; solo sul contenitore esterno,
+   altrimenti si perde il colore che il tema del foglio passa ai figli */
+:where(html[data-look='retro']) :where(.pc-theme, .paper-sheet, .cr-page):not(:where(.pc-theme *, .paper-sheet *)) {
+    --ink: #121317;
+    --paper: #F6F5F2;
+    --surface: #FFFFFF;
+    --soft: #EFEEEA;
+    --line: #E6E4DE;
+    --muted: #6E6D69;
+    --accent: #2F54EB;
+    --ok: #1F8A5B;
+    --warn: #FFE600;
+    --bad: #C2413A;
+}
+
+/* ---------- sfondo a quadretti con gli oggettini (lo sceglie il professionista: retro-desk.css) ---------- */
+html[data-look='retro'] body,
+html[data-look='retro'] body .font-sans:not(.pc-overlay, .pc-overlay *, .paper-sheet, .paper-sheet *) { font-family: var(--r-text); color: var(--ink); }
+html[data-look='retro'] body :is(input, select, textarea, button) { font-family: inherit; }
+html[data-look='retro'] body,
+html[data-look='retro'] body :is(.h-screen, .h-full, .m-shell, .lab-main).bg-\[var\(--paper\)\],
+html[data-look='retro'] body :is(.m-shell, .lab-main) {
+    background-color: var(--paper);
+    background-image: var(--r-tile), radial-gradient(60vmax 45vmax at 100% 0%, var(--r-glow1), transparent 62%),
+        radial-gradient(50vmax 40vmax at 0% 100%, var(--r-glow2), transparent 62%), var(--r-grid);
+    background-size: var(--r-tile-size), auto, auto, 32px 32px, 32px 32px;
+    background-repeat: var(--r-tile-repeat), no-repeat, no-repeat, repeat, repeat;
+    background-position: var(--r-tile-pos), 0 0, 0 0, 0 0, 0 0;
+}
+
+/* ---------- titoli in caratteri a pixel ---------- */
+html[data-look='retro'] body :is(h1, .display, .st-title, .lab-title, .m-large h1, .st-head h2):not(.pc-theme *, .paper-sheet *, .cr-page *) {
+    font-family: var(--r-pixel);
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+/* ---------- superfici: bianco su lilla, grigi viola (mai nel Centro stampa: il foglio resta bianco) ---------- */
+html[data-look='retro'] body .bg-white:not(.pc-overlay *, .paper-sheet) { background-color: var(--surface); }
+html[data-look='retro'] body .bg-gray-50:not(.pc-overlay *) { background-color: #F5F3FF; }
+html[data-look='retro'] body .bg-gray-100:not(.pc-overlay *) { background-color: var(--soft); }
+html[data-look='retro'] body :is(.border-gray-100, .border-gray-200):not(.pc-overlay *) { border-color: var(--line); }
+html[data-look='retro'] body .text-gray-300:not(.pc-overlay *) { color: #938AA6; }
+html[data-look='retro'] body .text-gray-400:not(.pc-overlay *) { color: #756C8B; }
+html[data-look='retro'] body .text-gray-500:not(.pc-overlay *) { color: var(--muted); }
+
+/* angoli più secchi, come le vecchie finestre */
+html[data-look='retro'] body :is(.rounded-xl, .rounded-2xl, .rounded-3xl, .rounded-\[2rem\], .rounded-\[24px\], .rounded-\[28px\]):not(.pc-overlay *) { border-radius: 10px; }
+html[data-look='retro'] body button.rounded-full:not(.pc-overlay *, .w-1\.5, .w-2, .w-3, .w-6, .w-7) { border-radius: 8px; }
+
+/* riquadri bianchi: diventano finestre */
+html[data-look='retro'] body :is(.bg-white.rounded-2xl, .bg-white.rounded-3xl, .bg-white.rounded-\[2rem\], .bg-white.rounded-\[24px\]):not(.pc-overlay *),
+html[data-look='retro'] body :is(.panel, .dg-card, .st-box, .lab-card) {
+    border: var(--r-edge);
+    border-radius: 10px;
+    box-shadow: var(--r-shadow);
+}
+
+/* ---------- pulsanti: tasti che si schiacciano ---------- */
+html[data-look='retro'] body :is(.vw-next, .vw-back, .vw-chip, .st-btn:not(.is-ghost), .lab-btn:not(.is-ghost), .lab-chip, .lab-ib),
+html[data-look='retro'] body button:is(.bg-black, .bg-gray-900, .bg-gray-800):not(.pc-overlay *) {
+    border: var(--r-edge);
+    border-radius: 8px;
+    box-shadow: var(--r-shadow-sm);
+    transition: transform .08s linear, box-shadow .08s linear, background-color .15s;
+}
+html[data-look='retro'] body :is(.vw-next, .vw-back, .vw-chip, .st-btn:not(.is-ghost), .lab-btn:not(.is-ghost), .lab-chip, .lab-ib):hover:not(:disabled),
+html[data-look='retro'] body button:is(.bg-black, .bg-gray-900, .bg-gray-800):not(.pc-overlay *):hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--ink);
+}
+html[data-look='retro'] body :is(.vw-next, .vw-back, .vw-chip, .st-btn:not(.is-ghost), .lab-btn:not(.is-ghost), .lab-chip, .lab-ib):active:not(:disabled),
+html[data-look='retro'] body button:is(.bg-black, .bg-gray-900, .bg-gray-800):not(.pc-overlay *):active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--ink);
+}
+/* azione principale: blu elettrico */
+html[data-look='retro'] body :is(.vw-next, .st-btn.is-primary, .lab-btn.is-primary),
+html[data-look='retro'] body button:is(.bg-black, .bg-gray-900, .bg-gray-800):not(.pc-overlay *) { background-color: var(--r-blue); color: #fff; }
+html[data-look='retro'] body :is(.st-btn.is-primary, .lab-btn.is-primary):hover:not(:disabled) { background-color: #1F1FB8; }
+html[data-look='retro'] body .vw-save { background-color: var(--ok); }
+html[data-look='retro'] body :is(.vw-back, .vw-chip, .st-btn.is-secondary, .lab-btn.is-secondary) { background-color: var(--surface); }
+html[data-look='retro'] body :is(.vw-back, .vw-chip):hover:not(:disabled) { background-color: var(--r-lime); }
+html[data-look='retro'] body .vw-back:disabled { box-shadow: none; }
+html[data-look='retro'] body :is(.lab-chip.on, .lab-ib.on, .lab-ib.done) { background: var(--r-blue); border-color: var(--ink); color: #fff; }
+html[data-look='retro'] :focus-visible { outline: 3px solid var(--r-violet); outline-offset: 2px; }
+
+/* ---------- campi ---------- */
+html[data-look='retro'] .fld {
+    background: #fff;
+    border: var(--r-edge);
+    border-radius: 6px;
+}
+html[data-look='retro'] .fld:hover { border-color: var(--ink); background: #fff; }
+html[data-look='retro'] .fld:focus { border-color: var(--ink); background: #F2FDFF; box-shadow: 3px 3px 0 var(--r-violet); }
+html[data-look='retro'] .fld:not(:placeholder-shown):not(:focus) { background: #fff; }
+html[data-look='retro'] .fld::placeholder { color: #8D849F; }
+html[data-look='retro'] body :is(input, select, textarea):focus:not(.fld, .pc-overlay *) { border-color: var(--r-violet); }
+html[data-look='retro'] body input[type='checkbox'], html[data-look='retro'] body input[type='radio'], html[data-look='retro'] body input[type='range'] { accent-color: var(--r-blue); }
+html[data-look='retro'] ::selection { background: var(--r-pink); color: var(--ink); }
+
+/* ---------- scelta dell'area: il tramonto a tutto schermo ---------- */
+html[data-look='retro'] body .mode-select.h-screen {
+    background: #1A0838 url('./retro-tramonto.svg') center bottom / cover no-repeat;
+}
+html[data-look='retro'] body .mode-select > div > div:first-child span,
+html[data-look='retro'] body .mode-select h1,
+html[data-look='retro'] body .mode-select p { color: #fff; }
+html[data-look='retro'] body .mode-select h1 { font-size: clamp(32px, 6vw, 56px); text-shadow: 0 0 6px #FF77D4, 0 0 22px #FF2DB8; }
+html[data-look='retro'] body .mode-select .home-quiet { color: #fff; border: 2px solid #fff; border-radius: 8px; }
+html[data-look='retro'] body .mode-select .home-quiet:hover { background: var(--r-pink); color: var(--ink); border-color: var(--ink); }
+
+/* schermo stretto: il sole del disegno largo resta fuori, se ne mette uno in alto */
+@media (max-width: 639px) {
+    html[data-look='retro'] body .mode-select.h-screen {
+        background: url('./retro-sole.svg') center 88px / 112px no-repeat, #1A0838 url('./retro-tramonto.svg') center bottom / cover no-repeat;
+    }
+}
+
+/* ---------- saluto d'ingresso ---------- */
+html[data-look='retro'] body .wv { background: #1A0838 url('./retro-tramonto.svg') center bottom / cover no-repeat; }
+html[data-look='retro'] body .wv-sfera { display: none; }
+html[data-look='retro'] body .wv :is(.wv-marchio, .wv-ciao) { color: #fff; }
+html[data-look='retro'] body .wv .wv-testo { transform: translateY(-6vh); }
+html[data-look='retro'] body .wv .wv-nome {
+    font-family: var(--r-pixel) !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    color: #fff;
+    text-shadow: 0 0 8px #FF77D4, 0 0 30px #FF2DB8;
+}
+
+/* ---------- barra in alto: la barra rosa del desktop ---------- */
+html[data-look='retro'] .home-bar {
+    padding: 8px 10px 8px 16px;
+    background: var(--r-pink);
+    border: var(--r-edge);
+    border-radius: 10px;
+    box-shadow: var(--r-shadow);
+}
+html[data-look='retro'] .home-bar .home-quiet { color: var(--ink); border: 2px solid transparent; border-radius: 8px; }
+html[data-look='retro'] .home-bar .home-quiet:hover { background: var(--surface); border-color: var(--ink); box-shadow: var(--r-shadow-sm); }
+
+/* ---------- titolo dei pazienti: lo schermo del computer ---------- */
+html[data-look='retro'] body .home-head {
+    position: relative;
+    min-height: 190px;
+    align-content: flex-end;
+    padding: 20px 22px;
+    background: #1A0838 url('./retro-tramonto.svg') center 72% / cover no-repeat;
+    border: var(--r-edge);
+    border-radius: 14px;
+    box-shadow: var(--r-shadow);
+}
+html[data-look='retro'] body .home-head h1 { color: #fff; font-size: clamp(42px, 7vw, 68px); text-shadow: 0 0 6px #FF77D4, 0 0 22px #FF2DB8; }
+html[data-look='retro'] body .home-head p { display: inline-block; padding: 2px 8px; color: #fff; font-weight: 500; background: rgba(26, 8, 56, .82); border-radius: 5px; }
+
+/* il riquadro delle novità: un manifesto incorniciato */
+html[data-look='retro'] .up-hero { border: var(--r-edge); border-radius: 10px; box-shadow: var(--r-shadow); }
+html[data-look='retro'] .up-hero h3 { font-family: var(--r-pixel); letter-spacing: 0; }
+html[data-look='retro'] .up-hero button { border: var(--r-edge); border-radius: 8px; box-shadow: var(--r-shadow-sm); }
+html[data-look='retro'] body .home-head .vw-next { background: var(--r-yellow); color: var(--ink); }
+html[data-look='retro'] body .home-head .vw-chip { background: var(--surface); }
+
+/* ---------- pazienti e aree: una finestra ciascuno ---------- */
+html[data-look='retro'] .patient-row {
+    background: var(--surface);
+    border: var(--r-edge);
+    border-radius: 10px;
+    box-shadow: var(--r-shadow);
+}
+html[data-look='retro'] .patient-row:hover { border-color: var(--ink); transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+html[data-look='retro'] .patient-row:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+html[data-look='retro'] :is(.patient-avatar, .m-avatar) {
+    border: var(--r-edge);
+    border-radius: 10px;
+    background: var(--r-cyan);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 15px;
+}
+html[data-look='retro'] :is(.home-list, .m-group) > :nth-child(4n+2) :is(.patient-avatar, .m-avatar) { background: var(--r-pink); }
+html[data-look='retro'] :is(.home-list, .m-group) > :nth-child(4n+3) :is(.patient-avatar, .m-avatar) { background: var(--r-yellow); }
+html[data-look='retro'] :is(.home-list, .m-group) > :nth-child(4n) :is(.patient-avatar, .m-avatar) { background: var(--r-lime); }
+html[data-look='retro'] .patient-row:hover .patient-avatar { color: var(--ink); background: #fff; }
+html[data-look='retro'] .ex-badge { background: var(--r-lime); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 5px; }
+
+@media (min-width: 640px) {
+    html[data-look='retro'] .home-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 18px;
+    }
+    html[data-look='retro'] .home-list > .panel,
+    html[data-look='retro'] .home-list > p { grid-column: 1 / -1; }
+    html[data-look='retro'] .home-list .patient-row {
+        --r-bar: var(--r-pink);
+        position: relative;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+        min-height: 188px;
+        padding: 0 16px 16px;
+        overflow: hidden;
+    }
+    html[data-look='retro'] .home-list .patient-row:nth-child(4n+2) { --r-bar: var(--r-blue); }
+    html[data-look='retro'] .home-list .patient-row:nth-child(4n+3) { --r-bar: var(--r-yellow); }
+    html[data-look='retro'] .home-list .patient-row:nth-child(4n) { --r-bar: var(--r-violet); }
+    /* la barra del titolo, con i tre tasti della finestra */
+    html[data-look='retro'] .home-list .patient-row::before {
+        content: '';
+        flex: none;
+        align-self: stretch;
+        height: 30px;
+        margin: 0 -16px;
+        background: url('./retro-tasti.svg') right 8px center / 46px 14px no-repeat, var(--r-bar);
+        border-bottom: var(--r-edge);
+    }
+    html[data-look='retro'] .home-list .patient-row > .min-w-0 { width: 100%; margin-top: auto; flex: none; }
+    html[data-look='retro'] .home-list .patient-row > .min-w-0 > span:first-child { font-size: 18px; }
+    html[data-look='retro'] .home-list .patient-row > .ph-arrow-right { position: absolute; top: 46px; right: 16px; font-size: 18px; color: var(--ink); }
+    html[data-look='retro'] .home-list .patient-row > .sm\:flex { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+}
+
+/* ---------- scheda paziente ---------- */
+html[data-look='retro'] body .ph-head { background: var(--r-pink); border-bottom: var(--r-edge); }
+html[data-look='retro'] body .ph-head-id :is(p, p span) { color: var(--ink); }
+html[data-look='retro'] body .ph-head-id h2 { font-family: var(--r-pixel); letter-spacing: 0; font-size: 24px; }
+html[data-look='retro'] body .ph-head-tabs { background: var(--surface); border: var(--r-edge); border-radius: 10px; box-shadow: var(--r-shadow-sm); }
+html[data-look='retro'] body .ph-head-tabs > span { background: var(--r-blue); border-radius: 6px; }
+html[data-look='retro'] body .ph-head-tabs > button { border-radius: 6px; }
+
+/* storico: il peso sta su uno schermo al fosforo, con la griglia sul fondo */
+html[data-look='retro'] .hs-main {
+    background:
+        linear-gradient(rgba(255, 255, 255, .14) 1px, transparent 1px) 0 0 / 100% 22px,
+        linear-gradient(90deg, rgba(255, 255, 255, .14) 1px, transparent 1px) 0 0 / 40px 100%,
+        linear-gradient(180deg, #2A0C5C 0%, #6B1390 62%, #C51A9C 100%);
+    border: var(--r-edge);
+    border-radius: 14px;
+    box-shadow: var(--r-shadow);
+}
+html[data-look='retro'] .hs-main::before,
+html[data-look='retro'] .hs-glass::before,
+html[data-look='retro'] .hs-glass::after { display: none; }
+html[data-look='retro'] .hs-glass { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* i numeri che si leggono di fretta non vanno in pixel: cifre piene, con l'ombra netta al posto del bagliore */
+html[data-look='retro'] .hs-main-figure { font-weight: 700; letter-spacing: -.02em; text-shadow: 3px 3px 0 var(--ink); }
+html[data-look='retro'] .hs-main-figure span { text-shadow: 2px 2px 0 var(--ink); }
+html[data-look='retro'] .hs-main :is(.hs-main-label, .hs-main-date, .hs-curve-axis, .hs-main-figure span) { color: rgba(255, 255, 255, .85); }
+html[data-look='retro'] :is(.hs-tile, .hs-tile-date, .hs-card) {
+    background: var(--surface);
+    border: var(--r-edge);
+    border-radius: 10px;
+    box-shadow: var(--r-shadow-sm);
+}
+html[data-look='retro'] .hs-card:hover { border-color: var(--ink); box-shadow: var(--r-shadow); }
+html[data-look='retro'] .is-latest .hs-tile-date { background: var(--r-blue); border-color: var(--ink); }
+html[data-look='retro'] .hs-step::before { width: 2px; left: 29px; background: var(--ink); }
+html[data-look='retro'] .hs-tile-figure { font-weight: 700; letter-spacing: -.01em; }
+html[data-look='retro'] .hs-l3 { font-size: 11.5px; }   /* Space Grotesk è più largo: la frase non tocca la colonna accanto */
+
+/* le «lastre lucide» dello stile base (anagrafica, scelta della visita) diventano schermi a tubo, piatti */
+html[data-look='retro'] :is(.an-id, .st-path.is-hero) {
+    background: linear-gradient(180deg, #2A0C5C 0%, #6B1390 62%, #C51A9C 100%);
+    border: var(--r-edge);
+    border-radius: 14px;
+    box-shadow: var(--r-shadow);
+}
+html[data-look='retro'] :is(.an-id, .an-glass, .st-path.is-hero, .st-path.is-hero .st-in)::before,
+html[data-look='retro'] .an-glass::after { display: none; }
+html[data-look='retro'] :is(.an-glass, .st-path.is-hero .st-in) { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-look='retro'] .an-avatar { border-radius: 10px; background: var(--r-cyan); color: var(--ink); border: var(--r-edge); box-shadow: none; text-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-look='retro'] :is(.an-name, .st-title) { font-family: var(--r-pixel); letter-spacing: 0; }
+html[data-look='retro'] :is(.vd-tile, .an-docs, .an-data, .st-plan, .st-path:not(.is-hero)) {
+    border: var(--r-edge);
+    border-radius: 10px;
+    box-shadow: var(--r-shadow);
+    background: var(--surface);
+}
+html[data-look='retro'] :is(.st-path, .st-plan):not(:disabled):hover { border-color: var(--ink); transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+html[data-look='retro'] :is(.st-chips span, .st-note) { border-radius: 5px; }
+html[data-look='retro'] .st-go { border-radius: 8px; background: var(--r-blue); border: var(--r-edge); }
+html[data-look='retro'] .st-path.is-hero .st-go { background: var(--r-yellow); color: var(--ink); }
+html[data-look='retro'] .an-seg { border: var(--r-edge); border-radius: 8px; }
+html[data-look='retro'] .an-seg button { border-radius: 5px; }
+html[data-look='retro'] .an-seg button.on { background: var(--r-blue); }
+
+/* passi della visita */
+html[data-look='retro'] .vw-step-dot { border-radius: 8px; border: 1.5px solid var(--ink); background: var(--surface); }
+html[data-look='retro'] .vw-step.is-done .vw-step-dot { background: var(--r-lime); color: var(--ink); }
+html[data-look='retro'] .vw-step.is-active { background: var(--r-blue); border: var(--r-edge); border-radius: 10px; }
+html[data-look='retro'] .vw-step.is-active .vw-step-dot { background: var(--r-yellow); }
+html[data-look='retro'] .visit-bar { border-top: var(--r-edge); background: var(--paper); }
+
+/* scelte di Dieta e Training: la voce scelta è il tasto premuto, in blu */
+html[data-look='retro'] body .dg-chip { border-radius: 8px; border-width: 1.5px; border-color: var(--ink); }
+html[data-look='retro'] body .dg-chip.on { background: var(--r-blue); border-color: var(--ink); color: #fff; box-shadow: var(--r-shadow-sm); }
+html[data-look='retro'] body .dg-seg { border: var(--r-edge); border-radius: 10px; }
+html[data-look='retro'] body .dg-seg button { border-radius: 6px; }
+html[data-look='retro'] body .dg-seg button.on { background: var(--r-yellow); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+/* menù della dieta: il nome del pasto è la barra del titolo, la riga di riepilogo è una finestra */
+html[data-look='retro'] body .mt .mt-side { background: var(--r-pink); color: var(--ink); border: var(--r-edge); border-radius: 8px 0 0 8px; }
+html[data-look='retro'] body .mt .mt-side :is(small, .mt-btn) { color: var(--ink); }
+html[data-look='retro'] body .mt .mt-side .mt-btn:hover { background: var(--surface); }
+html[data-look='retro'] body .mt .mt-sum td { background: var(--soft); }
+html[data-look='retro'] body .mt-view { border: var(--r-edge); border-radius: 8px; background: var(--surface); }
+html[data-look='retro'] body .mt-view button { border-radius: 5px; }
+html[data-look='retro'] body .mt-view button.on { background: var(--r-blue); }
+html[data-look='retro'] body :is(.dg-sticky, .dg-result) { border: var(--r-edge); border-radius: 10px; box-shadow: var(--r-shadow); background: var(--surface); }
+
+/* dentro una finestra il riepilogo non si incornicia una seconda volta */
+html[data-look='retro'] body .dg-card :is(.dg-sticky, .dg-result) { border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; box-shadow: none; }
+html[data-look='retro'] body .dg-stat2 { border: 1.5px solid var(--ink); border-radius: 8px; }
+html[data-look='retro'] body .dg-sm { border: 1.5px solid var(--ink); border-radius: 8px; }
+
+/* ---------- agenda ---------- */
+html[data-look='retro'] body .ag-wrap {
+    background-color: var(--paper);
+    background-image: var(--r-tile), radial-gradient(60vmax 45vmax at 100% 0%, var(--r-glow1), transparent 62%), var(--r-grid);
+    background-size: var(--r-tile-size), auto, 32px 32px, 32px 32px;
+    background-repeat: var(--r-tile-repeat), no-repeat, repeat, repeat;
+    background-position: var(--r-tile-pos), 0 0, 0 0, 0 0;
+}
+html[data-look='retro'] body .ag-title { font-size: 40px; letter-spacing: 0; }
+html[data-look='retro'] body :is(.ag-card, .ag-main) { background: var(--surface); border: var(--r-edge); border-radius: 10px; box-shadow: var(--r-shadow); }
+html[data-look='retro'] body .ag-main { border-top: 14px solid var(--r-pink); }
+html[data-look='retro'] body .ag-card h4 { color: var(--ink); }
+html[data-look='retro'] body .ag-icon { border: var(--r-edge); border-radius: 8px; background: var(--surface); box-shadow: var(--r-shadow-sm); }
+html[data-look='retro'] body .ag-views { border: var(--r-edge); border-radius: 8px; background: var(--surface); }
+html[data-look='retro'] body .ag-views button { border-radius: 5px; }
+html[data-look='retro'] body .ag-views button.on { background: var(--r-yellow); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+html[data-look='retro'] body :is(.ag-stats div, .ag-next .tile) { border: 1.5px solid var(--ink); border-radius: 8px; box-shadow: none; }
+html[data-look='retro'] body .ag-colhead.today b { background: var(--r-blue); border-radius: 6px; }
+html[data-look='retro'] body :is(.ag-appt, .ag-chip) { border: 1.5px solid var(--ink); border-radius: 6px; box-shadow: var(--r-shadow-sm); }
+html[data-look='retro'] body .ag-appt::after { display: none; }
+html[data-look='retro'] body .ag-month { border-top: var(--r-edge); border-left: var(--r-edge); }
+html[data-look='retro'] body .ag-mh { background: var(--r-cyan); color: var(--ink); font-weight: 700; }
+
+html[data-look='retro'] body .ag-sheet { background: var(--surface); }
+html[data-look='retro'] body .ag-chips button { border: 1.5px solid var(--ink); border-radius: 8px; }
+html[data-look='retro'] body :is(.ag-chips button.on, .seg button.on) { background: var(--r-blue); border-color: var(--ink); color: #fff; }
+html[data-look='retro'] body .seg { border: var(--r-edge); border-radius: 10px; }
+html[data-look='retro'] body .seg :is(button, span) { border-radius: 6px; }
+
+/* ---------- Chef: ogni ricetta è una finestra ---------- */
+html[data-look='retro'] body .ch-serif { font-family: var(--r-pixel); letter-spacing: 0; font-style: normal; }
+html[data-look='retro'] body .ch-card { border: var(--r-edge); border-top: 14px solid var(--r-pink); border-radius: 10px; box-shadow: var(--r-shadow); }
+html[data-look='retro'] body .ch-card:nth-child(4n+2) { border-top-color: var(--r-cyan); }
+html[data-look='retro'] body .ch-card:nth-child(4n+3) { border-top-color: var(--r-yellow); }
+html[data-look='retro'] body .ch-card:nth-child(4n) { border-top-color: var(--r-violet); }
+html[data-look='retro'] body .ch-card:hover { box-shadow: 6px 6px 0 var(--ink); }
+html[data-look='retro'] body :is(.ch-facts, .ch-donut) { border: var(--r-edge); border-radius: 10px; box-shadow: var(--r-shadow); background: var(--surface); }
+html[data-look='retro'] body .ch-pills button { border: 1.5px solid var(--ink); border-radius: 8px; }
+html[data-look='retro'] body .ch-pills button.on { background: var(--r-blue); color: #fff; box-shadow: var(--r-shadow-sm); }
+html[data-look='retro'] body .ch-tabs { border-bottom: var(--r-edge); }
+html[data-look='retro'] body .ch-tabs button.on { border-color: var(--r-blue); border-bottom-width: 4px; }
+
+/* ---------- Laboratorio: la scrivania del vecchio computer (lo sfondo scelto dalla persona resta suo) ---------- */
+html[data-look='retro'] body .dk-screen:not(.is-dark) { border: var(--r-edge); border-radius: 10px; box-shadow: var(--r-shadow); }
+html[data-look='retro'] body .dk-screen:not(.is-dark) .dk-bar { background: var(--r-pink) !important; border-bottom: var(--r-edge) !important; }
+html[data-look='retro'] body .dk-screen:not(.is-dark) .dk-bar :is(button, b, .dk-time) { color: var(--ink); }
+html[data-look='retro'] body .dk-screen:not(.is-dark) .dk-bar .dk-field, html[data-look='retro'] body .dk-screen:not(.is-dark) .dk-find { border: 1.5px solid var(--ink); border-radius: 5px; background: #fff; }
+html[data-look='retro'] body .dk-dock { background: var(--r-pink) !important; border: var(--r-edge) !important; border-radius: 10px !important; box-shadow: var(--r-shadow) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-look='retro'] body .dk-dock .dk-app { border: 1.5px solid var(--ink); border-radius: 7px; background: var(--surface); }
+html[data-look='retro'] body .dk-screen:not(.is-dark) .dk-folder svg { fill: var(--r-yellow); }
+html[data-look='retro'] body .dk-item.on { background: var(--r-cyan); }
+html[data-look='retro'] body .dk-win { border: var(--r-edge); border-radius: 10px; box-shadow: 8px 8px 0 rgba(22, 16, 33, .85); }
+html[data-look='retro'] body .dk-win header { background: var(--r-pink); border-bottom: var(--r-edge); }
+html[data-look='retro'] body .dk-menu { border: var(--r-edge); border-radius: 8px; box-shadow: var(--r-shadow); }
+html[data-look='retro'] body .lab-side .set-side.on { background: var(--r-yellow); }
+html[data-look='retro'] body .lab-side { border-right: var(--r-edge); }
+
+/* ---------- finestre di dialogo: barra colorata in cima ---------- */
+html[data-look='retro'] body :is(.sheet, .vd-sheet, .dg-modal, .t-modal-card, .modal-window, .sr-modal, .lab-modal, .ch-pop, .ch-sc, .st-shell, .ag-sheet):not(.pc-overlay *) {
+    border: var(--r-edge);
+    border-top: 14px solid var(--r-pink);
+    border-radius: 10px;
+    box-shadow: 8px 8px 0 rgba(22, 16, 33, .85);
+}
+html[data-look='retro'] body .fixed .bg-white.shadow-2xl:not(.pc-overlay *, .st-shell) { border: var(--r-edge); border-top: 14px solid var(--r-pink); box-shadow: 8px 8px 0 rgba(22, 16, 33, .85); }
+@media (max-width: 639px) {
+    html[data-look='retro'] body .sheet { border-bottom: 0; border-radius: 14px 14px 0 0; box-shadow: none; }
+}
+/* dietro le finestre principali: viola con i coriandoli anni 80 */
+html[data-look='retro'] body :is(.sheet-back, .t-modal-overlay, .dg-overlay, .modal-backdrop, .vd-back, .ag-back, .iv-back, .gs-back, .lafm-back, .sr-overlay, .tp-overlay),
+html[data-look='retro'] body .fixed.bg-black\/40:has(> .st-shell) {
+    background: url('./retro-coriandoli.svg') 0 0 / 320px 320px, rgba(48, 16, 98, .86);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+/* moduli che si portano dietro il loro carattere e il loro bianco */
+html[data-look='retro'] body :is(.t-root, .d-root, .wd-card, .t-modal-card, .dg-modal, .modal-window) { font-family: var(--r-text); }
+html[data-look='retro'] body :is(.t-modal-card, .dg-modal, .modal-window, .vd-sheet, .sr-modal) { background-color: var(--surface); }
+html[data-look='retro'] body :is(.t-modal-card, .modal-window) h3 { font-family: var(--r-pixel); letter-spacing: 0; }
+html[data-look='retro'] body :is(.t-modal-card, .modal-window) :is(input:not([type='checkbox'], [type='radio'], [type='range']), select) { border: 1.5px solid var(--ink); border-radius: 6px; }
+
+/* ---------- impostazioni ---------- */
+html[data-look='retro'] .st-side { background: var(--soft); border-right: var(--r-edge); }
+html[data-look='retro'] .st-side h2 { font-family: var(--r-pixel); font-size: 24px; letter-spacing: 0; }
+html[data-look='retro'] .set-side { border: 2px solid transparent; border-radius: 8px; }
+html[data-look='retro'] .set-side.on { background: var(--r-yellow); border-color: var(--ink); box-shadow: var(--r-shadow-sm); }
+html[data-look='retro'] .st-group { border-color: var(--ink); }
+html[data-look='retro'] .st-ico { border: 1.5px solid var(--ink); background: var(--r-cyan); }
+
+/* ---------- telefono ---------- */
+html[data-look='retro'] .m-nav { background: var(--paper); }
+html[data-look='retro'] .m-nav:is(.is-scrolled, .is-solid) { background: var(--r-pink); border-bottom: var(--r-edge); }
+html[data-look='retro'] .m-nav:is(.is-scrolled, .is-solid) :is(.m-nav-sub, .m-back, .m-gbtn-text) { color: var(--ink); }
+html[data-look='retro'] .m-group { border: var(--r-edge); border-radius: 10px; box-shadow: var(--r-shadow); background: var(--surface); }
+html[data-look='retro'] .m-row-body { border-bottom-color: var(--line); }
+html[data-look='retro'] .m-empty { border: var(--r-edge); border-radius: 10px; box-shadow: var(--r-shadow); }
+html[data-look='retro'] .m-tabbar { background: var(--r-pink); border-top: var(--r-edge); }
+html[data-look='retro'] .m-search input { border: var(--r-edge); border-radius: 8px; background: #fff; }
+html[data-look='retro'] body .m-dock {
+    background: var(--r-pink) !important;
+    border: var(--r-edge) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--r-shadow-sm) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+/* i tasti «di vetro» (telefono e colonne strette) diventano tasti squadrati */
+html[data-look='retro'] body .lg-button:is(.m-gbtn, .m-gbtn-text, .m-gpill) {
+    background: var(--surface) !important;
+    color: var(--ink) !important;
+    border: var(--r-edge) !important;
+    border-radius: 8px !important;
+    box-shadow: var(--r-shadow-sm) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+html[data-look='retro'] body .lg-button.m-gbtn :is(i, svg) { color: var(--ink); }
+/* il carattere a pixel è più largo: nei titoli che hanno tasti accanto si stringe */
+html[data-look='retro'] body .m-hello { font-family: var(--r-pixel); font-size: 25px; letter-spacing: 0; }
+
+html[data-look='retro'] body .m-again { background: var(--r-blue); color: #fff; border: var(--r-edge); border-radius: 8px; box-shadow: var(--r-shadow-sm); }
+html[data-look='retro'] body :is(.sk-new, .we-add) { border: 2px dashed var(--ink); border-radius: 8px; }
+
+html[data-look='retro'] body .qd-page { border: var(--r-edge); border-radius: 10px; box-shadow: var(--r-shadow-sm); }
+
+/* Laboratorio su telefono: carta a quadretti e icone da scrivania colorate */
+html[data-look='retro'] body .lab-ws.phone { background-color: var(--paper); background-image: var(--r-tile), var(--r-grid); background-size: var(--r-tile-size), 32px 32px, 32px 32px; background-repeat: var(--r-tile-repeat), repeat, repeat; background-position: var(--r-tile-pos), 0 0, 0 0; }
+html[data-look='retro'] body .lab-ws.phone .m-app-i { background: var(--r-cyan); border: var(--r-edge); border-radius: 14px; box-shadow: var(--r-shadow); }
+html[data-look='retro'] body .lab-ws.phone .m-app:nth-child(4n+2) .m-app-i { background: var(--r-pink); }
+html[data-look='retro'] body .lab-ws.phone .m-app:nth-child(4n+3) .m-app-i { background: var(--r-yellow); }
+html[data-look='retro'] body .lab-ws.phone .m-app:nth-child(4n) .m-app-i { background: var(--r-lime); }
+
+/* la barra delle sezioni: fondo avorio, voce scelta in giallo */
+html[data-look='retro'] body .lg-tab-bar .lg-tab-bar-glass {
+    background: var(--surface) !important;
+    border: var(--r-edge) !important;
+    box-shadow: var(--r-shadow-sm) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+html[data-look='retro'] body .lg-tab-bar .lg-tab[aria-selected='true'] { background: var(--r-yellow); border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--ink); }
+html[data-look='retro'] body .lg-tab-bar :is(.lg-tab-labels, .lg-tab-copy, .lg-tab-icon, .lg-tab-label) { color: var(--ink) !important; }
+
+/* telefono: il titolo dei pazienti sta sullo schermo col tramonto */
+html[data-look='retro'] body .m-home-head {
+    margin: 0 16px 14px;
+    padding: 46px 14px 12px;
+    background: #1A0838 url('./retro-tramonto.svg') 72% 70% / cover no-repeat;
+    border: var(--r-edge);
+    border-radius: 12px;
+    box-shadow: var(--r-shadow);
+}
+html[data-look='retro'] body .m-home-head h1 { color: #fff; text-shadow: 0 0 6px #FF77D4, 0 0 18px #FF2DB8; }
+html[data-look='retro'] body .m-home-head p { display: inline-block; padding: 1px 8px; color: #fff; background: rgba(26, 8, 56, .82); border-radius: 5px; }
+
+/* movimento ridotto: niente tasti che si spostano */
+@media (prefers-reduced-motion: reduce) {
+    html[data-look='retro'] body :is(.vw-next, .vw-back, .vw-chip, .patient-row):is(:hover, :active) { transform: none; }
+}
+
+}

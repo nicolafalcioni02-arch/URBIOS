@@ -6,7 +6,7 @@ import { b64u } from '../crypto/bytes.js';
 import { randomBytes } from '../crypto/random.js';
 import { TOPIC_RE } from './topics.js';
 
-export const createMemoryRelay = ({ maxBytes = 512 * 1024, maxPerTopic = 200, ttlMs = 72 * 3600 * 1000, now = () => Date.now() } = {}) => {
+export const createMemoryRelay = ({ maxBytes = 512 * 1024, maxPerTopic = 200, ttlMs = 7 * 24 * 3600 * 1000, now = () => Date.now() } = {}) => {
     const boxes = new Map();
     const json = (status, obj) => ({ ok: status < 300, status, text: async () => JSON.stringify(obj) });
     const fetch = async (url, init = {}) => {
