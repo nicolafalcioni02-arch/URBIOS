@@ -47,6 +47,7 @@ const PATHS = {
     down: <path d="M12 5v14M6 13l6 6 6-6" />,
     chev: <path d="m9 5 7 7-7 7" />,
     gear: (<><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" /></>),
+    image: <><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="M21 16l-5-5-9 9" /></>,
 };
 export const Icon = ({ name, size = 20 }) => <svg width={size} height={size} viewBox="0 0 24 24" {...P} aria-hidden="true">{PATHS[name]}</svg>;
 

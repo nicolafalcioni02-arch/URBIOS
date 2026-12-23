@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="it">
+<!-- data-theme: l’app è solo chiara; senza, i controlli di vetro (glisse) diventano scuri col tema scuro del telefono -->
+<html lang="it" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
@@ -12,8 +13,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="referrer" content="no-referrer" />
     <!-- CSP via <meta>: GitHub Pages non permette header personalizzati (frame-ancestors non è applicabile da <meta>).
-         connect-src https: wss: perché l'indirizzo del relay arriva dal QR del professionista. Niente script/stili inline. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https:; media-src 'self' blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+         connect-src https: wss: perché l'indirizzo del relay arriva dal QR del professionista. Niente script/stili inline; caratteri solo quelli dentro l'app. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https:; media-src 'self' blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
     <title>URBIOS Demo</title>
   </head>
   <body>

@@ -3,6 +3,8 @@ import { UrbiosLogo } from '../../brand/UrbiosLogo.jsx';
 import { Icon, Note } from './bits.jsx';
 import { daysTo, shopItems } from './Tools.jsx';
 import { Clamp } from './Clamp.jsx';
+import { useRetro } from '../aspetto.js';
+import { RetroHome } from './retro/RetroHome.jsx';
 import { arr, estMinutes, lastWeight, fmtKg, dayStatus, nextMeal, toolsOf, dietDayToday, mealKey, ymd } from './logic.js';
 
 
@@ -14,6 +16,7 @@ const dayTag = (() => { const d = new Date(); return d.toLocaleDateString('it-IT
 
 // Elenco delle sessioni (un riquadro per giorno della prima settimana di ogni scheda), usato da Home e dalla tab Schede.
 export const Home = ({ rt, onNav, onAct, onReconnect }) => {
+    const retro = useRetro();
     const st = rt.status(), docs = rt.docs.list(), conflicts = rt.docs.conflicts().length, log = rt.log.get();
     // Riquadro principale: il PROSSIMO allenamento da fare (prima uno iniziato, poi il primo non fatto); se è tutto fatto, l'ultimo.
     const hero = (() => {
@@ -41,17 +44,19 @@ export const Home = ({ rt, onNav, onAct, onReconnect }) => {
         ...(hasDiet ? [{ k: 'shop', ic: 'cart', q: 'Spesa', v: shopLeft ? String(shopLeft) : '', ok: shopAll.length > 0 && !shopLeft }] : []),
         { k: 'notes', ic: 'note', q: 'Appunti', v: notes ? String(notes) : '' },
     ];
+    const alerts = (!st.linked || conflicts > 0) && <div className="hm2-alerts">
+        {!st.linked && <Note tone="warn">Il professionista ha chiuso il collegamento: i piani già ricevuti restano qui, ma non arriveranno aggiornamenti.
+            <div className="pt-btns"><button type="button" className="pt-btn" onClick={onReconnect}>Collega di nuovo</button></div></Note>}
+        {conflicts > 0 && <Note tone="warn">Due versioni dello stesso piano non coincidono. Mostro quella ricevuta per prima: chiedi conferma al professionista.</Note>}
+        </div>;
+    if (retro) return <RetroHome hero={hero} meal={meal} mealName={mealName} hasDiet={hasDiet} empty={docs.length === 0} tiles={tiles} alerts={alerts} date={dayTag()} onNav={onNav} onAct={onAct} />;
     return (
         <>
             <header className="pt-top" aria-hidden="true" />
             <div className="hm2">
                 <div className="hm2-brand"><UrbiosLogo size={22} /><span>URBIOS</span></div>
                 <span className="hm2-date">{dayTag()}</span>
-                {(!st.linked || conflicts > 0) && <div className="hm2-alerts">
-                {!st.linked && <Note tone="warn">Il professionista ha chiuso il collegamento: i piani già ricevuti restano qui, ma non arriveranno aggiornamenti.
-                    <div className="pt-btns"><button type="button" className="pt-btn" onClick={onReconnect}>Collega di nuovo</button></div></Note>}
-                {conflicts > 0 && <Note tone="warn">Due versioni dello stesso piano non coincidono. Mostro quella ricevuta per prima: chiedi conferma al professionista.</Note>}
-                </div>}
+                {alerts}
                 <Mark />
                 {hero ? (
                     <div className="hm2-next" role="group" aria-label={(hero.st.state === 'done' ? 'Ultimo allenamento' : hero.st.state === 'part' ? 'Allenamento iniziato' : 'Prossimo allenamento') + ': ' + hero.day.titolo}>

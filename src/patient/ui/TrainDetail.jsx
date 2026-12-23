@@ -1,6 +1,9 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from './bits.jsx';
+import { useRetro } from '../aspetto.js';
+import { RetroScheda } from './retro/RetroScheda.jsx';
 import { TempoBar, parseTempo } from './Tempo.jsx';
+import { TastoFigura } from './Figura.jsx';
 import { arr, estMinutes, parseSets, parseRest, sessionKey, daySets, suggestLoad, fmtKg, fmtDay, ymd, dayStatus, sessionDate } from './logic.js';
 
 
@@ -31,20 +34,51 @@ const Ring = ({ pct }) => { const R = 22, C = 2 * Math.PI * R; return (
     <svg className="pt-dh-ring" width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r={R} fill="none" stroke="rgba(255,255,255,.18)" strokeWidth="5" /><circle cx="28" cy="28" r={R} fill="none" stroke="#D8FD38" strokeWidth="5" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct)} transform="rotate(-90 28 28)" style={{ transition: 'stroke-dashoffset .6s cubic-bezier(.3,1,.4,1)' }} /></svg>
 ); };
 
-export const TrainDetail = ({ rt, id, w0 = 0, d0 = 0, onBack, onStart }) => {
-    const doc = rt.docs.get(id), [w, setW] = useState(w0), [d, setD] = useState(d0), [open, setOpen] = useState(null), [sc, setSc] = useState(0);
+// Cosa c'è sotto un esercizio aperto (lo usa anche l'aspetto retrò)
+const Dettagli = ({ e, sug, past }) => (
+    <div className="pt-det">
+        {e.note && <p className="pt-xc-note"><Icon name="info" size={16} />{e.note}</p>}
+        <TastoFigura nome={e.nome} />
+        <div className="pt-kv">
+            {e.rpe ? <span><small>RPE</small><b>{e.rpe}</b></span> : null}
+            {e.tempo && !parseTempo(e.tempo) ? <span><small>Tempo</small><b>{e.tempo}</b></span> : null}
+            {e.pct ? <span><small>% 1RM</small><b>{e.pct}</b></span> : null}
+            {sug ? <span><small>Suggerito</small><b>{fmtKg(sug.kg)} kg</b></span> : null}
+        </div>
+        {e.tempo && parseTempo(e.tempo) ? <TempoBar tempo={parseTempo(e.tempo)} /> : null}
+        {past && <p className="pt-xc-past"><b>{fmtDay(past.date)}:</b> {past.sets.map((x) => fmtKg(x.kg) + ' kg' + (x.rpe ? ' (RPE ' + x.rpe + ')' : '')).join(', ')}</p>}
+    </div>
+);
+
+export const TrainDetail = ({ rt, id, w0 = 0, d0 = 0, onBack, onStart, azioni }) => {
+    const doc = rt.docs.get(id), [w, setW] = useState(w0), [d, setD] = useState(d0), [open, setOpen] = useState(null), [sc, setSc] = useState(0), retro = useRetro();
     if (!doc || !doc.body) return null;
     const weeks = arr(doc.body.settimane), wk = weeks[Math.min(w, weeks.length - 1)], days = arr(wk && wk.giorni), day = days[Math.min(d, days.length - 1)];
     if (!day) return null;
     const log = rt.log.get(), st = dayStatus(log, id, w, d, day), key = sessionKey(id, w, d, sessionDate(log, id, w, d, day)), sess = (log.sessions[key] || {}).sets || {};
     const exs = arr(day.esercizi), tot = daySets(day), done = Object.values(sess).reduce((t, a) => t + a.length, 0), pct = tot ? Math.min(1, done / tot) : 0;
     const pick = (fn) => (n) => { setOpen(null); fn(n); };
+    const azione = done && done < tot ? 'Riprendi' : st.state === 'done' ? 'Rifai' : 'Inizia';
+    if (retro) return (
+        <RetroScheda titolo={doc.title || 'Scheda'} weeks={weeks} w={Math.min(w, weeks.length - 1)} setW={pick((n) => { setW(n); setD(0); })}
+            days={days} d={Math.min(d, days.length - 1)} setD={pick(setD)} stati={days.map((dy, k) => dayStatus(log, id, w, k, dy))}
+            min={estMinutes(day)} done={done} tot={tot} azione={azione} onBack={onBack} azioni={azioni} onStart={() => onStart({ id, w, d })}
+            righe={exs.map((e, i) => {
+                const n = parseSets(e.serie).n, kg0 = parseFloat(String(e.carico).replace(',', '.')) || 0;
+                return {
+                    nome: e.nome, ss: e.ss, n, fatte: arr(sess[i]).length,
+                    info: [e.serie ? e.serie.replace(/\s*[xX]\s*/, ' × ') : n + ' serie', e.carico ? e.carico + ' kg' : null, 'riposo ' + parseRest(e.rec) + '″'].filter(Boolean),
+                    dettagli: <Dettagli e={e} sug={suggestLoad(log.hist, e.nome, kg0)} past={arr(log.hist[e.nome]).filter((h) => h.date !== ymd()).slice(-1)[0]} />,
+                };
+            })} />
+    );
     return (
         <>
-            <div className="pt-sp pt-td">
+            <div className={'pt-sp pt-td' + (onBack ? '' : ' is-tab')}>
             <div className="pt-sp-top pt-td-top">
-                <button type="button" className="pt-round pt-td-back" aria-label="Indietro" onClick={onBack}><Icon name="back" /></button>
+                {onBack && <button type="button" className="pt-round pt-td-back" aria-label="Indietro" onClick={onBack}><Icon name="back" /></button>}
                 <b className="pt-td-t">{doc.title || 'Scheda'}</b>
+                {azioni}
             </div>
             <div className="pt-sp-bot pt-td-bot"><svg className="pt-td-wave" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30V15C40 -3 90 -3 135 13S230 31 275 14 360 -2 400 12V30Z" fill="#fff" /></svg><div className="pt-sp-scroll pt-td-sc">
             {weeks.length > 1 && (
@@ -80,23 +114,14 @@ export const TrainDetail = ({ rt, id, w0 = 0, d0 = 0, onBack, onStart }) => {
                                 <span className="pt-xc-c" aria-hidden="true"><Icon name="back" size={18} /></span>
                             </button>
                             <div className="pt-xc-x"><div>
-                                {e.note && <p className="pt-xc-note"><Icon name="info" size={16} />{e.note}</p>}
-                                <div className="pt-kv">
-                                    {e.rpe ? <span><small>RPE</small><b>{e.rpe}</b></span> : null}
-                                    {e.tempo && !parseTempo(e.tempo) ? <span><small>Tempo</small><b>{e.tempo}</b></span> : null}
-                                    {e.pct ? <span><small>% 1RM</small><b>{e.pct}</b></span> : null}
-                                    {sug ? <span><small>Suggerito</small><b>{fmtKg(sug.kg)} kg</b></span> : null}
-                                </div>
-                                {e.tempo && parseTempo(e.tempo) ? <TempoBar tempo={parseTempo(e.tempo)} /> : null}
-                                {past && <p className="pt-xc-past"><b>{fmtDay(past.date)}:</b> {past.sets.map((x) => fmtKg(x.kg) + ' kg' + (x.rpe ? ' (RPE ' + x.rpe + ')' : '')).join(', ')}</p>}
-                                
+                                <Dettagli e={e} sug={sug} past={past} />
                             </div></div>
                         </div>
                     );
                 })}
             </div>
             </div></div></div>
-            <div className="pt-cta-w is-light"><button type="button" className="pt-cta" onClick={() => onStart({ id, w, d })}><Icon name="play" size={18} />{done && done < tot ? 'Riprendi' : st.state === 'done' ? 'Rifai' : 'Inizia'}</button></div>
+            <div className={'pt-cta-w is-light' + (onBack ? '' : ' is-tab')}><button type="button" className="pt-cta" onClick={() => onStart({ id, w, d })}><Icon name="play" size={18} />{azione}</button></div>
         </>
     );
 };

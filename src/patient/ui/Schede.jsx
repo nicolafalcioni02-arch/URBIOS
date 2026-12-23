@@ -1,6 +1,8 @@
 import { UrbiosLogo } from '../../brand/UrbiosLogo.jsx';
 import React, { useState } from 'react';
-import { Icon, Count, Lst } from './bits.jsx';
+import { useRetro } from '../aspetto.js';
+import { TrainDetail } from './TrainDetail.jsx';
+import { Icon, Count } from './bits.jsx';
 import { BodyMap } from './BodyMap.jsx';
 import { arr, dayStatus, currentWeek, fmtDay, fmtKg } from './logic.js';
 import { Streak, ExProgress, Records, RpeMix } from './Progress.jsx';
@@ -71,10 +73,11 @@ const Strength = ({ st }) => {
     );
 };
 
-// Tab Schede. Parte alta FISSA (logo + una voce per scheda: ogni scheda è una visita, es. «Mesociclo 1»; le voci si rimpiccioliscono se
-// sono tante ma non spariscono). Parte bassa bianca che scorre: riepilogo, omino, grafici, archivio. Tutto calcolato dal diario del telefono.
-export const Schede = ({ rt, docs, onOpen }) => {
-    const log = rt.log.get(), [range, setRange] = useState(7), [tab, setTab] = useState('a'), [sheet, setSheet] = useState(null);
+// Tab Schede. In prima vista la scheda attiva (TrainDetail, ogni scheda è una visita, es. «Mesociclo 1») con i tasti «Analisi» e archivio.
+// Analisi e archivio sono schermate a parte. L'analisi: riepilogo, omino, grafici, tutto calcolato dal diario del telefono. Senza scheda attiva si apre lì.
+export const Schede = ({ rt, docs, onOpen, onStart, vista0 = 'scheda' }) => {
+    const log = rt.log.get(), [range, setRange] = useState(7), [tab, setTab] = useState('a');
+    const retro = useRetro(), [vista, setVista] = useState(vista0);   // 'scheda' | 'analisi' | 'archivio'
     const active = [], archive = [];
     for (const meta of docs.filter((d) => d.kind === 'training')) {
         const doc = rt.docs.get(meta.docId), weeks = arr(doc && doc.body && doc.body.settimane); if (!weeks.length) continue;
@@ -90,18 +93,49 @@ export const Schede = ({ rt, docs, onOpen }) => {
     archive.sort((a, b) => String(b.last || '').localeCompare(String(a.last || '')));
     const sets = setsByMuscle(log.hist, range), sm = summary(log.hist, range), lav = Object.values(sets).filter((v) => v > 0).length;
     const st = strength(log.hist, range), wk = weekly(log.hist, 6), hasData = sm.sets > 0 || wk.some((x) => x.sets > 0);
+    // testata delle schermate interne, con la freccia per tornare alla scheda
+    const testa = (titolo) => retro
+        ? <div className="pt-sp-top"><header className="rt-bar rt-sk-bar"><button type="button" aria-label="Torna alla scheda" onClick={() => setVista('scheda')}><Icon name="back" size={18} /></button><b>{titolo}</b></header></div>
+        : <div className="pt-sp-top pt-td-top"><button type="button" className="pt-round pt-td-back" aria-label="Torna alla scheda" onClick={() => setVista('scheda')}><Icon name="back" /></button><b className="pt-td-t">{titolo}</b></div>;
+    if (vista === 'archivio') return (
+        <div className="pt-sp">
+            {testa('Archivio')}
+            <div className="pt-sp-bot pt-td-bot"><svg className="pt-td-wave" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30V15C40 -3 90 -3 135 13S230 31 275 14 360 -2 400 12V30Z" fill="#fff" /></svg><div className="pt-sp-scroll">
+                <div className="pt-arc" data-win="archivio.lst">
+                    {archive.map((a) => (
+                        <button key={a.meta.docId} type="button" className="pt-arc-r" onClick={() => onOpen({ ...(a.open || { name: 'train', id: a.meta.docId, w: 0, d: 0 }), da: 'archivio' })}>
+                            <span><b>{a.meta.title || 'Scheda'}</b><small>{a.last ? 'Ultima volta ' + fmtDay(a.last) : 'Mai iniziata'}{a.pct ? ', ' + Math.round(a.pct * 100) + '% fatta' : ''}</small></span>
+                            <Icon name="chev" size={18} />
+                        </button>
+                    ))}
+                </div>
+            </div></div>
+        </div>
+    );
+    // in prima vista c'è la scheda, l'analisi sta in una seconda schermata
+    if (active.length && vista === 'scheda') {
+        const o = active[0].open;
+        return (
+            <TrainDetail key={o.id} rt={rt} id={o.id} w0={o.w} d0={o.d} onStart={onStart} azioni={<>
+                    <button type="button" className="rt-sk-an pt-td-an" onClick={() => setVista('analisi')}><Icon name="chart" size={16} />Analisi</button>
+                    {archive.length > 0 && <button type="button" className="pt-td-ar" aria-label="Vecchie schede" onClick={() => setVista('archivio')}><Icon name="archive" size={18} /></button>}
+                </>} />
+        );
+    }
     return (
         <div className="pt-sp">
-            <div className="pt-sp-top">
-                <div className="pt-sp-list">
-                    <div className="pt-sh-row">
-                        <button type="button" className="pt-sc" style={{ background: ACTIVE.bg, color: ACTIVE.ink }} disabled={!active.length} onClick={() => onOpen(active[0].open)}>
-                            <UrbiosLogo size={40} /><b>{(active.length && active[0].meta.title) || 'Scheda'}</b><Icon name="chev" size={18} />
-                        </button>
-                        {archive.length > 0 && <button type="button" className="pt-sh-arc" aria-label="Vecchie schede" onClick={() => setSheet('old')}><Icon name="archive" size={22} /></button>}
+            {active.length ? testa('Analisi') : (
+                <div className="pt-sp-top">
+                    <div className="pt-sp-list">
+                        <div className="pt-sh-row">
+                            <button type="button" className="pt-sc" style={{ background: ACTIVE.bg, color: ACTIVE.ink }} disabled={!active.length} onClick={() => onOpen(active[0].open)}>
+                                <UrbiosLogo size={40} /><b>{(active.length && active[0].meta.title) || 'Scheda'}</b><Icon name="chev" size={18} />
+                            </button>
+                            {archive.length > 0 && <button type="button" className="pt-sh-arc" aria-label="Vecchie schede" onClick={() => setVista('archivio')}><Icon name="archive" size={22} /></button>}
+                        </div>
                     </div>
                 </div>
-            </div>
+            )}
             <div className="pt-sp-bot pt-td-bot"><svg className="pt-td-wave" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30V15C40 -3 90 -3 135 13S230 31 275 14 360 -2 400 12V30Z" fill="#fff" /></svg><div className="pt-sp-scroll">
                 <button type="button" className="pt-rng" aria-label={`Periodo: ultimi ${range} giorni. Tocca per cambiare`} onClick={() => setRange(range === 7 ? 30 : 7)}><b key={range}>{range} giorni</b><Icon name="swap" size={14} /></button>
                 <div className="pt-tiles is-sel" role="tablist">
@@ -117,15 +151,6 @@ export const Schede = ({ rt, docs, onOpen }) => {
                 </div>
                 {tab === 'm' && (() => { const top = Object.entries(sets).sort((x, y) => y[1] - x[1])[0]; return top && top[1] > 0 ? <p className="pg-cap"><em>{MUSCLES[top[0]]}</em> è il muscolo più lavorato</p> : null; })()}
             </div></div>
-            {sheet && (
-                <Lst title="Vecchie schede" onClose={() => setSheet(null)}>
-                        {archive.map((a) => ({ key: a.meta.docId, title: a.meta.title, sub: a.last ? fmtDay(a.last) : Math.round((a.pct || 0) * 100) + '%', open: a.open || { name: 'train', id: a.meta.docId, w: 0, d: 0 } })).map((r, i) => (
-                            <button key={r.key} type="button" className="pt-lst-r" onClick={() => { setSheet(null); onOpen(r.open); }}>
-                                <span className="pt-lst-n">{i + 1}</span><span className="pt-lst-t"><b>{r.title || 'Scheda'}</b></span><span className="pt-lst-s">{r.sub}</span>
-                            </button>
-                        ))}
-                </Lst>
-            )}
         </div>
     );
 };

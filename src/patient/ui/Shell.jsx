@@ -20,7 +20,7 @@ const Dock = ({ tab, tabs, go }) => {
     return (
         <nav className={'pt-dock' + (tab === 'home' || tab === 'me' ? ' is-glass' : '')} data-tab={tab} aria-label="Navigazione">
             <i className="pt-dock-t" style={cap == null ? { display: 'none' } : { translate: cap + 'px 0' }} />
-            {tabs.map(([k, l, ic], n) => <button key={k} ref={(el) => { refs.current[n] = el; }} type="button" aria-label={l} aria-current={tab === k ? 'page' : undefined} className={tab === k ? 'is-on' : ''} onClick={() => go(k)}><Icon name={ic} size={22} /></button>)}
+            {tabs.map(([k, l, ic], n) => <button key={k} ref={(el) => { refs.current[n] = el; }} type="button" aria-label={l} aria-current={tab === k ? 'page' : undefined} className={tab === k ? 'is-on' : ''} onClick={() => go(k)}><Icon name={ic} size={22} /><span className="pt-dock-l" aria-hidden="true">{l}</span></button>)}
         </nav>
     );
 };
@@ -47,9 +47,9 @@ export const Shell = ({ rt, onRefresh, onReconnect, onLock, onForget, initial, o
         else if (k === 'eat') { const m = nextMeal(docs, rt.docs.get, rt.log.get()); setTab('diet'); setSub(m ? { name: 'diet', id: m.docId } : null); if (m) setSheet({ kind: 'meal', ...m }); }
     };
     let body;
-    if (sub && sub.name === 'train') body = <TrainDetail rt={rt} id={sub.id} w0={sub.w} d0={sub.d} onBack={() => setSub(null)} onStart={(s) => { setHi(true); setSub({ name: 'live', ...s }); }} />;
+    if (sub && sub.name === 'train') body = <TrainDetail rt={rt} id={sub.id} w0={sub.w} d0={sub.d} onBack={() => setSub(sub.da === 'archivio' ? { name: 'archivio' } : null)} onStart={(s) => { setHi(true); setSub({ name: 'live', ...s }); }} />;
     else if (tab === 'home') body = <Home rt={rt} onNav={nav} onAct={act} onReconnect={onReconnect} />;
-    else if (tab === 'train') body = <Schede rt={rt} docs={docs} onOpen={nav} />;
+    else if (tab === 'train') body = <Schede rt={rt} docs={docs} onOpen={nav} vista0={sub && sub.name === 'archivio' ? 'archivio' : 'scheda'} onStart={(s) => { setHi(true); setSub({ name: 'live', ...s }); }} />;
     else if (tab === 'diet') body = <Nutrition rt={rt} id={sub && sub.id} onMeal={(s) => setSheet({ kind: 'meal', ...s })} onExtra={(s) => setSheet({ kind: 'extra', ...s })} />;
     else body = <Settings rt={rt} onAct={act} onBack={() => go('home')} onLock={onLock} onForget={onForget} onRefresh={onRefresh} onReconnect={onReconnect} />;
     return (

@@ -3,6 +3,8 @@ import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import Installa from './ui/Installa.jsx';
 import './patient.css';
+import './retro.css'; // aspetto "Retrò": attivo solo con <html data-look="retro">
+import { applySavedLook } from './aspetto.js';
 
 // Da computer (mouse e finestra larga) l'app sta dentro un iPhone: un iframe di sé stessa, largo come il telefono,
 // così misure, fogli e barre fisse si comportano come sul vero.
@@ -48,6 +50,7 @@ function inTelefono() {
 }
 
 if (window.top !== window) document.documentElement.classList.add('pt-nel-tel');
+if (!daComputer) applySavedLook();   // la cornice del computer resta com'è: l'aspetto vale dentro il telefono
 
 if (daComputer) inTelefono();
 else ReactDOM.createRoot(document.getElementById('root')).render(<><App /><Installa /></>);

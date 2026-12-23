@@ -1,0 +1,302 @@
+/* Aspetto «Retrò» dell'app paziente: un piccolo computer d'epoca in tasca. Barra di sistema e barra delle applicazioni,
+   ogni cosa sta in una finestra col suo nome, icone da scrivania, cronometri a cifre a quadretti. Colori e immagini di
+   src/looks/retro.css. Vale solo con <html data-look="retro"> (aspetto.js, si sceglie nel Profilo): togliendolo torna tutto com'era.
+   I pezzi che cambiano struttura stanno in ui/retro/ e nei componenti che usano useRetro().
+   I caratteri stanno dentro l'app (fonts/, mai da internet): Pixelify Sans per i titoli, Space Grotesk per il testo. */
+
+/* solo l'alfabeto latino; Pixelify esiste solo in grassetto, Space Grotesk si ferma a 700.
+   Le cifre NON vengono da Pixelify (il suo «2» si confonde con l'8): l'intervallo le salta e le disegna Space Grotesk. */
+@font-face { font-family: 'Pixelify Sans'; font-weight: 400 900; font-display: swap; src: url('./fonts/pixelify-700.woff2') format('woff2'); unicode-range: U+0000-002F, U+003A-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: 'Space Grotesk'; font-weight: 400; font-display: swap; src: url('./fonts/space-400.woff2') format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-weight: 500; font-display: swap; src: url('./fonts/space-500.woff2') format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-weight: 600; font-display: swap; src: url('./fonts/space-600.woff2') format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-weight: 700 900; font-display: swap; src: url('./fonts/space-700.woff2') format('woff2'); }
+
+html[data-look='retro'] {
+    --r-edge: 2px solid #161021;
+    --r-shadow: 4px 4px 0 #161021;
+    --r-shadow-sm: 2px 2px 0 #161021;
+    --r-pixel: 'Pixelify Sans', 'Space Grotesk', ui-monospace, monospace;
+    --r-text: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    --r-pink: #FF77D4; --r-blue: #2B2BD6; --r-cyan: #45E6EC; --r-lime: #E2F83C; --r-yellow: #FFE81F; --r-plastic: #D9D6F5;
+    --r-tasti: url('../looks/retro-tasti.svg');
+
+    --u-lime: #E2F83C; --u-lime-ink: #B9D100; --u-viola: #2B2BD6; --u-viola-d: #1F1FB8;
+    --u-corallo: #FF77D4; --u-corallo-l: #FFD6F1; --u-corallo-ink: #BE1558;
+    --u-notte: #1A0838; --u-notte-2: #2A0C5C; --u-lilla: #ECE9FF; --u-lilla-2: #C5BDEF; --u-foglio: #F5F3FF;
+    --u-ink: #161021; --u-grigio: #5C5270; --u-grigio-d: #3B3352; --u-rosso: #BE1558;
+    --lime: #E2F83C; --lav: #C5BDEF;
+}
+
+/* ---------- la scrivania: carta a quadretti con gli oggettini ---------- */
+html[data-look='retro']:is(:has(.pt-main), :has(.hm2), :has(.pt-auth)),
+html[data-look='retro'] body {
+    background-color: #ECE9FF;
+    background-image: url('../looks/retro-sfondo-feste.svg'), linear-gradient(rgba(122, 27, 224, .08) 1px, transparent 1px), linear-gradient(90deg, rgba(122, 27, 224, .08) 1px, transparent 1px);
+    background-size: 420px 420px, 32px 32px, 32px 32px;
+}
+html[data-look='retro'] body:has(:is(.pt-main, .pt-auth)) { --ink: #161021; --paper: #ECE9FF; --soft: #E5E1FC; --line: #C5BDEF; --muted: #5C5270; --accent: #2B2BD6; color: #161021; }
+html[data-look='retro'] body .pt-bg { display: none; }
+html[data-look='retro'] body { font-family: var(--r-text); font-variant-ligatures: none; }
+html[data-look='retro'] body :focus-visible { outline: 3px solid #7A1BE0; outline-offset: 2px; }
+
+html[data-look='retro'] body :is(h1, h2, .pt-dh-t, .pt-hi b, .pt-dsheet header b, .pt-lst-h b, .pt-td-t, .pt-sc b, .rt-bar, .rt-screen b) {
+    font-family: var(--r-pixel);
+    font-weight: 700;
+    letter-spacing: 0;
+    font-variant-ligatures: none;
+}
+
+/* ---------- le finestre: barra rosa col nome del «programma» e i tre tasti ---------- */
+html[data-look='retro'] body [data-win] { background: #fff; border: var(--r-edge); border-radius: 10px; box-shadow: var(--r-shadow); }
+html[data-look='retro'] body [data-win]::before {
+    content: attr(data-win);
+    font-family: var(--r-pixel); font-weight: 700; font-variant-ligatures: none;
+    display: block; flex: none; grid-column: 1 / -1; align-self: stretch; height: 32px; padding: 0 70px 0 10px; font-size: 14px; line-height: 30px; text-align: left; color: #161021;
+    background: var(--r-tasti) right 8px center / 46px 14px no-repeat, var(--r-pink);
+    border-bottom: var(--r-edge); border-radius: 8px 8px 0 0;
+}
+
+/* ============================================================
+   HOME: la scrivania (ui/retro/RetroHome.jsx)
+   ============================================================ */
+.rt-home, .rt-mem, .rt-svg { display: none; }
+html[data-look='retro'] body .pt-main.is-fit:has(.rt-home) { display: flex; flex-direction: column; height: calc(100dvh - var(--sat)); padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+html[data-look='retro'] body .rt-home { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 14px; padding-top: 6px; }
+html[data-look='retro'] body .rt-bar { display: flex; justify-content: space-between; align-items: center; height: 36px; padding: 0 10px; font-size: 15px; background: #fff; border: var(--r-edge); border-radius: 8px; box-shadow: var(--r-shadow-sm); font-variant-numeric: tabular-nums; }
+html[data-look='retro'] body .rt-bar span { display: flex; align-items: center; gap: 8px; }
+html[data-look='retro'] body .rt-home .hm2-alerts { margin: 0; }
+html[data-look='retro'] body .rt-win { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+html[data-look='retro'] body .rt-screen {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 8px; overflow: hidden; margin: 10px 10px 0; padding: 16px 14px;
+    background: #1A0838 url('../looks/retro-tramonto.svg') center bottom / cover no-repeat; border: var(--r-edge); border-radius: 6px; color: #fff;
+}
+html[data-look='retro'] body .rt-screen small { padding: 2px 8px; font-size: 13px; font-weight: 600; background: rgba(26, 8, 56, .85); border-radius: 4px; }
+html[data-look='retro'] body .rt-screen b { font-size: 38px; line-height: 1.08; text-shadow: 2px 2px 0 #1A0838; filter: drop-shadow(0 0 6px #FF77D4) drop-shadow(0 0 16px #FF2DB8); }
+html[data-look='retro'] body .rt-screen b.is-long { font-size: 28px; }
+html[data-look='retro'] body .rt-screen .pt-more { background: rgba(255, 255, 255, .18) !important; color: #fff; }
+/* il logo grande sopra le montagne: prende lo spazio che il titolo lascia libero */
+html[data-look='retro'] body .rt-logo { flex: 1; min-height: 0; align-self: stretch; position: relative; }
+html[data-look='retro'] body .rt-logo svg { position: absolute; inset: 0; margin: auto; width: 100%; height: 100%; max-height: 190px; color: #fff; filter: drop-shadow(0 0 6px #FF77D4) drop-shadow(0 0 22px #FF2DB8); }
+/* la riga di stato in fondo alle finestre di una volta */
+html[data-look='retro'] body .rt-status { display: flex; gap: 6px; margin: 8px 10px 0; font-size: 13px; font-weight: 600; }
+html[data-look='retro'] body .rt-status span { flex: 1; min-width: 0; padding: 4px 8px; background: #F5F3FF; border: 1.5px solid #161021; border-radius: 4px; box-shadow: inset 2px 2px 0 #C5BDEF; font-variant-numeric: tabular-nums; }
+html[data-look='retro'] body .rt-go { margin: 10px; height: 60px; flex: none; font: inherit; font-family: var(--r-pixel); font-size: 22px; font-weight: 700; color: #fff; background: var(--r-blue); border: var(--r-edge); border-radius: 8px; box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .35), var(--r-shadow-sm); cursor: pointer; }
+html[data-look='retro'] body .rt-go:active { translate: 2px 2px; box-shadow: inset 2px 2px 0 rgba(0, 0, 0, .3); }
+/* icone da scrivania */
+html[data-look='retro'] body .rt-icons { display: flex; justify-content: space-between; gap: 4px; }
+html[data-look='retro'] body .rt-icons button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 0; border: 0; background: none; color: #161021; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+html[data-look='retro'] body .rt-icons i { position: relative; width: 54px; height: 54px; display: grid; place-items: center; background: #fff; border: var(--r-edge); border-radius: 12px; box-shadow: var(--r-shadow-sm); font-style: normal; }
+html[data-look='retro'] body .rt-icons button:active i { translate: 2px 2px; box-shadow: none; }
+html[data-look='retro'] body .rt-icons i b { position: absolute; top: -9px; right: -7px; padding: 1px 5px; font-size: 11px; line-height: 14px; white-space: nowrap; background: var(--r-yellow); border: 1.5px solid #161021; border-radius: 4px; font-variant-numeric: tabular-nums; }
+html[data-look='retro'] body .rt-icons span { padding: 0 5px; background: #fff; border-radius: 3px; white-space: nowrap; }
+html[data-look='retro'] body .rt-svg { display: block; }
+
+/* ============================================================
+   BARRA DELLE APPLICAZIONI: a tutta larghezza, attaccata in basso, coi nomi; la scelta è il tasto premuto
+   ============================================================ */
+html[data-look='retro'] body:has(.pt-main) .pt-dock { left: 0; right: 0; bottom: 0; max-width: 560px; height: auto; display: flex; gap: 6px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: var(--r-plastic); border: 0; border-top: var(--r-edge); border-radius: 0; box-shadow: inset 0 2px 0 #fff; }
+html[data-look='retro'] body .pt-dock .pt-dock-t { display: none; }
+html[data-look='retro'] body:has(.pt-main) .pt-dock[data-tab] button:is(*, .is-on) { flex: 1; width: auto; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #161021; background: #fff; border: var(--r-edge); border-radius: 6px; box-shadow: var(--r-shadow-sm); transform: none; }
+html[data-look='retro'] body:has(.pt-main) .pt-dock[data-tab] button.is-on { background: var(--r-yellow); box-shadow: inset 2px 2px 0 rgba(22, 16, 33, .35); translate: 1px 1px; }
+html[data-look='retro'] body .pt-dock .pt-dock-l { display: block; font-size: 11px; font-weight: 700; }
+
+/* ============================================================
+   DIETA E SCHEDE: barra del programma in alto, finestre con linguette sotto
+   ============================================================ */
+html[data-look='retro'] body:has(.pt-main) .pt-sp-top { background: none; padding-bottom: 8px; border: 0; box-shadow: none; }
+html[data-look='retro'] body .pt-sp .pt-sp-bot { background: transparent; }
+html[data-look='retro'] body .pt-sp .pt-sp-bot::before, html[data-look='retro'] body .pt-sp .pt-sp-bot::after, html[data-look='retro'] body .pt-td-wave { display: none; }
+html[data-look='retro'] body:has(.pt-main) .pt-sp-top .pt-sc.pt-sc { background: #fff !important; border-radius: 8px; padding-left: 10px; padding-right: 10px;
+}
+html[data-look='retro'] body .pt-sp-top .pt-sc { background: #fff !important; color: #161021 !important; border: var(--r-edge); border-radius: 8px; box-shadow: var(--r-shadow-sm) !important; padding-left: 10px; padding-right: 10px; }
+html[data-look='retro'] body .pt-sp-top .pt-sc :is(.pt-sc-t, .pt-sc-t b, b, small, svg) { color: #161021 !important; opacity: 1; }
+html[data-look='retro'] body .pt-sp-top .pt-nh-l .pt-sc-t { color: #161021; }
+html[data-look='retro'] body :is(.pt-sh-arc, .pt-nh-r button) { background: #fff; color: #161021; border: var(--r-edge); border-radius: 8px; box-shadow: var(--r-shadow-sm); }
+/* calorie di oggi: l'indicatore a tacche, come lo spazio libero sul disco */
+html[data-look='retro'] body .rt-mem { display: flex; gap: 3px; height: 22px; margin-top: 10px; padding: 3px; background: #fff; border: var(--r-edge); border-radius: 4px; box-shadow: inset 2px 2px 0 #C5BDEF; }
+html[data-look='retro'] body .rt-mem i { flex: 1; background: #E5E1FC; }
+html[data-look='retro'] body .rt-mem i.on { background: var(--r-blue); }
+
+/* linguette da raccoglitore */
+html[data-look='retro'] body :is(.pt-seg3, .pt-seg2) { display: flex; align-items: flex-end; gap: 4px; padding: 0 6px; background: none; border: 0; border-bottom: var(--r-edge); border-radius: 0; box-shadow: none !important; }
+html[data-look='retro'] body :is(.pt-seg3, .pt-seg2) button { flex: 1; min-width: 0; height: 42px; font-weight: 700; color: #161021; background: var(--r-plastic); border: var(--r-edge); border-bottom: 0; border-radius: 8px 8px 0 0; box-shadow: none; }
+html[data-look='retro'] body :is(.pt-seg3, .pt-seg2) button.is-on { height: 48px; background: var(--r-yellow) !important; color: #161021 !important; }
+
+/* i pasti: un solo elenco di file, righe separate da un tratteggio */
+html[data-look='retro'] body .pt-mls { display: block; margin-top: 16px; overflow: hidden; }
+html[data-look='retro'] body .pt-mls .pt-ml { margin: 0; padding: 12px; background: #fff; border: 0 !important; border-top: 2px dashed #C5BDEF !important; border-radius: 0 !important; box-shadow: none !important; }
+html[data-look='retro'] body .pt-mls .pt-ml:first-child { border-top: 0 !important; }
+html[data-look='retro'] body .pt-mls .pt-ml-ck { order: -1; width: 26px; height: 26px; background: #fff; border: var(--r-edge); border-radius: 4px; box-shadow: inset 2px 2px 0 #C5BDEF; color: #161021; }
+html[data-look='retro'] body .pt-mls .pt-ml-ck.is-on { background: var(--r-blue); color: #fff; box-shadow: none; }
+
+/* Schede: periodo a menu, quattro linguette attaccate alla finestra dei grafici */
+html[data-look='retro'] body .pt-rng { padding: 6px 12px; background: #fff; color: #161021; border: var(--r-edge); border-radius: 6px; box-shadow: var(--r-shadow-sm); }
+html[data-look='retro'] body .pt-sp .pt-tiles.is-sel { gap: 3px; margin: 0; padding: 0 6px; align-items: end; }
+html[data-look='retro'] body .pt-sp .pt-tiles.is-sel button { padding: 8px 4px; text-align: center; background: var(--r-plastic); border: var(--r-edge) !important; border-bottom: 0 !important; border-radius: 8px 8px 0 0 !important; box-shadow: none !important; transform: none; }
+html[data-look='retro'] body .pt-sp .pt-tiles.is-sel button :is(b, span) { justify-content: center; text-align: center; color: #161021; }
+html[data-look='retro'] body .pt-sp .pt-tiles.is-sel button.is-on { padding-top: 14px; background: var(--r-yellow); }
+html[data-look='retro'] body .pt-sp .pt-stage { padding: 12px; background: #fff; border: var(--r-edge); border-radius: 10px; box-shadow: var(--r-shadow); }
+html[data-look='retro'] body .pt-sp .pt-stage :is(.pt-cd, .pg-lt > *) { background: #fff !important; border: 0; box-shadow: none !important; padding: 4px; margin: 0; }
+html[data-look='retro'] body .pt-sp .pt-stage > * + * { margin-top: 12px; padding-top: 12px; border-top: 2px dashed #C5BDEF; }
+/* calendario e tacche: caselle in rilievo, da campo minato */
+html[data-look='retro'] body .pg-lt .pg-grid i { border: 1.5px solid #161021; border-radius: 2px; background: #fff; box-shadow: inset 2px 2px 0 #E5E1FC; }
+html[data-look='retro'] body:has(.pt-main) .pg-lt .pg-grid i.is-on, html[data-look='retro'] body:has(.pt-main) .pg-lt :is(.pg-bar u, .pg-bar.is-today u:not(.is-over), .pg-caps u, .pg-pr-r u, .k2) { background: var(--r-blue); }
+html[data-look='retro'] body:has(.pt-main) .pg-lt .pg-caps i { background: #E5E1FC; }
+html[data-look='retro'] body .pg-lt .pg-bar u { border-radius: 0; }
+
+/* ============================================================
+   SCHEDA (ui/retro/RetroScheda.jsx): una finestra sola, settimana e giorno in alto, esercizi in righe, «Inizia» in fondo
+   ============================================================ */
+html[data-look='retro'] body .rt-scheda { position: fixed; inset: 0; z-index: 5; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; padding: calc(10px + var(--sat)) 16px calc(16px + env(safe-area-inset-bottom)); color: #161021; }
+html[data-look='retro'] body .rt-sk-bar { flex: none; height: 44px; justify-content: flex-start; gap: 10px; padding: 0 6px; }
+html[data-look='retro'] body .rt-sk-bar button { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; background: #fff; color: #161021; border: var(--r-edge); border-radius: 4px; box-shadow: var(--r-shadow-sm); cursor: pointer; }
+html[data-look='retro'] body .rt-scheda.is-tab { z-index: 1; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+html[data-look='retro'] body .rt-sk-bar button.rt-sk-an { width: auto; display: flex; gap: 6px; padding: 0 8px; font: inherit; font-size: 13px; font-weight: 700; }
+html[data-look='retro'] body .rt-sk-bar b { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: var(--r-pixel); }
+html[data-look='retro'] body .rt-sk { overflow: hidden; }
+html[data-look='retro'] body .rt-sk-w { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 10px 0; font-size: 15px; }
+html[data-look='retro'] body .rt-sk-w button { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; background: #fff; color: #161021; border: var(--r-edge); border-radius: 4px; box-shadow: var(--r-shadow-sm); cursor: pointer; }
+html[data-look='retro'] body .rt-sk-w button:disabled { opacity: .3; box-shadow: none; }
+html[data-look='retro'] body .rt-sk-w .is-next svg { rotate: 180deg; }
+html[data-look='retro'] body .rt-sk-d { display: flex; align-items: flex-end; gap: 4px; margin-top: 10px; padding: 0 10px; border-bottom: var(--r-edge); }
+html[data-look='retro'] body .rt-sk-d button { flex: 1; min-width: 0; height: 40px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 4px; font: inherit; font-size: 14px; font-weight: 700; color: #161021; background: #E5E1FC; border: var(--r-edge); border-bottom: 0; border-radius: 8px 8px 0 0; cursor: pointer; }
+html[data-look='retro'] body .rt-sk-d button.is-on { height: 46px; background: var(--r-yellow); }
+html[data-look='retro'] body .rt-sk-t { margin: 12px 12px 0; font-family: var(--r-pixel); font-size: 20px; }
+html[data-look='retro'] body .rt-sk-s { margin: 0; padding: 8px 12px; font-size: 13px; color: #5C5270; border-bottom: var(--r-edge); }
+html[data-look='retro'] body .rt-sk ol { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+html[data-look='retro'] body .rt-sk li + li { border-top: 2px dashed #C5BDEF; }
+html[data-look='retro'] body .rt-sk li > button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 12px; font: inherit; text-align: left; color: #161021; background: none; border: 0; cursor: pointer; }
+html[data-look='retro'] body .rt-sk li > button i { flex: none; width: 32px; height: 32px; display: grid; place-items: center; font-style: normal; font-weight: 700; border: var(--r-edge); border-radius: 4px; }
+html[data-look='retro'] body .rt-sk li.is-done > button i { background: var(--r-blue); color: #fff; }
+html[data-look='retro'] body .rt-sk li > button span { flex: 1; min-width: 0; }
+html[data-look='retro'] body .rt-sk li > button span b { display: block; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
+html[data-look='retro'] body .rt-sk li > button small { display: flex; flex-wrap: wrap; column-gap: 12px; margin-top: 3px; font-size: 13px; color: #5C5270; }
+html[data-look='retro'] body .rt-sk li > button em { font-style: normal; white-space: nowrap; }
+html[data-look='retro'] body .rt-sk li > button u { flex: none; display: grid; text-decoration: none; transition: rotate .15s; }
+html[data-look='retro'] body .rt-sk li.is-open > button u { rotate: 90deg; }
+html[data-look='retro'] body .rt-sk-x { padding: 0 12px 10px 12px; font-size: 14px; }
+html[data-look='retro'] body .rt-sk-x :is(.pt-xc-note, .pt-xc-past, .pt-xc-past b, .pt-kv b) { color: #161021; }
+html[data-look='retro'] body .rt-sk-x .pt-xc-note { background: #F5F3FF; border: 1.5px solid #161021; border-radius: 4px; }
+html[data-look='retro'] body .rt-sk-x .pt-kv span { background: none; padding-left: 0; }
+html[data-look='retro'] body .rt-sk-x .pt-tg { border-radius: 6px; }
+html[data-look='retro'] body .rt-sk > .rt-go { border-radius: 8px; }
+
+/* ============================================================
+   PROFILO: il pannello di controllo, icone invece di righe
+   ============================================================ */
+html[data-look='retro'] body .pt-prof .pt-set { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 10px !important; box-shadow: var(--r-shadow) !important; }
+html[data-look='retro'] body .pt-prof .pt-set-r { position: relative; flex-direction: column; justify-content: flex-start; align-items: center; gap: 8px; min-height: 104px; padding: 14px 4px; border: 0; background: none; text-align: center; }
+html[data-look='retro'] body .pt-prof .pt-set-r > b { flex: none; font-size: 12.5px; line-height: 1.25; }
+html[data-look='retro'] body .pt-prof .pt-set-r > .rt-svg { width: 44px; height: 44px; }
+html[data-look='retro'] body .pt-prof .pt-set-r .pt-set-e { display: none; }
+html[data-look='retro'] body .pt-prof .pt-set-r[aria-pressed] .pt-set-e { display: block; position: absolute; top: 8px; right: 6px; scale: .6; transform-origin: top right; }
+html[data-look='retro'] body .pt-prof .pt-set-dot { position: absolute; top: 14px; right: calc(50% - 30px); border: 1.5px solid #161021; }
+html[data-look='retro'] body .pt-switch { border: var(--r-edge); box-sizing: content-box; }
+
+/* ============================================================
+   ALLENAMENTO GUIDATO: schermo a tubo sopra, console sotto
+   ============================================================ */
+html[data-look='retro'] body .pt-hi { background: #1A0838 url('../looks/retro-tramonto.svg') center bottom / cover no-repeat; }
+html[data-look='retro'] body .pt-live.pt-lv2 .pt-lb2 { background: #1A0838 url('../looks/retro-tramonto.svg') center bottom / cover no-repeat !important; }
+html[data-look='retro'] body .pt-live .pt-lv-mark { display: none; }
+html[data-look='retro'] body .pt-live .pt-sw { display: none; }
+html[data-look='retro'] body .pt-live.pt-lv2 .pt-sheet.pt-sh2 { gap: 9px; padding: 0 16px calc(14px + env(safe-area-inset-bottom)); border-bottom: 0; border-radius: 12px 12px 0 0; box-shadow: none; }
+html[data-look='retro'] body .pt-live .pt-sh2[data-win]::before { margin: 0 -16px; border-radius: 10px 10px 0 0; }
+html[data-look='retro'] body .pt-live :is(.pt-pause) { background: var(--r-plastic); color: #161021; border: var(--r-edge); border-radius: 8px; box-shadow: var(--r-shadow-sm); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-look='retro'] body .pt-live .pt-lp i { border-radius: 0; }
+/* il cronometro: una finestra come le altre, con le cifre a quadretti dei titoli */
+html[data-look='retro'] body .rt-cifre { display: block; height: 1em; width: auto; max-width: 100%; margin: 0 auto; fill: currentColor; }
+html[data-look='retro'] body .pt-live.pt-lv2 .pt-sh2 .pt-t2 { top: 0; }
+html[data-look='retro'] body .pt-t2 b { display: block; font-size: 36px; color: #161021; }
+html[data-look='retro'] body .pt-live.pt-lv2 .pt-lb2 > .pt-rest-t { left: 24px; right: 24px; font-size: 76px; padding: 0 0 22px; color: #161021; }
+html[data-look='retro'] body .pt-rest-t::before { margin-bottom: 20px; letter-spacing: 0; }
+html[data-look='retro'] body .pt-rest-t.is-end { color: var(--u-rosso); }
+/* telefono basso (o con la barra del browser): il grafico del tempo si stringe invece di finire sotto il foglio */
+@media (max-height: 780px) {
+    html[data-look='retro'] body .pt-t2 b { font-size: 30px; }
+    html[data-look='retro'] body .pt-live.pt-lv2 .pt-lb2 { padding-top: calc(66px + var(--sat)) !important; padding-bottom: 8px !important; }
+    html[data-look='retro'] body .pt-live.pt-lv2 .pt-lb2 .pt-live-ex { font-size: 24px !important; line-height: 1.14; }
+    html[data-look='retro'] body .pt-live.pt-lv2 .pt-lb2 .pt-tg { margin-top: 8px; padding: 6px 10px 8px; }
+    html[data-look='retro'] body .pt-live.pt-lv2 .pt-lb2 .pt-tg .pt-tg-in { height: 48px; }
+    html[data-look='retro'] body .pt-live.pt-lv2 .pt-lb2 .pt-tg .pt-tg-b { margin-top: 8px; }
+    html[data-look='retro'] body .pt-live.pt-lv2 .pt-lb2 > .pt-rest-t { font-size: 56px; padding-bottom: 14px; }
+    html[data-look='retro'] body .pt-rest-t::before { margin-bottom: 12px; }
+}
+/* il riposo che scende: un velo blu con il bordo netto */
+html[data-look='retro'] body .pt-rest-w { background: rgba(43, 43, 214, .55); border-top: 3px solid var(--r-pink); }
+html[data-look='retro'] body .pt-live.pt-lv2 .pt-lb2 > .pt-rest-t { top: 44%; }
+html[data-look='retro'] body .pt-sh2 .pt-nxt { background: #F5F3FF; border: 1.5px solid #161021; border-radius: 6px; }
+html[data-look='retro'] body .pt-rest-w svg { display: none; }
+/* tasti della console */
+html[data-look='retro'] body .pt-sh2 .pt-reps b { font-family: var(--r-pixel); }
+html[data-look='retro'] body .pt-sh2 .pt-step { background: #fff; border: var(--r-edge); border-radius: 8px; box-shadow: inset 3px 3px 0 #C5BDEF; }
+html[data-look='retro'] body .pt-sh2 .pt-step button { width: 46px; background: var(--r-plastic); border: var(--r-edge); border-radius: 6px; box-shadow: inset 2px 2px 0 #fff; }
+html[data-look='retro'] body .pt-sh2 .pt-step > .pt-step-v.pt-step-v.pt-step-v { width: auto; border: 0; background: none; box-shadow: none; }
+html[data-look='retro'] body .pt-sh2 .pt-step b { white-space: nowrap; }
+html[data-look='retro'] body .pt-sh2 .pt-rpe button { border: var(--r-edge); border-radius: 50%; height: 48px; flex: none; width: 48px; box-shadow: var(--r-shadow-sm); }
+html[data-look='retro'] body .pt-sh2 .pt-rpe { justify-content: space-between; }
+html[data-look='retro'] body .pt-sh2 .pt-rpe button.is-on { background: var(--r-blue); color: #fff; translate: 2px 2px; box-shadow: none; }
+html[data-look='retro'] body .pt-bt .pt-done { border-radius: 999px !important; background: var(--r-blue); color: #fff; font-family: var(--r-pixel); font-size: 22px; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .55), 0 5px 0 #161021 !important; }
+html[data-look='retro'] body .pt-bt .pt-done:active { translate: 0 4px; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .55), 0 1px 0 #161021 !important; }
+html[data-look='retro'] body .pt-bt .pt-done.is-sec { background: #fff; color: #161021; }
+html[data-look='retro'] body .pt-bt .pt-rnd { border-radius: 50% !important; }
+html[data-look='retro'] body .pt-live.pt-win { background: #1A0838 url('../looks/retro-tramonto.svg') center bottom / cover no-repeat; }
+
+/* ============================================================
+   FOGLI DAL BASSO: finestre, col titolo nella barra
+   ============================================================ */
+html[data-look='retro'] body :is(.pt-dsheet, .pt-lst) { border: var(--r-edge); border-bottom: 0; border-radius: 12px 12px 0 0; }
+html[data-look='retro'] body .pt-dsheet { padding-top: 0; }
+html[data-look='retro'] body :is(.pt-dsheet > header, .pt-lst-h) { position: sticky; top: 0; z-index: 3; margin: 0 -22px 14px; padding: 8px 10px 8px 14px; background: var(--r-pink); border-bottom: var(--r-edge); }
+html[data-look='retro'] body .pt-lst-h { position: relative; margin: 0 0 12px; border-radius: 10px 10px 0 0; }
+html[data-look='retro'] body .pt-grab { display: none; }
+html[data-look='retro'] body :is(.pt-dsheet > header .pt-round, .pt-lst-x) { width: 34px; height: 34px; background: #fff; color: #161021; border: var(--r-edge) !important; border-radius: 4px !important; box-shadow: var(--r-shadow-sm) !important; }
+html[data-look='retro'] body .pt-pause-c { border: var(--r-edge); border-top: 14px solid var(--r-pink); border-radius: 10px; }
+
+/* ============================================================
+   ACCESSO: la schermata di avvio del computer
+   ============================================================ */
+html[data-look='retro'] body:has(.pt-auth), html[data-look='retro']:has(.pt-auth) { background: #1A0838 url('../looks/retro-tramonto.svg') center bottom / cover no-repeat fixed; }
+html[data-look='retro'] body .pt-auth { padding: 0 14px 18px; background: #fff; border: var(--r-edge); border-radius: 10px; box-shadow: var(--r-shadow); color: #161021; }
+html[data-look='retro'] body .pt-auth::before { content: 'URBIOS Setup'; display: block; height: 32px; margin: 0 -14px 18px; padding: 0 10px; font-family: var(--r-pixel); font-weight: 700; font-size: 14px; line-height: 30px; text-align: left; background: var(--r-tasti) right 8px center / 46px 14px no-repeat, var(--r-pink); border-bottom: var(--r-edge); border-radius: 8px 8px 0 0; }
+html[data-look='retro'] body .pt-auth-logo { color: var(--r-blue); }
+html[data-look='retro'] body .pt-steps i { height: 12px; border: 1.5px solid #161021; border-radius: 0; background: #fff; }
+html[data-look='retro'] body .pt-steps i:is(.on, .done) { background: var(--r-blue); }
+html[data-look='retro'] body .pt-auth .pt-feat li { background: #F5F3FF; border: var(--r-edge); border-radius: 6px; box-shadow: var(--r-shadow-sm); color: #161021;  }
+html[data-look='retro'] body .pt-auth .pt-feat li { padding-bottom: 8px; }
+
+/* ============================================================
+   RIQUADRI, PULSANTI E CAMPI che restano
+   ============================================================ */
+html[data-look='retro'] body :is(.pt-card, .pt-row, .pt-todo, .pt-shop, .pt-note, .pt-xt, .pt-ab-team > div, .pt-lst-r, .pt-lst-b .pt-tiles div, .pt-dsheet .pt-cd) {
+    border: var(--r-edge) !important;
+    border-radius: 8px !important;
+    box-shadow: var(--r-shadow-sm) !important;
+}
+html[data-look='retro'] body .pt-sp-scroll > .pg-lt > * { border: var(--r-edge); border-radius: 8px; box-shadow: var(--r-shadow) !important; }
+html[data-look='retro'] body :is(.pt-btn, .pt-cta, .pt-done, .pt-icon, .pt-round, .pt-rnd, .pt-chips button, .pt-food-a button, .pt-quick button, .pt-more, .pt-set-del) {
+    border: var(--r-edge) !important;
+    border-radius: 8px;
+    box-shadow: var(--r-shadow-sm);
+}
+html[data-look='retro'] body :is(.pt-btn, .pt-cta):not(.ghost, .danger, :disabled) { background: var(--r-blue) !important; color: #fff !important; }
+html[data-look='retro'] body :is(.pt-btn, .pt-cta, .pt-icon, .pt-round):active:not(:disabled) { translate: 2px 2px; box-shadow: none !important; }
+html[data-look='retro'] body .pt-set-del { background: #fff; }
+html[data-look='retro'] body :is(.pt-input, .pt-auth textarea.pt-input) { border: var(--r-edge); border-radius: 6px; background: #fff; color: #161021; box-shadow: inset 3px 3px 0 #C5BDEF; }
+html[data-look='retro'] body .pt-check { border: var(--r-edge); border-radius: 6px; background: #fff; color: #161021; }
+html[data-look='retro'] body .pt-check input { accent-color: var(--r-blue); }
+/* stepper dei fogli: tasti di calcolatrice anche qui */
+html[data-look='retro'] body .pt-dsheet .pt-step { background: #fff; border: var(--r-edge); border-radius: 8px; box-shadow: inset 3px 3px 0 #C5BDEF; }
+html[data-look='retro'] body .pt-dsheet .pt-step button:not(.pt-step-v) { background: var(--r-plastic); border: var(--r-edge); border-radius: 6px; box-shadow: inset 2px 2px 0 #fff; }
+html[data-look='retro'] body .pt-dsheet .pt-food-a button, html[data-look='retro'] body .pt-dsheet .pt-food > button { border: var(--r-edge); border-radius: 6px; box-shadow: var(--r-shadow-sm); }
+html[data-look='retro'] body .pt-fig-b { border: var(--r-edge); border-radius: 6px; box-shadow: var(--r-shadow-sm); }
+html[data-look='retro'] body .pt-fig img { border: var(--r-edge); border-radius: 6px; }
+/* anche durante l'allenamento il foglio dell'immagine è una finestra chiara, come le altre */
+html[data-look='retro'] body .pt-dsheet:has(.pt-fig) { background: #fff; color: #161021; }
+html[data-look='retro'] body .pt-dsheet:has(.pt-fig) :is(header b, figcaption) { color: #161021; }
+/* archivio: un elenco di file in una finestra */
+html[data-look='retro'] body .pt-arc { gap: 0; overflow: hidden; }
+html[data-look='retro'] body .pt-arc-r { color: #161021; background: none; border-radius: 0; box-shadow: none; }
+html[data-look='retro'] body .pt-arc-r + .pt-arc-r { border-top: 2px dashed #C5BDEF; }
+html[data-look='retro'] body .pt-arc-r small { color: #5C5270; }

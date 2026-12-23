@@ -3,6 +3,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, Step, Lst } from './bits.jsx';
 import { TempoBar, parseTempo } from './Tempo.jsx';
 import { Clamp } from './Clamp.jsx';
+import { useRetro } from '../aspetto.js';
+import { Cifre } from './retro/Cifre.jsx';
+import { TastoFigura } from './Figura.jsx';
 import { arr, mmss, parseSets, parseRest, repsOfSet, sessionKey, suggestLoad, fmtDay, fmtKg, ymd, workoutSummary, sessionDate, HYPE_END } from './logic.js';
 
 // Allenamento guidato, un esercizio alla volta. Ogni serie fatta (carico, RPE, nota) si salva SUBITO sul telefono, anche senza rete.
@@ -19,6 +22,7 @@ const CountUp = ({ n }) => {
 };
 
 export const Live = ({ rt, id, w, d, onExit }) => {
+    const retro = useRetro();
     // barra di stato del telefono scura come lo schermo (altrimenti resta una fascia lilla in alto)
     useEffect(() => { const m = document.querySelector('meta[name="theme-color"]'); if (!m) return undefined; const old = m.getAttribute('content'); m.setAttribute('content', '#160C33'); return () => m.setAttribute('content', old); }, []);
     const doc = rt.docs.get(id), wk = arr(doc && doc.body && doc.body.settimane)[w], day = arr(wk && wk.giorni)[d];
@@ -208,7 +212,7 @@ export const Live = ({ rt, id, w, d, onExit }) => {
                 {isRest && <div className="pt-rest-w" style={{ height: lvl + '%' }}><svg viewBox="0 0 800 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 15Q100 0 200 15T400 15T600 15T800 15V30H0Z" /></svg></div>}
                 {hit > 0 && <i className="pt-veil" key={hit} aria-hidden="true" />}
                 {isRest ? <>
-                    <b className={'pt-rest-t' + (rest <= 3 ? ' is-end' : '')} key={rest <= 3 ? rest : 'n'} role="timer" aria-label="Riposo">{mmss(rest)}</b>
+                    <b className={'pt-rest-t' + (rest <= 3 ? ' is-end' : '')} key={rest <= 3 ? rest : 'n'} role="timer" aria-label="Riposo" data-win="riposo.exe">{retro ? <Cifre text={mmss(rest)} /> : mmss(rest)}</b>
                     <div className="pt-live-row">{dots}</div>
                     {showNext && <div className="pt-nx2" aria-label={'Dopo: ' + nx.name}><Icon name="chev" size={16} /><b>{nx.name}</b><span>{Math.min(setNo + 1, nx.n)}/{nx.n}</span></div>}
                 </> : <>
@@ -220,13 +224,14 @@ export const Live = ({ rt, id, w, d, onExit }) => {
             <div className="pt-live-top pt-lt2">
                 <div className="pt-lp" aria-label={`Esercizio ${ex + 1} di ${list.length}`}>{list.map((_, i) => <i key={i} className={i < ex ? 'done' : i === ex ? 'cur' : ''} />)}</div>
                 <span className="pt-el">{mmss(elapsed)}</span>
+                <TastoFigura key={cur.name} nome={cur.name} className="pt-pause" testo="" />
                 <button type="button" className="pt-pause pt-note-b" aria-label="Note" onClick={() => setPanel('note')}><Icon name="note" size={22} />{pro.length > 0 && <u />}</button>
                 <button type="button" className="pt-pause" aria-label="Esercizi" onClick={() => setListOpen(true)}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></svg></button>
                 <button type="button" className="pt-pause" aria-label="Pausa" onClick={() => setPaused(true)}><Icon name="pause" size={22} /></button>
             </div>
-            <section className="pt-sheet pt-sh2">
+            <section className="pt-sheet pt-sh2" data-win={retro ? (isRest ? 'prossimo.exe' : 'serie.exe') : undefined}>
                 <svg className="pt-sw" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V36Q0 26 18 26H62C118 26 132 12 200 12S282 26 338 26H382Q400 26 400 36V40Z" fill="#fff" /></svg>
-                {!isRest && !edit && <div className="pt-t2"><b>{mmss(setSecs)}</b></div>}
+                {!isRest && !edit && <div className="pt-t2"><b>{retro ? <Cifre text={mmss(setSecs)} /> : mmss(setSecs)}</b></div>}
                 {!isRest && <div className="pt-rk">{cur.reps ? <span className={'pt-reps' + (repsOfSet(cur.reps, setNo).length > 3 ? ' is-s' : '')}><b>{repsOfSet(cur.reps, setNo)}</b><i>×</i></span> : null}{stepKg}</div>}
                 {!isRest && !edit && lastT && <button type="button" className="pt-lastb" onClick={() => setPanel('storia')}><span>{String(lastT.date).split('-').reverse().slice(0, 2).join('/')} · {fmtKg(lastKg)} kg</span><Icon name="chev" size={16} /></button>}
                 {!isRest && rpeRow}

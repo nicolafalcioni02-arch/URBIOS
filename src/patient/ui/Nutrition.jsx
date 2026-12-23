@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Icon, Lst, Count } from './bits.jsx';
 import { UrbiosLogo } from '../../brand/UrbiosLogo.jsx';
 import { KcalWeek, MealsWeek } from './Progress.jsx';
+import { useRetro } from '../aspetto.js';
 import { arr, mealKcal, mealKey, ymd, fmtDay, dietDayToday, toolsOf, dayMacros } from './logic.js';
 
 
@@ -64,6 +65,7 @@ const Guide = ({ body }) => {
 export const Nutrition = ({ rt, id, onMeal, onExtra }) => {
     const docs = rt.docs.list().filter((d) => d.kind === 'diet');
     const [cur, setCur] = useState(id || (docs[0] && docs[0].docId)), [di0, setDi] = useState(null), [info, setInfo] = useState(false), [hist, setHist] = useState(false), [hd, setHd] = useState(null), [hdi, setHdi] = useState(0), [cm, setCm] = useState(0);
+    const retro = useRetro();
     const doc = cur && rt.docs.get(cur);
     if (!doc || !doc.body) return <><header className="pt-top"><b className="pt-hi">Nutrizione</b></header><div className="pt-empty">Nessuna dieta ricevuta ancora.</div></>;
     const days = arr(doc.body.giorni), log = rt.log.get(), date = ymd(), di = di0 ?? dietDayToday(log, cur, days), day = days[Math.min(di, days.length - 1)], meals = arr(day.pasti);
@@ -81,12 +83,14 @@ export const Nutrition = ({ rt, id, onMeal, onExtra }) => {
                             <button type="button" aria-label="Fuori piano" onClick={() => onExtra({ names: meals.map((m) => m.nome) })}><Icon name="plus" size={20} /></button>
                         </span>
                     </div>
+                    {retro && <div className="rt-mem" role="img" aria-label={`${Math.round(eaten / (target || 1) * 100)}% delle calorie di oggi`}>{Array.from({ length: 20 }, (_, i) => <i key={i} className={i < Math.round(eaten / (target || 1) * 20) ? 'on' : ''} />)}</div>}
                 </div>
             </div>
             <div className="pt-sp-bot pt-td-bot"><svg className="pt-td-wave" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30V15C40 -3 90 -3 135 13S230 31 275 14 360 -2 400 12V30Z" fill="#fff" /></svg><div className="pt-sp-scroll">
                 {docs.length > 1 && <div className="pt-seg3">{docs.map((x, i) => <button key={x.docId} type="button" className={x.docId === cur ? 'is-on' : ''} onClick={() => { setCur(x.docId); setDi(null); }}>Dieta {i + 1}</button>)}</div>}
                 {days.length > 1 && <div className="pt-seg3">{days.map((x, i) => <button key={i} type="button" className={i === di ? 'is-on' : ''} onClick={() => { setDi(i); rt.log.update((l) => { toolsOf(l).dietDay = { date: ymd(), docId: cur, d: i }; }); }}>{dayName(x.titolo)}</button>)}</div>}
                 {dm.n > 0 && <div className="pt-mm" aria-label="Macro dei prodotti di oggi"><span><b>{Math.round(dm.p)}</b> g proteine</span><span><b>{Math.round(dm.c)}</b> g carboidrati</span><span><b>{Math.round(dm.f)}</b> g grassi</span></div>}
+                <div className="pt-mls" data-win="pasti.lst">
                 {meals.map((m, i) => {
                     const rec = log.meals[mealKey(cur, di, i, date)];
                     return (
@@ -97,6 +101,7 @@ export const Nutrition = ({ rt, id, onMeal, onExtra }) => {
                         </button>
                     );
                 })}
+                </div>
                 <Extras rt={rt} date={date} />
                 <Guide body={doc.body} />
                 <div className="pg pg-lt"><MealsWeek log={log} docId={cur} total={meals.length} /></div>
