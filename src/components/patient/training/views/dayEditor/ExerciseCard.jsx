@@ -124,7 +124,7 @@ export const ExerciseCard = ({ ex, label, weekId, dayId, exerciseDB, suggestions
                 <div className="t-setc-list">
                     <div className={`t-setc-row t-setc-head ${cardio ? 'cardio' : ''}`} aria-hidden="true">
                         <span>#</span>
-                        <span>{cardio ? 'Durata' : 'Reps'}</span>
+                        <span>{cardio ? 'Durata' : 'Rip.'}</span>
                         {!cardio && <span>Kg</span>}
                         <span>RPE</span>
                         <span></span>
@@ -152,7 +152,7 @@ export const ExerciseCard = ({ ex, label, weekId, dayId, exerciseDB, suggestions
                     <tr>
                         <th style={{ width: 40 }}>#</th>
                         <th style={{ width: 80 }} title="Ripetizioni (anche range 8-12) oppure durata (45'' / 20')">
-                            {cardio ? 'Durata' : 'Reps'}
+                            {cardio ? 'Durata' : 'Rip.'}
                         </th>
                         {!cardio && <th style={{ width: 70 }}>Kg</th>}
                         {!cardio && (

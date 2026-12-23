@@ -92,7 +92,7 @@ export const ExerciseDatabaseModal = ({
                     <button onClick={exportJSON}><i className="ph ph-download-simple"></i> Esporta</button>
                     <button onClick={() => fileInputRef.current.click()}><i className="ph ph-upload-simple"></i> Importa</button>
                     <input type="file" ref={fileInputRef} accept=".json" style={{ display: 'none' }} onChange={importJSON} />
-                    <button className="reset" onClick={resetDatabase}>Reset</button>
+                    <button className="reset" onClick={resetDatabase}>Ripristina</button>
                 </div>
             </div>,
             document.body

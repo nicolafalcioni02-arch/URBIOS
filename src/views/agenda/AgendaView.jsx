@@ -132,8 +132,8 @@ export const AgendaView = ({ db, onUpdateDb, initial, onBack, onOpenPatient, onO
             <style>{agendaStyles}</style>
             <div className="ag-top">
                 {onBack && (
-                    <button className="ag-icon" onClick={onBack} aria-label="Indietro">
-                        <i className="ph ph-arrow-left" />
+                    <button className="nav-back ag-icon" onClick={onBack} aria-label="Indietro">
+                        <i className="ph ph-caret-left" />
                     </button>
                 )}
                 <h1 className="ag-title">Agenda</h1>
@@ -250,7 +250,7 @@ export const AgendaView = ({ db, onUpdateDb, initial, onBack, onOpenPatient, onO
                             </div>
                         )}
                         <button className="ag-link" onClick={onOpenSettings}>
-                            Modifica orari, durate e sedi →
+                            Modifica orari e durate →
                         </button>
                     </div>
                 </aside>

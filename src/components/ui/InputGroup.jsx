@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { FieldSelect } from './FieldSelect';
 import { valoreDubbio } from '../../logic/limiti';
 
-export const InputGroup = ({ label, value: valueProp, placeholder, type = 'text', full = false, options = null, unit = null, grow = false, inputClass = '', maxLength, onChange, name, avviso = null }) => {
+export const InputGroup = ({ label, value: valueProp, placeholder, type = 'text', full = false, options = null, unit = null, grow = false, inputClass = '', maxLength, onChange, name, avviso = null, prima = null }) => {
     const [local, setLocal] = useState(valueProp ?? '');
     const taRef = React.useRef(null);
     // il campo "grow" è una riga che si allunga a capo invece di tagliare il testo
@@ -31,7 +31,7 @@ export const InputGroup = ({ label, value: valueProp, placeholder, type = 'text'
 
     return (
         <div className={`space-y-1.5 ${full ? 'col-span-full' : ''}`}>
-            <label className="fld-label">{label}</label>
+            <label className="fld-label">{label}{prima && <span className="fld-prima">prima {prima}</span>}</label>
             <div className="relative flex items-center">
                 {options ? (
                     <FieldSelect
@@ -117,13 +117,14 @@ export const TextAreaGroup = ({ label, value: valueProp, placeholder, rows = 3, 
 };
 
 // Riga sinistra / destra: il nome a sinistra e due caselle uguali (le intestazioni Sx / Dx stanno sopra, nella scheda)
-export const BilateralInput = ({ label, name, values = {}, onChange }) => {
+export const BilateralInput = ({ label, name, values = {}, onChange, prima = [] }) => {
     const sx = valoreDubbio(`${name}_sx`, values[`${name}_sx`]);
     const dx = valoreDubbio(`${name}_dx`, values[`${name}_dx`]);
     return (
     <div className="bil-row">
         <span className="bil-label" title={label}>
             {label}
+            {prima.some(Boolean) && <span className="fld-prima">prima {[...new Set(prima.filter(Boolean))].join(' e ')}</span>}
         </span>
         <input aria-invalid={sx ? true : undefined} key={`sx-${values[`${name}_sx`] ?? ''}`} defaultValue={values[`${name}_sx`] ?? ''} type="text" inputMode="decimal" placeholder="–" aria-label={`${label} sinistro`} onBlur={(e) => onChange && onChange(`${name}_sx`, e.target.value.replace(',', '.'))} className="fld bil-fld" />
         <input aria-invalid={dx ? true : undefined} key={`dx-${values[`${name}_dx`] ?? ''}`} defaultValue={values[`${name}_dx`] ?? ''} type="text" inputMode="decimal" placeholder="–" aria-label={`${label} destro`} onBlur={(e) => onChange && onChange(`${name}_dx`, e.target.value.replace(',', '.'))} className="fld bil-fld" />

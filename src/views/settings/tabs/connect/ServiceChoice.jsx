@@ -10,7 +10,7 @@ export const ServiceChoice = ({ value, onChange }) => {
     return (
         <fieldset className="mb-4">
             <legend className="fld-label">Servizio di scambio: chi trasporta i messaggi</legend>
-            <p className="st-hint mb-2">Porta i piani, già cifrati, dal tuo computer al telefono del paziente e non può leggerli. È un servizio di altri, senza garanzie: scegli tu quale usare.</p>
+            <p className="st-hint mb-2">Porta i piani, già cifrati, dal tuo dispositivo al telefono del paziente e non può leggerli. È un servizio di altri, senza garanzie: scegli tu quale usare.</p>
             {CHOICES.map((c) => <Radio key={c.id} name="servizio" value={c.id} current={picked} onChange={pick} label={c.label} hint={c.hint} />)}
             {picked === 'mio' && <Field className="max-w-md mt-2" label="Indirizzo (https:// oppure wss://; due wss:// separati da uno spazio)" value={value} onChange={(e) => onChange(e.target.value)} placeholder="wss://…" autoComplete="off" spellCheck={false} />}
         </fieldset>

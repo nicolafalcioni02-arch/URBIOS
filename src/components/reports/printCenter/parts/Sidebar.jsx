@@ -396,7 +396,7 @@ const Help = ({ onClose }) => (
             <dt>2 · Aspetto</dt>
             <dd>Layout e colore valgono per tutta la stampa e restano salvati per i prossimi pazienti.</dd>
             <dt>Correggere il testo</dt>
-            <dd>Clicca su un foglio e scrivi: le pagine si risistemano da sole.</dd>
+            <dd>Dal computer, clicca su un foglio e scrivi: le pagine si risistemano da sole.</dd>
         </dl>
     </div>
 );

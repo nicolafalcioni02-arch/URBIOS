@@ -236,7 +236,7 @@ export const VisitList = ({ patient, filteredVisits, events = [], recipes = {}, 
                 const firstVisit = [...sortedVisits].reverse().find((v) => !v.note?.includes('Solo Dieta'));
                 const done = doneIn(visit, patient, hasDiet);
                 const kind = isIndipendente
-                    ? { name: 'Solo piano alimentare', desc: String(visit.dettagli?.diet_meta?.name || '').trim() || 'senza visita', icon: 'ph-carrot' }
+                    ? { name: 'Solo piano alimentare', desc: String(visit.dettagli?.diet_meta?.name || '').trim() || 'senza visita', icon: 'ph-fork-knife' }
                     : firstVisit && firstVisit.id === visit.id
                       ? { name: 'Prima visita', desc: done.join(' · ') || 'anamnesi e misure', icon: 'ph-handshake' }
                       : { name: 'Controllo', desc: done.join(' · ') || 'solo misure', icon: 'ph-stethoscope' };

@@ -62,7 +62,7 @@ const AllChart = ({ series, pick, onPick }) => {
     const x = (d) => (dates.length === 1 ? LEFT : LEFT + (dates.indexOf(d) * (RIGHT - LEFT)) / (dates.length - 1));
     const real = (m) => {
         const d = Math.round((m.points.at(-1).v - m.points[0].v) * 10) / 10;
-        return `${d > 0 ? '+' : ''}${fmt(d)}${m.unit ? ` ${m.unit}` : ''}`;
+        return `${d > 0 ? '+' : d < 0 ? '−' : ''}${fmt(Math.abs(d))}${m.unit ? ` ${m.unit}` : ''}`;
     };
     return (
         <div className="plot" ref={box}>
@@ -117,7 +117,8 @@ const Chart = ({ points, unit }) => {
                         <g key={i}>
                             <line x1={x(i)} x2={x(i)} y1={y(p.v)} y2={H - 74} className="guide" />
                             <circle cx={x(i)} cy={y(p.v)} r="5" />
-                            <text x={x(i)} y={H - 46} className="mid">{fmt(p.v)}</text>
+                            {/* sul telefono, accanto ai due estremi il numero finirebbe sopra quello grande */}
+                            {!(phone && Math.min(x(i) - x(0), x(points.length - 1) - x(i)) < 80) && <text x={x(i)} y={H - 46} className="mid">{fmt(p.v)}</text>}
                         </g>
                     );
                 })}
@@ -185,7 +186,7 @@ export const PatientShow = ({ patient, visits, visitCtx, onClose }) => {
                         ))}
                     </div>
                 )}
-                <button type="button" className="close" onClick={onClose}>Chiudi</button>
+                <button type="button" className="close" onClick={onClose} aria-label="Chiudi" title="Chiudi"><i className="ph ph-x" aria-hidden="true"></i></button>
             </header>
             {!metric ? (
                 <main><h3>Ancora nessuna misura da mostrare.</h3></main>

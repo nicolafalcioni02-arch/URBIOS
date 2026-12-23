@@ -16,7 +16,7 @@ import { statusById } from '../shared/planCommon';
 import { ask } from '../../ui/ask';
 
 // ─── Main Component ───────────────────────────────────────────────────────────
-export const HistoryView = ({ patient, events = [], recipes = {}, onOpenChef, onUpdateDb, onOpenDiet, onOpenTraining, prof = {}, onImport }) => {
+export const HistoryView = ({ patient, events = [], recipes = {}, onOpenChef, onUpdateDb, onOpenDiet, onOpenTraining, prof = {}, onImport, onNewVisit }) => {
     const [showSmartPlot, setShowSmartPlot] = useState(false);
     const [activeMenu, setActiveMenu] = useState(null);
     const [selectedVisit, setSelectedVisit] = useState(null);
@@ -112,7 +112,10 @@ export const HistoryView = ({ patient, events = [], recipes = {}, onOpenChef, on
             <div className="max-w-md mx-auto text-center py-20 px-6">
                 <p className="text-[17px] font-semibold text-[color:var(--ink)]">Ancora nessuna visita</p>
                 <p className="text-[14px] text-[color:var(--muted)] mt-1">Le visite che registri compaiono qui, dalla più recente.</p>
-                {onImport && <button onClick={onImport} className="vw-chip text-[13px] font-medium text-[color:var(--ink)] mt-4">Importa vecchie misure</button>}
+                <div className="flex flex-wrap justify-center gap-2 mt-4">
+                    {onNewVisit && <button type="button" onClick={onNewVisit} className="vw-next">Nuova visita</button>}
+                    {onImport && <button type="button" onClick={onImport} className="vw-chip text-[13px] font-medium text-[color:var(--ink)]">Importa vecchie misure</button>}
+                </div>
             </div>
         );
     }
@@ -122,7 +125,7 @@ export const HistoryView = ({ patient, events = [], recipes = {}, onOpenChef, on
         <div className="hs-root fade-enter max-w-5xl mx-auto pb-32 relative">
             {/* solo sul telefono coricato (orizzontale.css): Smart Plot sotto il riepilogo */}
             <button type="button" className="hs-plot" onClick={() => setShowSmartPlot(true)}>
-                <i className="ph ph-chart-line-up"></i> Smart Plot
+                <i className="ph ph-chart-line-up"></i> Grafico libero
             </button>
 
             {/* ── KPI CARDS ─────────────────────────────────────────────── */}

@@ -6,7 +6,7 @@ const OGNI_MINUTI = 20;
 
 // Solo per chi salva a mano (senza cartella: Safari, Firefox). Ogni tanto, se ci sono modifiche non salvate, ricorda di salvare.
 export const SaveReminder = () => {
-    const { dirty, ephemeral, folderActive, saveFile, db } = useArchive();
+    const { dirty, ephemeral, folderActive, saveFile, db, phoneSync } = useArchive();
     const [visibile, setVisibile] = useState(false);
     const [auto, setAuto] = useState(getAutoMinutes());
     useEffect(() => {
@@ -16,7 +16,7 @@ export const SaveReminder = () => {
     }, []);
     const salvaRef = useRef(saveFile);
     salvaRef.current = saveFile;
-    const serve = dirty && !ephemeral && !folderActive;
+    const serve = dirty && !ephemeral && !folderActive && !phoneSync; // su iPhone c'è il tasto «Invia al Mac»
 
     // salvataggio automatico scelto nelle Impostazioni: scarica il file da solo
     useEffect(() => {

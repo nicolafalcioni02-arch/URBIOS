@@ -292,7 +292,7 @@ export const Sessione = ({ db, onUpdateDb, attiva, coperta, pid, onPid: setPid, 
                 {avviso && <AiWarning onClose={() => { setAvviso(null); stampa({ t: 'AI esterna non aperta', tono: 'muted' }); }} onAccept={() => { setAiOk(true); setAvviso(null); avviso(); }} />}
                 {aiPaziente && p && (
                     <UrbiosAiModal
-                        patient={p} visitDraft={p.bozza || {}} db={db} onClose={fineAi}
+                        avvisato patient={p} visitDraft={p.bozza || {}} db={db} onClose={fineAi}
                         onApplyPatient={(c) => applicaAi(c, false)} onApplyDraft={(c) => applicaAi(c, true)}
                         onGoVisit={fineAi} onGoDiet={fineAi} onGoTraining={fineAi}
                     />

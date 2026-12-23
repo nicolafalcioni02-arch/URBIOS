@@ -346,7 +346,7 @@ html body .vw-next:is(:disabled, .is-locked) { opacity: 1 !important; background
 @media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
     body:has(.visit-bar) .archive-chip { display: none; }
     .vw-back span { display: none; }
-    .vw-back { width: 46px; padding: 0; }
+    .vw-back:has(> span) { width: 46px; padding: 0; } /* solo se sta davvero nascondendo la scritta */
     .visit-bar .vw-next { flex: 1; }
 }
 
@@ -685,6 +685,7 @@ body .ag-sheet { max-height: calc(100dvh - var(--kb, 0px) - 32px); }
 .hs-tile-figure i { align-self: center; font-size: 20px; margin-right: 2px; }
 .hs-tile-figure span { margin-left: 2px; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
 .hs-tile-note { margin-top: 3px; font-size: 12px; color: var(--muted); }
+.hs-tile-narrow { display: none; }
 
 /* timeline: data a sinistra su una linea, scheda della visita a destra */
 .hs-list { position: relative; display: flex; flex-direction: column; gap: 10px; }
@@ -1610,10 +1611,16 @@ html body .sp-root .sp-elenco button[aria-pressed='true'] { border-color: var(--
     html body .hs-hero .hs-main-figure { margin-top: 0; font-size: 32px; }
     html body .hs-hero .hs-curve-plot { height: 38px; }
     html body .hs-hero .hs-curve-axis { margin-top: 3px; }
-    html body .hs-hero .hs-side { grid-template-columns: 1fr 1fr; grid-template-rows: none; gap: 8px; }
-    html body .hs-hero .hs-tile { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; padding: 8px 12px; border-radius: 14px; }
-    html body .hs-hero .hs-tile-figure { margin: 0; font-size: 19px; }
-    html body .hs-hero .hs-tile-note { display: none; }
+    /* un solo riquadro in due metà, con le righe allineate: etichetta, numero, da quando */
+    html body .hs-hero .hs-side { grid-template-columns: 1fr 1fr; grid-template-rows: none; gap: 0; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: inset 0 1px 0 #fff, 0 10px 24px -20px rgba(40, 40, 90, .45); }
+    html body .hs-hero .hs-side .hs-tile { justify-content: flex-start; min-width: 0; padding: 9px 16px 10px; border: 0; border-radius: 0; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    html body .hs-hero .hs-side .hs-tile + .hs-tile { border-left: 1px solid var(--line); }
+    html body .hs-hero .hs-tile-label { font-size: 12px; white-space: nowrap; }
+    html body .hs-hero .hs-tile-figure { margin-top: 4px; font-size: 24px; }
+    html body .hs-hero .hs-tile-figure i { font-size: 17px; }
+    html body .hs-hero .hs-tile-note { margin-top: 4px; font-size: 11.5px; white-space: nowrap; }
+    html body .hs-hero .hs-tile-wide { display: none; }
+    html body .hs-hero .hs-tile-narrow { display: block; }
     html body .hs-root > .hs-barra { flex-wrap: nowrap; gap: 6px; margin-bottom: 8px; }
     html body .hs-barra > div { flex-wrap: nowrap; gap: 6px; }
     html body .hs-barra .vw-chip:not(.hs-barra-plot) { width: 44px; height: 44px; flex: none; justify-content: center; gap: 0; padding: 0; font-size: 0; }
@@ -1670,7 +1677,6 @@ html body .sp-root .sp-elenco button[aria-pressed='true'] { border-color: var(--
 .an-elimina { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; width: 100%; margin-top: 14px; color: var(--bad); font-size: 14px; font-weight: 600; }
 
 /* Laboratorio: con un foglio aperto o la tastiera su, il dock si toglie di mezzo */
-body:has(.ui-back) .m-dock, html[data-kb] .m-dock { display: none; }
 
 @media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
     /* il «+» non copre l'ultima riga: in fondo all'elenco resta il suo posto */
@@ -1681,3 +1687,63 @@ body:has(.ui-back) .m-dock, html[data-kb] .m-dock { display: none; }
 
 /* allenamento sul telefono: la seduta è una scheda col bordo, quindi le righe non ci stanno appoggiate */
 @media (max-width: 639px) { html body .dg-card.t-day-sec { padding: 10px 14px 14px; } }
+.lab-expired { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; font-size: 14px; font-weight: 600; color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, #fff); }
+.lab-expired svg { flex: none; }
+/* valore della visita precedente, accanto al nome del campo */
+.fld-prima { margin-left: 6px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); opacity: .85; white-space: nowrap; }
+.bil-label .fld-prima { display: block; margin-left: 0; font-size: 11px; }
+html body .wk-color { display: grid; place-items: center; color: var(--muted); }
+.m-search-x { flex: none; width: 36px; height: 36px; margin-right: -6px; display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); }
+.ask-toast { position: fixed; z-index: 100001; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%); padding: 10px 18px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; box-shadow: 0 12px 30px -8px rgba(18, 19, 23, .35); pointer-events: none; }
+/* un solo nero: quello dei testi, non il nero pieno */
+html body .bg-black { background-color: var(--ink); }
+.st-vedi { display: flex; align-items: center; gap: 8px; min-height: 34px; font-size: 13.5px; color: var(--muted); cursor: pointer; }
+.st-vedi input { width: 18px; height: 18px; accent-color: var(--ink); }
+@media (max-width: 700px) {
+    /* Special: «al posto di» e «usa» uno sotto l'altro, così i nomi si leggono interi */
+    .ch-sp-b .ch-dish { flex-wrap: wrap; }
+    .ch-sp-b .ch-dish .fld { flex: 1 1 calc(100% - 44px); }
+    .ch-sp-b .ch-dish > .ph-arrow-right { transform: rotate(90deg); margin-left: 12px; }
+}
+/* sul telefono il numero delle visite è già nel riquadro sopra: qui lo spazio serve ai pulsanti */
+@media (max-width: 700px) { .hs-barra-n { display: none; } }
+
+/* ---------- una sola barra in basso: quella di vetro, anche in Chef, Contabilità e Laboratorio ---------- */
+.m-tabbar.is-fissa { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; }
+html[data-kb] body :is(.m-tabbar.is-fissa, .m-dock-glass) { display: none; }
+body:has(.ui-back) .m-dock-glass { display: none; }
+.m-dock-glass { position: absolute; z-index: 20; left: 0; right: 0; bottom: 0; pointer-events: none; }
+.m-dock-glass :is(.m-tabbar, .m-rail) { pointer-events: auto; }
+.m-dock-glass .m-tabbar { max-width: 520px; margin-inline: auto; }
+.m-dark .m-dock-glass { --lg-glass: rgba(255, 255, 255, .16); --lg-glass-active: rgba(255, 255, 255, .28); --lg-foreground: #fff; color: #fff; }
+.m-dark .m-dock-glass .m-tabbar::before { display: none; }
+
+/* un solo tasto «indietro»: tondo, stessa freccia, stessa misura */
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
+    html body .nav-back.nav-back { width: 44px !important; height: 44px !important; min-width: 44px; min-height: 44px; flex: none; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .8); color: var(--ink); font-size: 20px; box-shadow: 0 4px 12px -8px rgba(18, 19, 23, .3); }
+    /* in Chef «indietro» sta nella barra in basso */
+    html body .nav-back.ch-back { display: none !important; }
+    /* i «+» stanno sopra la barra e la sua sfumatura, come in Pazienti */
+    html body .ch-hero .vw-next.vw-next.vw-next, html body .ph-fab.ct-fab.ct-fab { bottom: calc(112px + env(safe-area-inset-bottom)); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+    html body .m-swipe:has(.m-rail) .m-screen { padding-left: calc(env(safe-area-inset-left) + 92px); }
+    /* sei voci in un iPhone coricato: si stringono per starci tutte */
+    html body .m-rail:has(> button:nth-child(5)) { gap: 0; padding-block: 2px; }
+    html body .m-rail:has(> button:nth-child(5)) button { flex: 1 1 0; min-height: 0; max-height: 56px; gap: 1px; border-radius: 12px; font-size: 10px; }
+    html body .m-rail:has(> button:nth-child(5)) button i { font-size: 19px; }
+    html body .ch-hero .vw-next.vw-next.vw-next, html body .ph-fab.ct-fab.ct-fab { bottom: calc(14px + env(safe-area-inset-bottom)); }
+}
+/* con sei voci (Contabilità) la capsula si stringe per stare nello schermo */
+html body .m-tabbar .lg-tab-bar { --lg-tab-width: min(72px, calc((100vw - 46px) / var(--voci, 4))) !important; }
+/* se in basso c'è la barra, da lì si torna: in alto non serve un secondo «indietro» */
+body:not(:has(.vw-steps, .visit-bar)) .m-nav[data-vista='visit'] .m-nav-side:first-child { visibility: hidden; }
+/* coricato: la voce scelta come in verticale (lente grigia, inchiostro d'accento), non un blocco nero */
+html[data-look='vetro'] body .m-rail button.on { background: rgba(118, 118, 128, .18); color: var(--accent); }
+/* app aperta dall'icona: la pagina arriva fin sotto l'orologio, quindi piani e finestre a tutto schermo
+   lasciano in cima lo spazio dell'isola (nel browser vale zero e non cambia niente) */
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
+    html body .vw-steps.vw-steps.vw-steps { padding-top: calc(env(safe-area-inset-top) + 6px); }
+    html body :is(.sr-modal, .modal-window, .t-modal-card, .an-veil > div) { padding-top: env(safe-area-inset-top) !important; }
+    html body .dg-overlay > .dg-modal:not([style*='height: auto']) { padding-top: env(safe-area-inset-top); }
+}

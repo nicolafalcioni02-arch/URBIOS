@@ -70,7 +70,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
     const [subSlot, setSubSlot] = useState(null); // Nuovo: sottomenu nella barra laterale
     const compact = useCompact(639); // telefono: cornice da app nativa
     const [form, setForm] = useState({ nome: '', cognome: '', sesso: '' });
-    const { dirty, ephemeral, saveFile, openExitDialog } = useArchive();
+    const { dirty, ephemeral, saveFile, openExitDialog, phoneSync, phone } = useArchive();
 
     const submitPatient = (e) => {
         e.preventDefault();
@@ -298,7 +298,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
             <div className="nv-app">
                 {appNav(active)}
                 <div className="nv-app-main">{view}</div>
-                {showSettings && active !== 'agenda' && <SettingsModal db={data} onUpdateDb={onUpdateDb} onClose={() => setShowSettings(false)} />}
+                {showSettings && active !== 'agenda' && <SettingsModal initial={typeof showSettings === 'string' ? showSettings : undefined} db={data} onUpdateDb={onUpdateDb} onClose={() => setShowSettings(false)} />}
                 {sheets}
             </div>
         </SubSlot.Provider>
@@ -316,7 +316,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
 
     const agendaView = agenda && (
         <>
-            {showSettings && <SettingsModal db={data} onUpdateDb={onUpdateDb} onClose={() => setShowSettings(false)} />}
+            {showSettings && <SettingsModal initial={typeof showSettings === 'string' ? showSettings : undefined} db={data} onUpdateDb={onUpdateDb} onClose={() => setShowSettings(false)} />}
             <div className={selectedPatient ? 'fixed inset-0 z-[60] bg-[var(--paper)]' : 'h-full'}>
                 <AgendaView
                     key={`${agenda.date}-${agenda.open || ''}-${agenda.newAppt ? 'n' : ''}`}
@@ -328,7 +328,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                         setAgenda(null);
                         setSelectedPatientId(id);
                     }}
-                    onOpenSettings={() => setShowSettings(true)}
+                    onOpenSettings={() => setShowSettings('agenda')}
                 />
             </div>
         </>
@@ -352,11 +352,11 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
 
     // --- TELEFONO: sezioni nella barra in basso, tutto il resto nel foglio "Altro" ---
     if (compact) {
-        const showSave = !ephemeral && dirty;
+        const showSave = !ephemeral && dirty && !phoneSync; // su iPhone c'è il tasto in basso
         const tabs = [
             { id: 'patients', label: 'Pazienti', icon: 'ph-users-three' },
             { id: 'agenda', label: 'Agenda', icon: 'ph-calendar-dots', badge: todayAppts || null },
-            { id: 'more', label: 'Altro', icon: 'ph-dots-three-circle', dot: showSave ? 'var(--bad)' : null },
+            { id: 'more', label: 'Altro', icon: 'ph-dots-three-circle', dot: !ephemeral && dirty ? 'var(--bad)' : null },
         ];
         const pick = (id) => {
             if (id === 'patients') setAgenda(null);
@@ -369,15 +369,16 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                     <HomeMobile banner={<UpdateBanner db={data} onUpdateDb={onUpdateDb} />} patients={data.pazienti} list={list} query={query} setQuery={setQuery} onOpen={(id) => { setQuery(''); setSelectedPatientId(id); }} onAdd={() => setAdding(true)} lastVisit={lastVisit} showSave={showSave} onSave={handleSave} />
                 )}
                 <MobileTabBar items={tabs} active={agenda ? 'agenda' : 'patients'} onSelect={pick} />
-                {!agenda && showSettings && <SettingsModal db={data} onUpdateDb={onUpdateDb} onClose={() => setShowSettings(false)} />}
+                {!agenda && showSettings && <SettingsModal initial={typeof showSettings === 'string' ? showSettings : undefined} db={data} onUpdateDb={onUpdateDb} onClose={() => setShowSettings(false)} />}
                 {moreOpen && (
                     <ActionSheet
                         title="URBIOS"
-                        subtitle={ephemeral ? 'Demo · nulla viene salvato' : dirty ? 'Ci sono modifiche non salvate' : 'Tutto salvato nel file'}
+                        subtitle={ephemeral ? 'Demo · nulla viene salvato' : phoneSync ? (dirty ? 'Ci sono modifiche da inviare al Mac' : 'Niente di nuovo da inviare') : dirty ? 'Ci sono modifiche non salvate' : 'Tutto salvato nel file'}
                         onClose={() => setMoreOpen(false)}
                         groups={[
                             [
                                 ...(showSave ? [{ label: 'Salva ora', icon: 'ph-floppy-disk', onClick: handleSave }] : []),
+                                ...(phoneSync && !ephemeral ? [{ label: 'Sincronizza con il Mac', icon: 'ph-arrows-down-up', onClick: () => phone.open() }] : []),
                                 { label: 'Impostazioni', icon: 'ph-gear', onClick: () => setShowSettings(true) },
                                 { label: 'Chef', icon: 'ph-chef-hat', onClick: () => setChef(true) },
                                 { label: 'Contabilità', icon: <InvoiceIcon />, onClick: () => setInvoices(true) },
@@ -400,7 +401,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
     return (
         <div className={`h-full w-full bg-[var(--paper)] overflow-y-auto font-sans ${data.aspetto === 'nuovo' ? `nv-pzhome ${noWidgets ? 'nv-nowidgets' : ''}` : ''}`}>
             {data.aspetto === 'nuovo' && appNav('pazienti')}
-            {showSettings && <SettingsModal db={data} onUpdateDb={onUpdateDb} onClose={() => setShowSettings(false)} />}
+            {showSettings && <SettingsModal initial={typeof showSettings === 'string' ? showSettings : undefined} db={data} onUpdateDb={onUpdateDb} onClose={() => setShowSettings(false)} />}
 
             {/* Scrivania laterale: solo desktop largo (il componente si nasconde da solo su schermi più piccoli) */}
             <WidgetDock db={data} onUpdateDb={onUpdateDb} editing={widgetsEditing} onEditingChange={setWidgetsEditing} onOpenAgenda={(o) => setAgenda({ date: dateKey(new Date()), ...o })} />

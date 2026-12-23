@@ -16,6 +16,7 @@ import { printCenterCss } from './printCenterStyles';
 import { wordMime } from './docs/lab';
 import { professionalFor } from '../../../storage/example/example';
 import { nomeProf } from '../../../logic/titolo';
+import { ask } from '../../ui/ask';
 
 // Safari (e ogni browser su iPhone/iPad) salva i PDF con il motore WebKit: alcuni effetti vanno semplificati in stampa
 const IS_SAFARI = typeof navigator !== 'undefined' && /Apple/.test(navigator.vendor || '');
@@ -232,9 +233,9 @@ export const PrintCenter = ({ patient: patient0, db, onUpdateDb, readOnly = fals
         commitAll();
         setItems(fn);
     };
-    const applyPreset = (p) => {
+    const applyPreset = async (p) => {
         const hasEdits = items.some((it) => it.edited);
-        if (hasEdits && !window.confirm('Cambiando gruppo di documenti le modifiche fatte a mano andranno perse. Continuare?')) return;
+        if (hasEdits && !(await ask('Cambiando gruppo di documenti le modifiche fatte a mano andranno perse. Continuare?', 'Continua'))) return;
         setPresetId(p.id);
         dirty.current.clear();
         setItems(fromTypes(p.types));
@@ -250,8 +251,8 @@ export const PrintCenter = ({ patient: patient0, db, onUpdateDb, readOnly = fals
         setPresetId(p.id);
         flash(`Gruppo «${name}» salvato`);
     };
-    const deletePreset = (p) => {
-        if (!canSave || !window.confirm(`Eliminare il gruppo «${p.label}»?`)) return;
+    const deletePreset = async (p) => {
+        if (!canSave || !(await ask(`Eliminare il gruppo «${p.label}»?`))) return;
         onUpdateDb((prev) => ({ ...prev, stampa: { ...(prev.stampa || {}), pacchetti: ((prev.stampa || {}).pacchetti || []).filter((x) => x.id !== p.id) } }));
     };
     const toggle = (id) => update((list) => list.map((it) => (it.id === id ? { ...it, on: !it.on } : it)));
@@ -263,9 +264,9 @@ export const PrintCenter = ({ patient: patient0, db, onUpdateDb, readOnly = fals
             c.splice(to, 0, x);
             return c;
         });
-    const remove = (id) => {
+    const remove = async (id) => {
         const it = items.find((x) => x.id === id);
-        if (it?.edited && !window.confirm('Togliere il documento? Le modifiche fatte a mano andranno perse.')) return;
+        if (it?.edited && !(await ask('Togliere il documento? Le modifiche fatte a mano andranno perse.', 'Togli'))) return;
         dirty.current.delete(id);
         update((list) => list.filter((x) => x.id !== id));
     };
@@ -291,21 +292,21 @@ export const PrintCenter = ({ patient: patient0, db, onUpdateDb, readOnly = fals
         setTimeout(() => goTo(it.id), 350);
         return it.id;
     };
-    const setOpts = (id, patch) => {
+    const setOpts = async (id, patch) => {
         const it = items.find((x) => x.id === id);
         if (!it) return;
         const next = { ...it, opts: { ...it.opts, ...patch } };
         if (DOC_TYPES[it.type].kind === 'flow') {
-            if (it.edited && !window.confirm('Cambiare questa opzione rigenera il documento dai dati: le modifiche fatte a mano andranno perse. Continuare?')) return;
+            if (it.edited && !(await ask('Cambiare questa opzione rigenera il documento dai dati: le modifiche fatte a mano andranno perse. Continuare?', 'Continua'))) return;
             next.html = cleanHtml(buildHtml(next, ctx));
             next.edited = false;
             dirty.current.delete(id);
         }
         update((list) => list.map((x) => (x.id === id ? next : x)));
     };
-    const regenerate = (id) => {
+    const regenerate = async (id) => {
         const it = items.find((x) => x.id === id);
-        if (!it || !window.confirm('Ripristinare il documento dai dati? Le modifiche fatte a mano andranno perse.')) return;
+        if (!it || !(await ask('Ripristinare il documento dai dati? Le modifiche fatte a mano andranno perse.', 'Ripristina'))) return;
         dirty.current.delete(id);
         setItems((list) => list.map((x) => (x.id === id ? { ...x, html: cleanHtml(buildHtml(x, ctx)), edited: false } : x)));
     };
@@ -426,17 +427,17 @@ export const PrintCenter = ({ patient: patient0, db, onUpdateDb, readOnly = fals
         }
     };
 
-    const close = () => {
+    const close = async () => {
         commitAll();
         const edited = items.some((it) => it.edited) || dirty.current.size;
         if (edited) {
-            if (canSave && window.confirm('Salvare le modifiche fatte a mano? Le ritroverai la prossima volta che apri questi documenti.')) {
+            if (canSave && (await ask('Salvare le modifiche fatte a mano? Le ritroverai la prossima volta che apri questi documenti.', 'Salva'))) {
                 const mods = Object.fromEntries(items.filter((it) => it.edited && it.html).map((it) => [editKey(it), it.html]));
                 onUpdateDb((prev) => ({
                     ...prev,
                     pazienti: prev.pazienti.map((p) => (String(p.id) === String(patient.id) ? { ...p, stampaModifiche: { ...(p.stampaModifiche || {}), ...mods } } : p)),
                 }));
-            } else if (!window.confirm('Chiudere senza salvare? Le modifiche fatte a mano andranno perse.')) return;
+            } else if (!(await ask('Chiudere senza salvare? Le modifiche fatte a mano andranno perse.', 'Chiudi'))) return;
         }
         onClose();
     };
@@ -721,8 +722,8 @@ export const PrintCenter = ({ patient: patient0, db, onUpdateDb, readOnly = fals
 
             <nav className="pc-bar" aria-label="Azioni">
                 {!embedded && (
-                    <button className="pc-bar-close" onClick={close} aria-label="Chiudi il Centro stampa">
-                        <i className="ph ph-arrow-left"></i>
+                    <button className="pc-bar-close nav-back" onClick={close} aria-label="Chiudi il Centro stampa">
+                        <i className="ph ph-caret-left"></i>
                     </button>
                 )}
                 <button className={sideOpen && tab === 'contenuto' ? 'on' : ''} onClick={() => openPanel('contenuto')}>

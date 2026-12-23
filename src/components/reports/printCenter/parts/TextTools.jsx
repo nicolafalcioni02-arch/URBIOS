@@ -5,6 +5,8 @@ const COLORS = ['#1B1B1F', '#C2413A', '#1F8A5B', '#2F54EB', '#FFE600', '#6D28D9'
 
 // Barra di scrittura: agisce sul foglio in cui si trova il cursore. I pulsanti non tolgono il cursore dal testo.
 export const TextTools = ({ active }) => {
+    // col dito il testo non si modifica (vedi PrintCenter): la barra degli attrezzi non serve
+    const touch = window.matchMedia('(pointer: coarse)').matches;
     const range = useRef(null);
     const fileRef = useRef(null);
 
@@ -37,6 +39,7 @@ export const TextTools = ({ active }) => {
         document.execCommand('styleWithCSS', false, true);
         document.execCommand(cmd, false, value);
     };
+    if (touch) return null;
     const keep = (e) => e.preventDefault();
 
     const B = ({ icon, title, onClick, label }) => (

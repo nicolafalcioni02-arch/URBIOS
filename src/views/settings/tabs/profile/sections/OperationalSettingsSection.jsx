@@ -32,7 +32,7 @@ export const OperationalSettingsSection = ({ localUser, updateUser }) => {
                 />
                 <div className="col-span-full">
                     <TextAreaGroup
-                        label="Politiche di cancellazione"
+                        label="Regole di disdetta"
                         placeholder="Disdetta entro 24h..."
                         rows={2}
                         value={localUser.policy_cancellazione}

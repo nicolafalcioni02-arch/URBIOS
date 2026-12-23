@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { activeQuestions } from './interview';
 import { buildPrompt, newRequestId } from './promptBuilder';
 import { parseAiResponse } from './responseParser';
 import { GROUP_ICON, SECTIONS } from './fieldRegistry';
 import { AiTextTools } from './AiTextTools';
+import { AiScreen, Avviso, Chiedi, Fatto, Incolla, Note, Presentazione, chiudi, indietro, usePasso } from './AiScreen';
 import { DietReview } from './DietReview';
 import { dietContext } from './dietSection';
 import { TrainingReview } from './TrainingReview';
@@ -15,15 +16,6 @@ import { defaultFoodDB } from '../components/patient/diet/data/defaultFoodDB';
 
 // URBIOS AI — workflow guidato: intervista → misure → prompt → risposta → anteprima → fatto.
 // Il professionista non scrive nei campi: risponde alle domande, misura, copia/incolla.
-
-const PHASES = [
-    { id: 'scelta', label: 'Obiettivo', icon: 'ph-target' },
-    { id: 'intervista', label: 'Intervista', icon: 'ph-chats-circle' },
-    { id: 'misure', label: 'Misure', icon: 'ph-ruler' },
-    { id: 'prompt', label: 'Prompt', icon: 'ph-clipboard-text' },
-    { id: 'risposta', label: 'Risposta', icon: 'ph-magic-wand' },
-    { id: 'anteprima', label: 'Verifica', icon: 'ph-list-checks' },
-];
 
 const MEASURES = [
     { key: 'peso', label: 'Peso', unit: 'kg' },
@@ -39,40 +31,13 @@ const MEASURES = [
 ];
 
 const STYLE = `
-@keyframes uaiIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
-@keyframes uaiPop { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
-@keyframes uaiGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(31,138,91,.35); } 50% { box-shadow: 0 0 0 18px rgba(31,138,91,0); } }
-@keyframes uaiShim { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
-.uai-in { animation: uaiIn .45s var(--ease, ease) both; }
-.uai-chip { display:inline-flex; align-items:center; height:40px; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:var(--surface,#fff); font-size:14px; font-weight:500; cursor:pointer; transition:all .2s; }
-.uai-chip:hover { border-color: var(--ink); }
+.uai-chip { display:inline-flex; align-items:center; min-height:42px; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:var(--surface,#fff); font-size:14px; font-weight:500; cursor:pointer; transition:all .2s; }
 .uai-chip.on { background: var(--ink); color:#fff; border-color: var(--ink); }
 .uai-bar { height:4px; border-radius:99px; background:var(--soft); overflow:hidden; }
 .uai-bar > i { display:block; height:100%; background:var(--ink); border-radius:99px; transition:width .5s var(--ease, ease); }
-.uai-magic { background: linear-gradient(110deg, var(--ink) 30%, #5b5f6b 50%, var(--ink) 70%); background-size: 200% 100%; animation: uaiShim 2.4s linear infinite; }
-.uai-pre { font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; }
 `;
 
-const copyText = async (text) => {
-    try {
-        await navigator.clipboard.writeText(text);
-        return true;
-    } catch {
-        try {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            const ok = document.execCommand('copy');
-            document.body.removeChild(ta);
-            return ok;
-        } catch {
-            return false;
-        }
-    }
-};
+const conta = (n, uno, tanti) => `${n} ${n === 1 ? uno : tanti}`;
 
 const store = (k, v) => {
     try {
@@ -91,11 +56,13 @@ const load = (k, fb) => {
     }
 };
 
-export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient, onApplyDraft, onGoVisit, onGoTraining, onGoDiet }) => {
+export const UrbiosAiModal = ({ patient, visitDraft, db, avvisato, onClose, onApplyPatient, onApplyDraft, onGoVisit, onGoTraining, onGoDiet }) => {
     const key = `urbios-ai:${patient.id}`;
     const saved = useMemo(() => load(key, {}), [key]);
 
-    const [phase, setPhase] = useState(saved.phase || 'scelta');
+    const ordine = ['intro', ...(avvisato ? [] : ['avviso']), 'scelta', 'intervista', 'misure', 'prompt', 'risposta', 'anteprima', 'fatto'];
+    const ripresa = saved.phase || 'scelta';
+    const [phase, setPhase, verso, setVerso] = usePasso(ordine);
     // risposte già note (scheda, ultima visita, sessioni AI precedenti): l'intervista parte già compilata, basta confermare
     const prefill = useMemo(() => prefillAnswers(patient), [patient?.id]); // eslint-disable-line react-hooks/exhaustive-deps
     const [answers, setAnswers] = useState({ ...prefill.answers, ...(saved.answers || {}) });
@@ -108,13 +75,13 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
     const [trainingOpts, setTrainingOpts] = useState(saved.trainingOpts || { weeks: 4, deload: true, includeExerciseList: true });
     const [trainingPayload, setTrainingPayload] = useState(null);
     const [requestId, setRequestId] = useState(saved.requestId || newRequestId());
-    const [copied, setCopied] = useState(false);
+    const [copiata, setCopiata] = useState(false);
+    const [app, setApp] = useState(null); // l'AI aperta come app, per il link di riserva
     const [extra, setExtra] = useState(''); // richieste libere per l'AI, entrano nel prompt
     const [pasted, setPasted] = useState('');
     const [result, setResult] = useState(null);
     const [selected, setSelected] = useState({});
     const [applied, setApplied] = useState(null);
-    const bodyRef = useRef(null);
 
     const foodDB = useMemo(() => (db?.diet_food_db?.length ? db.diet_food_db : defaultFoodDB), [db?.diet_food_db]);
     const exerciseDB = useMemo(() => (db?.training_exercise_db?.length ? db.training_exercise_db : defaultExerciseDB), [db?.training_exercise_db]);
@@ -125,16 +92,13 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
     const filledCount = questions.filter((x) => isPrefilled(x.id)).length;
 
     useEffect(() => {
-        store(key, { phase: phase === 'anteprima' || phase === 'fatto' ? 'risposta' : phase, answers, qi, sections, requestId, dietOpts, trainingOpts, skipFilled });
+        if (phase === 'intro' || phase === 'avviso' || phase === 'fatto') return; // non si perde il punto a cui si era
+        store(key, { phase: phase === 'anteprima' ? 'risposta' : phase, answers, qi, sections, requestId, dietOpts, trainingOpts, skipFilled });
     }, [key, phase, answers, qi, sections, requestId, dietOpts, trainingOpts, skipFilled]);
-
-    useEffect(() => {
-        if (bodyRef.current) bodyRef.current.scrollTop = 0;
-    }, [phase, qi]);
 
     // il prompt tiene conto di quanto misurato, anche se non ancora scritto nella bozza
     const prompt = useMemo(() => {
-        if (phase !== 'prompt') return '';
+        if (phase !== 'prompt' && phase !== 'risposta') return '';
         const draft = { ...visitDraft };
         Object.entries(measures).forEach(([k, v]) => {
             if (String(v).trim()) draft[k] = v;
@@ -158,12 +122,6 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
         if (Object.keys(clean).length) onApplyDraft(clean);
         setRequestId(newRequestId());
         setPhase('prompt');
-    };
-
-    const doCopy = async () => {
-        const ok = await copyText(prompt);
-        setCopied(ok);
-        if (ok) setTimeout(() => setCopied(false), 4000);
     };
 
     const readResponse = () => {
@@ -205,7 +163,6 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
         setPhase('scelta');
     };
 
-    const phaseIdx = PHASES.findIndex((p) => p.id === phase);
     const dietItems = result?.diet && dietPayload ? dietPayload.payload.diet_plan_data.reduce((n, d) => n + d.meals.reduce((k, ml) => k + ml.items.length, 0), 0) : 0;
     const draftHasData = !!applied?.some((c) => c.scope === 'visita') || (!!(result?.diet && dietPayload) && dietOpts.target !== 'independent');
     const goDest = draftHasData
@@ -221,112 +178,59 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
     const dietCtx = useMemo(() => dietContext(patient, visitDraft), [patient, visitDraft]);
     const groups = result ? [...new Set(result.changes.map((c) => c.group))] : [];
 
-    // ---------- schermata finale ----------
-    if (applied) {
-        const byGroup = [...new Set(applied.map((c) => c.group))];
-        return (
-            <Shell onClose={onClose}>
-                <div className="flex-1 overflow-y-auto p-6 sm:p-10">
-                    <div className="text-center">
-                        <div className="mx-auto w-20 h-20 rounded-full grid place-items-center text-white text-4xl" style={{ background: 'var(--ok)', animation: 'uaiPop .6s both, uaiGlow 1.8s .6s 2' }}>
-                            <i className="ph ph-check"></i>
-                        </div>
-                        <h2 className="text-[26px] font-semibold mt-5 uai-in" style={{ animationDelay: '.3s' }}>
-                            Tutto compilato
-                        </h2>
-                        <p className="text-[15px] text-[color:var(--muted)] mt-1 uai-in" style={{ animationDelay: '.4s' }}>
-                            {applied.length} campi scritti in {byGroup.length} sezioni{dietItems ? `, un piano alimentare${dietOpts.target === 'independent' ? ' indipendente' : ''} di ${dietPayload.payload.diet_plan_data.length} giorni (${dietItems} alimenti)` : ''}{trainItems ? ` e una scheda di allenamento (${trainItems} esercizi)` : ''}. {applied.some((c) => c.scope === 'visita') || (dietItems && dietOpts.target !== 'independent') ? 'La visita è in bozza: controllala e salvala quando vuoi.' : ''}
-                        </p>
-                    </div>
-                    <div className="max-w-xl mx-auto mt-8 space-y-2">
-                        {byGroup.map((g, gi) => (
-                            <div key={g} className="uai-in flex items-center gap-3 p-3 rounded-2xl border border-[color:var(--line)] bg-white" style={{ animationDelay: `${0.5 + gi * 0.12}s` }}>
-                                <i className={`ph ${GROUP_ICON[g] || 'ph-check'} text-xl text-[color:var(--ok)]`}></i>
-                                <span className="flex-1 font-medium">{g}</span>
-                                <span className="text-[13px] text-[color:var(--muted)]">{applied.filter((c) => c.group === g).length} campi</span>
-                                <i className="ph ph-check-circle text-xl text-[color:var(--ok)]"></i>
-                            </div>
-                        ))}
-                    </div>
-                    {dietItems > 0 && (
-                        <div className="max-w-xl mx-auto mt-2 uai-in flex items-center gap-3 p-3 rounded-2xl border border-[color:var(--line)] bg-white" style={{ animationDelay: '.9s' }}>
-                            <i className="ph ph-carrot text-xl text-[color:var(--ok)]"></i>
-                            <span className="flex-1 font-medium">Piano alimentare</span>
-                            <span className="text-[13px] text-[color:var(--muted)]">{dietPayload.payload.diet_plan_data.length} giorni</span>
-                            <i className="ph ph-check-circle text-xl text-[color:var(--ok)]"></i>
-                        </div>
-                    )}
-                    {trainItems > 0 && (
-                        <div className="max-w-xl mx-auto mt-2 uai-in flex items-center gap-3 p-3 rounded-2xl border border-[color:var(--line)] bg-white" style={{ animationDelay: '1.05s' }}>
-                            <i className="ph ph-barbell text-xl text-[color:var(--ok)]"></i>
-                            <span className="flex-1 font-medium">Scheda di allenamento</span>
-                            <span className="text-[13px] text-[color:var(--muted)]">{trainingPayload.scheda.weeks.length} settimane</span>
-                            <i className="ph ph-check-circle text-xl text-[color:var(--ok)]"></i>
-                        </div>
-                    )}
-                    {result?.aiNotes?.length > 0 && (
-                        <div className="max-w-xl mx-auto mt-6 p-4 rounded-2xl" style={{ background: '#FFFBD1' }}>
-                            <p className="text-[13px] font-semibold mb-1">L’AI ti segnala:</p>
-                            <ul className="text-[13.5px] list-disc pl-5 space-y-1">
-                                {result.aiNotes.map((n, i) => (
-                                    <li key={i}>{n}</li>
-                                ))}
-                            </ul>
-                        </div>
-                    )}
-                </div>
-                <Footer>
-                    <button className="vw-back" onClick={restart}>
-                        Nuova sessione
-                    </button>
-                    <div className="flex gap-2">
-                        <button className="vw-back" onClick={onClose}>
-                            Chiudi
-                        </button>
-                        <button className="vw-next" onClick={() => { goDest.go(); onClose(); }}>
-                            {goDest.label} <i className="ph ph-arrow-right"></i>
-                        </button>
-                    </div>
-                </Footer>
-            </Shell>
-        );
+    const byGroup = applied ? [...new Set(applied.map((c) => c.group))] : [];
+    const i = ordine.indexOf(phase);
+    const avanti = () => setPhase(ordine[i + 1]);
+    const domanda = (n) => { setVerso(n < qi ? 'indietro' : 'avanti'); setQi(n); };
+    const chiuso = result && !result.ok ? result.fatal : '';
+    const asked = (ai, dove) => {
+        setCopiata(true);
+        setApp(dove === 'app' ? ai : null);
+        setPhase('risposta');
+    };
+
+    let left = indietro(() => setPhase(ordine[i - 1]));
+    if (phase === 'scelta') left = null;
+    let main = null;
+    if (phase === 'intro') {
+        left = chiudi(onClose);
+        main = ['Iniziamo', () => setPhase(avvisato ? ripresa : 'avviso')];
+    } else if (phase === 'avviso') {
+        main = ['Ho capito, continua', () => setPhase(ripresa)];
+    } else if (phase === 'scelta') {
+        main = ['Inizia', () => { setQi(0); setPhase(askQs.length ? 'intervista' : 'misure'); }, !sections.length];
+    } else if (phase === 'intervista') {
+        if (qi > 0) left = indietro(() => domanda(qi - 1));
+        else left = indietro(() => setPhase('scelta'));
+        main = [qi < askQs.length - 1 ? 'Avanti' : 'Alle misure', () => (qi < askQs.length - 1 ? domanda(qi + 1) : goMeasures())];
+    } else if (phase === 'misure') {
+        main = ['Registra e continua', saveMeasures];
+    } else if (phase === 'prompt') {
+        main = ['Ho già la risposta', () => setPhase('risposta'), false, 'chiaro'];
+    } else if (phase === 'risposta') {
+        main = ['Leggi la risposta', readResponse, !pasted.trim()];
+    } else if (phase === 'anteprima') {
+        main = [`Applica ${conta(selCount, 'campo', 'campi')}`, () => { apply(); setPhase('fatto'); }, !selCount];
+    } else if (phase === 'fatto') {
+        left = { icona: 'ph-arrow-counter-clockwise', nome: 'Nuova sessione', fn: restart };
+        main = [goDest.label, () => { goDest.go(); onClose(); }];
     }
 
     return (
-        <Shell onClose={onClose}>
-            {/* Intestazione + passi */}
-            <div className="px-5 sm:px-8 pt-5 pb-4 border-b border-[color:var(--line)] flex-none">
-                <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full grid place-items-center text-white uai-magic">
-                        <i className="ph ph-sparkle text-lg"></i>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                        <h2 className="text-[18px] font-semibold leading-tight">URBIOS AI</h2>
-                        <p className="text-[12.5px] text-[color:var(--muted)] truncate">
-                            {patient.nome} {patient.cognome}
-                        </p>
-                    </div>
-                    <button className="vw-chip !px-0 w-10 !h-10 justify-center" onClick={onClose} aria-label="Chiudi">
-                        <i className="ph ph-x"></i>
-                    </button>
-                </div>
-                <div className="flex gap-1.5 mt-4 overflow-x-auto no-scrollbar">
-                    {PHASES.map((p, i) => (
-                        <div key={p.id} className={`vw-step ${i === phaseIdx ? 'is-active' : i < phaseIdx ? 'is-done' : ''}`}>
-                            <span className="vw-step-dot">
-                                <i className={`ph ${i < phaseIdx ? 'ph-check' : p.icon}`}></i>
-                            </span>
-                            <span className="vw-step-label">{p.label}</span>
-                        </div>
-                    ))}
-                </div>
-            </div>
-
-            <div ref={bodyRef} className="flex-1 overflow-y-auto p-5 sm:p-8">
+        <AiScreen nome={`URBIOS AI · ${patient.nome} ${patient.cognome || ''}`} punti={ordine.length - 1} at={Math.min(i, ordine.length - 2)} chiave={phase === 'intervista' ? `q-${q?.id}` : phase} verso={verso} onClose={onClose} left={left} main={main} largo={phase === 'anteprima'}>
+            <style>{STYLE}</style>
+            {phase === 'intro' && (
+                <Presentazione
+                    scena={{ da: [['ph-chats-circle', 'Intervista'], ['ph-ruler', 'Misure'], ['ph-clock-counter-clockwise', 'Storia']], a: [['Anagrafica', 'compilata'], ['Visita', 'compilata'], ['Piano e scheda', 'pronti']] }}
+                    titolo={`La visita di ${patient.nome}, compilata con l’AI`}
+                    sotto="Fai le domande, scrivi le misure e l’AI ordina tutto nei campi giusti. Prima di scrivere nella scheda controlli tu."
+                    passi={['Rispondi alle domande e misuri', 'L’AI risponde e tu copi la risposta', 'Controlli campo per campo, poi applichi']} />
+            )}
+            {phase === 'avviso' && <Avviso />}
                 {/* ---------- SCELTA ---------- */}
                 {phase === 'scelta' && (
-                    <div className="max-w-2xl mx-auto uai-in">
-                        <h3 className="text-[24px] sm:text-[28px] font-semibold leading-tight">Cosa vuoi che l’AI prepari?</h3>
+                    <div className="flex flex-col">
+                        <h2 >Cosa vuoi che l’AI prepari?</h2>
                         <p className="text-[14.5px] text-[color:var(--muted)] mt-1">In base alla scelta ti farò le domande giuste. Puoi sceglierne più di una.</p>
                         <div className="mt-6 grid gap-2.5">
                             {SECTIONS.map((s) => {
@@ -347,7 +251,7 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
                             })}
                         </div>
                         {sections.includes('dieta') && (
-                            <div className="mt-5 p-4 rounded-2xl border border-[color:var(--line)] bg-white uai-in">
+                            <div className="mt-5 p-4 rounded-2xl border border-[color:var(--line)] bg-white">
                                 <p className="text-[13px] font-semibold mb-3">Opzioni del piano alimentare</p>
                                 <p className="text-[12.5px] text-[color:var(--muted)] mb-2">Quanti giorni di menù?</p>
                                 <div className="flex flex-wrap gap-2">
@@ -371,7 +275,7 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
                                     </button>
                                 </div>
                                 {dietOpts.target === 'independent' && (
-                                    <div className="flex items-center gap-3 flex-wrap mt-3 uai-in">
+                                    <div className="flex items-center gap-3 flex-wrap mt-3">
                                         <input type="date" className="fld !w-auto" disabled={dietOpts.noDate} value={dietOpts.date || ''} onChange={(e) => setDietOpts({ ...dietOpts, date: e.target.value })} aria-label="Data del piano" />
                                         <label className="flex items-center gap-2 text-[14px] cursor-pointer">
                                             <input type="checkbox" className="w-4 h-4" checked={!!dietOpts.noDate} onChange={(e) => setDietOpts({ ...dietOpts, noDate: e.target.checked })} />
@@ -382,7 +286,7 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
                             </div>
                         )}
                         {sections.includes('training') && (
-                            <div className="mt-5 p-4 rounded-2xl border border-[color:var(--line)] bg-white uai-in">
+                            <div className="mt-5 p-4 rounded-2xl border border-[color:var(--line)] bg-white">
                                 <p className="text-[13px] font-semibold mb-3">Opzioni della scheda di allenamento</p>
                                 <p className="text-[12.5px] text-[color:var(--muted)] mb-2">Quante settimane?</p>
                                 <div className="flex flex-wrap gap-2">
@@ -402,7 +306,7 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
                             </div>
                         )}
                         {filledCount > 0 && (
-                            <label className="flex items-start gap-2.5 mt-5 p-4 rounded-2xl border border-[color:var(--line)] bg-white cursor-pointer uai-in">
+                            <label className="flex items-start gap-2.5 mt-5 p-4 rounded-2xl border border-[color:var(--line)] bg-white cursor-pointer">
                                 <input type="checkbox" className="mt-1 w-4 h-4" checked={skipFilled} onChange={(e) => { setSkipFilled(e.target.checked); setQi(0); }} />
                                 <span className="text-[14px]">
                                     <b>Salta le {filledCount} domande già compilate</b>
@@ -415,8 +319,8 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
 
                 {/* ---------- INTERVISTA ---------- */}
                 {phase === 'intervista' && q && (
-                    <div key={q.id} className="max-w-2xl mx-auto uai-in">
-                        <div className="uai-bar mb-6">
+                    <div>
+                        <div className="uai-bar mb-4">
                             <i style={{ width: `${((qi + 1) / askQs.length) * 100}%` }}></i>
                         </div>
                         <p className="text-[12px] font-semibold tracking-wider uppercase text-[color:var(--muted)]">
@@ -431,7 +335,7 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
                                 <i className="ph ph-check-circle"></i> Già compilata {prefill.source[q.id]}: conferma o correggi
                             </p>
                         )}
-                        <h3 className="text-[24px] sm:text-[28px] font-semibold leading-tight mt-2">{q.q}</h3>
+                        <h2 className="mt-2">{q.q}</h2>
                         {q.chips.length > 0 && (
                             <div className="flex flex-wrap gap-2 mt-5">
                                 {q.chips.map((c) => (
@@ -455,17 +359,14 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
                                 if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') qi < askQs.length - 1 ? setQi(qi + 1) : goMeasures();
                             }}
                         />
-                        <p className="inline-flex items-center gap-1.5 text-[12px] mt-2 px-2.5 py-1 rounded-full" style={{ background: '#FFFBD1', color: '#111820' }}>
-                            <i className="ph ph-shield-warning"></i> Non scrivere nome, cognome, residenza, telefono, email o altri dati che identificano il paziente: servono solo i dati clinici.
-                        </p>
-                        <p className="text-[12px] text-[color:var(--muted)] mt-2">Chiedi al paziente, poi tocca le risposte rapide e/o trascrivi quello che dice. “Avanti” senza rispondere salta la domanda. ⌘/Ctrl + Invio per proseguire.</p>
+                        <p className="text-[12px] text-[color:var(--muted)] mt-2">Niente nome o contatti: solo dati clinici. “Avanti” senza rispondere salta la domanda.</p>
                     </div>
                 )}
 
                 {/* ---------- MISURE ---------- */}
                 {phase === 'misure' && (
-                    <div className="max-w-2xl mx-auto uai-in">
-                        <h3 className="text-[24px] font-semibold">Ora le misure</h3>
+                    <div className="flex flex-col">
+                        <h2 className="text-[24px] font-semibold">Ora le misure</h2>
                         <p className="text-[14.5px] text-[color:var(--muted)] mt-1 mb-6">
                             Questi valori vanno <b>direttamente</b> nella visita, senza passare dall’AI: i numeri misurati non si toccano. Pliche e bioimpedenza le inserisci poi nella visita.
                         </p>
@@ -482,95 +383,40 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
                     </div>
                 )}
 
-                {/* ---------- PROMPT ---------- */}
-                {phase === 'prompt' && (
-                    <div className="max-w-3xl mx-auto uai-in">
-                        <h3 className="text-[24px] font-semibold">Ci siamo: copia il prompt</h3>
-                        <p className="text-[14.5px] text-[color:var(--muted)] mt-1">
-                            {answered} risposte raccolte. Vai sul tuo agente AI preferito, incolla il testo e aspetta il risultato.
-                        </p>
-                        <div className="flex items-start gap-2.5 mt-5 p-4 rounded-2xl" style={{ background: '#FFFBD1', color: '#111820' }}>
-                            <i className="ph ph-shield-warning text-lg mt-0.5"></i>
-                            <p className="text-[13.5px]">
-                                <b>Privacy (GDPR e AI Act):</b> il prompt non contiene nome, cognome, residenza né contatti del paziente: solo sesso, età e dati clinici. Non aggiungere dati identificativi quando lo incolli e usa un servizio AI con accordo sul trattamento dei dati (DPA) e senza addestramento sui tuoi dati. Il piano generato è un supporto: va sempre verificato da te prima dell’uso.
-                            </p>
-                        </div>
-                        <label className="block mt-5">
-                            <span className="fld-label">Vuoi dire qualcosa all’AI? (facoltativo)</span>
-                            <textarea className="fld" rows={3} style={{ height: 'auto', padding: 14, resize: 'vertical' }} placeholder="Es. niente pesce, cena veloce, preferisce allenarsi al mattino" value={extra} onChange={(e) => { setExtra(e.target.value); setCopied(false); }} />
+            {phase === 'prompt' && (
+                <Chiedi testo={prompt} sotto={`${conta(answered, 'risposta raccolta', 'risposte raccolte')}, senza nome né contatti. Va bene qualsiasi AI: incollala nella chat e invia.`} onAsk={asked} auto={verso === 'avanti'} torna>
+                    <label className="block">
+                        <span className="fld-label">Vuoi dire qualcosa all’AI? (facoltativo)</span>
+                        <textarea className="fld" rows={2} style={{ height: 'auto', paddingTop: 10 }} placeholder="Es. niente pesce, cena veloce" value={extra} onChange={(e) => setExtra(e.target.value)} />
+                    </label>
+                    {sections.includes('dieta') && (
+                        <label className="iv-casella">
+                            <input type="checkbox" checked={dietOpts.includeFoodList} onChange={(e) => setDietOpts({ ...dietOpts, includeFoodList: e.target.checked })} />
+                            <span>Manda l’elenco dei tuoi alimenti ({foodDB.length.toLocaleString('it-IT')})<small>Se la chat ha limiti di lunghezza, toglilo.</small></span>
                         </label>
-                        {sections.includes('dieta') && (
-                            <label className="flex items-start gap-2.5 mt-5 p-4 rounded-2xl border border-[color:var(--line)] bg-white cursor-pointer">
-                                <input type="checkbox" className="mt-1 w-4 h-4" checked={dietOpts.includeFoodList} onChange={(e) => setDietOpts({ ...dietOpts, includeFoodList: e.target.checked })} />
-                                <span className="text-[14px]">
-                                    <b>Includi l’elenco degli alimenti del tuo database</b> ({foodDB.length.toLocaleString('it-IT')} voci)
-                                    <span className="block text-[12.5px] text-[color:var(--muted)]">L’AI userà i tuoi nomi esatti e il riconoscimento è praticamente sicuro. Rende il prompt più lungo: se l’agente ha limiti di testo, toglila e li abbinerò per somiglianza.</span>
-                                </span>
-                            </label>
-                        )}
-                        {sections.includes('training') && (
-                            <label className="flex items-start gap-2.5 mt-3 p-4 rounded-2xl border border-[color:var(--line)] bg-white cursor-pointer">
-                                <input type="checkbox" className="mt-1 w-4 h-4" checked={trainingOpts.includeExerciseList} onChange={(e) => setTrainingOpts({ ...trainingOpts, includeExerciseList: e.target.checked })} />
-                                <span className="text-[14px]">
-                                    <b>Includi l’elenco degli esercizi del tuo database</b> ({exerciseDB.length.toLocaleString('it-IT')} voci)
-                                    <span className="block text-[12.5px] text-[color:var(--muted)]">L’AI userà i nomi esatti, così figure e analisi dei muscoli funzionano subito.</span>
-                                </span>
-                            </label>
-                        )}
-                        <details className="mt-5">
-                            <summary className="cursor-pointer text-[13px] text-[color:var(--muted)]">Mostra il prompt ({prompt.length.toLocaleString('it-IT')} caratteri)</summary>
-                            <AiTextTools value={prompt} getEl={() => document.getElementById('uai-prompt')} />
-                            <pre id="uai-prompt" className="uai-pre p-4 rounded-2xl bg-[color:var(--soft)] max-h-72 overflow-auto">{prompt}</pre>
-                        </details>
-                        <button className="vw-next w-full mt-5 !h-14 text-[16px]" disabled={!sections.length} onClick={doCopy}>
-                            <i className={`ph ${copied ? 'ph-check' : 'ph-copy'}`}></i> {copied ? 'Copiato! Incollalo nel tuo agente AI' : 'Clicca per copiare il prompt'}
-                        </button>
-                        <ol className="mt-5 space-y-2 text-[14px] text-[color:var(--muted)] list-decimal pl-5">
-                            <li>Apri il tuo agente AI (ChatGPT, Claude, Gemini… quello che preferisci).</li>
-                            <li>Incolla il prompt e invia. Aspetta che finisca di scrivere.</li>
-                            <li>Copia la risposta <b>esattamente come te la dà</b> e torna qui.</li>
-                        </ol>
-                    </div>
-                )}
+                    )}
+                    {sections.includes('training') && (
+                        <label className="iv-casella">
+                            <input type="checkbox" checked={trainingOpts.includeExerciseList} onChange={(e) => setTrainingOpts({ ...trainingOpts, includeExerciseList: e.target.checked })} />
+                            <span>Manda l’elenco dei tuoi esercizi ({exerciseDB.length.toLocaleString('it-IT')})<small>L’AI usa i nomi esatti.</small></span>
+                        </label>
+                    )}
+                </Chiedi>
+            )}
 
-                {/* ---------- RISPOSTA ---------- */}
-                {phase === 'risposta' && (
-                    <div className="max-w-3xl mx-auto uai-in">
-                        <h3 className="text-[24px] font-semibold">Incolla la risposta dell’AI</h3>
-                        <p className="text-[14.5px] text-[color:var(--muted)] mt-1">Anche con testo prima o dopo il blocco: mi occupo io di ripulirla.</p>
-                        <AiTextTools value={pasted} onChange={(v) => { setPasted(v); setResult(null); }} getEl={() => document.getElementById('uai-pasted')} />
-                        <textarea
-                            id="uai-pasted"
-                            autoFocus={!window.matchMedia('(pointer: coarse)').matches}
-                            className="fld uai-pre"
-                            rows={14}
-                            style={{ height: 'auto', padding: 14 }}
-                            placeholder={'```json\n{ "format": "URBIOS-AI", ... }\n```'}
-                            value={pasted}
-                            onChange={(e) => {
-                                setPasted(e.target.value);
-                                setResult(null);
-                            }}
-                        />
-                        {result && !result.ok && (
-                            <div className="mt-4 p-4 rounded-2xl text-[14px]" style={{ background: '#FDECEA', color: '#8A1F11' }}>
-                                <i className="ph ph-warning-circle mr-1"></i> {result.fatal}
-                            </div>
-                        )}
-                    </div>
-                )}
+            {phase === 'risposta' && <Incolla value={pasted} onChange={(v) => { setPasted(v); setResult(null); }} copiata={copiata} testo={prompt} errore={chiuso} app={app} />}
 
                 {/* ---------- ANTEPRIMA ---------- */}
                 {phase === 'anteprima' && result?.ok && (
-                    <div className="max-w-3xl mx-auto">
-                        <div className="uai-in">
-                            <h3 className="text-[24px] font-semibold">Ecco cosa scrivo nel paziente</h3>
+                    <div className="flex flex-col">
+                        <div >
+                            <h2 className="text-[24px] font-semibold">Ecco cosa scrivo nel paziente</h2>
                             <p className="text-[14.5px] text-[color:var(--muted)] mt-1">
                                 {result.changes.length === 0 && !result.diet ? 'Nessuna modifica da applicare.' : result.changes.length === 0 ? 'Controlla il piano alimentare qui sotto.' : `${Object.values(selected).filter(Boolean).length} di ${result.changes.length} campi selezionati. Togli la spunta a ciò che non vuoi.`}
                             </p>
                         </div>
                         {result.notes.length > 0 && (
-                            <div className="mt-4 p-4 rounded-2xl text-[13.5px] space-y-1 uai-in" style={{ background: '#FFFBD1' }}>
+                            <div className="mt-4 p-4 rounded-2xl text-[13.5px] space-y-1" style={{ background: '#FFFBD1' }}>
                                 {result.notes.map((n, i) => (
                                     <p key={i}>
                                         <i className="ph ph-warning mr-1"></i>
@@ -580,7 +426,7 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
                             </div>
                         )}
                         {result.aiNotes.length > 0 && (
-                            <div className="mt-3 p-4 rounded-2xl text-[13.5px] space-y-1 uai-in" style={{ background: '#EAF1FB' }}>
+                            <div className="mt-3 p-4 rounded-2xl text-[13.5px] space-y-1" style={{ background: '#EAF1FB' }}>
                                 <p className="font-semibold">L’AI ti segnala:</p>
                                 {result.aiNotes.map((n, i) => (
                                     <p key={i}>• {n}</p>
@@ -588,7 +434,7 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
                             </div>
                         )}
                         {groups.map((g, gi) => (
-                            <div key={g} className="mt-5 uai-in" style={{ animationDelay: `${gi * 0.08}s` }}>
+                            <div key={g} className="mt-5" style={{ animationDelay: `${gi * 0.08}s` }}>
                                 <p className="flex items-center gap-2 text-[12px] font-semibold tracking-wider uppercase text-[color:var(--muted)] mb-2">
                                     <i className={`ph ${GROUP_ICON[g] || 'ph-dot'} text-base`}></i>
                                     {g}
@@ -625,83 +471,16 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
                         {result.ignored.length > 0 && <p className="text-[12px] text-[color:var(--muted)] mt-4">Chiavi non riconosciute e ignorate: {result.ignored.join(', ')}</p>}
                     </div>
                 )}
-            </div>
 
-            {/* Piede: navigazione */}
-            <Footer>
-                {phase === 'scelta' && (
-                    <>
-                        <span></span>
-                        <button className="vw-next" disabled={!sections.length} onClick={() => { setQi(0); setPhase(askQs.length ? 'intervista' : 'misure'); }}>
-                            Inizia <i className="ph ph-arrow-right"></i>
-                        </button>
-                    </>
-                )}
-                {phase === 'intervista' && (
-                    <>
-                        <button className="vw-back" onClick={() => (qi === 0 ? setPhase('scelta') : setQi(qi - 1))}>
-                            <i className="ph ph-arrow-left"></i>
-                            <span>Indietro</span>
-                        </button>
-                        <button className="vw-next" onClick={() => (qi < askQs.length - 1 ? setQi(qi + 1) : goMeasures())}>
-                            {qi < askQs.length - 1 ? 'Avanti' : 'Alle misure'} <i className="ph ph-arrow-right"></i>
-                        </button>
-                    </>
-                )}
-                {phase === 'misure' && (
-                    <>
-                        <button className="vw-back" onClick={() => setPhase('intervista')}>
-                            <i className="ph ph-arrow-left"></i>
-                            <span>Indietro</span>
-                        </button>
-                        <button className="vw-next" onClick={saveMeasures}>
-                            Registra e genera <i className="ph ph-arrow-right"></i>
-                        </button>
-                    </>
-                )}
-                {phase === 'prompt' && (
-                    <>
-                        <button className="vw-back" onClick={() => setPhase('misure')}>
-                            <i className="ph ph-arrow-left"></i>
-                            <span>Indietro</span>
-                        </button>
-                        <button className="vw-next" onClick={async () => { if (!copied) await doCopy(); setPhase('risposta'); }}>
-                            Ho la risposta <i className="ph ph-arrow-right"></i>
-                        </button>
-                    </>
-                )}
-                {phase === 'risposta' && (
-                    <>
-                        <button className="vw-back" onClick={() => setPhase('prompt')}>
-                            <i className="ph ph-arrow-left"></i>
-                            <span>Indietro</span>
-                        </button>
-                        <button className="vw-next" disabled={!pasted.trim()} onClick={readResponse}>
-                            <i className="ph ph-magic-wand"></i> Leggi la risposta
-                        </button>
-                    </>
-                )}
-                {phase === 'anteprima' && (
-                    <>
-                        <button className="vw-back" onClick={() => setPhase('risposta')}>
-                            <i className="ph ph-arrow-left"></i>
-                            <span>Indietro</span>
-                        </button>
-                        <button className="vw-next vw-save" disabled={!selCount} onClick={apply}>
-                            <i className="ph ph-sparkle"></i> Applica {selCount} campi
-                        </button>
-                    </>
-                )}
-            </Footer>
-        </Shell>
+            {phase === 'fatto' && applied && (
+                <Fatto titolo="Tutto compilato" sotto={`${conta(applied.length, 'campo scritto', 'campi scritti')} in ${conta(byGroup.length, 'sezione', 'sezioni')}${dietItems ? `, un piano alimentare${dietOpts.target === 'independent' ? ' indipendente' : ''} di ${dietPayload.payload.diet_plan_data.length} giorni` : ''}${trainItems ? ` e una scheda di allenamento (${trainItems} esercizi)` : ''}. ${applied.some((c) => c.scope === 'visita') || (dietItems && dietOpts.target !== 'independent') ? 'La visita è in bozza: controllala e salvala quando vuoi.' : ''}`}>
+                    <ul className="iv-visite w-full text-left">
+                        {byGroup.map((gr) => <li key={gr}><div className="iv-voce"><span><i className={`ph ${GROUP_ICON[gr] || 'ph-check'} mr-2`}></i>{gr}</span><b>{conta(applied.filter((c) => c.group === gr).length, 'campo', 'campi')}</b></div></li>)}
+                    </ul>
+                    {result?.aiNotes?.length > 0 && <Note notes={result.aiNotes} />}
+                    <button type="button" className="iv-link" onClick={onClose}>Chiudi</button>
+                </Fatto>
+            )}
+        </AiScreen>
     );
 };
-
-const Shell = ({ children, onClose }) => (
-    <div className="ai-veil fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-6" style={{ background: 'rgba(18,19,23,.45)', backdropFilter: 'blur(6px)' }} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-        <style>{STYLE}</style>
-        <div className="w-full sm:max-w-3xl h-[100dvh] sm:h-[88vh] flex flex-col bg-[var(--paper)] sm:rounded-[28px] overflow-hidden shadow-2xl">{children}</div>
-    </div>
-);
-
-const Footer = ({ children }) => <div className="uai-foot flex-none flex items-center justify-between gap-3 px-5 sm:px-8 py-4 border-t border-[color:var(--line)] bg-[var(--paper)]" style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>{children}</div>;

@@ -46,8 +46,8 @@ export const DietPreviewModal = ({ visit, onClose, onEdit, onBack, onPrint, swap
         <div className={`vd-back ${swap ? 'is-swap' : ''}`} onClick={onClose}>
             <div className={`vd-sheet ${swap ? `is-swap-${swap}` : ''}`} role="dialog" aria-modal="true" aria-label="Piano alimentare" onClick={(e) => e.stopPropagation()}>
                 <header className="vd-head">
-                    <button onClick={onBack || onClose} className="hs-icon vd-back-btn" aria-label="Indietro">
-                        <i className="ph ph-arrow-left"></i>
+                    <button onClick={onBack || onClose} className="nav-back hs-icon vd-back-btn" aria-label="Indietro">
+                        <i className="ph ph-caret-left"></i>
                     </button>
                     <div className="min-w-0 flex-1">
                         <h3 className="vd-title truncate">{name || 'Piano alimentare'}</h3>

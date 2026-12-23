@@ -1,0 +1,169 @@
+/* Primo accesso dal telefono (ProfileSetupPhone.jsx): la sfera di URBIOS al centro, macchie in movimento, una domanda alla volta. */
+.pf { --pf-ease: cubic-bezier(.22, 1, .36, 1); --pf-molla: cubic-bezier(.34, 1.56, .5, 1); --lime: #D9FD38; --lilla: #BAB2F0; --d: 176px;
+    position: relative; isolation: isolate; display: flex; flex-direction: column; overflow: hidden; overflow: clip; background: #fff; color: var(--ink);
+    padding: max(14px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left)); }
+.pf.is-fine { --d: 168px; }
+.pf.is-ciao { --d: 228px; }
+
+/* sfondo: tre macchie che a ogni passo scivolano altrove e intanto respirano. Sfumano nel bianco ai bordi */
+.pf-sfondo { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 90px, #000 calc(100% - 90px), transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 90px, #000 calc(100% - 90px), transparent); }
+.pf-sfondo span { position: absolute; top: 0; left: 0; width: 100vw; height: 100vw; transition: transform 1.3s var(--pf-ease); }
+.pf-sfondo i { position: absolute; inset: -15%; border-radius: 50%; animation: pf-deriva 9s ease-in-out infinite alternate; }
+.pf-sfondo span:nth-child(1) i { background: radial-gradient(closest-side, rgba(217, 253, 56, .95), transparent); }
+.pf-sfondo span:nth-child(2) i { background: radial-gradient(closest-side, rgba(186, 178, 240, .95), transparent); animation-duration: 12s; animation-delay: -4s; }
+.pf-sfondo span:nth-child(3) i { background: radial-gradient(closest-side, rgba(186, 178, 240, .7), transparent); animation-duration: 11s; animation-delay: -7s; }
+.pf-sfondo b { position: absolute; left: var(--x); bottom: -30px; width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff, rgba(255, 255, 255, .35) 55%, rgba(111, 98, 216, .35)); animation: pf-sale var(--t) linear var(--r) infinite; }
+@keyframes pf-sale { from { transform: translate(0, 0); } 33% { transform: translate(14px, -35vh); } 66% { transform: translate(-12px, -70vh); } to { transform: translate(6px, -108vh); } }
+@keyframes pf-deriva { from { transform: translate(-6%, -4%) scale(.92); } to { transform: translate(8%, 7%) scale(1.12); } }
+
+/* la sfera di URBIOS */
+.pf-hero { position: relative; z-index: 2; flex: none; display: flex; justify-content: center; align-items: center; height: calc(var(--d) + 54px); margin-top: 4px; transition: height .6s var(--pf-ease), margin .6s var(--pf-ease); }
+.pf.is-ciao .pf-hero { margin-top: 9vh; }
+.pf-palco { position: relative; width: var(--d); height: var(--d); transition: width .6s var(--pf-molla), height .6s var(--pf-molla); animation: pf-nasce 1.2s var(--pf-molla) backwards, pf-galleggia 4.2s ease-in-out 1.2s infinite; }
+@keyframes pf-nasce { from { opacity: 0; transform: translateY(-60vh) scale(.2) rotate(-200deg); } to { opacity: 1; transform: none; } }
+@keyframes pf-galleggia { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-11px); } }
+.pf-bolla { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; }
+.pf-sfera { position: absolute; inset: 0; line-height: 0; animation: pf-respiro 3.4s ease-in-out infinite; }
+.pf-sfera canvas { width: 100% !important; height: 100% !important; border-radius: 50% !important; }
+@keyframes pf-respiro { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.055) rotate(6deg); } }
+/* il testo si inverte sopra la sfera, come il «Ciao» della prima schermata */
+.pf-dentro { position: relative; display: grid; place-items: center; font-size: calc(var(--d) * .32); font-weight: 600; letter-spacing: -.045em; line-height: 1; color: #fff; mix-blend-mode: difference; animation: pf-salta-dentro .6s var(--pf-molla) .2s backwards; }
+.pf-dentro.is-ciao { font-family: 'Times', 'Times New Roman', serif; font-weight: 800; font-size: calc(var(--d) * .29); transform-origin: 70% 80%; animation: pf-salta-dentro .8s var(--pf-molla) .7s backwards, pf-saluta 2.6s ease-in-out 1.6s infinite; }
+.pf-dentro.is-titolo { font-size: calc(var(--d) * .19); }
+@keyframes pf-salta-dentro { from { opacity: 0; transform: scale(.1) translateY(40%) rotate(-40deg); } to { opacity: 1; transform: none; } }
+@keyframes pf-saluta { 0%, 45%, 100% { transform: none; } 8% { transform: rotate(-11deg) scale(1.08); } 16% { transform: rotate(9deg) scale(1.08); } 24% { transform: rotate(-6deg); } 32% { transform: rotate(3deg); } }
+.pf-dentro .pf-icona { width: calc(var(--d) * .4); height: calc(var(--d) * .4); }
+.pf-icona path { stroke-dasharray: 1 1.01; animation: pf-disegna .8s var(--pf-ease) backwards; }
+@keyframes pf-disegna { from { stroke-dashoffset: 1; opacity: 0; } 5% { opacity: 1; } to { stroke-dashoffset: 0; } }
+.pf-ombra { position: absolute; left: 14%; right: 14%; bottom: -13%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(40, 30, 110, .32), transparent); animation: pf-ombra 4.2s ease-in-out 1.2s infinite; }
+@keyframes pf-ombra { 50% { transform: scale(.72); opacity: .55; } }
+
+/* goccioline che schizzano quando la sfera salta */
+.pf-goccia { position: absolute; top: 50%; left: 50%; z-index: 0; border-radius: 50%; pointer-events: none; }
+/* alla fine: spunta, coriandoli, e la sfera che si apre per entrare */
+.pf-fatto { position: absolute; z-index: 2; right: -2%; bottom: 2%; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--ink); color: var(--lime); box-shadow: 0 10px 22px -8px rgba(18, 19, 23, .6); animation: pf-salta-dentro .7s var(--pf-molla) .8s backwards; }
+.pf-fatto .pf-icona { width: 28px; height: 28px; stroke-width: 2.4; }
+.pf-fatto .pf-icona path { animation-delay: 1.2s !important; }
+.pf-voli { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+.pf-volante { position: absolute; top: 0; left: 0; white-space: nowrap; font-size: 30px; font-weight: 700; letter-spacing: -.03em; color: var(--ink); text-shadow: 0 0 14px rgba(217, 253, 56, 1), 0 0 4px #fff; }
+.pf-coriandolo { position: absolute; top: -16px; width: 9px; height: 15px; border-radius: 3px; animation: pf-cade var(--t) cubic-bezier(.3, .4, .7, 1) var(--r) both; }
+.pf-coriandolo:nth-of-type(3n) { width: 10px; height: 10px; border-radius: 50%; }
+@keyframes pf-cade { from { transform: translate(0, 0) rotate(0); opacity: 1; } 80% { opacity: 1; } to { transform: translate(var(--x), 105vh) rotate(720deg) rotateX(540deg); opacity: 0; } }
+.pf.is-uscita .pf-hero { z-index: 5; }
+.pf.is-uscita .pf-palco { animation: pf-apre .8s cubic-bezier(.7, 0, .3, 1) forwards; }
+@keyframes pf-apre { 0% { transform: none; } 25% { transform: scale(.8) rotate(-20deg); } 100% { transform: translateY(32vh) scale(9) rotate(90deg); opacity: 0; } }
+.pf.is-uscita .pf-dentro, .pf.is-uscita .pf-fatto, .pf.is-uscita .pf-ombra { opacity: 0; transition: opacity .25s; }
+.pf.is-uscita .pf-stage, .pf.is-uscita .pf-foot { opacity: 0; transform: translateY(60px); transition: opacity .35s, transform .5s var(--pf-ease); }
+
+/* le domande scorrono: quelle fatte a sinistra, quelle da fare a destra */
+.pf-stage { position: relative; flex: 1; min-height: 0; margin: 0 -22px; overflow: hidden; overflow: clip; }
+.pf-panel { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 8px 22px; overflow-y: auto; text-align: center;
+    transition: transform .6s var(--pf-ease), opacity .3s, visibility 0s linear .6s; }
+.pf-panel.is-now { transition: transform .6s var(--pf-ease), opacity .4s .08s, visibility 0s; }
+.pf-panel.is-past { transform: translateX(-70%) scale(.9); opacity: 0; visibility: hidden; }
+.pf-panel.is-next { transform: translateX(70%) scale(.9); opacity: 0; visibility: hidden; }
+
+html body .pf .pf-q { flex: none; margin: 0; font-size: 36px; font-weight: 700; letter-spacing: -.045em; line-height: 1.08; color: var(--ink); text-wrap: balance; }
+html body .pf.is-ciao .pf-q { font-size: 50px; }
+.pf-w { display: inline-block; white-space: nowrap; }
+.pf-w > span { display: inline-block; }
+.pf-panel.is-now .pf-w > span { animation: pf-lettera .75s var(--pf-molla) backwards; }
+@keyframes pf-lettera { from { opacity: 0; transform: translateY(.9em) rotate(35deg) scale(.3); } to { opacity: 1; transform: none; } }
+.pf-piacere { display: block; margin-bottom: 4px; font-size: 20px; font-weight: 500; letter-spacing: -.01em; color: var(--muted); }
+.pf-hint { flex: none; margin: 10px 0 0; font-size: 16px; line-height: 1.4; color: #55544F; }
+.pf-panel.is-now .pf-hint { animation: rise .6s var(--pf-ease) .45s backwards; }
+
+/* il campo: testo grande al centro, sotto una riga che si accende */
+.pf-campo { position: relative; flex: none; width: 100%; margin-top: 16px; }
+.pf-campo::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 0; height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--ink), #5B57D9, #B5D71C, var(--ink)) 0 0 / 200% 100%; animation: pf-scorre 2.4s linear infinite; transition: left .5s var(--pf-molla), right .5s var(--pf-molla); }
+@keyframes pf-scorre { to { background-position: -200% 0; } }
+.pf-campo:focus-within::after { left: 4%; right: 4%; }
+.pf-panel.is-now .pf-campo { animation: pf-su .6s var(--pf-ease) .3s backwards; }
+@keyframes pf-su { from { opacity: 0; transform: translateY(26px) scale(.94); } to { opacity: 1; transform: none; } }
+html body .pf .pf-panel input.pf-input { display: block; width: 100%; padding: 6px 0 14px; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; text-align: center;
+    font-size: 30px !important; font-weight: 600; letter-spacing: -.03em; color: var(--ink); }
+.pf-input::placeholder { color: rgba(23, 24, 27, .25); font-weight: 500; }
+.pf-input:focus::placeholder { color: transparent; } /* il cursore al centro taglierebbe la parola */
+
+/* scelte: bolle bianche che entrano una dopo l'altra */
+.pf-scelte { display: flex; flex-wrap: wrap; justify-content: center; flex: none; gap: 9px; width: 100%; margin-top: 18px; }
+.pf-scelte.due { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+.pf-scelta { min-height: 46px; padding: 0 18px; border-radius: 999px; border: 1px solid #fff; background: rgba(255, 255, 255, .72); box-shadow: 0 12px 26px -14px rgba(18, 19, 23, .4);
+    font-size: 15px; font-weight: 600; color: var(--ink); transition: transform .35s var(--pf-molla), background-color .2s, color .2s; }
+.pf-scelte.due .pf-scelta { height: 74px; font-size: 21px; }
+.pf-panel.is-now .pf-scelta { animation: pf-bolle .7s var(--pf-molla) calc(.3s + var(--n) * .1s) backwards, pf-culla 3.2s ease-in-out calc(1.1s + var(--n) * .35s) infinite; }
+@keyframes pf-culla { 50% { translate: 0 -5px; } }
+@keyframes pf-bolle { from { opacity: 0; transform: translateY(30px) scale(.6); } to { opacity: 1; transform: none; } }
+.pf-scelta:active { transform: scale(.92); }
+.pf-scelta[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--lime); transform: scale(1.04); }
+
+/* alla fine: quello che hai scritto, in pillole */
+.pf-raccolti { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; margin: 20px 0 0; padding: 0; list-style: none; }
+.pf-raccolti li { max-width: 100%; overflow-wrap: anywhere; padding: 9px 15px; border-radius: 999px; background: rgba(255, 255, 255, .75); box-shadow: 0 10px 22px -14px rgba(18, 19, 23, .45); font-size: 13.5px; font-weight: 500; }
+.pf-panel.is-now .pf-raccolti li { animation: pf-lato .7s var(--pf-molla) calc(1.1s + var(--n) * .18s) backwards, pf-culla 3.2s ease-in-out calc(2s + var(--n) * .4s) infinite; }
+@keyframes pf-lato { from { opacity: 0; transform: translateX(var(--da)) rotate(12deg); } to { opacity: 1; transform: none; } }
+
+/* tasti in basso: indietro e il tondo che si riempie; all'inizio e alla fine il tondo si allarga */
+.pf-foot { display: flex; flex: none; align-items: center; justify-content: space-between; height: 88px; }
+.pf-back { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 999px; border: 1px solid #fff; background: rgba(255, 255, 255, .72); color: var(--ink);
+    box-shadow: 0 10px 24px -12px rgba(18, 19, 23, .35); transition: transform .4s var(--pf-molla), opacity .3s, width .5s var(--pf-ease), margin .5s var(--pf-ease); }
+.pf.is-ciao .pf-back { width: 0; opacity: 0; transform: scale(0); pointer-events: none; border: 0; }
+.pf-next { position: relative; flex: none; display: flex; align-items: center; justify-content: center; width: 74px; height: 74px; margin: 0 7px; border: 0; border-radius: 999px; background: var(--ink); color: #fff;
+    box-shadow: 0 16px 30px -14px rgba(18, 19, 23, .7); transition: width .6s var(--pf-ease), height .4s var(--pf-ease), margin .5s var(--pf-ease), transform .3s var(--pf-molla), background-color .3s, color .3s; }
+.pf-next.is-largo { width: 100%; height: 60px; margin: 0; }
+.pf.is-fine .pf-next.is-largo { width: calc(100% - 66px); }
+.pf-next:disabled { background: rgba(23, 24, 27, .1); color: rgba(23, 24, 27, .4); box-shadow: none; }
+.pf-next:not(:disabled):active, .pf-back:active { transform: scale(.9); }
+.pf-scritta { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; white-space: nowrap; animation: pf-salta-dentro .4s var(--pf-molla) backwards; }
+.pf-next:not(:disabled) .pf-scritta svg { animation: pf-invita 1.4s ease-in-out infinite; }
+@keyframes pf-invita { 50% { transform: translateX(5px); } }
+.pf-anello { position: absolute; top: -7px; left: -7px; width: 88px; height: 88px; max-width: none; fill: none; stroke-width: 3.5; stroke-linecap: round; transform: rotate(-90deg); transition: opacity .25s; }
+.pf-anello circle { stroke: rgba(23, 24, 27, .09); }
+.pf-anello circle + circle { stroke: var(--ink); stroke-dasharray: 1 1.01; transition: stroke-dashoffset .7s var(--pf-ease); }
+.pf-next.is-largo .pf-anello { opacity: 0; }
+.pf.is-ciao .pf-next:not(:disabled) { animation: pf-chiama 2.6s ease-in-out 1.6s infinite; }
+@keyframes pf-chiama { 0%, 70%, 100% { transform: none; } 80% { transform: scale(1.035); } 90% { transform: scale(.99); } }
+.pf-privacy { flex: none; margin: 2px 8px 0; text-align: center; font-size: 11px; line-height: 1.45; color: var(--muted); animation: rise .6s var(--pf-ease) 1s backwards; }
+
+/* tastiera aperta: la bolla si fa piccola e resta lo stretto necessario.
+   I 44px in fondo stanno liberi perché lì sopra la tastiera l'app sfuma il contenuto (index.css). */
+html[data-kb] .pf { --d: 96px; padding-bottom: 44px; }
+html[data-kb] .pf .pf-hero { height: calc(var(--d) + 34px); margin-top: 0; }
+html[data-kb] .pf .pf-q { font-size: 27px; }
+html[data-kb] .pf .pf-hint { display: none; }
+html[data-kb] .pf .pf-campo { margin-top: 8px; }
+html[data-kb] .pf .pf-scelte { margin-top: 12px; }
+html[data-kb] .pf .pf-foot { height: 74px; }
+html[data-kb] .pf .pf-next:not(.is-largo) { width: 60px; height: 60px; }
+html[data-kb] .pf .pf-anello { width: 74px; height: 74px; }
+@media (max-height: 700px) { html[data-kb] .pf .pf-hero { display: none; } }
+
+/* telefoni bassi */
+@media (max-height: 700px) and (orientation: portrait) {
+    .pf { --d: 124px; }
+    .pf.is-ciao { --d: 170px; }
+    .pf.is-ciao .pf-hero { margin-top: 2vh; }
+    html body .pf .pf-q { font-size: 30px; }
+}
+
+/* telefono coricato: bolla a sinistra, domanda a destra, tasti sotto */
+@media (orientation: landscape) and (max-height: 500px) {
+    .pf, .pf.is-ciao, .pf.is-fine { --d: 120px; display: grid; grid-template-columns: 36% minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 16px; }
+    .pf .pf-hero, .pf.is-ciao .pf-hero { grid-column: 1; grid-row: 1 / -1; height: auto; margin: 0; }
+    .pf-stage { grid-column: 2; grid-row: 1; margin: 0; }
+    .pf-foot { grid-column: 2; grid-row: 2; height: 70px; }
+    html body .pf .pf-q { font-size: 26px; }
+    .pf-scelte.due .pf-scelta { height: 46px; font-size: 16px; }
+    .pf-next { width: 56px; height: 56px; }
+    .pf-next.is-largo { height: 48px; }
+    .pf-anello { width: 70px; height: 70px; }
+    .pf-privacy { display: none; }
+    html[data-kb] .pf .pf-hero { display: flex; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pf *, .pf *::before, .pf *::after { animation: none !important; transition-duration: .01s !important; transition-delay: 0s !important; }
+    .pf-coriandolo, .pf-sfondo b { display: none; }
+}

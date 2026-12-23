@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { foodValues, searchFoods } from '../../../../ai/foodMatcher';
 import { ask } from '../../../ui/ask';
+import { useCompact } from '../../../../hooks/useCompact';
 import { SUB_MODES, addSub, removeSub, setSubMode, suggestSubs, swapSub } from './guidedLogic';
 import './foodPicker.css';
 
@@ -81,6 +82,22 @@ const Pick = ({ food, on, onCompare, onAdd }) => (
     </div>
 );
 
+// Telefono: quattro riquadri col valore del sostituto e quanto cambia rispetto all'alimento del piano.
+const Mini = ({ item, other }) => (
+    <div className="fp-mini">
+        {ROWS.map(([key, label, unit]) => {
+            const d = of(other, key) - of(item, key);
+            return (
+                <div key={key}>
+                    <small>{label}</small>
+                    <b>{of(other, key)}{unit === 'g' && ' g'}</b>
+                    <em>{d === 0 ? 'uguale' : `${d > 0 ? '+' : '-'}${Math.abs(d)}`}</em>
+                </div>
+            );
+        })}
+    </div>
+);
+
 export const SubsModal = ({ item, day, meal, foodDB, index, update, onClose }) => {
     const [q, setQ] = useState('');
     const [mode, setMode] = useState('kcal');
@@ -103,6 +120,93 @@ export const SubsModal = ({ item, day, meal, foodDB, index, update, onClose }) =
     };
     // le proposte già scelte non si ripetono
     const taken = new Set(subs.map((s) => s.name));
+    const compact = useCompact(639);
+
+    if (compact) {
+        const candidate = (f, key) => {
+            const open = focus?.food === f;
+            const p = preview(item, f, mode);
+            return (
+                <div key={key} className={`fp-card ${open ? 'on' : ''}`}>
+                    <div className="fp-card-top">
+                        <button type="button" className="fp-card-name" aria-expanded={open} onClick={() => setFocus(open ? null : { food: f })}>
+                            <span>{f.name}</span>
+                            <small>{p.weight > 0 ? `${p.weight} g` : 'non calcolabile con questo criterio'}</small>
+                        </button>
+                        <button type="button" className="fp-round" onClick={() => add(f)} aria-label={`Aggiungi ${f.name} ai sostituti`}>
+                            <i className="ph ph-plus"></i>
+                        </button>
+                    </div>
+                    {open && <Mini item={item} other={p} />}
+                </div>
+            );
+        };
+        const proposals = suggestions.filter((f) => !taken.has(f.name));
+        return createPortal(
+            <div className="gs-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+                <div className="fp fp-subs is-phone" role="dialog" aria-modal="true" aria-label={`Sostituti di ${item.name}`}>
+                    <div className="fp-head">
+                        <p>Sostituti</p>
+                        <span>di {item.name}, {item.weight} g</span>
+                        <button type="button" onClick={onClose} aria-label="Chiudi">
+                            <i className="ph ph-x"></i>
+                        </button>
+                    </div>
+                    <div className="fp-modes" role="group" aria-label="Calcola i grammi per avere">
+                        {SUB_MODES.map((m) => (
+                            <button type="button" key={m.val} aria-pressed={m.val === current} className={m.val === current ? 'on' : ''} onClick={() => choose(m.val)}>
+                                {m.label}
+                            </button>
+                        ))}
+                    </div>
+                    <input className="fld" placeholder="Cerca un alimento" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cerca un sostituto" />
+                    <div className="fp-list">
+                        {results ? (
+                            <>
+                                {results.length === 0 && <p className="fp-empty">Nessun alimento trovato.</p>}
+                                {results.map((f, i) => candidate(f, i))}
+                            </>
+                        ) : (
+                            <>
+                                {subs.length > 0 && <p className="fp-title">Scelti</p>}
+                                {subs.map((s) => {
+                                    const open = chosen?.id === s.id;
+                                    return (
+                                        <div key={s.id} className={`fp-card ${open ? 'on' : ''}`}>
+                                            <div className="fp-card-top">
+                                                <button type="button" className="fp-card-name" aria-expanded={open} onClick={() => setFocus({ id: s.id })}>
+                                                    <span>{s.name}</span>
+                                                    <small><b>{s.weight} g</b>, {SUB_MODES.find((m) => m.val === (s.mode || 'kcal'))?.label.toLowerCase()}</small>
+                                                </button>
+                                                <button type="button" className="fp-round" aria-label={`Togli ${s.name}`} onClick={() => ask(`Togliere ${s.name} dai sostituti?`).then((ok) => ok && update((d) => removeSub(d, day.id, meal.id, item.id, s.id)))}>
+                                                    <i className="ph ph-trash"></i>
+                                                </button>
+                                            </div>
+                                            {open && (
+                                                <>
+                                                    <Mini item={item} other={s} />
+                                                    <button type="button" className="fp-card-use" onClick={() => update((d) => swapSub(d, day.id, meal.id, item.id, s.id))}>
+                                                        <i className="ph ph-arrows-down-up"></i> Metti questo nel piano
+                                                    </button>
+                                                </>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                                {proposals.length > 0 && <p className="fp-title">Proposte</p>}
+                                {proposals.map((f) => candidate(f, f.name))}
+                                {!subs.length && !proposals.length && <p className="fp-empty">Cerca un alimento da usare al suo posto.</p>}
+                            </>
+                        )}
+                    </div>
+                    <button type="button" className="vw-next fp-done" onClick={onClose}>
+                        Fatto
+                    </button>
+                </div>
+            </div>,
+            document.body
+        );
+    }
 
     return createPortal(
         <div className="gs-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
@@ -179,7 +283,7 @@ export const SubsModal = ({ item, day, meal, foodDB, index, update, onClose }) =
                             </p>
                             <p>
                                 <i className="alt"></i>
-                                <span>{other ? other.name : 'Clicca un alimento per confrontarlo'}</span>
+                                <span>{other ? other.name : 'Scegli un alimento per confrontarlo'}</span>
                                 <b>{other ? `${other.weight} g` : ''}</b>
                             </p>
                         </div>

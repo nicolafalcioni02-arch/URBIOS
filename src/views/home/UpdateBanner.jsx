@@ -92,7 +92,7 @@ const ART = {
 // [colore, testo, classe, disegno, titolo, riga grande, righe piccole]
 const CARDS = [
     ['#8ECDF2', '#08263A', 'w2', 'look', 'Un terzo aspetto', 'Il solito gestionale, ma fatto meglio', ['Menù di lato', 'Il colore lo scegli tu', 'Impostazioni, Aspetto']],
-    ['#FF2DAA', '#fff', '', 'show', 'Mostra al paziente', 'Giri il computer e si vede tutto', ['Prima e adesso', 'Tutte le misure']],
+    ['#FF2DAA', '#fff', '', 'show', 'Mostra al paziente', 'Giri lo schermo e si vede tutto', ['Prima e adesso', 'Tutte le misure']],
     ['#2323FF', '#fff', '', 'ai', 'URBIOS AI', 'Un riquadro solo, e ti avvisa', ['Dieta e scheda', 'Vecchie misure', 'LAF per ore']],
     ['#39FF14', '#0B2A05', 'w2', 'visit', 'La visita in ordine', 'Si scorre molto meno', ['Formule pliche nuove', 'BIVA affiancata', 'Esami a gruppi']],
     ['#FF6A00', '#2A1000', 'w2', 'gym', 'Allenamento', 'Il libro schede, rifatto', ['Una settimana alla volta', 'Riscaldamento', 'Avvertenze']],

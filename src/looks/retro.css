@@ -458,14 +458,6 @@ html[data-look='retro'] .m-row-body { border-bottom-color: var(--line); }
 html[data-look='retro'] .m-empty { border: var(--r-edge); border-radius: 10px; box-shadow: var(--r-shadow); }
 html[data-look='retro'] .m-tabbar { background: var(--r-pink); border-top: var(--r-edge); }
 html[data-look='retro'] .m-search input { border: var(--r-edge); border-radius: 8px; background: #fff; }
-html[data-look='retro'] body .m-dock {
-    background: var(--r-pink) !important;
-    border: var(--r-edge) !important;
-    border-radius: 12px !important;
-    box-shadow: var(--r-shadow-sm) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-}
 
 /* i tasti «di vetro» (telefono e colonne strette) diventano tasti squadrati */
 html[data-look='retro'] body .lg-button:is(.m-gbtn, .m-gbtn-text, .m-gpill) {

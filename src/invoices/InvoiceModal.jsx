@@ -40,8 +40,8 @@ export const InvoiceModal = ({ patient, prof, visit = null, menu = null, service
         onClose();
         if (print && onPrint) onPrint(out.id);
     };
-    const del = () => {
-        if (!window.confirm('Eliminare questa fattura? Il numero resterà vuoto: se serve conservarla, segnala "Annullata".')) return;
+    const del = async () => {
+        if (!(await ask('Eliminare questa fattura? Il numero resterà vuoto: se serve conservarla, segnala "Annullata".'))) return;
         removeInvoice(onUpdateDb, patient.id, inv.id);
         onClose();
     };

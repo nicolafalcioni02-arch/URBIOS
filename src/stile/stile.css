@@ -1210,7 +1210,7 @@ html:root .nv-show header button { text-decoration: none; border: 0; font-size: 
 html:root .nv-show .seg-apple { display: flex; padding: 3px; gap: 2px; background: #e8e8ed; border-radius: 999px !important; }
 html:root .nv-show .seg-apple button { height: 36px; padding: 0 20px; border-radius: 999px !important; background: transparent; }
 html:root .nv-show .seg-apple button.sel { background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14) !important; }
-html:root .nv-show header button.close { height: 42px; padding: 0 22px; border-radius: 999px !important; background: var(--ink); color: #fff; }
+html:root .nv-show header button.close { flex: none; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; font-size: 20px; border-radius: 999px !important; background: var(--ink); color: #fff; }
 html:root .nv-show nav, html:root .nv-show main { background: #fff; border: 0; border-radius: 22px !important; }
 html:root .nv-show nav { margin: 0 0 var(--m) var(--m); padding: 10px; }
 html:root .nv-show nav button { padding: 0 16px; border-radius: 10px !important; }

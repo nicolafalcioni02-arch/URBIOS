@@ -279,7 +279,7 @@ export const analyzePlan = ({ days, foodDB, drvDB, profile, mode = 'standard', t
         out.pct = (value / out.target) * 100;
 
         if (out.ul && value > out.ul) out.status = 'high';
-        else if (value >= out.target) out.status = 'ok';
+        else if (value >= out.target * 0.95) out.status = 'ok'; // 947 su 950 non è qualcosa «da migliorare»: la precisione dei dati è molto più larga del 5%
         else {
             const floor = ref.pri && out.ar ? out.ar : out.target * 0.5; // con la sola AI (non è un fabbisogno) 'insufficiente' solo sotto metà
             out.status = value < floor ? 'low' : 'mid';

@@ -86,7 +86,7 @@ export const WeekPanel = ({ weeks, setWeeks, weekId, ops, onClose }) => {
 
                 <div className="t-wk-actions">
                     <button className="dg-sm" disabled={i === 0} onClick={() => shift(i - 1)}>
-                        <i className="ph ph-arrow-left"></i> Prima
+                        <i className="ph ph-caret-left"></i> Prima
                     </button>
                     <button className="dg-sm" disabled={i === weeks.length - 1} onClick={() => shift(i + 1)}>
                         Dopo <i className="ph ph-arrow-right"></i>

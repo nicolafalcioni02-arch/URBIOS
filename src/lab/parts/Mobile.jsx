@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { MobileTabBar } from '../../components/mobile/MobileChrome';
 import { Icon } from '../ui/icons';
 import { Pill } from '../ui/Pill';
 import { SECTIONS, sectionOf } from '../sections';
@@ -75,6 +76,7 @@ const Home = ({ lab, ov, empty, onExample, onOpen, onGo }) => {
                 <label className="m-search m-search-up">
                     <Icon name="search" size={18} />
                     <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca ovunque" aria-label="Cerca in tutto il laboratorio" enterKeyHint="search" />
+                    <button type="button" className="m-search-x" aria-label={q ? 'Cancella' : 'Chiudi la ricerca'} onClick={(e) => { e.preventDefault(); if (q) setQ(''); else setFind(false); }}><Icon name="x" size={18} /></button>
                 </label>
             )}
         </div>
@@ -355,8 +357,9 @@ const ArticleView = ({ rec, lab, section, onSave, onDelete, onPrint }) => {
                     <div><b>{rec.quantita !== undefined && rec.quantita !== '' ? rec.quantita : '0'}</b><small>{rec.unita || 'pz'}</small></div>
                     <button type="button" onClick={() => step(1)} aria-label="Più uno">+</button>
                 </div>
+                {st.id === 'scaduto' && <p className="lab-expired" role="alert"><Icon name="warn" size={18} /> Scaduto il {fmtDay(rec.scadenza)}: non usarlo, sostituiscilo.</p>}
                 <div className="ar-badges">
-                    <span className={`m-pill ${st.tone}`}>{st.label}</span>
+                    {st.id !== 'scaduto' && <span className={`m-pill ${st.tone}`}>{st.label}</span>}
                     {c && <span className={`ar-cond cond-${c}`}><Icon name={COND[c].icon} size={18} />{COND[c].label}<CondInfoButton onClick={() => setInfo(true)} /></span>}
                 </div>
                 {rows.length > 0 && (
@@ -397,7 +400,7 @@ const MiniApp = ({ k, lab, onSaveIn, onRemove, onPrint, onNewFrom, onNewPage, on
     const section = sectionOf(k);
     const [sel, setSel] = useState(null); // { rec, isNew }
     const rec = sel ? (lab[k] || []).find((r) => r.id === sel.rec.id) || sel.rec : null;
-    const stay = (make) => (...a) => { const r = make(...a, true); if (r) setSel({ rec: r, isNew: false }); return r; };
+    const stay = (make) => async (...a) => { const r = await make(...a, true); if (r) setSel({ rec: r, isNew: false }); return r; };
     return (
         <div className="m-screen mini">
             <div className="mini-bar">
@@ -435,7 +438,7 @@ const Screens = ({ dock, lab, ov, alerts, empty, view, sel, section, onExample, 
     );
 };
 
-// Barra fissa in basso (sempre presente): indietro, URBIOS, impostazioni.
+// In basso la barra di vetro dell'app (sempre presente): indietro, Laboratorio, impostazioni.
 // Swipe verso destra = stesso effetto del tasto indietro (in home riporta alla scelta dell'area: solo con il tasto)
 export const Mobile = (props) => {
     const t0 = React.useRef(null);
@@ -459,11 +462,16 @@ export const Mobile = (props) => {
     return (
         <div className={`m-swipe${props.view === 'calcolatrice' ? ' m-dark' : ''}`} onTouchStart={start} onTouchEnd={end}>
             <Screens {...props} backRef={backRef} />
-            {!props.embed && <nav className="m-dock" aria-label="Navigazione">
-                <GBtn icon="back" size={24} onClick={() => backRef.current && backRef.current()} aria-label={props.view === 'home' ? 'Cambia area' : 'Indietro'} />
-                <span className="m-dock-brand"><UrbiosWordmark size={26} /></span>
-                <GBtn icon="sliders" onClick={props.onSettings} aria-label="Impostazioni" />
-            </nav>}
+            {!props.embed && <div className="m-dock-glass">
+                <MobileTabBar
+                    active={props.view === 'home' ? 'home' : ''}
+                    onSelect={(id) => (id === 'back' ? backRef.current && backRef.current() : id === 'home' ? props.onGo('home') : props.onSettings())}
+                    items={[
+                        { id: 'back', label: props.view === 'home' ? 'Aree' : 'Indietro', icon: 'ph-caret-left' },
+                        { id: 'home', label: 'Laboratorio', icon: 'ph-flask' },
+                        { id: 'settings', label: 'Impostazioni', icon: 'ph-gear' },
+                    ]} />
+            </div>}
         </div>
     );
 };

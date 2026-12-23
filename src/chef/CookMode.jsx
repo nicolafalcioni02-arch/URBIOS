@@ -23,7 +23,7 @@ export const CookMode = ({ recipe, onClose }) => {
                 <p>{steps[k]}</p>
             </div>
             <div className="ch-cook-foot">
-                <button className="vw-chip" onClick={() => go(-1)} disabled={k === 0} style={{ opacity: k === 0 ? 0.35 : 1 }}><i className="ph ph-arrow-left"></i>Indietro</button>
+                <button className="vw-chip" onClick={() => go(-1)} disabled={k === 0} style={{ opacity: k === 0 ? 0.35 : 1 }}><i className="ph ph-caret-left"></i>Indietro</button>
                 <svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r={R} fill="none" stroke="var(--line)" strokeWidth="4" />
                     <circle cx="32" cy="32" r={R} fill="none" stroke="var(--accent)" strokeWidth="4" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - (k + 1) / steps.length)} transform="rotate(-90 32 32)" style={{ transition: 'stroke-dashoffset .5s var(--ease)' }} />
                     <text x="32" y="37" textAnchor="middle" fontSize="14" fontWeight="600" fill="var(--ink)">{k + 1}/{steps.length}</text></svg>

@@ -17,6 +17,62 @@ e non devono restare su un computer che non è più il proprio.
 - **Blocco alla chiusura**: con modifiche non salvate il browser mostra il suo avviso standard (`beforeunload`).
   Un sito web non può forzare un download in quel momento: per questo c'è anche la pastiglia rossa "Non salvato · Salva ora".
 
+## Lavorare su più dispositivi Apple (`sync/`)
+
+La cartella «Archivio URBIOS» sta in **iCloud Drive**. Il Mac (Chrome o Edge) è il punto di unione e legge la cartella
+da solo. L'iPhone non può leggerla né scriverla da sé (limite di Safari): manda il suo file con «Salva su File» e
+prende l'archivio scegliendolo. **L'unione non fa mai domande.** Attivo su Mac/iPhone/iPad (`SYNC_ON`, `PHONE_SYNC`).
+
+| File | Ruolo |
+|---|---|
+| `sync/merge.js` | unione a tre vie, pura: regole e riga di resoconto |
+| `sync/lineage.js` | da quali versioni discende un file (chiave `sync` nel file, mai nel db) |
+| `sync/history.js` | cartella `Storico`: versioni, copia giornaliera, copie prima di unire, file importati |
+| `sync/engine.js` | Mac: raccoglie ciò che è cambiato, unisce, scrive; salvataggio con lo Storico |
+| `sync/useMacSync.js` | quando controllare (apertura, ritorno sull'app, ogni 20 s) |
+| `sync/phone.js`, `sync/usePhoneSync.js` | iPhone: nome del file da mandare, ricezione, ultimo archivio ricevuto |
+| `sync/busy.js` | c'è qualcosa a metà? Allora l'unione aspetta (le schermate si ricaricano) |
+| `../components/archive/PhoneSync.jsx` | schermata dell'iPhone, da «Altro → Sincronizza con il Mac», dal tondo e da «Esci» |
+
+Prove: `npm run test:sync` (cartella finta, Mac e iPhone simulati).
+
+### Casi coperti
+| Caso | Cosa succede |
+|---|---|
+| Primo uso dall'iPhone: cartella fatta a mano, con soli `URBIOS_iphone_*` | sul Mac «Apri il mio archivio» parte dal più recente e unisce gli altri |
+| Modificato o aggiunto da una parte sola | si prende |
+| Stesso dato cambiato su entrambi | testi lunghi ed elenchi semplici: tutti e due; altrimenti resta il dispositivo su cui si unisce (l'altro è nello Storico) |
+| Cancellato di là, rimasto intatto qui | si cancella; il Mac ne tiene copia nello Storico e dice cosa ha tolto |
+| Più di metà dei pazienti spariti in un colpo (almeno 3) | non si cancella nessuno |
+| Cancellato da una parte, modificato dall'altra | resta |
+| Unione con una visita, una finestra o un campo a metà | aspetta; sull'iPhone lo dice |
+| L'iPhone sostituisce l'archivio e copre il lavoro del Mac | recuperato dalle versioni nello Storico |
+| Copie in conflitto di iCloud, più file salvati nella cartella | uniti e spostati nello Storico |
+| File vecchio senza storia lasciato nella cartella | si aggiunge soltanto (può riportare un paziente cancellato) |
+| iPhone: scelta per sbaglio una copia vecchia dell'archivio | non cambia niente |
+| File incompleto (iCloud sta scaricando) | non si tocca, si riprova |
+| Altro archivio, altra chiave, versione più nuova di URBIOS | non si sovrascrive; il lavoro aperto si può mettere da parte |
+| Modifiche scritte mentre si unisce o si controlla | restano e risultano da salvare |
+| Due pazienti diversi nati con lo stesso codice | restano due |
+| Stesso numero di fattura, stesso paziente due volte | lo dice la riga di resoconto |
+| Impostazioni di connettività (app paziente) | restano del singolo dispositivo |
+
+### Regole da non rompere
+- Mai scrivere l'archivio se è cambiato e non è stato letto e unito.
+- Mai `removeEntry` su un file del professionista senza averne verificata la copia nello Storico.
+- Una revisione (`sync.chain`) = un solo contenuto: una versione nello Storico non si riscrive mai.
+- Senza antenato comune non si cancella nulla.
+- L'iPhone non ha uno Storico: in un conflitto vince sempre lui, così non perde niente di non ancora mandato.
+
+### Limiti
+- Nello Storico le copie automatiche si sfoltiscono da sole e dei file mandati dall'iPhone restano gli ultimi 30; gli
+  altri file importati non si toccano. Un paziente cancellato può quindi restare lì a lungo: per una richiesta di
+  cancellazione (GDPR) va svuotata anche quella cartella.
+- L'iPhone non scrive da solo nella cartella: servono i tocchi di «Invia al Mac» e «Prendi dal Mac». Per averlo senza
+  tocchi serve un'app nativa (iCloud) o il collegamento cifrato di `src/connect` (multidispositivo, da fare).
+- Dopo un invio il telefono non può sapere se il file è finito nella cartella giusta: lo sa solo quando riprende
+  l'archivio dal Mac (l'avviso in «Esci» lo ricorda).
+
 ## File
 | File | Ruolo |
 |---|---|

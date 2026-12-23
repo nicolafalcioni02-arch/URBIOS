@@ -77,8 +77,8 @@ export const VisitWizard = ({ patient, visitDraft, sections: SECTIONS, title, st
             )}
             {/* Passi a sinistra, Analisi e Anteprima a destra: il passo attivo si allarga e mostra il nome */}
             <nav className="vw-steps sticky top-0 z-30 -mx-4 md:-mx-8 px-4 md:px-8 py-2.5 mb-5 flex items-center gap-3 rise" aria-label="Passi della visita">
-                <button onClick={onChangeMode} className="vw-chip !px-0 w-10 !h-10 justify-center flex-none" aria-label="Torna a Che visita è" title="Torna a Che visita è">
-                    <i className="ph ph-arrow-left"></i>
+                <button onClick={onChangeMode} className="nav-back vw-chip !px-0 w-10 !h-10 justify-center flex-none" aria-label="Torna a Che visita è" title="Torna a Che visita è">
+                    <i className="ph ph-caret-left"></i>
                 </button>
                 <div ref={railRef} className="vw-rail flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1 relative">
                     {SECTIONS.map((s, i) => {
@@ -94,7 +94,7 @@ export const VisitWizard = ({ patient, visitDraft, sections: SECTIONS, title, st
                 </div>
                 <div className="flex gap-2 flex-none">
                     <button onClick={onAnalysis} className="vw-chip" title="Analisi clinica">
-                        <i className="ph ph-sparkle"></i>
+                        <i className="ph ph-chat-circle-text"></i>
                         <span className="hidden sm:inline">Analisi</span>
                     </button>
                     <button onClick={onPreview} className="vw-chip" title="Anteprima del report">
@@ -109,7 +109,7 @@ export const VisitWizard = ({ patient, visitDraft, sections: SECTIONS, title, st
                 <h2 className="text-[26px] sm:text-[32px] leading-[1.08] font-semibold tracking-[-0.04em] text-[color:var(--ink)]">{current.title}</h2>
                 <p className="text-[14px] text-[color:var(--muted)] mt-1.5 mb-5 max-w-xl">
                     {current.hint}
-                    {counts[step] > 0 && <span className="vw-filled">{counts[step]} compilati</span>}
+                    {counts[step] > 0 && <span className="vw-filled">{counts[step]} {counts[step] === 1 ? 'compilato' : 'compilati'}</span>}
                 </p>
             </div>
 
@@ -136,7 +136,7 @@ export const VisitWizard = ({ patient, visitDraft, sections: SECTIONS, title, st
                         aria-label={step === 0 ? 'Torna alla scelta del tipo di visita' : 'Passo precedente'}
                         title={step === 0 ? 'Torna a scegliere che visita è' : undefined}
                     >
-                        <i className="ph ph-arrow-left"></i>
+                        <i className="ph ph-caret-left"></i>
                         <span>Indietro</span>
                     </button>
                     <span className="hidden sm:block text-center leading-tight min-w-0">

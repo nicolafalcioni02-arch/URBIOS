@@ -80,6 +80,7 @@ const Cards = ({ stats, visits = [], verso = 0 }) => {
     const count = useCountUp(stats.totalVisits, 600);
     const down = delta < 0;
     const asc = [...visits].sort((a, b) => new Date(a.data) - new Date(b.data));
+    const dal = asc[0]?.data ? new Date(asc[0].data).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
     return (
         <section className="hs-hero">
             <div className="hs-main rise" onPointerMove={followLight}>
@@ -116,7 +117,8 @@ const Cards = ({ stats, visits = [], verso = 0 }) => {
                 <div className="hs-tile rise" style={{ animationDelay: '.16s' }}>
                     <p className="hs-tile-label">Visite</p>
                     <p className="hs-tile-figure">{Math.round(count)}</p>
-                    {stats.avgDelta && <p className="hs-tile-note">in media {fmtDelta(Number(stats.avgDelta))} kg a visita</p>}
+                    {stats.avgDelta && <p className="hs-tile-note hs-tile-wide">in media {fmtDelta(Number(stats.avgDelta))} kg a visita</p>}
+                    {dal && <p className="hs-tile-note hs-tile-narrow">dal {dal}</p>}
                 </div>
             </div>
         </section>

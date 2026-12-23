@@ -17,10 +17,8 @@ const PatientNavMobile = ({ onBack, patient, status, view, readOnly, onAi, print
         <header className="m-nav is-solid" data-paziente={patient.id} data-vista={view}>
             <div className="m-nav-side">
                 {inVisit ? (
-                    <Button className="m-gbtn-text" onClick={onCloseVisit} aria-label="Torna alla scheda" icon={<i className="ph ph-caret-left"></i>}>Scheda</Button>
-                ) : (
-                    <Button className="m-gbtn-text" onClick={onBack} aria-label="Torna ai pazienti" icon={<i className="ph ph-caret-left"></i>}>Pazienti</Button>
-                )}
+                    <Button className="m-gbtn-text" onClick={onCloseVisit} aria-label="Esci dalla visita" icon={<i className="ph ph-caret-left"></i>}>Esci</Button>
+                ) : null /* «Pazienti» sta nella barra in basso */}
             </div>
             <span className="m-nav-title is-on">
                 {inVisit ? 'Nuova visita' : `${patient.nome} ${patient.cognome}`}
@@ -30,7 +28,7 @@ const PatientNavMobile = ({ onBack, patient, status, view, readOnly, onAi, print
                 <ArchiveStatusChip orb />
                 {printButton}
                 {onAi && !readOnly && (
-                    <Button className="m-gbtn" onClick={onAi} aria-label="URBIOS AI" icon={<i className="ph ph-sparkle"></i>} />
+                    <Button className="m-gbtn" onClick={onAi} aria-label="URBIOS AI" icon={<i className="ph ph-chat-circle-text"></i>} />
                 )}
             </div>
         </header>
@@ -80,8 +78,8 @@ const PatientHeaderFull = ({ onBack, patient, setView, status, view, readOnly = 
     return (
         <div data-paziente={patient.id} data-vista={view} className="ph-head bg-[var(--paper)]/90 backdrop-blur-xl border-b border-[color:var(--line)] px-4 sm:px-8 py-3 sm:py-4 sticky top-0 z-30 flex flex-col lg:grid lg:grid-cols-[1fr_auto_1fr] items-stretch lg:items-center flex-none gap-3 sm:gap-4">
             <div className="ph-head-id flex items-center gap-3 w-full lg:w-auto min-w-0">
-                <button onClick={onBack} className="vw-chip !px-0 w-10 !h-10 justify-center flex-none" aria-label="Torna ai pazienti">
-                    <i className="ph ph-arrow-left"></i>
+                <button onClick={onBack} className="nav-back vw-chip !px-0 w-10 !h-10 justify-center flex-none" aria-label="Torna ai pazienti">
+                    <i className="ph ph-caret-left"></i>
                 </button>
                 <div className="min-w-0">
                     <h2 className="text-[19px] sm:text-[22px] font-semibold leading-tight text-[color:var(--ink)] truncate">
@@ -146,7 +144,7 @@ const PatientHeaderFull = ({ onBack, patient, setView, status, view, readOnly = 
 
             {onAi && !readOnly && (
                 <button onClick={onAi} className="vw-chip justify-center flex-none" style={{ background: 'var(--ink)', color: '#fff', borderColor: 'var(--ink)' }}>
-                    <i className="ph ph-sparkle"></i> URBIOS AI
+                    <i className="ph ph-chat-circle-text"></i> URBIOS AI
                 </button>
             )}
             </div>

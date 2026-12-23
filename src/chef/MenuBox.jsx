@@ -3,6 +3,7 @@ import { ChefMore } from './ChefMore';
 import { ChefPick } from './ChefPick';
 import { MenuOverview, MenuTools } from './MenuSide';
 import { COURSES, dishNutrition, menuTotals, newDish, newSection } from './chefLogic';
+import { ask } from '../components/ui/ask';
 
 const r0 = (x) => Math.round(x || 0).toLocaleString('it-IT');
 const TABS = [['evento', 'Evento'], ['portate', 'Menù'], ['special', 'Special'], ['lettera', 'Lettera agli chef']];
@@ -57,7 +58,7 @@ export const MenuBox = ({ menu: m, patients, recipes, byId, onPatch, onQty, onGu
                 <div className="ch-mb-stats">
                     <div><b>{m.sections.length}</b><span>portate</span></div>
                     <div><b>{count.portate}</b><span>piatti</span></div>
-                    <div><b>{r0(tot.kcal)}</b><span>kcal</span></div>
+                    <div><b>{r0(tot.kcal)}</b><span title="Una porzione di ogni piatto del menù">kcal, tutti i piatti</span></div>
                     {tot.kcal > 0 && <div className="ch-mb-macro" title={`P ${r0(tot.p)} g · C ${r0(tot.c)} g · G ${r0(tot.f)} g`}>
                         <div className="ch-mb-bar"><i style={{ width: `${mp[0]}%` }}></i><i style={{ width: `${mp[1]}%` }}></i><i style={{ width: `${mp[2]}%` }}></i></div>
                         <span>P {r0(tot.p)} · C {r0(tot.c)} · G {r0(tot.f)} g</span>
@@ -107,7 +108,7 @@ export const MenuBox = ({ menu: m, patients, recipes, byId, onPatch, onQty, onGu
                                     <datalist id="ch-event-kinds">{EVENT_KINDS.map((k) => <option key={k} value={k} />)}</datalist></div>
                                 <div><label className="fld-label">Evento o cliente</label>
                                     <input className="fld" placeholder="Es. Rossi–Bianchi" value={m.event?.name || ''} onChange={(e) => onPatch({ event: { ...m.event, name: e.target.value } })} /></div>
-                                <div><label className="fld-label">Location</label>
+                                <div><label className="fld-label">Luogo</label>
                                     <input className="fld" placeholder="Dove si svolge" value={m.event?.location || ''} onChange={(e) => onPatch({ event: { ...m.event, location: e.target.value } })} /></div>
                                 <div><label className="fld-label">Data</label>
                                     <input className="fld" type="date" value={m.event?.date || ''} onChange={(e) => onPatch({ event: { ...m.event, date: e.target.value } })} /></div>
@@ -143,7 +144,7 @@ export const MenuBox = ({ menu: m, patients, recipes, byId, onPatch, onQty, onGu
                                             <span className="ch-mb-n">{n + 1}</span>
                                             <ChefPick style={{ width: 170, flex: 'none' }} searchable={false} value={sp.kind || 'dieta'} options={KINDS} onChange={(v) => upd({ kind: v })} />
                                             <span className="flex-1"></span>
-                                            <button className="ch-x" onClick={() => window.confirm('Togliere questo caso dal menù?') && onPatch({ specials: m.specials.filter((x) => x.id !== sp.id) })} aria-label="Togli il caso" title="Togli il caso"><i className="ph ph-trash"></i></button>
+                                            <button className="ch-x" onClick={async () => (await ask('Togliere questo caso dal menù?', 'Togli')) && onPatch({ specials: m.specials.filter((x) => x.id !== sp.id) })} aria-label="Togli il caso" title="Togli il caso"><i className="ph ph-trash"></i></button>
                                         </div>
                                         <div className="ch-sp-g">
                                             <div><label className="fld-label">Caso</label><input className="fld" placeholder="Es. Senza glutine, celiaci" value={sp.name} onChange={(e) => upd({ name: e.target.value })} /></div>
@@ -187,7 +188,7 @@ export const MenuBox = ({ menu: m, patients, recipes, byId, onPatch, onQty, onGu
                 </div>
                 <div className="ch-mbox-foot">
                     <ChefMore up items={[
-                        { label: 'Percorso guidato', icon: 'magic-wand', onClick: onGuide },
+                        { label: 'Percorso guidato', icon: 'chat-circle-text', onClick: onGuide },
                         { label: 'Stampa', icon: 'printer', onClick: () => onPrint(true) },
                         { label: 'Elimina menù', icon: 'trash', danger: true, onClick: onDelete },
                     ]} />

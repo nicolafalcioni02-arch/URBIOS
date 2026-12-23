@@ -19,8 +19,8 @@ export const PlansWorkspace = ({ patient, plans = [], active, setActive, onBack,
         <div className="flex flex-col" style={{ minHeight: '100%' }}>
             <div className="vw-steps sticky top-0 z-30 px-4 md:px-8 py-3" aria-label={`${NAME[active]} di ${patient.nome} ${patient.cognome}`}>
                 <div className="max-w-5xl mx-auto flex items-center gap-3">
-                    {!compact && <button onClick={() => (planHome && stepBack.current ? stepBack.current() : (planHome || onBack)())} className="vw-chip !px-0 w-10 !h-10 justify-center flex-none" aria-label={backLabel} title={backLabel}>
-                        <i className="ph ph-arrow-left"></i>
+                    {!compact && <button onClick={() => (planHome && stepBack.current ? stepBack.current() : (planHome || onBack)())} className="nav-back vw-chip !px-0 w-10 !h-10 justify-center flex-none" aria-label={backLabel} title={backLabel}>
+                        <i className="ph ph-caret-left"></i>
                     </button>}
                     <h2 className="flex-none text-[17px] font-semibold text-[color:var(--ink)]">{NAME[active]}</h2>
                     <div ref={setSlot} className="min-w-0 flex-1 flex"></div>

@@ -2,6 +2,7 @@ import React from 'react';
 import { Group, Btn } from '../../../ui/kit';
 import { InputGroup, TextAreaGroup } from '../../../../../components/ui/InputGroup';
 import { TEMPLATE_INCARICO, TEMPLATE_PRIVACY } from '../templates';
+import { ask } from '../../../../../components/ui/ask';
 
 // Testo lungo con il tasto "Usa il testo standard" accanto all'etichetta
 const LongText = ({ label, name, value, template, updateUser }) => (
@@ -12,7 +13,7 @@ const LongText = ({ label, name, value, template, updateUser }) => (
                 variant="secondary"
                 size="sm"
                 icon="template"
-                onClick={() => (!value || confirm('Sostituire il testo attuale con quello standard?')) && updateUser(name, template)}
+                onClick={async () => (!value || (await ask('Sostituire il testo attuale con quello standard?', 'Sostituisci'))) && updateUser(name, template)}
             >
                 Usa il testo standard
             </Btn>

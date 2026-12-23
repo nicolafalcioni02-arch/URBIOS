@@ -1,5 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { AiBox, AiSeg } from '../../../../ai/AiBox';
+import { AiFlow } from '../../../../ai/AiFlow';
+import { Note } from '../../../../ai/AiScreen';
+import { copyText } from '../../../../ai/aiOpen';
 import { buildPrompt, newRequestId, redactText } from '../../../../ai/promptBuilder';
 import { parseAiResponse } from '../../../../ai/responseParser';
 import { DietReview } from '../../../../ai/DietReview';
@@ -7,14 +10,13 @@ import { ACTIVITY, GOALS, MACRO_PRESETS, MEAL_PRESETS, alignToPlan, computeRmr, 
 import { AiInterview, QuestionMenu } from '../../../../ai/AiInterview';
 import { activeQuestions } from '../../../../ai/interview';
 import { useLafCalculator } from '../hooks/useLafCalculator';
-import { AiTextTools } from '../../../../ai/AiTextTools';
 
-// Aiuto AI — "Dimmi qual è il problema": scegli cosa ti serve, copia il prompt, incollalo nel tuo agente AI.
+// Aiuto AI — "Dimmi qual è il problema": scegli cosa ti serve, copia il prompt, incollalo nel tuo assistente AI.
 // Per "costruire un menù" la risposta si incolla qui e il piano viene compilato in automatico.
 
 const PROBLEMS = [
     { id: 'start', icon: 'ph-compass', label: 'Non so da dove iniziare', ask: 'Guidami passo passo nella costruzione del piano alimentare per questo paziente, dalle domande da fare fino alla consegna.' },
-    { id: 'menu', icon: 'ph-magic-wand', label: 'Costruisci tu il menù', ask: 'Costruisci il menù.', fillsPlan: true },
+    { id: 'menu', icon: 'ph-chat-circle-text', label: 'Costruisci tu il menù', ask: 'Costruisci il menù.', fillsPlan: true },
     { id: 'kcal', icon: 'ph-scales', label: 'Il menù non arriva alle kcal', ask: 'Il menù attuale non è in linea con le kcal obiettivo. Dimmi quali alimenti e quali quantità cambiare, in modo concreto, mantenendo i macro.' },
     { id: 'macro', icon: 'ph-chart-pie-slice', label: 'Macro sbilanciati', ask: 'I macro del menù attuale non rispettano le percentuali obiettivo. Proponi modifiche precise (alimenti e grammi).' },
     { id: 'swap', icon: 'ph-arrows-left-right', label: 'Devo sostituire un alimento', ask: 'Devo sostituire un alimento mantenendo kcal e macro simili. Proponi alternative equivalenti con i grammi.' },
@@ -24,26 +26,6 @@ const PROBLEMS = [
 ];
 
 const INTERVIEW = ['obiettivo', 'allergie', 'patologie', 'farmaci', 'alimentazione', 'preferenze', 'd_pasti', 'd_cucina', 'd_preferiti', 'd_sgarri', 'd_allenamento', 'd_budget', 'idratazione', 'note'];
-
-const copyText = async (text) => {
-    try {
-        await navigator.clipboard.writeText(text);
-        return true;
-    } catch {
-        try {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.cssText = 'position:fixed;opacity:0';
-            document.body.appendChild(ta);
-            ta.select();
-            const ok = document.execCommand('copy');
-            document.body.removeChild(ta);
-            return ok;
-        } catch {
-            return false;
-        }
-    }
-};
 
 export const DietHelpModal = ({ patient, calcData, targets, dietDays, foodDB, db, onClose, onApply, onGoals, onData, onPlan, page = false }) => {
     const [step, setStep] = useState('problema');
@@ -148,12 +130,12 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
         }
         setResult(r);
         if (r.ok) setStep('verifica');
+        return r;
     };
 
     const apply = () => {
         if (!built) return;
         onApply({ payload: built.payload, mode, configured: configured && free === null });
-        onClose();
     };
 
     // Nuovo: il riquadro condiviso sopra la schermata
@@ -250,195 +232,69 @@ PROBLEMA: ${problem.label}${problem.ask ? `\n${problem.ask}` : ''}${detail.trim(
                 </>}
                 prompt={prompt} copy={doCopy} pasted={pasted} onPasted={(v) => { setPasted(v); setResult(null); }} result={result} onRead={read}
                 review={checking ? <DietReview parsed={aligned} foodDB={foodDB} ctx={ctx} onPayload={setBuilt} /> : null}
-                onBack={() => setStep('problema')} canApply={!!built} onApply={apply} applyLabel={mode === 'append' && dietDays.length ? 'Aggiungi al piano' : 'Applica il piano'} onClose={onClose} />
+                onBack={() => setStep('problema')} canApply={!!built} onApply={() => { apply(); onClose(); }} applyLabel={mode === 'append' && dietDays.length ? 'Aggiungi al piano' : 'Applica il piano'} onClose={onClose} />
         );
     }
 
+    const hasMenu = dietDays.some((d) => d.meals.some((m) => m.items.length));
+    const fills = !!problem?.fillsPlan;
+    const setup = [
+        {
+            id: 'cosa',
+            blocked: !kind,
+            node: (
+                <>
+                    <h2>Cosa ti serve?</h2>
+                    <div className="iv-scelte">
+                        {PROBLEMS.map((p) => <button key={p.id} type="button" className={kind === p.id ? 'on' : ''} aria-pressed={kind === p.id} onClick={() => { setKind(p.id); setResult(null); }}><i className={`ph ${p.icon}`}></i>{p.label}</button>)}
+                    </div>
+                </>
+            ),
+        },
+        {
+            id: 'dettagli',
+            node: (
+                <>
+                    <h2>{fills ? 'Due indicazioni' : 'Racconta il problema'}</h2>
+                    <p className="iv-sotto">Puoi lasciare vuoto. Niente nome, residenza o contatti del paziente: solo dati clinici.</p>
+                    <textarea className="fld" rows={4} aria-label="Indicazioni" style={{ height: 'auto', paddingTop: 12 }} placeholder={fills ? 'Es. non mangia pesce, pranza in ufficio, allenamento la sera' : 'Es. il giorno 2 è a 1500 kcal invece di 2000'} value={detail} onChange={(e) => { setDetail(e.target.value); setResult(null); }} />
+                    {fills && (
+                        <div className="iv-gruppo">
+                            <b>Quanti giorni di menù?</b>
+                            <div className="iv-chips">{[1, 3, 5, 7].map((n) => <button key={n} type="button" className={days === n ? 'on' : ''} aria-pressed={days === n} onClick={() => setDays(n)}>{n}</button>)}</div>
+                            {!configured && <p className="iv-sotto">Non hai impostato gli obiettivi: l’AI sceglierà anche kcal, nutrienti e pasti.</p>}
+                        </div>
+                    )}
+                </>
+            ),
+        },
+    ];
+    const review = result?.ok && aligned && (
+        <>
+            <h2>Controlla il menù</h2>
+            <Note notes={result.notes} />
+            {hasMenu && (
+                <div className="iv-chips">
+                    {[['append', 'Aggiungi ai giorni'], ['replace', 'Sostituisci i giorni']].map(([id, label]) => <button key={id} type="button" className={mode === id ? 'on' : ''} aria-pressed={mode === id} onClick={() => setMode(id)}>{label}</button>)}
+                </div>
+            )}
+            <div><DietReview parsed={aligned} foodDB={foodDB} ctx={ctx} onPayload={setBuilt} /></div>
+        </>
+    );
+
     return (
-        <div className="dg-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-            <div className="dg-modal">
-                <div className="flex items-center gap-3 px-5 sm:px-7 pt-5 pb-4 border-b border-[color:var(--line)] flex-none">
-                    <div className="w-9 h-9 rounded-full grid place-items-center text-white" style={{ background: 'var(--ink)' }}>
-                        <i className="ph ph-sparkle text-lg"></i>
-                    </div>
-                    <div className="flex-1">
-                        <h2 className="text-[18px] font-semibold leading-tight">Aiuto AI</h2>
-                        <p className="text-[12.5px] text-[color:var(--muted)]">
-                            {step === 'problema' && 'Dimmi qual è il problema'}
-                            {step === 'prompt' && 'Copia e incolla nel tuo agente AI'}
-                            {step === 'risposta' && 'Incolla la risposta'}
-                            {step === 'verifica' && 'Controlla prima di applicare'}
-                        </p>
-                    </div>
-                    <button className="dg-ghost" onClick={onClose} aria-label="Chiudi">
-                        <i className="ph ph-x"></i>
-                    </button>
-                </div>
-
-                <div className="flex-1 overflow-y-auto p-5 sm:p-7">
-                    {step === 'problema' && (
-                        <div className="dg-in">
-                            <h3 className="text-[22px] font-semibold">Cosa ti serve?</h3>
-                            <div className="grid sm:grid-cols-2 gap-2.5 mt-4">
-                                {PROBLEMS.map((p) => (
-                                    <button key={p.id} className={`dg-action ${kind === p.id ? 'primary' : ''}`} onClick={() => setKind(p.id)}>
-                                        <i className={`ph ${p.icon}`}></i>
-                                        <span className="flex-1 text-left">
-                                            <b>{p.label}</b>
-                                        </span>
-                                    </button>
-                                ))}
-                            </div>
-                            {kind && (
-                                <div className="mt-5 dg-in">
-                                    <label className="fld-label">{problem.fillsPlan ? 'Indicazioni per il menù (facoltative)' : 'Descrivi meglio il problema (facoltativo)'}</label>
-                                    <AiTextTools value={detail} onChange={setDetail} getEl={() => document.getElementById('ai-detail')} />
-                                    <textarea
-                                        id="ai-detail"
-                                        className="fld"
-                                        rows={3}
-                                        style={{ height: 'auto', padding: 14 }}
-                                        placeholder={problem.fillsPlan ? 'Es. non mangia pesce, pranza in ufficio, vuole 3 pasti, allenamento la sera…' : 'Es. il giorno 2 è a 1500 kcal invece di 2000…'}
-                                        value={detail}
-                                        onChange={(e) => setDetail(e.target.value)}
-                                    />
-                                    <p className="dg-hint" style={{ color: '#111820' }}><i className="ph ph-shield-warning"></i> Non scrivere nome, residenza, contatti o altri dati che identificano il paziente (GDPR e AI Act): solo dati clinici.</p>
-                                    {problem.fillsPlan && (
-                                        <div className="mt-4">
-                                            <p className="fld-label">Quanti giorni di menù?</p>
-                                            <div className="flex gap-2 flex-wrap">
-                                                {[1, 3, 5, 7].map((n) => (
-                                                    <button key={n} className={`dg-chip ${days === n ? 'on' : ''}`} onClick={() => setDays(n)}>
-                                                        {n === 1 ? '1 giorno tipo' : `${n} giorni`}
-                                                    </button>
-                                                ))}
-                                            </div>
-                                            {!configured && <p className="dg-hint mt-3">Non hai ancora impostato gli obiettivi: l’AI sceglierà anche kcal, macro e pasti, e li applico io.</p>}
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-                        </div>
-                    )}
-
-                    {step === 'prompt' && (
-                        <div className="dg-in">
-                            <h3 className="text-[22px] font-semibold">Copia il prompt</h3>
-                            <p className="dg-sub">Incollalo nel tuo agente AI preferito (ChatGPT, Claude, Gemini…) e aspetta la risposta.{problem?.fillsPlan ? ' Poi copiala esattamente com’è e torna qui.' : ''}</p>
-                            <p className="dg-hint" style={{ color: '#111820' }}><i className="ph ph-shield-warning"></i> Non scrivere nome, residenza, contatti o altri dati che identificano il paziente (GDPR e AI Act): solo dati clinici.</p>
-                            <details className="mt-4">
-                                <summary className="cursor-pointer text-[13px] text-[color:var(--muted)]">Mostra il testo ({prompt.length.toLocaleString('it-IT')} caratteri)</summary>
-                                <AiTextTools value={prompt} getEl={() => document.getElementById('ai-prompt')} />
-                                <pre id="ai-prompt" className="mt-2 p-4 rounded-2xl bg-[color:var(--soft)] max-h-64 overflow-auto text-[12px] whitespace-pre-wrap">{prompt}</pre>
-                            </details>
-                            <button className="vw-next w-full mt-5 !h-14 text-[16px]" onClick={doCopy}>
-                                <i className={`ph ${copied ? 'ph-check' : 'ph-copy'}`}></i> {copied ? 'Copiato!' : 'Clicca per copiare il prompt'}
-                            </button>
-                        </div>
-                    )}
-
-                    {step === 'risposta' && (
-                        <div className="dg-in">
-                            <h3 className="text-[22px] font-semibold">Incolla la risposta dell’AI</h3>
-                            <p className="dg-sub">Anche con testo prima o dopo: ripulisco io.</p>
-                            <AiTextTools value={pasted} onChange={(v) => { setPasted(v); setResult(null); }} getEl={() => document.getElementById('ai-pasted')} />
-                            <textarea
-                                id="ai-pasted"
-                                autoFocus
-                                className="fld"
-                                rows={12}
-                                style={{ height: 'auto', padding: 14, fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 12.5 }}
-                                placeholder={'```json\n{ "format": "URBIOS-AI", ... }\n```'}
-                                value={pasted}
-                                onChange={(e) => {
-                                    setPasted(e.target.value);
-                                    setResult(null);
-                                }}
-                            />
-                            {dietDays.length > 0 && (
-                                <div className="flex gap-2 mt-4 flex-wrap">
-                                    <button className={`dg-chip ${mode === 'append' ? 'on' : ''}`} onClick={() => setMode('append')}>
-                                        Aggiungi ai giorni esistenti
-                                    </button>
-                                    <button className={`dg-chip ${mode === 'replace' ? 'on' : ''}`} onClick={() => setMode('replace')}>
-                                        Sostituisci i giorni
-                                    </button>
-                                </div>
-                            )}
-                            {result && !result.ok && <div className="mt-4 p-4 rounded-2xl text-[14px]" style={{ background: '#FDECEA', color: '#8A1F11' }}>{result.fatal}</div>}
-                        </div>
-                    )}
-
-                    {step === 'verifica' && result?.ok && aligned && (
-                        <div className="dg-in">
-                            {result.notes.length > 0 && (
-                                <div className="p-4 rounded-2xl text-[13.5px] space-y-1" style={{ background: '#FFFBD1' }}>
-                                    {result.notes.map((n, i) => (
-                                        <p key={i}>
-                                            <i className="ph ph-warning mr-1"></i>
-                                            {n}
-                                        </p>
-                                    ))}
-                                </div>
-                            )}
-                            <DietReview parsed={aligned} foodDB={foodDB} ctx={ctx} onPayload={setBuilt} />
-                        </div>
-                    )}
-                </div>
-
-                <div className="flex-none flex items-center justify-between gap-3 px-5 sm:px-7 py-4 border-t border-[color:var(--line)]">
-                    {step === 'problema' && (
-                        <>
-                            <span></span>
-                            <button className="vw-next" disabled={!kind} style={!kind ? { opacity: 0.4, pointerEvents: 'none' } : undefined} onClick={() => setStep('prompt')}>
-                                Genera il prompt <i className="ph ph-arrow-right"></i>
-                            </button>
-                        </>
-                    )}
-                    {step === 'prompt' && (
-                        <>
-                            <button className="vw-back" onClick={() => setStep('problema')}>
-                                <i className="ph ph-arrow-left"></i> Indietro
-                            </button>
-                            {problem?.fillsPlan ? (
-                                <button
-                                    className="vw-next"
-                                    onClick={async () => {
-                                        if (!copied) await doCopy();
-                                        setStep('risposta');
-                                    }}
-                                >
-                                    Ho la risposta <i className="ph ph-arrow-right"></i>
-                                </button>
-                            ) : (
-                                <button className="vw-next" onClick={onClose}>
-                                    Fatto
-                                </button>
-                            )}
-                        </>
-                    )}
-                    {step === 'risposta' && (
-                        <>
-                            <button className="vw-back" onClick={() => setStep('prompt')}>
-                                <i className="ph ph-arrow-left"></i> Indietro
-                            </button>
-                            <button className="vw-next" disabled={!pasted.trim()} style={!pasted.trim() ? { opacity: 0.4, pointerEvents: 'none' } : undefined} onClick={read}>
-                                <i className="ph ph-magic-wand"></i> Leggi la risposta
-                            </button>
-                        </>
-                    )}
-                    {step === 'verifica' && (
-                        <>
-                            <button className="vw-back" onClick={() => setStep('risposta')}>
-                                <i className="ph ph-arrow-left"></i> Indietro
-                            </button>
-                            <button className="vw-next vw-save" disabled={!built} onClick={apply}>
-                                <i className="ph ph-sparkle"></i> {mode === 'append' && dietDays.length ? 'Aggiungi al piano' : 'Applica il piano'}
-                            </button>
-                        </>
-                    )}
-                </div>
-            </div>
-        </div>
+        <AiFlow nome="Menù con l’AI" onClose={onClose}
+            intro={{
+                scena: { da: [['ph-target', 'Obiettivi'], ['ph-heartbeat', 'Salute'], ['ph-database', 'Alimenti']], a: [['Colazione', 'in grammi'], ['Pranzo', 'in grammi'], ['Cena', 'in grammi']] },
+                titolo: `Il menù di ${patient.nome}, preparato con l’AI`,
+                sotto: 'Kcal, nutrienti e i tuoi alimenti partono già nella richiesta. Tu controlli la proposta prima che entri nel piano.',
+                passi: ['Dici cosa ti serve', 'L’AI risponde e tu copi la risposta', 'Controlli pasto per pasto, poi applichi'],
+            }}
+            setup={setup} testo={prompt} rispondi={!kind || fills}
+            onRead={read} errore={result && !result.ok ? result.fatal : ''} onForget={() => setResult(null)} review={review}
+            apply={{ label: mode === 'append' && dietDays.length ? 'Aggiungi al piano' : 'Applica il piano', disabled: !built, fn: apply }}
+            fatto={!kind || fills
+                ? { titolo: 'Menù nel piano', sotto: 'Lo trovi nel passo Menù: controllalo e ritocca le quantità.', cta: 'Vai al menù', fn: onClose }
+                : { titolo: 'Ora leggi nell’AI', sotto: 'Incolla la richiesta nella chat: i consigli li trovi lì.', cta: 'Chiudi', fn: onClose }} />
     );
 };

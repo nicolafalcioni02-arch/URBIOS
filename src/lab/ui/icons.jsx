@@ -44,6 +44,7 @@ const PATHS = {
     hline: <path d="M4 12h16" />,
     sliders: (<><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>),
     clock: (<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>),
+    warn: (<><path d="M12 4.5 21 19.5H3z" /><path d="M12 10v4.4M12 17v.01" /></>),
     info: (<><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5.5M12 7.6v.01" /></>),
     mic: (<><rect x="9" y="3.5" width="6" height="11" rx="3" /><path d="M6 11.5a6 6 0 0 0 12 0M12 17.5V21" /></>),
     camera: (<><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10H4z" /><circle cx="12" cy="13.5" r="3.3" /></>),

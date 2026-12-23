@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { TabBar, Button } from 'glisse';
 import { CORICATO, useMedia } from '../../hooks/useCompact';
 
@@ -7,7 +8,11 @@ import { CORICATO, useMedia } from '../../hooks/useCompact';
 
 // items: [{ id, label, icon, badge?, dot? }]
 // Barra delle sezioni in vetro liquido (glisse): la pastiglia segue il dito e si solleva come una lente.
-export const MobileTabBar = (props) => (useMedia(CORICATO) ? <MobileRail {...props} /> : <MobileBar {...props} />);
+// `fissa`: per le schermate che scorrono tutte (Chef, Contabilità, Laboratorio): la barra esce dalla pagina e resta in fondo.
+export const MobileTabBar = ({ fissa, ...props }) => {
+    const bar = useMedia(CORICATO) ? <MobileRail {...props} /> : <MobileBar {...props} fissa={fissa} />;
+    return fissa ? createPortal(bar, document.body) : bar;
+};
 
 const MobileRail = ({ items, active, onSelect }) => (
     <nav className="m-rail" aria-label="Sezioni">
@@ -23,8 +28,8 @@ const MobileRail = ({ items, active, onSelect }) => (
     </nav>
 );
 
-const MobileBar = ({ items, active, onSelect }) => (
-    <nav className="m-tabbar" aria-label="Sezioni">
+const MobileBar = ({ items, active, onSelect, fissa }) => (
+    <nav className={`m-tabbar${fissa ? ' is-fissa' : ''}`} style={{ '--voci': items.length }} aria-label="Sezioni">
         <TabBar
             aria-label="Sezioni"
             value={active}

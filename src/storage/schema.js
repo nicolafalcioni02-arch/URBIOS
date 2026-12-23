@@ -1,6 +1,6 @@
 // Schema unico del database URBIOS + normalizzazione/migrazione.
 // Ogni volta che il formato cambia: incrementare SCHEMA_VERSION e gestire il passaggio in `normalizeDb`.
-import { DEFAULT_FORMULAS, DEFAULT_RANGE_EMATO, EMPTY_DB } from '../logic/db_defaults';
+import { DEFAULT_FORMULAS, DEFAULT_RANGE_EMATO, EMPTY_DB } from '../logic/db_defaults.js';
 
 export const SCHEMA_VERSION = 1;
 

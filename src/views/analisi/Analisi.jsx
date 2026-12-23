@@ -99,7 +99,7 @@ export const Analisi = ({ onClose, patient, visitData, updateDraft, report, sess
 
     return ReactDOM.createPortal(
         <div className="an-veil fixed top-0 left-0 w-screen h-screen z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4 fade-enter">
-            <div style={{ background: '#F6F5F2' }} className="w-full max-w-[1680px] h-full sm:h-[95vh] rounded-none sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden relative border border-gray-200">
+            <div style={{ background: '#fff' }} className="w-full max-w-[1680px] h-full sm:h-[95vh] rounded-none sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden relative border border-gray-200">
                 {/* --- HEADER --- */}
                 <AnalisiHeader onClose={onClose} patient={patient} />
 
@@ -107,18 +107,18 @@ export const Analisi = ({ onClose, patient, visitData, updateDraft, report, sess
                 <div className="flex-1 p-3 sm:p-5 overflow-y-auto lg:overflow-hidden">
                     <div className="flex flex-col lg:flex-row gap-4 lg:h-full">
                         {/* Colonna sinistra: modello 3D che segue le misure */}
-                        <aside className="lg:w-[400px] xl:w-[460px] flex-none bg-white rounded-2xl border border-stone-200 flex flex-col overflow-hidden h-[520px] lg:h-full">
-                            <div className="px-4 py-3 border-b border-stone-100 flex items-center justify-between gap-3">
+                        <aside className="lg:w-[400px] xl:w-[460px] flex-none bg-white rounded-2xl border border-zinc-200 flex flex-col overflow-hidden h-[520px] lg:h-full">
+                            <div className="px-4 py-3 border-b border-zinc-100 flex items-center justify-between gap-3">
                                 <div className="min-w-0">
-                                    <div className="text-[13px] font-bold text-stone-900">Modello corporeo</div>
-                                    <div className="text-[11px] text-stone-500 truncate">
-                                        {model.altezza ? `${model.altezza} cm` : '-- cm'} · {model.peso ? `${model.peso} kg` : '-- kg'}
+                                    <div className="text-[13px] font-bold text-zinc-900">Modello corporeo</div>
+                                    <div className="text-[11px] text-zinc-500 truncate">
+                                        {model.altezza ? `${model.altezza} cm` : '-- cm'} · {model.peso ? `${String(model.peso).replace('.', ',')} kg` : '-- kg'}
                                         {comp.fm > 0 ? ` · ${comp.fm.toFixed(1).replace('.', ',')}% grasso` : ''}
                                     </div>
                                 </div>
-                                <div className="flex p-0.5 rounded-full bg-stone-100 flex-none">
+                                <div className="flex p-0.5 rounded-full bg-zinc-100 flex-none">
                                     {[['circ', 'Circonferenze'], ['pliche', 'Pliche']].map(([id, l]) => (
-                                        <button key={id} onClick={() => setLayer3d(id)} className={`px-3 h-7 rounded-full text-[11px] font-bold transition-colors ${layer3d === id ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-900'}`}>
+                                        <button key={id} onClick={() => setLayer3d(id)} className={`px-3 h-7 rounded-full text-[11px] font-bold transition-colors ${layer3d === id ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500 hover:text-zinc-900'}`}>
                                             {l}
                                         </button>
                                     ))}
@@ -127,7 +127,7 @@ export const Analisi = ({ onClose, patient, visitData, updateDraft, report, sess
                             <div className="flex-1 min-h-0">
                                 <Body3D model={model} showRings={layer3d === 'circ'} showPliche={layer3d === 'pliche'} />
                             </div>
-                            <div className="px-4 py-2.5 border-t border-stone-100 text-[11px] text-stone-500 leading-snug flex gap-2">
+                            <div className="px-4 py-2.5 border-t border-zinc-100 text-[11px] text-zinc-500 leading-snug flex gap-2">
                                 <i className="ph ph-hand-grabbing text-[14px] mt-px flex-none"></i>
                                 <span>
                                     {layer3d === 'circ'

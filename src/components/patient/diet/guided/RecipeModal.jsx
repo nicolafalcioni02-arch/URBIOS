@@ -7,29 +7,9 @@ import { defaultChoice } from '../../../../ai/dietSection';
 import { FoodSearch } from './MenuStep';
 import { genId } from './guidedLogic';
 import { isRecipe, makeRecipe, mealItemsCopy, recipeStats, recipeToItem } from './recipeLogic';
-import { AiTextTools } from '../../../../ai/AiTextTools';
+import { RecipeAiFlow } from '../../../../ai/RecipeAiFlow';
 
 // Ricette: libreria, editor e creazione con AI. Una ricetta si inserisce nel pasto come UN alimento (es. "Ciambellone", 80 g).
-
-const copyText = async (text) => {
-    try {
-        await navigator.clipboard.writeText(text);
-        return true;
-    } catch {
-        try {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.cssText = 'position:fixed;opacity:0';
-            document.body.appendChild(ta);
-            ta.select();
-            const ok = document.execCommand('copy');
-            document.body.removeChild(ta);
-            return ok;
-        } catch {
-            return false;
-        }
-    }
-};
 
 const BADGE = {
     ok: { t: 'Riconosciuto', bg: '#DCE9E1', fg: '#1F6B49' },
@@ -43,7 +23,7 @@ const fmt = (x) => Math.round(x * 10) / 10;
 
 export const RecipeModal = ({ patient, db, foodDB, mealLibrary, setMealLibrary, onAdd, onClose }) => {
     const index = useMemo(() => buildIndex(foodDB), [foodDB]);
-    const [view, setView] = useState('list'); // list | edit | ai | paste
+    const [view, setView] = useState('list'); // list | edit | ai
     const [q, setQ] = useState('');
     const [portions, setPortions] = useState({});
     const [draft, setDraft] = useState(blankDraft());
@@ -53,9 +33,6 @@ export const RecipeModal = ({ patient, db, foodDB, mealLibrary, setMealLibrary, 
     // creazione con AI
     const [ai, setAi] = useState({ title: '', servings: 8, notes: '', includeFoodList: true });
     const [requestId] = useState(newRequestId);
-    const [copied, setCopied] = useState(false);
-    const [pasted, setPasted] = useState('');
-    const [err, setErr] = useState('');
 
     const recipes = mealLibrary.filter(isRecipe);
     const saved = mealLibrary.filter((m) => !isRecipe(m));
@@ -95,15 +72,10 @@ export const RecipeModal = ({ patient, db, foodDB, mealLibrary, setMealLibrary, 
 
     // ---- AI ----
     const prompt = useMemo(() => buildRecipePrompt({ patient, foodDB, requestId, title: ai.title, servings: ai.servings, notes: ai.notes, includeFoodList: ai.includeFoodList }), [patient, foodDB, requestId, ai]);
-    const doCopy = async () => {
-        const ok = await copyText(prompt);
-        setCopied(ok);
-        if (ok) setTimeout(() => setCopied(false), 4000);
-    };
-    const readAi = () => {
-        const r = parseAiResponse(pasted, { patient, visitDraft: {}, db, requestId, foodDB, exerciseDB: [] });
-        if (!r.ok) return setErr(r.fatal);
-        if (!r.recipe) return setErr('La risposta non contiene la sezione "ricetta". Rigenera con il prompt di URBIOS.');
+    const readAi = (text) => {
+        const r = parseAiResponse(text, { patient, visitDraft: {}, db, requestId, foodDB, exerciseDB: [] });
+        if (!r.ok) return { ok: false, fatal: r.fatal };
+        if (!r.recipe) return { ok: false, fatal: 'La risposta non contiene la sezione "ricetta". Rigenera con il prompt di URBIOS.' };
         const rc = r.recipe;
         const ings = rc.ingredients.map((it) => {
             const c = defaultChoice(it);
@@ -115,21 +87,26 @@ export const RecipeModal = ({ patient, db, foodDB, mealLibrary, setMealLibrary, 
             if (c.type === 'ai') return { ...base, name: it.aiName, ...c.values, status: 'ai', aiEstimated: true };
             return { ...base, name: it.aiName, kcal: 0, p: 0, c: 0, f: 0, status: 'none' };
         });
-        setDraft({ id: null, title: rc.title, servings: rc.servings, finalWeight: rc.finalWeight || '', steps: rc.steps, note: rc.note, ings });
-        setErr('');
+        const bozza = { id: null, title: rc.title, servings: rc.servings, finalWeight: rc.finalWeight || '', steps: rc.steps, note: rc.note, ings };
+        return { ok: true, notes: r.notes, titolo: rc.title, porzioni: rc.servings, voci: ings.map((x) => ({ id: x.id, nome: x.name, grammi: x.weight })), dati: bozza };
+    };
+    const openDraft = (bozza) => {
+        setDraft(bozza);
         setSearchRow(null);
         setView('edit');
     };
 
-    const title = { list: 'Ricette', edit: draft.id ? 'Modifica ricetta' : 'Nuova ricetta', ai: 'Crea la ricetta con l’AI', paste: 'Incolla la risposta' }[view];
+    const title = { list: 'Ricette', edit: draft.id ? 'Modifica ricetta' : 'Nuova ricetta', ai: '' }[view];
+
+    if (view === 'ai') return <RecipeAiFlow valore={ai} onChange={setAi} testo={prompt} leggi={readAi} onDone={openDraft} onClose={() => setView('list')} />;
 
     return (
         <div className="dg-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
             <div className="dg-modal">
                 <div className="flex items-center gap-3 px-5 sm:px-7 pt-5 pb-4 border-b border-[color:var(--line)] flex-none">
                     {view !== 'list' && (
-                        <button className="dg-ghost" aria-label="Indietro" onClick={() => setView(view === 'paste' ? 'ai' : 'list')}>
-                            <i className="ph ph-arrow-left"></i>
+                        <button className="nav-back dg-ghost" aria-label="Indietro" onClick={() => setView('list')}>
+                            <i className="ph ph-caret-left"></i>
                         </button>
                     )}
                     <div className="w-9 h-9 rounded-full grid place-items-center" style={{ background: 'var(--soft)' }}>
@@ -154,7 +131,7 @@ export const RecipeModal = ({ patient, db, foodDB, mealLibrary, setMealLibrary, 
                                     </span>
                                 </button>
                                 <button className="dg-action" onClick={() => setView('ai')}>
-                                    <i className="ph ph-sparkle"></i>
+                                    <i className="ph ph-chat-circle-text"></i>
                                     <span className="flex-1 text-left">
                                         <b>Creala con l’AI</b>
                                         <small>Es. “ciambellone senza lattosio”</small>
@@ -248,8 +225,8 @@ export const RecipeModal = ({ patient, db, foodDB, mealLibrary, setMealLibrary, 
                                     const b = BADGE[i.status];
                                     return (
                                         <div key={i.id} className="border-b last:border-b-0 border-[color:var(--line)] p-3.5">
-                                            <div className="flex items-center gap-3">
-                                                <div className="flex-1 min-w-0">
+                                            <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-2">
+                                                <div className="basis-full sm:basis-0 flex-1 min-w-0">
                                                     <p className="text-[14.5px] font-medium break-words">{i.name}</p>
                                                     {i.aiName && i.aiName !== i.name && <p className="text-[12px] text-[color:var(--muted)]">l’AI aveva scritto “{i.aiName}”</p>}
                                                     <p className="text-[12px] text-[color:var(--muted)]">{Math.round((Number(i.kcal) * Number(i.weight)) / 100)} kcal</p>
@@ -259,7 +236,7 @@ export const RecipeModal = ({ patient, db, foodDB, mealLibrary, setMealLibrary, 
                                                         {b.t}
                                                     </button>
                                                 )}
-                                                <div className="dg-stepper">
+                                                <div className="dg-stepper ml-auto">
                                                     <input inputMode="decimal" value={i.weight} onChange={(e) => setIng(i.id, { weight: e.target.value })} aria-label="Grammi" />
                                                     <span>g</span>
                                                 </div>
@@ -322,57 +299,6 @@ export const RecipeModal = ({ patient, db, foodDB, mealLibrary, setMealLibrary, 
                         </div>
                     )}
 
-                    {/* ---------- AI: richiesta ---------- */}
-                    {view === 'ai' && (
-                        <div className="dg-in">
-                            <p className="dg-sub !mt-0">Dimmi cosa vuoi: l’AI scrive ingredienti e procedimento, e URBIOS calcola kcal e macro dal tuo database.</p>
-                            <label className="fld-label mt-4">Che ricetta?</label>
-                            <input className="fld" placeholder="Es. Ciambellone, tiramisù light, pane integrale…" value={ai.title} onChange={(e) => setAi({ ...ai, title: e.target.value })} />
-                            <div className="grid grid-cols-2 gap-3 mt-3">
-                                <div>
-                                    <label className="fld-label">Porzioni</label>
-                                    <input className="fld" inputMode="numeric" value={ai.servings} onChange={(e) => setAi({ ...ai, servings: e.target.value })} />
-                                </div>
-                            </div>
-                            <label className="fld-label mt-3">Richieste particolari (facoltative)</label>
-                            <AiTextTools value={ai.notes} onChange={(v) => setAi({ ...ai, notes: v })} getEl={() => document.getElementById('ai-notes')} />
-                            <textarea id="ai-notes" className="fld" rows={3} style={{ height: 'auto', padding: 14 }} placeholder="Es. senza lattosio, poco zucchero, ricca di proteine, adatta a una colazione…" value={ai.notes} onChange={(e) => setAi({ ...ai, notes: e.target.value })} />
-                            <p className="dg-hint" style={{ color: '#111820' }}><i className="ph ph-shield-warning"></i> Non scrivere nome, residenza, contatti o altri dati che identificano il paziente (GDPR e AI Act): solo dati clinici.</p>
-                            <label className="flex items-start gap-2.5 mt-4 p-4 rounded-2xl border border-[color:var(--line)] bg-white cursor-pointer">
-                                <input type="checkbox" className="mt-1 w-4 h-4" checked={ai.includeFoodList} onChange={(e) => setAi({ ...ai, includeFoodList: e.target.checked })} />
-                                <span className="text-[14px]">
-                                    <b>Includi l’elenco dei tuoi alimenti</b> ({foodDB.length.toLocaleString('it-IT')} voci)
-                                    <span className="block text-[12.5px] text-[color:var(--muted)]">Gli ingredienti vengono riconosciuti con più sicurezza. Il prompt diventa più lungo.</span>
-                                </span>
-                            </label>
-                            <button className="vw-next w-full mt-5 !h-14 text-[16px]" onClick={doCopy}>
-                                <i className={`ph ${copied ? 'ph-check' : 'ph-copy'}`}></i> {copied ? 'Copiato! Incollalo nel tuo agente AI' : 'Clicca per copiare il prompt'}
-                            </button>
-                            <p className="dg-hint text-center">Poi copia la risposta dell’AI esattamente com’è e torna qui.</p>
-                        </div>
-                    )}
-
-                    {/* ---------- AI: risposta ---------- */}
-                    {view === 'paste' && (
-                        <div className="dg-in">
-                            <p className="dg-sub !mt-0">Incolla la risposta dell’AI. Anche con testo prima o dopo: ripulisco io.</p>
-                            <AiTextTools value={pasted} onChange={(v) => { setPasted(v); setErr(''); }} getEl={() => document.getElementById('ai-pasted')} />
-                            <textarea
-                                id="ai-pasted"
-                                autoFocus
-                                className="fld"
-                                rows={12}
-                                style={{ height: 'auto', padding: 14, fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 12.5 }}
-                                placeholder={'```json\n{ "format": "URBIOS-AI", "ricetta": { ... } }\n```'}
-                                value={pasted}
-                                onChange={(e) => {
-                                    setPasted(e.target.value);
-                                    setErr('');
-                                }}
-                            />
-                            {err && <div className="mt-4 p-4 rounded-2xl text-[14px]" style={{ background: '#FDECEA', color: '#8A1F11' }}>{err}</div>}
-                        </div>
-                    )}
                 </div>
 
                 <div className="flex-none flex items-center justify-between gap-3 px-5 sm:px-7 py-4 border-t border-[color:var(--line)]">
@@ -389,22 +315,6 @@ export const RecipeModal = ({ patient, db, foodDB, mealLibrary, setMealLibrary, 
                             </button>
                             <button className="vw-next vw-save" disabled={!canSave} style={!canSave ? { opacity: 0.4, pointerEvents: 'none' } : undefined} onClick={() => save(true)}>
                                 <i className="ph ph-check"></i> Salva e aggiungi al pasto
-                            </button>
-                        </>
-                    )}
-                    {view === 'ai' && (
-                        <>
-                            <span></span>
-                            <button className="vw-next" disabled={!ai.title.trim()} style={!ai.title.trim() ? { opacity: 0.4, pointerEvents: 'none' } : undefined} onClick={async () => { if (!copied) await doCopy(); setView('paste'); }}>
-                                Ho la risposta <i className="ph ph-arrow-right"></i>
-                            </button>
-                        </>
-                    )}
-                    {view === 'paste' && (
-                        <>
-                            <span></span>
-                            <button className="vw-next" disabled={!pasted.trim()} style={!pasted.trim() ? { opacity: 0.4, pointerEvents: 'none' } : undefined} onClick={readAi}>
-                                <i className="ph ph-magic-wand"></i> Leggi la ricetta
                             </button>
                         </>
                     )}

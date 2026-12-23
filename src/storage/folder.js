@@ -1,6 +1,6 @@
 // La cartella URBIOS sul computer (Chrome ed Edge): archivio più copia di riserva, scritti da soli.
 // Il browser dà accesso SOLO alla cartella scelta dall'utente; qui si ricorda qual è.
-import { loadWorking, saveWorking } from './workingCopy';
+import { loadWorking, saveWorking } from './workingCopy.js';
 
 export const MAIN = 'URBIOS_archivio.json';
 export const BACKUP = 'URBIOS_riserva.json';
@@ -10,10 +10,13 @@ const TESTO = `CARTELLA DI URBIOS
 Qui dentro c'è il tuo archivio (${MAIN}) e la sua copia di riserva (${BACKUP}).
 Ci pensa URBIOS a tenerli aggiornati.
 
+Nella cartella Storico ci sono le versioni precedenti e le copie fatte prima di ogni unione.
+
 Non rinominare, non spostare, non aprire e non cancellare niente.
 Non diamo assistenza su questa cartella: se non sei pratico, lasciala com'è.
 
-I file restano su questo computer: URBIOS non li manda a nessuno.
+URBIOS non manda i file a nessuno. Se la cartella è in iCloud Drive, Apple li copia sui tuoi dispositivi.
+Per portare il lavoro dall'iPhone, salva qui dentro il file che scarichi da URBIOS: il Mac lo unisce da solo.
 `;
 
 export const folderSupported = () => typeof window !== 'undefined' && !!window.showDirectoryPicker && window.isSecureContext;
@@ -56,7 +59,13 @@ const exists = async (dir) => {
 };
 
 const NAME = 'Archivio URBIOS';
-const hasArchive = async (dir) => !!((await getFile(dir, MAIN)) || (await getFile(dir, BACKUP)));
+// il più recente dei file mandati dall'iPhone: la prima volta la cartella può contenere solo quelli
+const fromPhone = async (dir) => {
+    const out = [];
+    for await (const k of dir.keys()) if (/^URBIOS_iphone_.*\.json$/i.test(k)) out.push(k);
+    return out.sort().pop();
+};
+const hasArchive = async (dir) => !!((await getFile(dir, MAIN)) || (await getFile(dir, BACKUP)) || (await fromPhone(dir)));
 
 // Vanno chiamate subito dopo un clic.
 const ask = async () => {
@@ -90,9 +99,17 @@ export const pickNewFolder = async () => {
 
 export const readFolder = async (dir) => {
     if (!(await exists(dir))) throw err('MANCA');
-    const main = await getFile(dir, MAIN);
+    let main = await getFile(dir, MAIN);
     const backup = await getFile(dir, BACKUP);
-    if (!main && !backup) throw err('VUOTA');
+    if (!main && !backup) {
+        // cartella creata dall'iPhone: l'archivio parte dal suo file più recente (gli altri li unisce sync/)
+        const name = await fromPhone(dir);
+        if (!name) throw err('VUOTA');
+        const testo = await (await getFile(dir, name)).text();
+        try { JSON.parse(testo); } catch { throw err('VUOTA'); } // iCloud lo sta ancora scaricando
+        await writeText(dir, MAIN, testo);
+        main = await getFile(dir, MAIN);
+    }
     return { dir, testo: main ? await main.text() : null, riserva: backup ? await backup.text() : null, mtime: main ? main.lastModified : null };
 };
 

@@ -83,8 +83,8 @@ const MealPreview = ({ meal, day, tdee, gT, onBack, onConfirm, onClose }) => {
     return (
         <div className="t-prev">
             <div className="t-cell-head">
-                <button type="button" className="dg-ghost" onClick={onBack} aria-label="Torna all’elenco">
-                    <i className="ph-bold ph-arrow-left"></i>
+                <button type="button" className="nav-back dg-ghost" onClick={onBack} aria-label="Torna all’elenco">
+                    <i className="ph-bold ph-caret-left"></i>
                 </button>
                 <div className="min-w-0 flex-1">
                     <p>{meal.title || 'Pasto'}</p>

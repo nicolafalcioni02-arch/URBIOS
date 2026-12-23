@@ -1,0 +1,16 @@
+// Nomi italiani dei campi del database alimenti (le chiavi nel file restano quelle).
+const NOMI = {
+    name: 'Nome', category: 'Categoria', food_code: 'Codice alimento', scientific_name: 'Nome scientifico', english_name: 'Nome inglese', info: 'Informazioni',
+    samples_number: 'Campioni analizzati', edible_part: 'Parte edibile (0–1)', portion: 'Porzione (g)', image: 'Immagine', water: 'Acqua (g)', energy_kcal: 'Energia (kcal)', energy_kj: 'Energia (kJ)',
+    proteins: 'Proteine (g)', lipids: 'Grassi (g)', cholesterol: 'Colesterolo (mg)', available_carbohydrates: 'Carboidrati disponibili (g)', starch: 'Amido (g)', soluble_sugars: 'Zuccheri solubili (g)', alcohol: 'Alcol (g)',
+    total_fiber: 'Fibre totali (g)', soluble_fiber: 'Fibre solubili (g)', insoluble_fiber: 'Fibre insolubili (g)', sucrose: 'Saccarosio (g)', glucose: 'Glucosio (g)', fructose: 'Fruttosio (g)', lactose: 'Lattosio (g)', galactose: 'Galattosio (g)', maltose: 'Maltosio (g)', maltotriosium: 'Maltotriosio (g)', raffinose: 'Raffinosio (g)',
+    fluorine: 'Fluoro', sodium: 'Sodio (mg)', magnesium: 'Magnesio (mg)', phosphorus: 'Fosforo (mg)', chlorine: 'Cloro', potassium: 'Potassio (mg)', calcium: 'Calcio (mg)', chromium: 'Cromo', manganese: 'Manganese (mg)', iron: 'Ferro (mg)', nickel: 'Nichel', copper: 'Rame (mg)', zinc: 'Zinco (mg)', selenium: 'Selenio (μg)', iodine: 'Iodio (μg)',
+    total_carotenoids: 'Carotenoidi totali', alpha_carotene: 'Alfa-carotene', beta_carotene: 'Beta-carotene', cryptoxanthin: 'Criptoxantina', lycopene: 'Licopene', lutein: 'Luteina', retinol: 'Retinolo', zeaxanthin: 'Zeaxantina',
+    vitamin_a_retinol_equivalent: 'Vitamina A (μg)', thiamine: 'Tiamina, B1 (mg)', riboflavin: 'Riboflavina, B2 (mg)', niacin: 'Niacina, B3 (mg)', pantothenic_acid: 'Acido pantotenico, B5 (mg)', vitamin_b6: 'Vitamina B6 (mg)', biotin: 'Biotina, B7 (μg)', folate: 'Folati, B9 (μg)', vitamin_b12: 'Vitamina B12 (μg)', vitamin_c: 'Vitamina C (mg)', vitamin_d: 'Vitamina D (μg)', vitamin_e: 'Vitamina E (mg)', vitamin_k: 'Vitamina K (μg)',
+    alpha_tocopherol: 'Alfa-tocoferolo', beta_tocopherol: 'Beta-tocoferolo', gamma_tocopherol: 'Gamma-tocoferolo', delta_tocopherol: 'Delta-tocoferolo',
+    monounsaturated_fatty_acids: 'Grassi monoinsaturi', polyunsaturated_fatty_acids: 'Grassi polinsaturi', polyunsaturated_saturated: 'Rapporto polinsaturi/saturi',
+    alanine: 'Alanina', cystine: 'Cistina', aspartic_acid: 'Acido aspartico', glutamic_acid: 'Acido glutammico', phenylalanine: 'Fenilalanina', glycine: 'Glicina', histidine: 'Istidina', isoleucine: 'Isoleucina', lysine: 'Lisina', leucine: 'Leucina', methionine: 'Metionina', proline: 'Prolina', arginine: 'Arginina', serine: 'Serina', threonine: 'Treonina', valine: 'Valina', tryptophan: 'Triptofano', tyrosine: 'Tirosina', chemical_index: 'Indice chimico', limiting_amino_acid: 'Aminoacido limitante',
+    caffeic_acid: 'Acido caffeico', citric_acid: 'Acido citrico', phytic_acid: 'Acido fitico', malic_acid: 'Acido malico', apigenin: 'Apigenina', antioxidant_activity: 'Attività antiossidante', campferol: 'Kaempferolo', phytosterols: 'Fitosteroli', myricetin: 'Miricetina', polyphenols: 'Polifenoli', quercetin: 'Quercetina', violaxanthin: 'Violaxantina',
+};
+
+export const nomeCampo = (key) => NOMI[key] || String(key).replace(/_/g, ' ');

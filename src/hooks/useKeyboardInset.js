@@ -38,11 +38,16 @@ export const useKeyboardInset = () => {
             const full = (alti[window.innerWidth] = Math.max(alti[window.innerWidth] || 0, window.innerHeight, root.clientHeight));
             let kb = Math.max(0, full - vv.height);
             // Coricato l'iPhone dichiara molto meno di quello che la tastiera copre davvero (68 punti invece di 280):
-            // sul telefono vale almeno la quota che la tastiera occupa di solito
+            // lì vale almeno la quota che la tastiera occupa di solito. In verticale la misura è giusta, e la stima
+            // serve solo finché non arriva: usata sempre, tagliava il contenuto più in alto della tastiera
             // a tastiera già aperta vale anche per il campo raggiunto con le frecce ^ v, che nessuno ha toccato
-            if (IOS && scrive && (t === toccato || root.hasAttribute('data-kb')) && window.matchMedia(TELEFONO).matches)kb = Math.max(kb, Math.round(full * (window.innerWidth > full ? 0.68 : 0.45)));
+            if (IOS && scrive && (t === toccato || root.hasAttribute('data-kb')) && window.matchMedia(TELEFONO).matches && (window.innerWidth > full || kb < 150)) kb = Math.max(kb, Math.round(full * (window.innerWidth > full ? 0.68 : 0.45)));
             const open = scrive && kb > 80; // sotto 80px non e' una tastiera (barra del browser)
-            root.style.setProperty('--kb', (open ? Math.round(kb) : 0) + 'px');
+            // App aperta dall'icona: l'altezza più alta può contare anche la barra di stato, che per gli elementi
+            // fissi non esiste. Senza toglierla, finestre e sfumature si fermavano 60 punti sopra la tastiera
+            const extra = full - root.clientHeight;
+            const barra = extra > 0 && extra < 80 ? extra : 0;
+            root.style.setProperty('--kb', (open ? Math.max(0, Math.round(kb - barra)) : 0) + 'px');
             root.style.setProperty('--vvh', Math.round(full - (open ? kb : 0)) + 'px');
             root.toggleAttribute('data-kb', open);
         };

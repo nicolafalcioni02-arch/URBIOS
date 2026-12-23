@@ -26,7 +26,7 @@ export const ChefMore = ({ items, up = false, label = 'Altre azioni' }) => {
     return (
         <>
             <button type="button" ref={btn} className="vw-chip ch-more" onClick={toggle} aria-haspopup="menu" aria-expanded={Boolean(pos)} aria-label={label} title={label}>
-                <i className="ph ph-dots-three-vertical"></i>
+                <i className="ph ph-dots-three"></i>
             </button>
             {pos && createPortal(
                 <div className="ch-pop" style={pos} role="menu">

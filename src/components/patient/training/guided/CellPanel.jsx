@@ -54,7 +54,7 @@ export const CellPanel = ({ weeks, setWeeks, dayIndex, exKey, startWeekId, massi
                             <div className="t-setc-list">
                                 <div className="t-setc-row t-setc-head" aria-hidden="true">
                                     <span>#</span>
-                                    <span>Reps</span>
+                                    <span>Rip.</span>
                                     <span>Kg</span>
                                     <span>RPE</span>
                                     <span></span>

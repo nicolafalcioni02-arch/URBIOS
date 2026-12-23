@@ -69,3 +69,13 @@ export const importaDb = (event, attuale, applica, cosa) => {
     };
     reader.readAsText(file);
 };
+
+// Conferma breve e senza pulsanti («Visita salvata»): compare in alto e se ne va da sola
+export const avvisa = (testo) => {
+    const n = document.createElement('div');
+    n.className = 'ask-toast';
+    n.setAttribute('role', 'status');
+    n.textContent = testo;
+    document.body.append(n);
+    setTimeout(() => n.remove(), 2600);
+};

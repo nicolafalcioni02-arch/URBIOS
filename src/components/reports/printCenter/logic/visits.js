@@ -5,7 +5,7 @@ export const num = (v) => {
     const n = parseFloat(String(v ?? '').replace(',', '.'));
     return Number.isFinite(n) ? n : 0;
 };
-export const fmt = (v, d = 1) => (v && Number.isFinite(v) ? (Math.round(v * 10 ** d) / 10 ** d).toLocaleString('it-IT', { maximumFractionDigits: d }) : '');
+export const fmt = (v, d = 1) => (v && Number.isFinite(v) ? (Math.round(v * 10 ** d) / 10 ** d).toLocaleString('it-IT', { minimumFractionDigits: d === 2 ? 2 : 0, maximumFractionDigits: d }) : ''); // i rapporti (vita/altezza) sempre con due decimali: 0,40
 export const fmtDate = (d, style = 'long') => {
     const x = d ? new Date(d) : new Date();
     if (Number.isNaN(x.getTime())) return '';

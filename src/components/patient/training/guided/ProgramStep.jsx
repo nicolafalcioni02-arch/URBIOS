@@ -269,7 +269,7 @@ export const ProgramStep = ({ planName, onPlanName, weeks, setWeeks, ops, exerci
 
             <div className="dg-foot">
                 <button className="vw-back" onClick={onSetup} aria-label="Torna all'obiettivo">
-                    <i className="ph ph-arrow-left"></i> <span>Obiettivo</span>
+                    <i className="ph ph-caret-left"></i> <span>Obiettivo</span>
                 </button>
                 <button className="vw-next" onClick={onNext}>
                     {compact ? 'Consegna' : 'Verifica e consegna'} <i className="ph ph-arrow-right"></i>

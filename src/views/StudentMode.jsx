@@ -37,7 +37,7 @@ export const StudentMode = ({ onExit, db }) => {
                         onClick={onExit}
                         className="flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-200 rounded-full text-sm font-bold text-gray-600 hover:border-black hover:text-black transition-all shadow-sm"
                     >
-                        <i className="ph-bold ph-arrow-left"></i>
+                        <i className="ph-bold ph-caret-left"></i>
                         Esci dalla modalità Student
                     </button>
                 </div>

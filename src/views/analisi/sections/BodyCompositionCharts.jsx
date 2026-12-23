@@ -58,40 +58,40 @@ const CIRC = [
 ];
 
 const Card = ({ icon, title, sub, children, compact, className = '' }) => (
-    <div className={`bg-white border border-stone-200 flex flex-col ${compact ? 'rounded-xl p-2.5 gap-1.5' : 'rounded-2xl p-4 gap-3 shadow-[0_1px_2px_rgba(0,0,0,.03)]'} ${className}`} style={compact ? { breakInside: 'avoid' } : null}>
+    <div className={`bg-white border border-zinc-200 flex flex-col ${compact ? 'rounded-xl p-2.5 gap-1.5' : 'rounded-2xl p-4 gap-3 shadow-[0_1px_2px_rgba(0,0,0,.03)]'} ${className}`} style={compact ? { breakInside: 'avoid' } : null}>
         <div className="flex items-start gap-2.5">
-            <span className={`rounded-full bg-stone-100 text-stone-700 grid place-items-center flex-none ${compact ? 'w-5 h-5' : 'w-8 h-8'}`}>
+            <span className={`rounded-full bg-zinc-100 text-zinc-700 grid place-items-center flex-none ${compact ? 'w-5 h-5' : 'w-8 h-8'}`}>
                 <i className={`ph-bold ${icon} ${compact ? 'text-[11px]' : 'text-[15px]'}`}></i>
             </span>
             <div className="min-w-0">
-                <h4 className={`font-bold text-stone-900 leading-tight ${compact ? 'text-[11px]' : 'text-[14px]'}`}>{title}</h4>
-                {sub && <p className={`text-stone-500 leading-snug ${compact ? 'text-[8.5px]' : 'text-[11.5px] mt-0.5'}`}>{sub}</p>}
+                <h4 className={`font-bold text-zinc-900 leading-tight ${compact ? 'text-[11px]' : 'text-[14px]'}`}>{title}</h4>
+                {sub && <p className={`text-zinc-500 leading-snug ${compact ? 'text-[8.5px]' : 'text-[11.5px] mt-0.5'}`}>{sub}</p>}
             </div>
         </div>
         {children}
     </div>
 );
 
-const Empty = ({ children }) => <p className="text-stone-400 text-[12px] text-center py-5 px-3 leading-relaxed">{children}</p>;
+const Empty = ({ children }) => <p className="text-zinc-400 text-[12px] text-center py-5 px-3 leading-relaxed">{children}</p>;
 
 const Gauge = ({ title, note, compact, ...g }) => (
     <div>
         <div className={`flex justify-between items-baseline ${compact ? 'text-[9px] mb-0.5' : 'text-[12px] mb-1'}`}>
-            <span className="font-semibold text-stone-700">{title}</span>
-            {note && <span className="text-stone-500">{note}</span>}
+            <span className="font-semibold text-zinc-700">{title}</span>
+            {note && <span className="text-zinc-500">{note}</span>}
         </div>
         <BandGauge {...g} height={compact ? 50 : 54} />
     </div>
 );
 
 const Stat = ({ label, value, unit, note, compact, strong }) => (
-    <div className={`border rounded-xl text-center ${strong ? 'bg-stone-900 border-stone-900' : 'bg-white border-stone-200'} ${compact ? 'px-1.5 py-1.5' : 'px-2 py-2.5'}`}>
-        <div className={`font-bold uppercase tracking-[.08em] ${strong ? 'text-stone-400' : 'text-stone-400'} ${compact ? 'text-[7px]' : 'text-[9.5px]'}`}>{label}</div>
-        <div className={`font-extrabold leading-tight tabular-nums ${strong ? 'text-white' : 'text-stone-900'} ${compact ? 'text-[15px]' : 'text-[22px]'}`}>
+    <div className={`border rounded-xl text-center ${strong ? 'bg-zinc-900 border-zinc-900' : 'bg-white border-zinc-200'} ${compact ? 'px-1.5 py-1.5' : 'px-2 py-2.5'}`}>
+        <div className={`font-bold uppercase tracking-[.08em] ${strong ? 'text-zinc-400' : 'text-zinc-400'} ${compact ? 'text-[7px]' : 'text-[9.5px]'}`}>{label}</div>
+        <div className={`font-extrabold leading-tight tabular-nums ${strong ? 'text-white' : 'text-zinc-900'} ${compact ? 'text-[15px]' : 'text-[22px]'}`}>
             {value}
-            {unit && <span className={`font-semibold ml-0.5 ${strong ? 'text-stone-400' : 'text-stone-400'} ${compact ? 'text-[8px]' : 'text-[11px]'}`}>{unit}</span>}
+            {unit && <span className={`font-semibold ml-0.5 ${strong ? 'text-zinc-400' : 'text-zinc-400'} ${compact ? 'text-[8px]' : 'text-[11px]'}`}>{unit}</span>}
         </div>
-        {note && <div className={`font-semibold truncate ${strong ? 'text-stone-300' : 'text-stone-500'} ${compact ? 'text-[7.5px]' : 'text-[10.5px]'}`}>{note}</div>}
+        {note && <div className={`font-semibold truncate ${strong ? 'text-zinc-300' : 'text-zinc-500'} ${compact ? 'text-[7.5px]' : 'text-[10.5px]'}`}>{note}</div>}
     </div>
 );
 
@@ -159,15 +159,15 @@ export const BodyCompositionCharts = ({ visitData = {}, report = {}, sesso = 'M'
                         ].map(([l, kg, c, p]) => (
                             <div key={l} className="flex items-center gap-2">
                                 <span className="w-2.5 h-2.5 rounded-full flex-none" style={{ background: c }} />
-                                <span className="text-stone-600 flex-1 whitespace-nowrap">{l}</span>
-                                <b className="tabular-nums text-stone-900">{kg ? `${fmt(kg)} kg` : p}</b>
+                                <span className="text-zinc-600 flex-1 whitespace-nowrap">{l}</span>
+                                <b className="tabular-nums text-zinc-900">{kg ? `${fmt(kg)} kg` : p}</b>
                             </div>
                         ))}
                         {k.peso > 0 && (
-                            <div className="flex items-center gap-2 pt-1 border-t border-stone-100 text-stone-500">
+                            <div className="flex items-center gap-2 pt-1 border-t border-zinc-100 text-zinc-500">
                                 <span className="w-2.5 flex-none" />
                                 <span className="flex-1 whitespace-nowrap">Peso totale</span>
-                                <b className="tabular-nums text-stone-900">{fmt(k.peso)} kg</b>
+                                <b className="tabular-nums text-zinc-900">{fmt(k.peso)} kg</b>
                             </div>
                         )}
                     </div>
@@ -217,7 +217,7 @@ export const BodyCompositionCharts = ({ visitData = {}, report = {}, sesso = 'M'
             {k.ffmi > 0 ? (
                 <>
                     <Gauge compact={compact} title="Indice di massa magra (FFMI)" note={`${fmt(comp.ffmKg)} kg`} value={k.ffmi} min={FFMI_BANDS[sx].min} bands={FFMI_BANDS[sx].bands} />
-                    {!compact && <p className="text-[11.5px] text-stone-500 leading-relaxed">FFMI = massa magra / altezza². Utile per seguire il mantenimento muscolare durante il dimagrimento.</p>}
+                    {!compact && <p className="text-[11.5px] text-zinc-500 leading-relaxed">FFMI = massa magra / altezza². Utile per seguire il mantenimento muscolare durante il dimagrimento.</p>}
                 </>
             ) : (
                 <Empty>Serve la massa grassa per calcolare la massa magra.</Empty>
@@ -255,9 +255,9 @@ export const BodyCompositionCharts = ({ visitData = {}, report = {}, sesso = 'M'
                             ['Rz/H', k.rzH, 'Ω/m'],
                             ['Xc/H', k.xcH, 'Ω/m'],
                         ].map(([l, v, u]) => (
-                            <div key={l} className="bg-stone-50 rounded-lg py-1">
-                                <div className="text-stone-400 font-semibold">{l}</div>
-                                <b className="text-stone-900 tabular-nums">{fmt(v, 0)}</b> <span className="text-stone-400">{u}</span>
+                            <div key={l} className="bg-zinc-50 rounded-lg py-1">
+                                <div className="text-zinc-400 font-semibold">{l}</div>
+                                <b className="text-zinc-900 tabular-nums">{fmt(v, 0)}</b> <span className="text-zinc-400">{u}</span>
                             </div>
                         ))}
                     </div>
@@ -281,7 +281,7 @@ export const BodyCompositionCharts = ({ visitData = {}, report = {}, sesso = 'M'
                     unit="%"
                     rowH={compact ? 18 : 24}
                 />
-                <p className={`text-stone-500 ${compact ? 'text-[8px]' : 'text-[11px]'}`}>Differenza: {fmt(Math.abs(comp.A.fm - comp.B.fm))} punti percentuali.</p>
+                <p className={`text-zinc-500 ${compact ? 'text-[8px]' : 'text-[11px]'}`}>Differenza: {fmt(Math.abs(comp.A.fm - comp.B.fm))} punti percentuali.</p>
             </Card>,
             true
         );
@@ -293,7 +293,7 @@ export const BodyCompositionCharts = ({ visitData = {}, report = {}, sesso = 'M'
                 <div className={`grid ${compact ? 'grid-cols-4 gap-2' : 'grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2'}`}>
                     {trend.map((s) => (
                         <div key={s.key}>
-                            <div className={`font-semibold text-stone-700 ${compact ? 'text-[8.5px]' : 'text-[12px]'}`}>{s.label}</div>
+                            <div className={`font-semibold text-zinc-700 ${compact ? 'text-[8.5px]' : 'text-[12px]'}`}>{s.label}</div>
                             <MiniTrend pts={s.pts} unit={s.unit} color={s.color} height={compact ? 100 : 110} />
                         </div>
                     ))}

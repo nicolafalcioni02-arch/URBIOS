@@ -1,6 +1,6 @@
 // Punti di misura sul corpo: circonferenze e pliche. `az` = da che lato guardarli (0 davanti, PI dietro, -PI/2 lato destro del soggetto).
 export const CIRC_SITES = [
-    { id: 'collo', key: 'cm_collo', label: 'Collo', unit: 'cm', az: 0, how: 'Nastro orizzontale subito sotto il pomo d\'Adamo, testa dritta e sguardo avanti.' },
+    { id: 'collo', key: 'cm_collo', label: 'Collo', unit: 'cm', az: 0, how: 'Nastro orizzontale subito sotto la sporgenza della laringe, testa dritta e sguardo avanti.' },
     { id: 'torace', key: 'cm_torace', label: 'Torace', unit: 'cm', az: 0, how: 'Nastro orizzontale all\'altezza dei capezzoli (nella donna sotto il seno), a fine espirazione normale.' },
     { id: 'vita', key: 'cm_vita_min', label: 'Vita (min)', unit: 'cm', az: 0, how: 'Nel punto più stretto tra l\'ultima costola e la cresta iliaca, a fine espirazione, senza stringere.' },
     { id: 'fianchi', key: 'cm_fianchi_max', label: 'Fianchi (max)', unit: 'cm', az: -Math.PI / 2, how: 'Nel punto di massima sporgenza dei glutei, a piedi uniti, nastro parallelo al pavimento.' },

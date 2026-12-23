@@ -55,7 +55,7 @@ export const TrainingReview = ({ parsed, patient, exerciseDB, opts, ctx, onPaylo
                 <p className="text-[22px] font-semibold mt-1">{header.titolo}</p>
                 {header.obiettivo && <p className="text-[13.5px] opacity-80 mt-0.5">{header.obiettivo}</p>}
                 <div className="flex flex-wrap gap-1.5 mt-3 text-[12px]">
-                    {[goal && goal.label, level && level.label, `${parsed.days.length} sedute/settimana`, `${header.weeks.length} ${header.weeks.length === 1 ? 'settimana' : 'settimane'}`].filter(Boolean).map((x) => (
+                    {[goal && goal.label, level && level.label, `${parsed.days.length} ${parsed.days.length === 1 ? 'seduta' : 'sedute'}/settimana`, `${header.weeks.length} ${header.weeks.length === 1 ? 'settimana' : 'settimane'}`].filter(Boolean).map((x) => (
                         <span key={x} className="px-2.5 py-1 rounded-full" style={{ background: 'rgba(255,255,255,.14)' }}>
                             {x}
                         </span>

@@ -93,7 +93,7 @@ export const MenuGuide = ({ user, menu, menus = [], recipes, onApply, onClose })
         <div className="dg-overlay" style={{ zIndex: 9999 }} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
             <div className="dg-modal" style={{ maxWidth: 680 }}>
                 <div className="flex items-center gap-3 px-5 sm:px-7 pt-5 pb-3 flex-none">
-                    <div className="w-9 h-9 rounded-full grid place-items-center" style={{ background: 'var(--soft)' }}><i className="ph ph-magic-wand text-lg"></i></div>
+                    <div className="w-9 h-9 rounded-full grid place-items-center" style={{ background: 'var(--soft)' }}><i className="ph ph-chat-circle-text text-lg"></i></div>
                     <h2 className="flex-1 text-[18px] font-semibold">Componi il menù con URBIOS AI</h2>
                     <button className="dg-ghost" onClick={onClose} aria-label="Chiudi"><i className="ph ph-x"></i></button>
                 </div>
@@ -176,7 +176,7 @@ export const MenuGuide = ({ user, menu, menus = [], recipes, onApply, onClose })
                                                 ))}
                                                 {Array.from({ length: free }, (_, k) => (
                                                     <div key={'f' + k} style={{ ...row, border: '1px dashed var(--line)', color: 'var(--muted)' }}>
-                                                        <i className="ph ph-magic-wand"></i><span>Lo sceglie l’AI</span>
+                                                        <i className="ph ph-chat-circle-text"></i><span>Lo sceglie l’AI</span>
                                                     </div>
                                                 ))}
                                                 <div className="flex gap-2 flex-wrap">
@@ -214,7 +214,7 @@ export const MenuGuide = ({ user, menu, menus = [], recipes, onApply, onClose })
                     )}
                 </div>
                 <div className="flex gap-2 justify-between px-5 sm:px-7 py-4 border-t border-[color:var(--line)] flex-none">
-                    <button className="vw-chip" disabled={step === 0} onClick={() => setStep(step === 4 ? 3 : step - 1)}><i className="ph ph-arrow-left"></i>Indietro</button>
+                    <button className="vw-chip" disabled={step === 0} onClick={() => setStep(step === 4 ? 3 : step - 1)}><i className="ph ph-caret-left"></i>Indietro</button>
                     <button className="vw-next disabled:opacity-40" disabled={!canNext} onClick={next}><span>{nextLabel}</span><i className="ph ph-arrow-right"></i></button>
                 </div>
             </div>

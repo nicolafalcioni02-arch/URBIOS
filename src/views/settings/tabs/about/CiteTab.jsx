@@ -28,7 +28,7 @@ const Citation = ({ label, children, text, k, state, onCopy, mono }) => {
             <div ref={ref} className={mono ? 'st-code !mt-0 whitespace-pre-wrap' : 'st-text'} style={mono ? undefined : { paddingLeft: '1.6em', textIndent: '-1.6em' }}>
                 {children}
             </div>
-            {st === 'sel' && <p className="st-hint mt-3">Testo selezionato: premi ⌘C (o Ctrl+C) per copiarlo.</p>}
+            {st === 'sel' && <p className="st-hint mt-3">Testo selezionato: ora copialo.</p>}
         </Group>
     );
 };

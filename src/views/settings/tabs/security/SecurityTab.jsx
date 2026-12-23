@@ -5,9 +5,15 @@ import { Page, Group, Btn, Field, Status, Note } from '../../ui/kit';
 const errText = (e) =>
     e && e.message === 'WRONG_SECRET' ? 'Password non corretta.' : e && e.message === 'NO_CRYPTO' ? 'Questo browser non supporta la cifratura.' : 'Errore: ' + ((e && e.message) || e);
 
-const Pwd = ({ label, value, onChange, auto = 'new-password' }) => (
-    <Field className="max-w-sm mb-3" label={label} type="password" value={value} onChange={(e) => onChange(e.target.value)} autoComplete={auto} />
-);
+const Pwd = ({ label, value, onChange, auto = 'new-password' }) => {
+    const [vedi, setVedi] = useState(false);
+    return (
+        <div className="max-w-sm mb-3">
+            <Field label={label} type={vedi ? 'text' : 'password'} value={value} onChange={(e) => onChange(e.target.value)} autoComplete={auto} />
+            <label className="st-vedi"><input type="checkbox" checked={vedi} onChange={(e) => setVedi(e.target.checked)} /> Mostra password</label>
+        </div>
+    );
+};
 
 // Salvataggio del file archivio e cifratura con password
 export const SecurityTab = ({ onClose }) => {
@@ -160,7 +166,7 @@ export const SecurityTab = ({ onClose }) => {
                 <ul className="st-text space-y-1.5 list-disc pl-4 text-[13.5px]">
                     <li>Nessun dato esce da questo dispositivo: non esistono server né account online.</li>
                     <li>Se aggiorni o chiudi la pagina con modifiche non salvate, il browser ti avvisa.</li>
-                    <li>Con «Esci» il file viene salvato e i dati vengono cancellati dal browser: nulla resta su questo computer.</li>
+                    <li>Con «Esci» il file viene salvato e i dati vengono cancellati dal browser: nulla resta su questo dispositivo.</li>
                     <li>Per cambiare computer porta con te il file (e la password); sul vecchio computer usa «Esci».</li>
                     <li>Senza password e senza codice di recupero un archivio cifrato non è recuperabile da nessuno.</li>
                 </ul>

@@ -84,6 +84,7 @@ export const guidedCss = `
 .dg-ghost:hover { background: var(--soft); color: var(--ink); }
 .dg-add { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; height: 42px; padding: 0 16px; border-radius: 999px; border: 1.5px dashed #CFCCC3; background: transparent; font-size: 14px; font-weight: 600; cursor: pointer; flex: 1; min-width: 0; width: 100%; justify-content: center; transition: all .2s; }
 .dg-add:hover { border-color: var(--ink); background: #fff; }
+.dg-add.is-solid { border-style: solid; }
 .dg-link { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 0; font-size: 13.5px; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .dg-ghost { position: relative; }
 .dg-ghost.has { color: var(--ink); }

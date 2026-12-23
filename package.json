@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "build:demo": "VITE_ALLOW_DEMO=1 NODE_OPTIONS=--max-old-space-size=8192 vite build",
     "test:connect": "node --test \"src/connect/**/test/*.test.js\" \"src/patient/test/*.test.js\"",
+    "test:sync": "node --test \"src/storage/sync/test/*.test.js\"",
     "dev:patient": "vite --config vite.patient.config.js --open /patient.html",
     "build:patient": "vite build --config vite.patient.config.js"
   },

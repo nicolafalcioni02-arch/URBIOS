@@ -10,6 +10,7 @@ import { useCompact } from '../../../../hooks/useCompact';
 import { ActionSheet } from '../../../mobile/MobileChrome';
 import { MenuTable } from './MenuTable';
 import { FoodPicker } from './FoodPicker';
+import { PortionAmount } from './PortionAmount';
 import { SubsModal } from './SubsModal';
 import { DayCharts } from './DayCharts';
 import { SaveMealModal } from './SaveMealModal';
@@ -231,7 +232,7 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
                     <DayCharts tot={tot} tdee={Math.round(tdee)} gT={gT} meals={day.meals.map((m) => ({ id: m.id, title: m.title, kcal: mealKcal(m), target: budgetFor(m) }))}>
                         {st.id === 'off' && !st.macro && tot.kcal > 0 && tdee / tot.kcal >= 0.5 && tdee / tot.kcal <= 1.8 ? (
                             <button className="dg-link" onClick={() => update((days) => days.map((d) => (d.id === day.id ? scaleDayTo(d, tdee) : d)))}>
-                                <i className="ph ph-magic-wand"></i> Adatta le quantità a {Math.round(tdee)} kcal
+                                <i className="ph ph-sliders-horizontal"></i> Adatta le quantità a {Math.round(tdee)} kcal
                             </button>
                         ) : null}
                     </DayCharts>
@@ -261,7 +262,7 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
                 </div>
                 {st.id === 'off' && !st.macro && tot.kcal > 0 && tdee / tot.kcal >= 0.5 && tdee / tot.kcal <= 1.8 && (
                     <button className="dg-link mt-3" onClick={() => update((days) => days.map((d) => (d.id === day.id ? scaleDayTo(d, tdee) : d)))}>
-                        <i className="ph ph-magic-wand"></i> Adatta le quantità a {tdee} kcal
+                        <i className="ph ph-sliders-horizontal"></i> Adatta le quantità a {tdee} kcal
                     </button>
                 )}
             </div>}
@@ -465,18 +466,20 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
                             <div className="t-cell-head">
                                 <div className="min-w-0">
                                     <p>{it.name || 'Alimento senza nome'}</p>
-                                    <span>{per(it.kcal)} kcal · proteine {per(it.p)} · carbo {per(it.c)} · grassi {per(it.f)}</span>
                                 </div>
                                 <button className="dg-ghost" onClick={() => setVoce(null)} aria-label="Chiudi">
                                     <i className="ph-bold ph-x"></i>
                                 </button>
                             </div>
-                            <div className="ph-grams">
-                                <button type="button" aria-label="10 grammi in meno" onClick={() => grams(Math.max(0, g - 10))}><i className="ph ph-minus"></i></button>
-                                <label><input inputMode="decimal" value={it.weight} onChange={(e) => grams(e.target.value)} aria-label="Grammi" aria-invalid={g > 1500 || undefined} /> g</label>
-                                <button type="button" aria-label="10 grammi in più" onClick={() => grams(g + 10)}><i className="ph ph-plus"></i></button>
+                            <div className="ph-tot">
+                                {[['kcal', per(it.kcal)], ['Proteine', `${per(it.p)} g`], ['Carbo', `${per(it.c)} g`], ['Grassi', `${per(it.f)} g`]].map(([l, v]) => (
+                                    <div key={l}>
+                                        <b>{v}</b>
+                                        <small>{l}</small>
+                                    </div>
+                                ))}
                             </div>
-                            {g > 1500 && <p className="fld-warn" role="status">{g} g sono tanti per un solo alimento: controlla la quantità.</p>}
+                            <PortionAmount key={it.id} item={it} onGrams={grams} />
                             {(it.subs || []).map((alt) => (
                                 <div key={alt.id} className="dg-alt">
                                     <span>oppure {alt.name}, {alt.weight} g</span>
@@ -486,8 +489,8 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
                                 </div>
                             ))}
                             <div className="ph-two">
-                                <button type="button" className="dg-add" onClick={() => { setVoce(null); setOpenSubs(it.id); }}><i className="ph ph-arrows-left-right"></i> Alternative</button>
-                                <button type="button" className="dg-add" style={{ color: 'var(--bad)' }} onClick={() => ask(`Eliminare ${it.name || 'questo alimento'}?`).then((ok) => { if (ok) { setVoce(null); update((d) => removeItem(d, day.id, meal.id, it.id)); } })}><i className="ph ph-trash"></i> Rimuovi</button>
+                                <button type="button" className="dg-add is-solid" onClick={() => { setVoce(null); setOpenSubs(it.id); }}><i className="ph ph-arrows-left-right"></i> Alternative</button>
+                                <button type="button" className="dg-add is-solid" style={{ color: 'var(--bad)' }} onClick={() => ask(`Eliminare ${it.name || 'questo alimento'}?`).then((ok) => { if (ok) { setVoce(null); update((d) => removeItem(d, day.id, meal.id, it.id)); } })}><i className="ph ph-trash"></i> Rimuovi</button>
                             </div>
                             <button type="button" className="vw-next t-cell-done" onClick={() => setVoce(null)}>Fine</button>
                         </div>

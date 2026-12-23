@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
 import { getSchede, summarize } from '../logic/trainingModel';
+import { ask } from '../../../ui/ask';
 
 const fmt = (iso) => {
     if (!iso) return '';
@@ -103,7 +104,7 @@ export const SchedeModal = ({ patient, schedaId, header, weeks, onOpen, onNew, o
                                         {!s._unsaved && (
                                             <button
                                                 style={{ ...btn, color: '#C2413A' }}
-                                                onClick={() => window.confirm('Eliminare questa scheda?') && onDelete(s.id)}
+                                                onClick={async () => (await ask('Eliminare questa scheda?')) && onDelete(s.id)}
                                             >
                                                 Elimina
                                             </button>

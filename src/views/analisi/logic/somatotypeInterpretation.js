@@ -80,18 +80,18 @@ export const generateAdvancedInterpretation = (endo, meso, ecto) => {
 
     // 5. COSTRUZIONE REFERTO FINALE
     return `REFERTO ANALISI SOMATOTIPO (Metodo Heath-Carter)
---------------------------------------------------
+
 DATI BIOMETRICI
-• Punteggio: ${E.toFixed(1)} (Endo) - ${M.toFixed(1)} (Meso) - ${Ec.toFixed(1)} (Ecto)
+• Punteggio: ${E.toFixed(1).replace('.', ',')} (Endo) - ${M.toFixed(1).replace('.', ',')} (Meso) - ${Ec.toFixed(1).replace('.', ',')} (Ecto)
 • Coordinate Somatocarta: X= ${X}, Y= ${Y}
 
 CLASSIFICAZIONE MORFOLOGICA
-Il soggetto rientra nella categoria: **${category.toUpperCase()}**.
+Il soggetto rientra nella categoria: ${category.toUpperCase()}.
 
 ANALISI COMPONENTI
-1. Endomorfia (${E.toFixed(1)}): ${analysis_endo}
-2. Mesomorfia (${M.toFixed(1)}): ${analysis_meso}
-3. Ectomorfia (${Ec.toFixed(1)}): ${analysis_ecto}
+1. Endomorfia (${E.toFixed(1).replace('.', ',')}): ${analysis_endo}
+2. Mesomorfia (${M.toFixed(1).replace('.', ',')}): ${analysis_meso}
+3. Ectomorfia (${Ec.toFixed(1).replace('.', ',')}): ${analysis_ecto}
 
 INDICAZIONI OPERATIVE
 ${strategy}

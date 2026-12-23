@@ -50,7 +50,7 @@ const NutrientRow = ({ n, foodDB, open, onToggle }) => {
                     {n.status === 'high' && n.def.limitOnly && <p>Meglio ridurre il sale e i prodotti conservati o trasformati.</p>}
                     {rich.length > 0 && (
                         <p>
-                            Alimenti comuni ricchi di {n.def.label.toLowerCase()}:{' '}
+                            Alimenti comuni ricchi di {n.def.label.charAt(0).toLowerCase() + n.def.label.slice(1) /* «vitamina C», non «vitamina c» */}:{' '}
                             {rich.map((r, i) => (
                                 <span key={r.name}>
                                     {i > 0 && ', '}
@@ -98,7 +98,7 @@ export const AnalysisModal = ({ isOpen, onClose, patient, calcData, targets, die
     if (m.p.perKg && m.p.ref && m.p.perKg < m.p.ref) off.push(`proteine ${fmt(m.p.perKg, 2)} g/kg (minimo ${m.p.ref})`);
     lines.push({ ok: off.length === 0, text: off.length ? `Macronutrienti da rivedere: ${off.join('; ')}.` : 'Macronutrienti in equilibrio rispetto ai riferimenti.' });
     if (needs.length) lines.push({ ok: false, text: `Da migliorare: ${needs.map((n) => n.def.label.toLowerCase()).join(', ')}.` });
-    if (high.length) lines.push({ ok: false, text: `Sopra il limite: ${high.map((n) => n.def.label.toLowerCase()).join(', ')}.` });
+    if (high.length) lines.push({ ok: false, text: `Sopra il limite: ${high.map((n) => n.def.label.charAt(0).toLowerCase() + n.def.label.slice(1)).join(', ')}.` });
     if (!needs.length && !high.length) lines.push({ ok: true, text: 'Nessuna carenza né eccesso sui nutrienti valutabili.' });
     if (fiber && ['low', 'mid'].includes(fiber.status)) lines.push({ ok: false, text: `Fibre ${fmt(fiber.value)} g: ne servono almeno ${fmt(fiber.target)} g.` });
 

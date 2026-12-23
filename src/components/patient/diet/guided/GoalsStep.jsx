@@ -166,7 +166,7 @@ export const GoalsStep = ({ patient, calcData, setCalcData, setTargets, dietDays
             <section className="dg-card gs-paz">
                 <p className="dg-q">Paziente</p>
                 {visite.length > 0 && (
-                    <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div className="gp-visit flex flex-wrap items-center justify-between gap-3 mb-4">
                         <span className="text-[14px] text-[color:var(--muted)]">
                             {agganciata ? `Dati dalla visita del ${fmtLong(agganciata.data)}` : calcData.dataScelta && document.documentElement.dataset.look === 'nuovo' ? 'Senza visita associata' : 'Nessuna visita agganciata'}
                         </span>
@@ -247,7 +247,26 @@ export const GoalsStep = ({ patient, calcData, setCalcData, setTargets, dietDays
                         </div>
                     </div>
                 )}
-                {!editP && missing.length === 0 ? (
+                {!editP && missing.length === 0 && compact ? (
+                    // telefono: un riquadro per dato, si legge a colpo d'occhio
+                    <div className="gp-tiles">
+                        {[
+                            ['Sesso', calcData.sex === 'F' ? 'Donna' : 'Uomo'],
+                            ['Età', calcData.age, 'anni'],
+                            ['BMI', bmi ? bmi.toFixed(1).replace('.', ',') : '-'],
+                            ['Peso', String(calcData.weight).replace('.', ','), 'kg'],
+                            ['Altezza', calcData.height, 'cm'],
+                        ].map(([l, v, u]) => (
+                            <div key={l}>
+                                <small>{l}</small>
+                                <b>{v}{u && <span> {u}</span>}</b>
+                            </div>
+                        ))}
+                        <button type="button" onClick={() => setEditP(true)}>
+                            <i className="ph ph-pencil-simple"></i> Modifica
+                        </button>
+                    </div>
+                ) : !editP && missing.length === 0 ? (
                     <div className="gm-sum">
                         <span>
                             {[calcData.sex === 'F' ? 'Donna' : 'Uomo', `${calcData.age} anni`, `${calcData.weight} kg`, `${calcData.height} cm`, bmi && `BMI ${bmi.toFixed(1)}`].filter(Boolean).join(document.documentElement.dataset.look === 'nuovo' ? ', ' : ' · ')}

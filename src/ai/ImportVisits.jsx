@@ -1,22 +1,25 @@
 // "Importa vecchie misure": controlli la tabella, poi le visite entrano nello storico.
-// Nuovo: dentro il riquadro URBIOS AI. Classico e Vetro: finestra propria (ImportSheet), stessa logica.
+// Nuovo: dentro il riquadro URBIOS AI. Classico e Vetro: a schermo intero (AiFlow), stessa logica.
 import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
 import { AiBox } from './AiBox';
+import { AiFlow } from './AiFlow';
+import { Note } from './AiScreen';
+import { copyText } from './aiOpen';
 import { redactText } from './promptBuilder';
-import './importVisits.css';
 import { FIELDS, buildImportPrompt, parseImport } from './oldMeasures';
 
 const day = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('it-IT');
+const num = (n) => String(n).replace('.', ',');
 
-export const ImportVisits = ({ patient, onUpdateDb, onClose, onDone }) => {
+export const ImportVisits = ({ patient, avvisato, onUpdateDb, onClose, onDone }) => {
     const [detail, setDetail] = useState('');
     const [pasted, setPasted] = useState('');
     const [result, setResult] = useState(null);
     const [off, setOff] = useState([]); // date tolte a mano
+    const [added, setAdded] = useState(0);
     const prompt = buildImportPrompt(redactText(detail, patient)); // niente nome e contatti nella richiesta
 
-    const read = (t) => { setOff([]); setResult(parseImport(t, (patient.visite || []).map((v) => v.data))); };
+    const read = (t) => { setOff([]); const r = parseImport(t, (patient.visite || []).map((v) => v.data)); setResult(r); return r; };
     const chosen = result?.ok ? result.visits.filter((v) => !v.exists && !off.includes(v.data)) : [];
 
     const apply = () => {
@@ -26,7 +29,6 @@ export const ImportVisits = ({ patient, onUpdateDb, onClose, onDone }) => {
             ...prev,
             pazienti: prev.pazienti.map((p) => (p.id !== patient.id ? p : { ...p, visite: [...added, ...(p.visite || [])].sort((a, b) => String(b.data).localeCompare(String(a.data))) })),
         }));
-        onDone();
     };
 
     // solo le colonne che hanno almeno un valore
@@ -46,11 +48,56 @@ export const ImportVisits = ({ patient, onUpdateDb, onClose, onDone }) => {
                     </tbody>
                 </table>
     ) : null;
-    const copy = () => navigator.clipboard?.writeText(prompt).catch(() => {});
+    const copy = () => copyText(prompt);
     const applyLabel = chosen.length === 1 ? 'Aggiungi 1 visita' : `Aggiungi ${chosen.length} visite`;
 
     if (document.documentElement.dataset.look !== 'nuovo') {
-        return <ImportSheet {...{ detail, setDetail, patient, copy, table, result, pasted, applyLabel, onClose }} onPasted={(v) => { setPasted(v); setResult(null); }} onRead={() => read(pasted)} canApply={chosen.length > 0} onApply={apply} />;
+        const toggle = (d) => setOff((o) => (o.includes(d) ? o.filter((x) => x !== d) : [...o, d]));
+        const review = result?.ok && (
+            <>
+                <h2>Controlla le visite</h2>
+                <p className="iv-sotto">Tocca una visita per toglierla o rimetterla.</p>
+                <Note notes={result.notes} />
+                <ul className="iv-visite">
+                    {result.visits.map((v, i) => {
+                        const on = !v.exists && !off.includes(v.data);
+                        return (
+                            <li key={v.data} style={{ animationDelay: `${Math.min(i, 8) * 0.06}s` }}>
+                                <button type="button" className={on ? 'on' : ''} disabled={v.exists} aria-pressed={on} onClick={() => toggle(v.data)}>
+                                    <span className="iv-spunta"><i className="ph-bold ph-check"></i></span>
+                                    <span className="iv-quando"><b>{new Date(`${v.data}T12:00:00`).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}</b>{v.exists && <small>già presente</small>}</span>
+                                    <span className="iv-peso">{num(v.peso)} <small>kg</small></span>
+                                    {Object.keys(v.dettagli).length > 0 && (
+                                        <span className="iv-valori">
+                                            {FIELDS.filter(([k]) => v.dettagli[k] !== undefined).map(([k, label, unit]) => <span key={k}>{label} <b>{num(v.dettagli[k])}</b> {unit}</span>)}
+                                        </span>
+                                    )}
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </>
+        );
+        return (
+            <AiFlow nome="Importa vecchie misure" avvisato={avvisato} onClose={onClose}
+                intro={{
+                    scena: { da: [['ph-image', 'Foto'], ['ph-file-xls', 'Excel'], ['ph-note-pencil', 'Appunti']], a: [['10 feb', '94,5 kg'], ['16 giu', '87,8 kg'], ['6 ott', '84,6 kg']] },
+                    titolo: 'Le vecchie misure, in ordine nello storico',
+                    sotto: `Foto, fogli Excel o appunti di ${patient.nome}: un’AI li riordina, tu controlli e diventano visite.`,
+                    passi: ['Scegli l’AI: la richiesta è già scritta', 'Alleghi i file e copi la sua risposta', 'Controlli visita per visita, poi aggiungi'],
+                }}
+                testo={prompt} sotto="Va bene qualsiasi AI: incollala nella chat, allega i file da importare (senza nomi) e invia."
+                opzioni={(
+                    <label className="block">
+                        <span className="fld-label">Indicazioni sui file (facoltative)</span>
+                        <textarea className="fld" rows={2} style={{ height: 'auto', paddingTop: 10 }} placeholder="Es. il peso è nella seconda colonna" value={detail} onChange={(e) => setDetail(e.target.value)} />
+                    </label>
+                )}
+                onRead={read} errore={result && !result.ok ? result.fatal : ''} onForget={() => setResult(null)} review={review}
+                apply={{ label: applyLabel, disabled: !chosen.length, fn: () => { setAdded(chosen.length); apply(); } }}
+                fatto={{ titolo: added === 1 ? '1 visita aggiunta' : `${added} visite aggiunte`, sotto: `Le trovi nello storico di ${patient.nome}, al loro posto per data.`, cta: 'Vai allo storico', fn: onDone }} />
+        );
     }
 
     return (
@@ -58,46 +105,6 @@ export const ImportVisits = ({ patient, onUpdateDb, onClose, onDone }) => {
             chips={[]} kind="import" onKind={() => {}} detail={detail} onDetail={setDetail} fillsPlan options={<span>In ChatGPT allega anche i tuoi file, senza nomi.</span>}
             prompt={prompt} copy={copy} pasted={pasted} onPasted={(v) => { setPasted(v); setResult(null); }} result={result} onRead={read}
             review={table}
-            onBack={() => setResult(null)} canApply={chosen.length > 0} onApply={apply} applyLabel={applyLabel} onClose={onClose} />
+            onBack={() => setResult(null)} canApply={chosen.length > 0} onApply={() => { apply(); onDone(); }} applyLabel={applyLabel} onClose={onClose} />
     );
 };
-
-const AI = [['ChatGPT', 'https://chatgpt.com/'], ['Claude', 'https://claude.ai/new'], ['Gemini', 'https://gemini.google.com/app']];
-const chip = 'vw-chip text-[13px] font-medium text-[color:var(--ink)]';
-const main = 'rounded-full px-5 py-3 text-[14px] font-semibold text-white bg-[color:var(--ink)] disabled:opacity-30';
-
-const ImportSheet = ({ detail, setDetail, patient, copy, table, result, pasted, onPasted, onRead, canApply, onApply, applyLabel, onClose }) => createPortal(
-    <div className="iv-back fixed inset-0 z-[9000] flex items-center justify-center p-4 bg-black/30" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-        <div className={`iv w-full max-h-full overflow-auto rounded-2xl bg-white p-6 ${table ? 'max-w-4xl' : 'max-w-lg'}`} role="dialog" aria-label="Importa vecchie misure">
-            <div className="flex items-center justify-between gap-3 mb-3">
-                <h3 className="text-[19px] font-semibold text-[color:var(--ink)]">Vecchie misure di {patient.nome}</h3>
-                <button type="button" className={chip} onClick={onClose}>Chiudi</button>
-            </div>
-            {table ? (
-                <>
-                    {result.notes.map((n, i) => <p key={i} className="text-[13px] text-[color:var(--muted)] mb-2">{n}</p>)}
-                    <div className="overflow-x-auto">{table}</div>
-                    <div className="flex justify-end gap-2 mt-4">
-                        <button type="button" className={chip} onClick={() => onPasted(pasted)}>Indietro</button>
-                        <button type="button" className={main} disabled={!canApply} onClick={onApply}>{applyLabel}</button>
-                    </div>
-                </>
-            ) : (
-                <div className="flex flex-col gap-3">
-                    <p className="text-[14px] text-[color:var(--muted)]">Scegli l’AI: la richiesta si copia negli appunti. Incollala lì, allega i tuoi file senza nomi e invia. Poi copia la risposta e incollala qui sotto.</p>
-                    <label className="block">
-                        <span className="fld-label">Vuoi dire qualcosa all’AI? (facoltativo)</span>
-                        <textarea className="fld" rows={2} style={{ height: 'auto', paddingTop: 10 }} placeholder="Es. il peso è nella seconda colonna, le date sono giorno/mese" value={detail} onChange={(e) => setDetail(e.target.value)} />
-                    </label>
-                    <div className="flex flex-wrap gap-2">
-                        {AI.map(([name, url]) => <button key={name} type="button" className={chip} onClick={() => { copy(); window.open(url, '_blank', 'noopener'); }}>Chiedi a {name}</button>)}
-                    </div>
-                    <textarea className="fld" rows={5} aria-label="Risposta dell'AI" placeholder="Incolla qui la risposta" value={pasted} onChange={(e) => onPasted(e.target.value)} />
-                    {result && !result.ok && <p className="text-[13px] text-[color:var(--bad)]" role="alert">{result.fatal}</p>}
-                    <button type="button" className={main} disabled={!pasted.trim()} onClick={onRead}>Controlla</button>
-                </div>
-            )}
-        </div>
-    </div>,
-    document.body,
-);

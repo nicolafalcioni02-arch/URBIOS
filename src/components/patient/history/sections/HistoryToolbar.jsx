@@ -13,14 +13,14 @@ export const HistoryToolbar = ({ filteredVisits, searchTerm, setIsSearchCalendar
                         </button>
                     </span>
                 ) : (
-                    <span className="text-[13px] text-[color:var(--muted)] tabular-nums">{filteredVisits.length}</span>
+                    <span className="hs-barra-n text-[13px] text-[color:var(--muted)] tabular-nums">{filteredVisits.length}</span>
                 )}
             </div>
 
             <div className="flex flex-wrap gap-2">
                 {onImport && (
                     <button onClick={onImport} className="vw-chip text-[13px] font-medium text-[color:var(--ink)]">
-                        <i className="ph ph-upload-simple"></i>
+                        <i className="ph ph-file-arrow-up"></i>
                         Importa vecchie misure
                     </button>
                 )}
@@ -36,7 +36,7 @@ export const HistoryToolbar = ({ filteredVisits, searchTerm, setIsSearchCalendar
                 </button>
                 <button onClick={() => setShowSmartPlot(true)} className="hs-barra-plot vw-chip text-[13px] font-medium" style={{ background: 'var(--ink)', borderColor: 'var(--ink)', color: '#fff' }}>
                     <i className="ph ph-chart-line-up"></i>
-                    Smart Plot
+                    Grafico libero
                 </button>
             </div>
         </div>

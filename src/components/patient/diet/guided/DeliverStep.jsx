@@ -88,7 +88,7 @@ export const DeliverStep = ({ db, patient, targets, dietDays, visitaAttiva, onUp
             {document.documentElement.dataset.look !== 'nuovo' && (
             <section className="dg-card">
                 <p className="dg-q">Integratori</p>
-                {supplements.length === 0 && <p className="text-[14px] text-[color:var(--muted)] mb-1">Nessun integratore. Aggiungine uno se serve.</p>}
+                {supplements.length === 0 && <p className="text-[14px] text-[color:var(--muted)] mb-1">Nessun integratore nel piano. Quelli scritti in anagrafica non sono ripresi qui: aggiungili se servono.</p>}
                 {supplements.map((s, i) => (
                     <div key={s.id || `${s.name}-${i}`} className="dg-row" style={{ alignItems: 'flex-start' }}>
                         <div className="flex-1 min-w-0" style={{ flex: '1 1 0' }}>

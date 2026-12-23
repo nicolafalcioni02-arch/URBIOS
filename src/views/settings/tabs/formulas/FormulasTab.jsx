@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Page, Group, Btn, IconBtn, Field, Select, Note } from '../../ui/kit';
 import { copyText } from '../../ui/clipboard';
 import { FORMULA_PROMPT } from './formulaPrompt';
+import { ask } from '../../../../components/ui/ask';
 
 const CATEGORIES = ['Generale', 'Densità Corporea', 'BIVA', 'Metabolismo', 'Formule Pliche', 'Conversione %FM'];
 const EMPTY = { categoria: 'Generale', titolo: '', equazione: '', note: '' };
@@ -20,7 +21,7 @@ export const FormulasTab = ({ db, onUpdateDb }) => {
         setDraft(EMPTY);
         setAdding(false);
     };
-    const remove = (id) => confirm('Vuoi rimuovere questa formula?') && onUpdateDb((prev) => ({ ...prev, formule: (prev.formule || []).filter((f) => f.id !== id) }));
+    const remove = async (id) => (await ask('Vuoi rimuovere questa formula?')) && onUpdateDb((prev) => ({ ...prev, formule: (prev.formule || []).filter((f) => f.id !== id) }));
     const copyPrompt = async () => {
         if (await copyText(FORMULA_PROMPT)) {
             setCopied(true);

@@ -28,7 +28,7 @@ export const SaveStatusModal = ({
                                 margin: '0 auto 15px auto',
                             }}
                         >
-                            <i className="ph-fill ph-carrot" style={{ fontSize: '30px', color: '#121317' }}></i>
+                            <i className="ph-fill ph-fork-knife" style={{ fontSize: '30px', color: '#121317' }}></i>
                         </div>
                         <h3 style={{ fontSize: '20px', fontWeight: 900, margin: 0 }}>Salva e Aggiorna Stato</h3>
                         <p style={{ fontSize: '13px', color: '#6E6D69', marginTop: '5px', fontWeight: 600 }}>In quale fase si trova questo piano alimentare?</p>

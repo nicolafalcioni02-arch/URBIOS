@@ -1,8 +1,9 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from './ui/icons';
 import { FiguresEditor } from './FiguresEditor';
-import { fmtDay } from './labLogic';
+import { fmtDay, stockState } from './labLogic';
 import { AiFill } from './parts/AiFill';
+import { ask } from '../components/ui/ask';
 
 // Editor di un record: i campi vengono dal registro (sections.js). Salva da solo (come le Impostazioni): niente tasto Salva.
 // Un record nuovo viene creato appena il primo campo (titolo/codice) è compilato.
@@ -304,13 +305,14 @@ export const RecordForm = ({ section, record, lab, isNew, inline, accordion, onS
                     <h2 className="lab-title lab-pane-title">{section.title(d)}</h2>
                 </div>
                 <div className="lab-pane-actions">
-                    <span className="lab-saved" aria-live="polite">{!ok ? '' : saved ? 'Salvato' : 'Salvataggio…'}</span>
+                    <span className="lab-saved" aria-live="polite">{!ok ? '' : saved ? 'Salvato' : dirty.current ? 'Salvataggio…' : ''}</span>
                     {(section.key === 'protocolli' || section.key === 'magazzino') && <button className="lab-btn is-secondary" onClick={() => setAiOpen(true)} aria-label="Compila con l’AI"><Icon name="sparkle" size={16} /><span className="lab-hide-s">Compila con AI</span></button>}
                     {ok && onPrint && <button className="lab-btn is-secondary" onClick={() => { flush(); onPrint(d); }} aria-label="Stampa"><Icon name="printer" size={16} /><span className="lab-hide-s">Stampa</span></button>}
-                    {ok && <button className="lab-btn is-danger" aria-label="Elimina" onClick={() => { if (window.confirm(`Eliminare questo ${section.single}?`)) { dead.current = true; onDelete(); } }}><Icon name="trash" size={16} /><span className="lab-hide-s">Elimina</span></button>}
+                    {ok && <button className="lab-btn is-danger" aria-label="Elimina" onClick={async () => { if (await ask(`Eliminare «${section.title(d)}»?`)) { dead.current = true; onDelete(); } }}><Icon name="trash" size={16} /><span className="lab-hide-s">Elimina</span></button>}
                     {!inline && <button className="lab-btn is-primary" onClick={() => { flush(); onClose(); }}>Fatto</button>}
                 </div>
             </div>
+            {section.key === 'magazzino' && stockState(d).id === 'scaduto' && <p className="lab-expired" role="alert"><Icon name="warn" size={18} /> Scaduto il {fmtDay(d.scadenza)}: non usarlo, sostituiscilo.</p>}
             {aiOpen && <AiFill kind={section.key === 'magazzino' ? 'articolo' : 'protocollo'} current={d} onClose={() => setAiOpen(false)} onApply={(patch) => Object.entries(patch).forEach(([k, v]) => set(k, v))} />}
             {groups.map((g, i) => {
                 const shut = accordion && openG !== i;

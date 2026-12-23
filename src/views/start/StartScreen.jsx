@@ -4,6 +4,10 @@ import { useArchive } from '../../storage/ArchiveProvider';
 import { readFileAsText } from '../../storage/fileIO';
 import { ALLOW_DEMO_ENTRY } from '../../config';
 import { canInstall, install, howTo, isIos } from '../../install';
+import { InstallaIphone } from '../InstallaIphone';
+import { SYNC_ON } from '../../storage/sync/useMacSync';
+import { PHONE_SYNC } from '../../storage/sync/usePhoneSync';
+import { ask } from '../../components/ui/ask';
 
 const errText = (e) =>
     ({
@@ -47,7 +51,7 @@ export const StartScreen = () => {
     const [help, setHelp] = useState(window.location.hash === '#installa'); // si arriva qui dalla pagina "Installa" del sito
 
     // alla prima apertura si propone subito l'installazione; una volta risposto non torna più
-    const [proponi, setProponi] = useState(() => canInstall() && !localStorage.getItem('urbios_installa_visto'));
+    const [proponi, setProponi] = useState(() => canInstall() && (!localStorage.getItem('urbios_installa_visto') || (isIos() && window.location.hash === '#installa')));
     const chiudiProposta = () => {
         localStorage.setItem('urbios_installa_visto', '1');
         setProponi(false);
@@ -72,6 +76,7 @@ export const StartScreen = () => {
     const [encrypt, setEncrypt] = useState(true);
     const [pwd, setPwd] = useState('');
     const [pwd2, setPwd2] = useState('');
+    const [vedi, setVedi] = useState(false); // «Mostra password»
     const [secret, setSecret] = useState('');
     const [code, setCode] = useState('');
 
@@ -129,6 +134,8 @@ export const StartScreen = () => {
         e.target.value = '';
         if (!file) return;
         run(async () => {
+            // su iPhone aprire un file sostituisce la copia di lavoro: ciò che non è partito andrebbe perso
+            if (PHONE_SYNC && a.resumeInfo?.dirty && !(await ask('Su questo iPhone ci sono modifiche non ancora inviate al Mac. Se apri un file adesso le perdi: premi Annulla, poi «Continua da dove eri».', 'Apri lo stesso'))) return;
             const text = await readFileAsText(file);
             const res = await a.openFileText(text, file.name);
             if (res.ok && a.folderSupported) a.offerFolder();
@@ -164,6 +171,7 @@ export const StartScreen = () => {
             if (pwd !== pwd2) return setError('Le due password non coincidono.');
         }
         run(async () => {
+            if (PHONE_SYNC && a.resumeInfo?.dirty && !(await ask('Su questo iPhone ci sono modifiche non ancora inviate al Mac. Se crei un archivio nuovo le perdi: torna indietro e premi «Continua da dove eri».', 'Crea lo stesso'))) return;
             const dir = a.folderSupported && senzaCartella !== true ? await a.pickEmptyFolder() : null; // prima di tutto: serve il clic
             await a.createArchive({ encrypt, password: pwd, dir });
         });
@@ -216,7 +224,7 @@ export const StartScreen = () => {
                             <span>
                                 Ultima modifica {new Date(r.savedAt).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}
                                 {r.encrypted ? ', con password' : ''}
-                                {r.dirty ? ', non ancora salvata nel file' : ''}
+                                {r.dirty ? (PHONE_SYNC ? ', non ancora inviata al Mac' : ', non ancora salvata nel file') : ''}
                             </span>
                         </span>
                         <i className="ph-bold ph-arrow-right" aria-hidden="true"></i>
@@ -229,7 +237,7 @@ export const StartScreen = () => {
                 </div>
                 <div className="st-altro">
                     {canInstall() && (
-                        <button type="button" onClick={async () => { if (!(await install())) setHelp(true); }}>
+                        <button type="button" onClick={async () => { if (isIos()) setProponi(true); else if (!(await install())) setHelp(true); }}>
                             {isIos() ? 'Aggiungi alla Home' : 'Installa sul computer'}
                         </button>
                     )}
@@ -307,16 +315,17 @@ export const StartScreen = () => {
                 </div>
                 <div className={`st-passi ${cartella ? '' : 'solo'}`}>
                     <section className="st-passo">
-                        <h2><span>1</span> Proteggilo</h2>
+                        <h2>{cartella && <span>1</span>} Proteggilo</h2>
                         <div className="st-interr" role="group" aria-label="Password">
                             <button type="button" aria-pressed={conPassword} disabled={!a.cryptoAvailable} onClick={() => setEncrypt(true)}>Con password</button>
                             <button type="button" aria-pressed={!conPassword} onClick={() => setEncrypt(false)}>Senza</button>
                         </div>
                         {conPassword ? (
                             <>
-                                <Field label="Password, almeno 8 caratteri" type="password" value={pwd} onChange={(e) => setPwd(e.target.value)} autoComplete="new-password" />
-                                <Field label="Ripeti la password" type="password" value={pwd2} onChange={(e) => setPwd2(e.target.value)} autoComplete="new-password" />
-                                <p>Nessun altro può leggere i tuoi dati. Se la dimentichi ti serve il codice di recupero.</p>
+                                <Field label="Password, almeno 8 caratteri" type={vedi ? 'text' : 'password'} value={pwd} onChange={(e) => setPwd(e.target.value)} autoComplete="new-password" />
+                                <Field label="Ripeti la password" type={vedi ? 'text' : 'password'} value={pwd2} onChange={(e) => setPwd2(e.target.value)} autoComplete="new-password" />
+                                <label className="st-vedi"><input type="checkbox" checked={vedi} onChange={(e) => setVedi(e.target.checked)} /> Mostra password</label>
+                                <p><b>Scelta consigliata:</b> nessun altro può leggere i tuoi dati. Se la dimentichi ti serve il codice di recupero.</p>
                             </>
                         ) : (
                             <p className="st-attento">Chiunque usi questo computer può aprire il file. Puoi mettere la password più avanti, dalle Impostazioni.</p>
@@ -327,11 +336,11 @@ export const StartScreen = () => {
                             <h2><span>2</span> Dagli una casa</h2>
                             <p>Premi il tasto qui sotto. Nella finestra che si apre:</p>
                             <ol>
-                                <li><i className="ph ph-desktop" aria-hidden="true"></i><span>Vai sulla <b>Scrivania</b></span></li>
+                                <li><i className="ph ph-desktop" aria-hidden="true"></i><span>{SYNC_ON ? <>Vai su <b>iCloud Drive</b> (per lavorare anche da iPhone)</> : <>Vai sulla <b>Scrivania</b></>}</span></li>
                                 <li><i className="ph ph-folder-plus" aria-hidden="true"></i><span>Premi <b>Nuova cartella</b> e chiamala <b>Archivio URBIOS</b></span></li>
                                 <li><i className="ph ph-check" aria-hidden="true"></i><span>Premi <b>Seleziona</b>, poi <b>Consenti</b></span></li>
                             </ol>
-                            <p>Da lì in poi salva da solo, con una copia di riserva. I file non escono dal computer.</p>
+                            <p>Da lì in poi salva da solo, con una copia di riserva. {SYNC_ON ? 'URBIOS non li manda a nessuno: in iCloud Drive li copia Apple sui tuoi dispositivi.' : 'I file non escono dal computer.'}</p>
                         </section>
                     )}
                 </div>
@@ -389,7 +398,8 @@ export const StartScreen = () => {
                 </div>
                 {body}
                 <p className="start-foot">I dati restano solo su questo dispositivo</p>
-                {proponi && a.status !== 'locked' && (
+                {proponi && a.status !== 'locked' && isIos() && <InstallaIphone onClose={chiudiProposta} />}
+                {proponi && a.status !== 'locked' && !isIos() && (
                     <div className="st-velo">
                         <div className="st-proposta rise" role="dialog" aria-modal="true" aria-labelledby="st-proposta-t">
                             <div className="st-testata">

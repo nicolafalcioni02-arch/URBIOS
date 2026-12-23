@@ -44,8 +44,8 @@ export const useExerciseDatabase = ({ exerciseDB, newEx, setExerciseDB, setNewEx
         setExerciseDB(newDb);
     };
 
-    const deleteExDB = (index) => {
-        if (window.confirm('Eliminare?')) {
+    const deleteExDB = async (index) => {
+        if (await ask(`Eliminare «${exerciseDB[index]?.name || exerciseDB[index]?.nome || 'questo esercizio'}» dal database?`)) {
             const newDb = [...exerciseDB];
             newDb.splice(index, 1);
             setExerciseDB(newDb);

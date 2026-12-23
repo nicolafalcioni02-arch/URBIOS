@@ -549,7 +549,7 @@ export const Body3D = ({ model, showRings = true, showPliche = false, interactiv
     };
 
     return (
-        <div ref={wrapRef} className="relative w-full h-full min-h-[320px] select-none" style={{ background: 'radial-gradient(ellipse at 50% 38%, #ffffff 0%, #f5f3f0 70%)' }}>
+        <div ref={wrapRef} className="relative w-full h-full min-h-[320px] select-none" style={{ background: '#fff' }}>
             <div ref={mountRef} className="absolute inset-0 cursor-grab active:cursor-grabbing" />
             <svg ref={svgRef} className="absolute inset-0 w-full h-full pointer-events-none" />
             {anchors.map((a) => (
@@ -561,18 +561,18 @@ export const Body3D = ({ model, showRings = true, showPliche = false, interactiv
                     }}
                     type="button"
                     onClick={() => onPickRef.current && onPickRef.current(a.id)}
-                    className={`absolute left-0 top-0 h-[26px] px-2.5 rounded-full flex items-center gap-1.5 text-[12px] whitespace-nowrap border shadow-sm transition-opacity ${a.active ? 'bg-gray-900 text-white border-gray-900' : 'bg-white/95 text-stone-600 border-stone-200'} ${onPick ? 'cursor-pointer hover:border-gray-900' : 'pointer-events-none'}`}
+                    className={`absolute left-0 top-0 h-[26px] px-2.5 rounded-full flex items-center gap-1.5 text-[12px] whitespace-nowrap border shadow-sm transition-opacity ${a.active ? 'bg-gray-900 text-white border-gray-900' : 'bg-white/95 text-zinc-600 border-zinc-200'} ${onPick ? 'cursor-pointer hover:border-gray-900' : 'pointer-events-none'}`}
                     style={{ transform: 'translate(-999px,-999px)' }}
                 >
                     <span className="w-2 h-2 rounded-full flex-none" style={{ background: a.active ? '#fff' : a.color }} />
                     <span className="font-semibold">{a.name}</span>
-                    {a.value && <b className={a.active ? 'text-white' : 'text-stone-900'}>{a.value}</b>}
+                    {a.value && <b className={a.active ? 'text-white' : 'text-zinc-900'}>{a.value}</b>}
                 </button>
             ))}
             {views && (
-                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-0.5 p-0.5 rounded-full bg-white/90 border border-stone-200 shadow-sm backdrop-blur">
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-0.5 p-0.5 rounded-full bg-white/90 border border-zinc-200 shadow-sm backdrop-blur">
                     {VIEWS.map(([l], i) => (
-                        <button key={l} type="button" onClick={() => turn(i)} className={`px-3 h-7 rounded-full text-[11px] font-bold transition-colors ${view === i ? 'bg-gray-900 text-white' : 'text-stone-500 hover:text-stone-900'}`}>
+                        <button key={l} type="button" onClick={() => turn(i)} className={`px-3 h-7 rounded-full text-[11px] font-bold transition-colors ${view === i ? 'bg-gray-900 text-white' : 'text-zinc-500 hover:text-zinc-900'}`}>
                             {l}
                         </button>
                     ))}

@@ -56,7 +56,7 @@ export const BandGauge = ({ value, bands, min = 0, max, unit = '', digits = 1, l
     const x = (v) => 6 + ((Math.max(min, Math.min(hi, v)) - min) / (hi - min)) * (W - 12);
     const band = bands.find((b) => value <= b.max) || bands[bands.length - 1];
     const vx = x(value);
-    const txt = `${fmt(value, digits)}${unit}`;
+    const txt = `${digits === 2 && Number.isFinite(value) ? value.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : fmt(value, digits)}${unit}`;
     const bw = Math.max(34, txt.length * 6.6 + 14);
     const bx = Math.max(6, Math.min(W - 6 - bw, vx - bw / 2));
     return (

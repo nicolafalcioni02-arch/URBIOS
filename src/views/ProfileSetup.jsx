@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { UrbiosLogo } from '../brand/UrbiosLogo';
 import { TITOLI } from '../logic/titolo';
+import { useCompact } from '../hooks/useCompact';
+import { ProfileSetupPhone } from './ProfileSetupPhone';
 
 // Primo accesso: compare finché il professionista ha ancora il nome predefinito.
 // Salva in db.utente, gli stessi campi di Impostazioni → Profilo.
@@ -24,12 +26,16 @@ export const ProfileSetup = ({ data, onUpdateDb }) => {
     const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
     const ready = !needsProfile({ utente: form }) && form.cognome.trim();
 
+    const phone = useCompact(639);
+
     const save = (e) => {
-        e.preventDefault();
+        e?.preventDefault();
         if (!ready) return;
         const clean = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v.trim()]));
         onUpdateDb((prev) => ({ ...prev, utente: { ...(prev.utente || {}), ...clean } }));
     };
+
+    if (phone) return <ProfileSetupPhone form={form} set={set} onSave={save} />;
 
     return (
         <div className="h-screen w-full bg-[var(--paper)] overflow-y-auto font-sans">

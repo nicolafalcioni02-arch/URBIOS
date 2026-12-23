@@ -93,7 +93,7 @@ export const TrainingDocBody = ({ header, weeks, exerciseDB, massimali, profile,
                             <h3 className="tp-day-title">
                                 Giorno {day.number}
                                 {day.title ? ` · ${day.title}` : ''}
-                                <span>{day.rows.length} esercizi</span>
+                                <span>{day.rows.length} {day.rows.length === 1 ? 'esercizio' : 'esercizi'}</span>
                             </h3>
                             {day.summary && (
                                 <p className="tp-sum">

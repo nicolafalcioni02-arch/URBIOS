@@ -67,7 +67,7 @@ ${titleHtml({ kicker: 'Scheda di allenamento', title: title || header.cliente ||
         const body = plan
             .map((w) => `<div class="d-block">${weekTitle(w) || '<h2 class="d-h">I tuoi allenamenti</h2>'}<div class="d-cards">${w.days
                 .map(
-                    (d) => `<div class="d-card"><div class="d-card-h"><b>${dayLabel(d)}</b><em>${d.rows.length} esercizi</em></div>${d.rows
+                    (d) => `<div class="d-card"><div class="d-card-h"><b>${dayLabel(d)}</b><em>${d.rows.length} ${d.rows.length === 1 ? 'esercizio' : 'esercizi'}</em></div>${d.rows
                         .map((r) => `<div class="d-tc"><div class="d-tc-n"><b>${exName(r)}</b><small>${prescription(r)}</small></div><div class="d-tc-b">${'<span class="d-box"></span>'.repeat(setCount(r))}</div></div>`)
                         .join('')}${d.note ? `<p class="d-tc-note">${esc(d.note)}</p>` : ''}</div>`,
                 )

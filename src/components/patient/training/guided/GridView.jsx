@@ -123,7 +123,7 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
                 {/* stesse istruzioni e avvertenze della vista a una settimana */}
                 <div className="nv-week-help">
                     <div>
-                        <span>{ssMode ? 'Clicca gli esercizi da unire in superserie.' : 'Clicca il nome o la matita per modificare un esercizio.'}</span>
+                        <span>{ssMode ? 'Scegli gli esercizi da unire in superserie.' : 'Scegli il nome o la matita per modificare un esercizio.'}</span>
                         {weeks.some((w) => w.days[d]?.note) && (
                             <span className="nv-weekwarn">Avvertenze <Info label="Avvertenze di questa seduta" text={weeks.find((w) => w.days[d]?.note).days[d].note} /></span>
                         )}

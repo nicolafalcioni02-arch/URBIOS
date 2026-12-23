@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ask } from '../components/ui/ask';
 import { useCompact } from '../hooks/useCompact';
 import { useArchive } from '../storage/ArchiveProvider';
 import { PrintCenterProvider, usePrintCenter } from '../components/reports/printCenter/PrintCenterProvider';
@@ -82,8 +83,8 @@ const LabInner = ({ db, onUpdateDb, onBack }) => {
     // tutto esce come documento di laboratorio (il vecchio quaderno a quadretti è archiviato in print/, fuori dal flusso)
     const printIds = (ids, extra) => printCenter.open([{ type: 'lab', kind: view, ids, volume: view === 'reagenti' ? vol : '', ...extra }]);
     // nuovo esperimento da un protocollo registrato: titolo, stanza, posizioni, materiali e passaggi si copiano (poi si lavora in sola lettura)
-    const startFrom = (proto, stay) => {
-        if (proto.stato && proto.stato !== 'In vigore' && !window.confirm(`«${proto.titolo || 'Questo protocollo'}» è in stato «${proto.stato}», non «In vigore». Avviare lo stesso l’esperimento?`)) return null;
+    const startFrom = async (proto, stay) => {
+        if (proto.stato && proto.stato !== 'In vigore' && !(await ask(`«${proto.titolo || 'Questo protocollo'}» è in stato «${proto.stato}», non «In vigore». Avviare lo stesso l’esperimento?`, 'Avvia'))) return null;
         const sec = sectionOf('quaderno');
         const rec = { id: newId(sec.prefix), ...sec.empty(lab), titolo: proto.titolo, protocolloId: proto.id, stanza: proto.stanza || '', posizioni: proto.posizioni || '', passaggi: (proto.passaggi || []).map((x) => ({ ...x, fatto: false })), materiali: (proto.materiali || []).map((m) => ({ ...m })) };
         saveRecord(onUpdateDb, 'quaderno', rec);
@@ -101,7 +102,7 @@ const LabInner = ({ db, onUpdateDb, onBack }) => {
     // rifà un esperimento: stessa impostazione, nuova data, spunte e risultati azzerati
     const repeat = (r) => {
         const sec = sectionOf('quaderno');
-        const rec = { ...r, id: newId(sec.prefix), data: stamp(), codice: '', osservazioni: '', risultati: '', conclusioni: '', prossimi: '', verificatoDa: '', dataVerifica: '', figure: [], passaggi: (r.passaggi || []).map((x) => ({ ...x, fatto: false })), materiali: (r.materiali || []).map(({ preso, ...m }) => m) };
+        const rec = { ...r, id: newId(sec.prefix), data: stamp(), codice: sec.empty(lab).codice, osservazioni: '', risultati: '', conclusioni: '', prossimi: '', verificatoDa: '', dataVerifica: '', figure: [], passaggi: (r.passaggi || []).map((x) => ({ ...x, fatto: false })), materiali: (r.materiali || []).map(({ preso, ...m }) => m) };
         delete rec.scaricato;
         saveRecord(onUpdateDb, 'quaderno', rec);
         show('quaderno', rec);

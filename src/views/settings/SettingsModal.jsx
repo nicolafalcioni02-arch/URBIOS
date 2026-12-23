@@ -73,7 +73,7 @@ export const SettingsModal = ({ db, onUpdateDb, onClose, scope, initial }) => {
                                 <div className="inline-flex items-center gap-2.5 text-[color:var(--ink)]">
                                     <UrbiosWordmark size={30} />
                                         </div>
-                                <p className="text-[11px] text-[color:var(--muted)] mt-2">© Software 2026</p>
+                                <p className="text-[11px] text-[color:var(--muted)] mt-2">© 2026 URBIOS</p>
                             </div>
                         </>
                     )}
@@ -114,7 +114,7 @@ export const SettingsModal = ({ db, onUpdateDb, onClose, scope, initial }) => {
                         <div className="flex items-center gap-2.5 text-[color:var(--ink)]">
                             <UrbiosWordmark size={30} />
                         </div>
-                        <p className="text-[11px] text-[color:var(--muted)] mt-2">© Software 2026</p>
+                        <p className="text-[11px] text-[color:var(--muted)] mt-2">© 2026 URBIOS</p>
                     </div>
                 </aside>
 

@@ -37,6 +37,8 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
     const [aiGuide, setAiGuide] = useState(false); // Nuovo: dove si usa l'AI
     const [aiAsk, setAiAsk] = useState(null); // avviso da accettare prima di aprire URBIOS AI
     const warned = (open) => setAiAsk(() => open);
+    // "Importa vecchie misure" prima spiega cosa fa e poi avvisa, dentro la sua schermata
+    const openImport = () => (nuovo ? warned(() => setAiImport(true)) : setAiImport(true));
     const [widgetsEditing, setWidgetsEditing] = useState(false);
     const [headTop, setHeadTop] = useState(72);
     const compact = useCompact(639);
@@ -275,7 +277,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                     patient={patient}
                     onBack={onBack}
                     setSlot={setNavSlot}
-                    onAi={() => warned(() => (home && !summary ? aiNew(home) : (['diet', 'Allenamento'].includes(view) || (view === 'visit' && visitStart)) && !home && !summary ? setAiPage(true) : view === 'history' && !home && !summary ? setAiImport(true) : setAiGuide(true)))}
+                    onAi={() => (view === 'history' && !home && !summary ? openImport() : warned(() => (home && !summary ? aiNew(home) : (['diet', 'Allenamento'].includes(view) || (view === 'visit' && visitStart)) && !home && !summary ? setAiPage(true) : setAiGuide(true))))}
                     aiOn={aiPage}
                     bare={summary || !!home}
                     active={summary ? 'summary' : home ? home : view === 'visit' && visitStart ? (visitStart === 'dieta' ? 'diet' : 'Allenamento') : view}
@@ -324,8 +326,9 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                 configB={configB}
                 db={db}
                 dietViewMode={dietViewMode}
-                onAi={readOnly ? null : () => warned(() => setAiOpen(true))}
-                onImport={readOnly ? null : () => warned(() => setAiImport(true))}
+                onAi={readOnly ? null : () => setAiOpen(true)}
+                onImport={readOnly ? null : openImport}
+                onNewVisit={readOnly ? undefined : () => goTab('visit')}
                 handleFinalizeVisit={handleFinalizeVisit}
                 updateDraftMany={updateDraftMany}
                 visitStart={visitStart}
@@ -377,18 +380,19 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                 <AiGuide
                     onClose={() => setAiGuide(false)}
                     rows={[
-                        ['Importa vecchie misure', 'Da file qualsiasi: l\'AI le riordina nello storico', 'Importa', () => setAiImport(true)],
-                        ['Compila la visita', 'Intervista e misure: l\'AI compila la scheda', 'Inizia', () => setAiOpen(true)],
+                        ['Importa vecchie misure', 'Da file qualsiasi: l\'AI le riordina nello storico', 'Importa', () => setAiImport(nuovo ? true : 'avvisato')],
+                        ['Compila la visita', 'Intervista e misure: l\'AI compila la scheda', 'Inizia', () => setAiOpen('avvisato')],
                         ['Nuova dieta', 'Menù fatto con l\'AI', 'Inizia', () => aiNew('diet')],
                         ['Nuova scheda di allenamento', 'Scheda fatta con l\'AI', 'Inizia', () => aiNew('Allenamento')],
                     ]}
                 />
             )}
 
-            {aiImport && <ImportVisits patient={patient} onUpdateDb={onUpdateDb} onClose={() => setAiImport(false)} onDone={() => { setAiImport(false); goTab('history'); }} />}
+            {aiImport && <ImportVisits avvisato={aiImport === 'avvisato'} patient={patient} onUpdateDb={onUpdateDb} onClose={() => setAiImport(false)} onDone={() => { setAiImport(false); goTab('history'); }} />}
 
             {aiOpen && (
                 <UrbiosAiModal
+                    avvisato={aiOpen === 'avvisato'}
                     patient={patient}
                     visitDraft={visitDraft}
                     db={db}

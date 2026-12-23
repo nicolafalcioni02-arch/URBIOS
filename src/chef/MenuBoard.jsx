@@ -5,6 +5,7 @@ import { MenuBox } from './MenuBox';
 import { RecipeEditor } from './RecipeEditor';
 import { Tilt } from './ChefCharts';
 import { usePrintCenter } from '../components/reports/printCenter/PrintCenterProvider';
+import { ask } from '../components/ui/ask';
 
 const r0 = (x) => Math.round(x || 0).toLocaleString('it-IT');
 
@@ -19,8 +20,8 @@ export const MenuBoard = ({ user, patients, menus: raw, recipes, foods, openId, 
     const pName = (m) => { const p = (patients || []).find((x) => x.id === m.patientId); return p ? `${p.nome || ''} ${p.cognome || ''}`.trim() : ''; };
     const open = menus.find((m) => m.id === openId);
     const patch = (id, p) => onChange(menus.map((m) => (m.id === id ? { ...m, ...p } : m)));
-    const remove = () => {
-        if (!window.confirm(`Eliminare il menù «${open.title}»?`)) return;
+    const remove = async () => {
+        if (!(await ask(`Eliminare il menù «${open.title}»?`))) return;
         onChange(menus.filter((x) => x.id !== open.id));
         setOpenId(null);
     };
@@ -40,7 +41,7 @@ export const MenuBoard = ({ user, patients, menus: raw, recipes, foods, openId, 
                         return (
                             <Tilt key={m.id} onClick={() => setOpenId(m.id)}>
                                 <div className="ch-body">
-                                    <span className="ch-cat ch-cat-in">{m.event?.name || 'Menù'}</span>
+                                    <span className="ch-cat ch-cat-in">{(m.event?.name && m.event.name.trim().toLowerCase() !== String(m.title || '').trim().toLowerCase() && m.event.name) || 'Menù'}</span>
                                     {pName(m) && <span className="ch-mb-pat"><i className="ph ph-user"></i>{pName(m)}</span>}
                                     <h3 className="ch-serif">{m.title}</h3>
                                     {m.subtitle && <p className="ch-menu-card-sub">{m.subtitle}</p>}
@@ -74,8 +75,8 @@ export const MenuBoard = ({ user, patients, menus: raw, recipes, foods, openId, 
                         <div className="ch-qe-body">
                             <RecipeEditor
                                 initial={formFrom(byId[editId])} foods={foods} onCancel={() => setEditId(null)}
-                                onSave={(r) => {
-                                    if (!window.confirm(`Salvare le modifiche a «${r.title}»?\n\nLa ricetta cambia in modo permanente: anche nel Ricettario, in tutti i menù che la usano e nella Dieta.`)) return;
+                                onSave={async (r) => {
+                                    if (!(await ask(`Salvare le modifiche a «${r.title}»?\n\nLa ricetta cambia in modo permanente: anche nel Ricettario, in tutti i menù che la usano e nella Dieta.`, 'Salva'))) return;
                                     onSaveRecipe(r);
                                     setEditId(null);
                                 }}

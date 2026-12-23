@@ -11,6 +11,10 @@ import { saveTextFile } from './fileIO';
 import { allow, allowed, folderSupported, pickFolder, pickNewFolder, readFolder, rememberFolder, savedFolder, writeFolder, writeText, MAIN } from './folder';
 import { hasLegacyData, readLegacyDb, wipeLegacy } from './legacy';
 import { freshExample, splitExample, stripExample, withExample } from './example/example';
+import { useMacSync, SYNC_ON } from './sync/useMacSync';
+import { usePhoneSync, PHONE_SYNC } from './sync/usePhoneSync';
+import { splitSync, stamp } from './sync/lineage';
+import { merge3, equal } from './sync/merge';
 
 const ArchiveContext = createContext(null);
 export const useArchive = () => useContext(ArchiveContext);
@@ -58,6 +62,7 @@ export const ArchiveProvider = ({ children }) => {
     const [hasFolder, setHasFolder] = useState(false); // c'è una cartella ricordata
     const folderRef = useRef(null); // { dir, mtime }
     const chainRef = useRef(Promise.resolve()); // una scrittura alla volta
+    const syncRef = useRef({}); // da quali versioni discende l'archivio (vedi sync/lineage.js): sta nel file, non nel db
 
     const masterRef = useRef(null);
     const keyBlockRef = useRef(null);
@@ -136,7 +141,11 @@ export const ArchiveProvider = ({ children }) => {
         setFileName(name);
         setEphemeral(eph);
         // un archivio che contiene già l'esempio (es. l'archivio demo) lo perde qui: l'esempio arriva sempre fresco
-        const clean = stripExample(newDb);
+        const { data, sync } = splitSync(newDb);
+        syncRef.current = sync;
+        mac.reset();
+        phone.reset();
+        const clean = stripExample(data);
         if (fileHash && fileHash === dbHash(newDb)) fileHashRef.current = dbHash(clean);
         const ex = freshExample();
         exampleRef.current = ex;
@@ -152,7 +161,8 @@ export const ArchiveProvider = ({ children }) => {
         setDirty(h !== fileHashRef.current);
         if (ephemeralRef.current) return;
         try {
-            const text = encryptedRef.current ? await buildEncryptedText(d, masterRef.current, keyBlockRef.current) : buildPlainText(d);
+            const full = { ...d, sync: syncRef.current };
+            const text = encryptedRef.current ? await buildEncryptedText(full, masterRef.current, keyBlockRef.current) : buildPlainText(full);
             await saveWorking({ text, fileHash: fileHashRef.current, currentHash: h, savedAt: Date.now(), fileName: fileNameRef.current, encrypted: encryptedRef.current, folder: !!folderRef.current, mtime: folderRef.current ? folderRef.current.mtime : null });
         } catch (e) {
             console.error('Copia di lavoro non salvata', e);
@@ -228,7 +238,7 @@ export const ArchiveProvider = ({ children }) => {
         }
         if (res.needsSecret) return res;
         if (backupUsed) {
-            if (info.testo != null) await writeText(info.dir, 'URBIOS_danneggiato.json', info.testo);
+            if (info.testo != null) await writeText(info.dir, `URBIOS_danneggiato_${Date.now()}.json`, info.testo);
             fileHashRef.current = STALE;
             alert('L’archivio era danneggiato o mancante: ho aperto la copia di riserva. Controlla che ci sia tutto.');
         }
@@ -242,9 +252,14 @@ export const ArchiveProvider = ({ children }) => {
             const f = folderRef.current;
             if (!d || !f) return { ok: false };
             try {
-                const text = encryptedRef.current ? await buildEncryptedText(d, masterRef.current, keyBlockRef.current) : buildPlainText(d, { pretty: true });
-                f.mtime = await writeFolder(f.dir, text, f.mtime);
+                if (SYNC_ON) await mac.save(d, f);
+                else {
+                    const full = { ...d, sync: syncRef.current };
+                    const text = encryptedRef.current ? await buildEncryptedText(full, masterRef.current, keyBlockRef.current) : buildPlainText(full, { pretty: true });
+                    f.mtime = await writeFolder(f.dir, text, f.mtime);
+                }
             } catch (e) {
+                if (SYNC_ON && e.code === 'CAMBIATO') { mac.check(); return { ok: false }; } // c'è da unire, non da sovrascrivere
                 console.error('Salvataggio nella cartella non riuscito', e);
                 setFolderProblem(e.code === 'MANCA' || e.name === 'NotFoundError' ? 'manca' : e.code === 'CAMBIATO' ? 'cambiato' : e.name === 'NotAllowedError' ? 'permesso' : 'errore');
                 return { ok: false };
@@ -259,6 +274,42 @@ export const ArchiveProvider = ({ children }) => {
         return job;
     };
 
+    // Mac: unione con ciò che arriva dagli altri dispositivi (iCloud Drive)
+    const mac = useMacSync({
+        status, folderActive, folderProblem, setFolderProblem, folderRef, chainRef, syncRef, dbRef, masterRef, keyBlockRef, encryptedRef,
+        // `before` = ciò che è stato unito: se intanto è stato scritto altro, resta e risulta da salvare
+        applied: async (before, merged, changed) => {
+            fileHashRef.current = dbHash(changed ? merged : before);
+            let now = dbRef.current;
+            if (changed) {
+                now = now === before ? merged : merge3(before, now, merged).data;
+                dbRef.current = now;
+                setDbState(now);
+            }
+            setLastSavedAt(Date.now());
+            setDirty(dbHash(now) !== fileHashRef.current);
+            await persistNow(now);
+        },
+    });
+
+    // iPhone: invio al Mac e ricezione
+    const phone = usePhoneSync({
+        syncRef, dbRef, masterRef, keyBlockRef, encryptedRef, ephemeralRef,
+        sent: async (data) => {
+            fileHashRef.current = dbHash(data);
+            setLastSavedAt(Date.now());
+            setDirty(dbHash(dbRef.current) !== fileHashRef.current);
+            await persistNow(dbRef.current);
+        },
+        received: async (before, after, pending) => {
+            const data = equal(before, after) ? before : after;
+            fileHashRef.current = pending ? STALE : dbHash(data);
+            if (data !== before) { dbRef.current = data; setDbState(data); }
+            setDirty(pending);
+            await persistNow(data);
+        },
+    });
+
     // salva da solo poco dopo ogni modifica
     useEffect(() => {
         if (status !== 'open' || !dirty || !folderActive || folderProblem) return undefined;
@@ -269,6 +320,11 @@ export const ArchiveProvider = ({ children }) => {
     // il tasto dell'avviso (ha bisogno del clic)
     const fixFolder = async () => {
         const f = folderRef.current;
+        if (['illeggibile', 'chiave', 'versione', 'altro'].includes(folderProblem)) {
+            setFolderProblem(null);
+            await mac.check();
+            return;
+        }
         if (folderProblem === 'permesso') await allow(f.dir);
         if (folderProblem === 'cambiato') {
             const other = await readFolder(f.dir);
@@ -280,8 +336,9 @@ export const ArchiveProvider = ({ children }) => {
             let found = null;
             try { found = await readFolder(dir); } catch (e) { if (e.code !== 'VUOTA') throw e; }
             // stessa cartella spostata = stessa data del file; altrimenti è un altro archivio
-            if (found && found.mtime !== f.mtime) throw Object.assign(new Error('ALTRO_ARCHIVIO'), { code: 'ALTRO_ARCHIVIO' });
-            attachFolder(dir, found ? found.mtime : null);
+            // su Mac decide l'unione (stesso archivio? che cosa è cambiato?), quindi la data può essere diversa
+            if (!SYNC_ON && found && found.mtime !== f.mtime) throw Object.assign(new Error('ALTRO_ARCHIVIO'), { code: 'ALTRO_ARCHIVIO' });
+            attachFolder(dir, found ? (SYNC_ON ? f.mtime : found.mtime) : null);
         }
         setFolderProblem(null);
         await writeToFolder();
@@ -320,10 +377,12 @@ export const ArchiveProvider = ({ children }) => {
             const { db: raw, master, keyBlock } = await openEncrypted(parsed, secret, which);
             const d = normalizeDb(raw);
             activate({ db: d, enc: true, master, keyBlock, fileHash: dbHash(d), name });
+            if (PHONE_SYNC) await phone.setBase(stripExample(splitSync(d).data));
             return { ok: true };
         }
         const d = normalizeDb(parsed.data);
         activate({ db: d, enc: false, fileHash: dbHash(d), name });
+        if (PHONE_SYNC) await phone.setBase(stripExample(splitSync(d).data));
         return { ok: true, legacy: !!parsed.legacy };
     };
 
@@ -355,6 +414,7 @@ export const ArchiveProvider = ({ children }) => {
             d = normalizeDb(parsed.data);
         }
         activate({ db: d, enc: parsed.encrypted, master, keyBlock, fileHash: rec.fileHash, name: rec.fileName || '' });
+        if (PHONE_SYNC) await phone.load(master);
         if (dir) {
             attachFolder(dir, rec.mtime);
             if (denied) setFolderProblem('permesso');
@@ -396,8 +456,11 @@ export const ArchiveProvider = ({ children }) => {
         const d = dbRef.current;
         if (!d) return { ok: false };
         if (folderRef.current) return writeToFolder();
+        if (PHONE_SYNC && !ephemeralRef.current) { phone.open(); return { ok: false, cancelled: true }; } // su iPhone si manda al Mac
         const name = `URBIOS_${todayStamp()}${encryptedRef.current ? '_cifrato' : ''}.json`;
-        const text = encryptedRef.current ? await buildEncryptedText(d, masterRef.current, keyBlockRef.current) : buildPlainText(d, { pretty: true });
+        syncRef.current = stamp(syncRef.current, d); // così il Mac sa da che versione era partito questo file
+        const full = { ...d, sync: syncRef.current };
+        const text = encryptedRef.current ? await buildEncryptedText(full, masterRef.current, keyBlockRef.current) : buildPlainText(full, { pretty: true });
         const res = await saveTextFile(text, { suggestedName: name, handle: handleRef.current });
         if (!res.ok) return res;
         handleRef.current = res.handle;
@@ -417,6 +480,7 @@ export const ArchiveProvider = ({ children }) => {
         const rec = await loadWorking().catch(() => null);
         masterRef.current = null;
         keyBlockRef.current = null;
+        mac.reset();
         setDbState(null);
         setStatus('locked');
         if (rec) setResumeInfo({ encrypted: true, savedAt: rec.savedAt, fileName: rec.fileName, dirty: rec.fileHash !== rec.currentHash });
@@ -435,6 +499,9 @@ export const ArchiveProvider = ({ children }) => {
         keyBlockRef.current = null;
         handleRef.current = null;
         folderRef.current = null;
+        syncRef.current = {};
+        mac.reset();
+        phone.reset();
         setFolderActive(false);
         setFolderProblem(null);
         setFolderWelcome(false);
@@ -454,6 +521,8 @@ export const ArchiveProvider = ({ children }) => {
 
     // ---- impostazioni di sicurezza ----
     const markStale = () => {
+        syncRef.current = { ...syncRef.current, keysRev: (syncRef.current.keysRev || 0) + 1 }; // la password più nuova vince sugli altri dispositivi
+        mac.reset();
         fileHashRef.current = STALE;
         setDirty(true);
     };
@@ -468,6 +537,7 @@ export const ArchiveProvider = ({ children }) => {
         masterRef.current = v.master;
         keyBlockRef.current = v.keyBlock;
         setEncrypted(true);
+        if (PHONE_SYNC) await phone.persist();
         markStale();
         setPendingRecoveryCode(v.recoveryCode);
     };
@@ -477,6 +547,7 @@ export const ArchiveProvider = ({ children }) => {
         masterRef.current = null;
         keyBlockRef.current = null;
         setEncrypted(false);
+        if (PHONE_SYNC) await phone.persist();
         markStale();
     };
 
@@ -528,6 +599,14 @@ export const ArchiveProvider = ({ children }) => {
         folderProblem,
         folderWelcome,
         folderOffer,
+        syncNews: mac.news,
+        closeSyncNews: mac.closeNews,
+        mergeEpoch: mac.epoch + phone.epoch,
+        phone,
+        phoneSync: PHONE_SYNC,
+        setAsideAndExit: async () => { await mac.setAside(); await logout(); }, // se la copia non riesce, non si esce
+        syncNotice: mac.notice,
+        closeSyncNotice: mac.closeNotice,
         closeFolderWelcome: () => setFolderWelcome(false),
         offerFolder: () => setFolderOffer(true),
         dismissFolderOffer: () => setFolderOffer(false),

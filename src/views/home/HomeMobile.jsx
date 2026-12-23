@@ -30,7 +30,7 @@ export const HomeMobile = ({ patients, list, query, setQuery, onOpen, onAdd, las
                 <p>{count === 0 ? 'Nessun paziente per ora' : `${count} ${count === 1 ? 'paziente' : 'pazienti'} in archivio`}</p>
             </div>
 
-            {banner && <div className="px-4">{banner}</div>}
+            {banner && !query && <div className="px-4 hm-banner">{banner}</div>}
 
             {count > 0 && (
                 <label className="m-search rise" style={{ animationDelay: '.04s' }}>

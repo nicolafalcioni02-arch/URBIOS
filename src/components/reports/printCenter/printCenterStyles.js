@@ -657,7 +657,11 @@ const printCss = `
   .pc-pagewrap:last-child { break-after: auto; page-break-after: auto; }
   .pc-sheet { box-shadow: none !important; height: 296.6mm; }
   /* Safari su iPhone aggiunge i suoi margini: a grandezza piena ogni foglio sborda in una pagina bianca */
-  @supports (-webkit-touch-callout: none) { .pc-pagewrap { zoom: .9; } }
+  /* Safari riadatta alla larghezza, quindi lo zoom non basta: la pagina resta larga 210mm, il foglio dentro si rimpicciolisce e occupa meno in altezza */
+  @supports (-webkit-touch-callout: none) {
+    .pc-pagewrap { width: 210mm; height: 262mm; overflow: hidden; }
+    .pc-pagewrap > * { transform: scale(.88); transform-origin: top center; }
+  }
   .pc-sheet.overflow::after { display: none !important; }
   .pc-flow[contenteditable] { box-shadow: none !important; }
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }

@@ -94,8 +94,8 @@ export const AppointmentSheet = ({ draft, isNew, db, settings, items, onSave, on
                         .map((d) => (
                             <button type="button" key={d} className={a.dur === d ? 'on' : ''} onClick={() => set({ dur: d })}>
                                 {d}'
-                                {d === settings.durFirst && a.tipo !== 'prima' ? <small> 1ª</small> : null}
-                                {d === settings.durCheck && d !== settings.durFirst && a.tipo !== 'controllo' ? <small> ctrl</small> : null}
+                                {d === settings.durFirst && a.tipo !== 'prima' ? <small> prima visita</small> : null}
+                                {d === settings.durCheck && d !== settings.durFirst && a.tipo !== 'controllo' ? <small> controllo</small> : null}
                             </button>
                         ))}
                     <input type="number" min={5} max={480} step={5} className="ag-dur" value={a.dur} onChange={(e) => set({ dur: Math.max(5, Number(e.target.value) || 30) })} aria-label="Durata in minuti" />
@@ -137,12 +137,12 @@ export const AppointmentSheet = ({ draft, isNew, db, settings, items, onSave, on
                         )}
                         {lateCancel && (
                             <p className="warn">
-                                <i className="ph-fill ph-receipt" /> Disdetta con meno di 24 ore: valuta la politica di cancellazione.
+                                <i className="ph-fill ph-receipt" /> Disdetta con meno di 24 ore: valuta le tue regole di disdetta.
                             </p>
                         )}
                         {settings.policy && (a.stato === 'annullato' || a.stato === 'assente') && (
                             <p>
-                                <i className="ph ph-info" /> Politica di cancellazione: {settings.policy}
+                                <i className="ph ph-info" /> Regole di disdetta: {settings.policy}
                             </p>
                         )}
                     </div>

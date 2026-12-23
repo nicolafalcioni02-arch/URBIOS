@@ -1,4 +1,5 @@
 import React from 'react';
+import { nomeCampo } from '../data/foodLabels';
 
 export const FoodDatabaseModal = ({
     dbSearch,
@@ -64,7 +65,7 @@ export const FoodDatabaseModal = ({
                                         onClick={() => fileInputRef.current.click()}
                                         className="px-4 py-3 bg-white border border-gray-200 text-gray-700 rounded-xl text-xs font-bold hover:bg-gray-50 transition-colors flex items-center gap-2"
                                     >
-                                        <i className="ph-bold ph-upload-simple"></i> Importa JSON
+                                        <i className="ph-bold ph-upload-simple"></i> Importa
                                     </button>
                                     <input type="file" ref={fileInputRef} accept=".json" style={{ display: 'none' }} onChange={importJSON} />
 
@@ -72,14 +73,14 @@ export const FoodDatabaseModal = ({
                                         onClick={exportJSON}
                                         className="px-4 py-3 bg-white border border-gray-200 text-gray-700 rounded-xl text-xs font-bold hover:bg-gray-50 transition-colors flex items-center gap-2"
                                     >
-                                        <i className="ph-bold ph-download-simple"></i> Esporta JSON
+                                        <i className="ph-bold ph-download-simple"></i> Esporta
                                     </button>
 
                                     <button
                                         onClick={() => setEditingFood({ ...emptyFoodTemplate })}
                                         className="px-5 py-3 bg-black text-white rounded-xl text-xs font-bold hover:bg-gray-800 transition-colors flex items-center justify-center gap-2 shadow-lg shadow-gray-200 sm:ml-2 w-full sm:w-auto order-first sm:order-none"
                                     >
-                                        <i className="ph-bold ph-plus"></i> Nuovo Alimento
+                                        <i className="ph-bold ph-plus"></i> Nuovo alimento
                                     </button>
                                 </div>
                             </div>
@@ -155,20 +156,20 @@ export const FoodDatabaseModal = ({
                                 <div className="flex items-center gap-3">
                                     <button
                                         onClick={() => setEditingFood(null)}
-                                        className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors mr-2"
+                                        className="nav-back w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors mr-2"
                                     >
-                                        <i className="ph-bold ph-arrow-left"></i>
+                                        <i className="ph-bold ph-caret-left"></i>
                                     </button>
                                     <h4 className="font-black text-lg text-gray-900">
-                                        {editingFood._editIndex !== undefined ? 'Modifica Alimento' : 'Nuovo Alimento'}
+                                        {editingFood._editIndex !== undefined ? 'Modifica alimento' : 'Nuovo alimento'}
                                     </h4>
                                 </div>
                                 <div className="flex gap-2">
                                     <button
                                         onClick={handleSaveEditedFood}
-                                        className="px-5 py-2.5 bg-green-500 text-white rounded-xl text-xs font-bold hover:bg-green-600 transition-colors shadow-lg shadow-green-200 flex items-center gap-2"
+                                        className="px-5 py-2.5 bg-black text-white rounded-xl text-xs font-bold hover:bg-gray-800 transition-colors flex items-center gap-2"
                                     >
-                                        <i className="ph-bold ph-floppy-disk"></i> Salva nel Database
+                                        <i className="ph-bold ph-floppy-disk"></i> Salva
                                     </button>
                                 </div>
                             </div>
@@ -186,7 +187,7 @@ export const FoodDatabaseModal = ({
                                     <button
                                         key={tab.id}
                                         onClick={() => setEditorTab(tab.id)}
-                                        className={`px-4 py-3 rounded-t-xl text-xs font-bold flex items-center gap-2 border-b-2 transition-colors ${editorTab === tab.id ? 'border-black text-black bg-gray-50/50' : 'border-transparent text-gray-400 hover:bg-gray-50 hover:text-gray-600'}`}
+                                        className={`flex-none whitespace-nowrap px-4 py-3 rounded-t-xl text-xs font-bold flex items-center gap-2 border-b-2 transition-colors ${editorTab === tab.id ? 'border-black text-black bg-gray-50/50' : 'border-transparent text-gray-400 hover:bg-gray-50 hover:text-gray-600'}`}
                                     >
                                         <i className={`ph-bold ${tab.icon} text-lg`}></i> {tab.label}
                                     </button>
@@ -200,7 +201,7 @@ export const FoodDatabaseModal = ({
                                         <>
                                             {['name', 'category', 'food_code', 'scientific_name', 'english_name'].map((key) => (
                                                 <div key={key}>
-                                                    <label className="block text-xs font-bold text-gray-400 mb-1">{key.replace(/_/g, ' ')}</label>
+                                                    <label className="block text-xs font-bold text-gray-400 mb-1">{nomeCampo(key)}</label>
                                                     <input
                                                         type="text"
                                                         value={editingFood[key] || ''}
@@ -211,7 +212,7 @@ export const FoodDatabaseModal = ({
                                             ))}
                                             {['portion', 'edible_part'].map((key) => (
                                                 <div key={key}>
-                                                    <label className="block text-xs font-bold text-gray-400 mb-1">{key.replace(/_/g, ' ')}</label>
+                                                    <label className="block text-xs font-bold text-gray-400 mb-1">{nomeCampo(key)}</label>
                                                     <input
                                                         type="number"
                                                         step="0.1"
@@ -239,7 +240,7 @@ export const FoodDatabaseModal = ({
                                                 'alcohol',
                                             ].map((key) => (
                                                 <div key={key}>
-                                                    <label className="block text-xs font-bold text-gray-400 mb-1">{key.replace(/_/g, ' ')}</label>
+                                                    <label className="block text-xs font-bold text-gray-400 mb-1">{nomeCampo(key)}</label>
                                                     <input
                                                         type="number"
                                                         step="0.1"
@@ -265,7 +266,7 @@ export const FoodDatabaseModal = ({
                                                 'insoluble_fiber',
                                             ].map((key) => (
                                                 <div key={key}>
-                                                    <label className="block text-xs font-bold text-gray-400 mb-1">{key.replace(/_/g, ' ')}</label>
+                                                    <label className="block text-xs font-bold text-gray-400 mb-1">{nomeCampo(key)}</label>
                                                     <input
                                                         type="number"
                                                         step="0.1"
@@ -305,7 +306,7 @@ export const FoodDatabaseModal = ({
                                             'vitamin_k',
                                         ].map((key) => (
                                             <div key={key}>
-                                                <label className="block text-xs font-bold text-gray-400 mb-1">{key.replace(/_/g, ' ')}</label>
+                                                <label className="block text-xs font-bold text-gray-400 mb-1">{nomeCampo(key)}</label>
                                                 <input
                                                     type="number"
                                                     step="0.01"
@@ -332,7 +333,7 @@ export const FoodDatabaseModal = ({
                                         ].map((key) => (
                                             <div key={key}>
                                                 <label className="block text-xs font-bold text-gray-400 mb-1 truncate" title={key}>
-                                                    {key.replace(/_/g, ' ')}
+                                                    {nomeCampo(key)}
                                                 </label>
                                                 <input
                                                     type="number"
@@ -368,7 +369,7 @@ export const FoodDatabaseModal = ({
                                         ].map((key) => (
                                             <div key={key}>
                                                 <label className="block text-xs font-bold text-gray-400 mb-1 truncate">
-                                                    {key.replace(/_/g, ' ')}
+                                                    {nomeCampo(key)}
                                                 </label>
                                                 <input
                                                     type="number"
@@ -397,7 +398,7 @@ export const FoodDatabaseModal = ({
                                         ].map((key) => (
                                             <div key={key}>
                                                 <label className="block text-xs font-bold text-gray-400 mb-1 truncate">
-                                                    {key.replace(/_/g, ' ')}
+                                                    {nomeCampo(key)}
                                                 </label>
                                                 <input
                                                     type="number"

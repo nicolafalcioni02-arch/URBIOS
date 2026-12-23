@@ -158,7 +158,7 @@ export const TrainingGuided = ({
                     onClose={() => setMenuOpen(false)}
                     groups={[
                         [{ label: 'Nome, data, stato e altre schede', icon: 'ph-pencil-simple', onClick: () => setPlanOpen(true) }],
-                        ai ? [] : [{ label: 'Aiuto AI', icon: 'ph-sparkle', note: 'crea o rivedi la scheda', onClick: () => setHelpOpen(true) }],
+                        ai ? [] : [{ label: 'Aiuto AI', icon: 'ph-chat-circle-text', note: 'crea o rivedi la scheda', onClick: () => setHelpOpen(true) }],
                         [
                             { label: 'Database esercizi', icon: 'ph-list-magnifying-glass', onClick: onExercises },
                             { label: 'Massimali e calcolatori', icon: 'ph-calculator', onClick: onTools },

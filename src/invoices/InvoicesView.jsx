@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { MobileTabBar } from '../components/mobile/MobileChrome';
 import { SubMenu } from '../stile/AppNav';
 import { useCompact } from '../hooks/useCompact';
 import { PrintCenterProvider, usePrintCenter } from '../components/reports/printCenter/PrintCenterProvider';
@@ -12,6 +13,7 @@ import { Expenses } from './parts/Expenses';
 import { TodoRail } from './parts/TodoRail';
 import { DeadlinesRail } from './parts/DeadlinesRail';
 import { PatientPicker } from './parts/PatientPicker';
+import { ask } from '../components/ui/ask';
 
 const OpenOnMount = ({ id }) => {
     const pc = usePrintCenter();
@@ -69,30 +71,39 @@ export const InvoicesView = ({ db, onUpdateDb, onBack, onOpenPatient }) => {
     const deadlines = <DeadlinesRail due={due} reminders={reminders} year={thisYear} regime={prof.regime_fiscale}
         onAdd={(r) => setReminders((l) => [...l, { ...r, id: `sc_${Date.now()}_${l.length}`, fatto: false }])}
         onToggle={(id) => setReminders((l) => l.map((r) => (r.id === id ? { ...r, fatto: !r.fatto } : r)))}
-        onRemove={(id) => window.confirm('Eliminare questa scadenza?') && setReminders((l) => l.filter((r) => r.id !== id))} />;
+        onRemove={async (id) => (await ask('Eliminare questa scadenza?')) && setReminders((l) => l.filter((r) => r.id !== id))} />;
 
     const badge = (n) => (n ? ` ${n}` : '');
     const tabs = compact
         ? [['panoramica', 'Panoramica'], ['dafare', `Da fare${badge(visitsToBill.length + menusToBill.length)}`], ['fatture', `Fatture${badge(registry.length)}`], ['spese', `Spese${badge(expenses.length)}`], ['scadenze', 'Scadenze']]
         : [['panoramica', 'Panoramica'], ['fatture', `Fatture ${registry.length}`], ['spese', `Spese ${expenses.length}`]];
+    // sul telefono la stessa barra di vetro del resto dell'app, con «indietro» per primo
+    const barra = [
+        { id: 'back', label: 'Indietro', icon: 'ph-caret-left' },
+        { id: 'panoramica', label: 'Sintesi', icon: 'ph-chart-bar' },
+        { id: 'dafare', label: 'Da fare', icon: 'ph-check-square', badge: visitsToBill.length + menusToBill.length },
+        { id: 'fatture', label: 'Fatture', icon: 'ph-receipt' },
+        { id: 'spese', label: 'Spese', icon: 'ph-wallet' },
+        { id: 'scadenze', label: 'Scadenze', icon: 'ph-calendar' },
+    ];
     const exporter = tab === 'spese' ? exportExpenses : exportInvoices;
     const exportLabel = tab === 'panoramica' ? `Esporta fatture ${year}` : 'Esporta CSV';
     const showExport = ['panoramica', 'fatture', 'spese'].includes(tab);
 
     return (
         <div className="h-full w-full bg-[var(--paper)] overflow-y-auto xl:overflow-hidden font-sans">
-            {compact && <button type="button" className="ph-fab ct-fab" onClick={() => setPicking(true)} disabled={!db.pazienti.length} aria-label="Nuova fattura"><i className="ph-bold ph-plus"></i></button>}
-            <div className="w-full max-w-[1320px] mx-auto px-4 sm:px-6 xl:h-full xl:flex xl:flex-col" style={{ paddingTop: compact ? 'calc(12px + env(safe-area-inset-top))' : 28, paddingBottom: compact ? 'calc(28px + env(safe-area-inset-bottom))' : 20 }}>
+            {compact && !edit && !picking && !print && <MobileTabBar fissa items={barra} active={tab} onSelect={(id) => (id === 'back' ? onBack() : setTab(id))} />}
+            {compact && tab !== 'spese' && tab !== 'scadenze' && <button type="button" className="ph-fab ct-fab" onClick={() => setPicking(true)} disabled={!db.pazienti.length} aria-label="Nuova fattura"><i className="ph-bold ph-plus"></i></button>}
+            <div className="w-full max-w-[1320px] mx-auto px-4 sm:px-6 xl:h-full xl:flex xl:flex-col" style={{ paddingTop: compact ? 'calc(12px + env(safe-area-inset-top))' : 28, paddingBottom: compact ? 'calc(104px + env(safe-area-inset-bottom))' : 20 }}>
                 {compact ? (
                     <div className="flex items-center gap-2 mb-3">
-                        <button onClick={onBack} className="hs-icon" aria-label="Indietro" style={{ width: 40, height: 40 }}><i className="ph ph-arrow-left"></i></button>
                         <h1 className="display text-[24px] text-[color:var(--ink)] flex-1 min-w-0 truncate">Contabilità</h1>
                         <select className="fld" style={{ flex: '0 0 84px', width: 84, height: 40, paddingLeft: 10, paddingRight: 6 }} value={year} onChange={(e) => setYear(Number(e.target.value))} aria-label="Anno">{years.map((y) => <option key={y}>{y}</option>)}</select>
                     </div>
                 ) : (
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-4 shrink-0">
                         <div className="flex items-center gap-4 min-w-0">
-                            <button onClick={onBack} className="home-quiet"><i className="ph ph-arrow-left"></i><span>Indietro</span></button>
+                            <button onClick={onBack} className="home-quiet"><i className="ph ph-caret-left"></i><span>Indietro</span></button>
                             <h1 className="display text-[32px] text-[color:var(--ink)]">Contabilità</h1>
                         </div>
                         <div className="flex items-center gap-2">
@@ -107,13 +118,13 @@ export const InvoicesView = ({ db, onUpdateDb, onBack, onOpenPatient }) => {
                     <div className="order-1 xl:order-2 min-w-0 flex flex-col xl:min-h-0">
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-3 shrink-0">
                             <SubMenu items={[['panoramica', 'Panoramica'], ['fatture', 'Fatture'], ['spese', 'Spese']]} value={tab} onPick={setTab} />
-                            <div className="seg nv-subsrc ct-tabs" style={compact ? { overflowX: 'auto', maxWidth: '100%', flexWrap: 'nowrap', scrollbarWidth: 'none' } : undefined}>{tabs.map(([id, l]) => <button key={id} className={tab === id ? 'on' : ''} style={compact ? { whiteSpace: 'nowrap', minHeight: 40 } : undefined} onClick={() => setTab(id)}>{l}</button>)}</div>
+                            {!compact && <div className="seg nv-subsrc ct-tabs" style={compact ? { overflowX: 'auto', maxWidth: '100%', flexWrap: 'nowrap', scrollbarWidth: 'none' } : undefined}>{tabs.map(([id, l]) => <button key={id} className={tab === id ? 'on' : ''} style={compact ? { whiteSpace: 'nowrap', minHeight: 40 } : undefined} onClick={() => setTab(id)}>{l}</button>)}</div>}
                             {showExport && !compact && <button className="vw-chip" onClick={exporter}><i className="ph ph-download-simple"></i><span>{exportLabel}</span></button>}
                         </div>
                         <div className="xl:flex-1 xl:min-h-0 xl:overflow-y-auto" style={{ scrollbarWidth: 'thin' }}>
                             {tab === 'panoramica' && <Overview rows={rows} prevRows={rowsOf(db, year - 1)} expenses={expenses} year={year} prof={prof} nextNumber={nextNumber(db, year)} compact={compact} />}
                             {tab === 'fatture' && <InvoiceList rows={registry} onPaid={markPaid} onEdit={({ inv, patient }) => setEdit({ patient: freshPatient(patient), invoice: inv })} onPrint={({ inv, patient }) => setPrint({ patient: freshPatient(patient), id: inv.id, n: Date.now() })} />}
-                            {tab === 'spese' && <Expenses expenses={expenses} onAdd={(e) => onUpdateDb((prev) => ({ ...prev, spese: [...(prev.spese || []), e] }))} onRemove={(id) => window.confirm('Eliminare questa spesa?') && onUpdateDb((prev) => ({ ...prev, spese: (prev.spese || []).filter((s) => s.id !== id) }))} />}
+                            {tab === 'spese' && <Expenses expenses={expenses} onAdd={(e) => onUpdateDb((prev) => ({ ...prev, spese: [...(prev.spese || []), e] }))} onRemove={async (id) => (await ask('Eliminare questa spesa?')) && onUpdateDb((prev) => ({ ...prev, spese: (prev.spese || []).filter((s) => s.id !== id) }))} />}
                             {tab === 'dafare' && todo}
                             {tab === 'scadenze' && deadlines}
                             {compact && showExport && <button className="vw-chip justify-center w-full mt-4" style={{ height: 44 }} onClick={exporter}><i className="ph ph-download-simple"></i><span>{exportLabel}</span></button>}

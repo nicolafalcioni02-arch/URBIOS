@@ -81,3 +81,44 @@ html body .fp-compare .vw-next.fp-add { flex: none; margin-top: 10px; width: 100
     html body .fp-list button { height: auto; min-height: 52px; padding-top: 6px; padding-bottom: 6px; }
 }
 @media (orientation: landscape) and (max-height: 500px) { .fp-cols, .fp-list button { grid-template-columns: minmax(0, 1fr) repeat(4, 62px); } }
+
+/* telefono: finestra a tutto schermo, sotto l'isola, che con la tastiera si accorcia */
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
+    html body .gs-back:has(> .fp) { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); place-items: stretch; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+    html body .gs-back > .fp, html body .gs-back > .fp.fp-subs { width: 100%; height: 100%; max-height: none; min-width: 0; min-height: 0; }
+    html[data-kb] body .gs-back:has(> .fp) { bottom: var(--kb); padding-bottom: 6px; }
+    .fp-head span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fp-head p { white-space: nowrap; }
+}
+/* sotto la lista: nome e valori su una riga, grammi e «Aggiungi» su quella dopo */
+@media (max-width: 639px) and (orientation: portrait) {
+    html body .fp:not(.fp-subs) .fp-foot { flex-wrap: wrap; height: auto; gap: 8px; padding-top: 10px; }
+    html body .fp:not(.fp-subs) .fp-foot > div { flex: 1 1 100%; }
+    html body .fp:not(.fp-subs) .fp-foot label .fld { width: 92px; }
+    html body .fp:not(.fp-subs) .fp-foot .vw-next { flex: 1; min-width: 0; }
+}
+
+/* sostituti sul telefono: una colonna, ogni alimento è una scheda che si apre col confronto */
+.fp.is-phone { gap: 8px; }
+.fp.is-phone .fp-head { margin-bottom: 0; }
+.fp.is-phone .fp-head span { flex: 1; }
+.fp.is-phone .fp-modes button { height: 40px; }
+.fp.is-phone > .fld { flex: none; }
+.fp.is-phone .fp-title { padding-left: 2px; }
+.fp-card { border: 1px solid var(--line); border-radius: 16px; margin-bottom: 8px; padding: 6px; }
+.fp-card.on { border-color: var(--ink); }
+.fp-card-top { display: flex; align-items: center; gap: 8px; }
+.fp-list .fp-card button.fp-card-name { display: block; flex: 1; min-width: 0; height: auto; min-height: 44px; border: 0; padding: 2px 8px; text-align: left; }
+.fp-list .fp-card button.fp-card-name:hover { background: transparent; }
+.fp-card-name span { display: block; font-size: 14px; white-space: normal; }
+.fp-card-name small { font-size: 12.5px; color: var(--muted); }
+.fp-card-name small b { color: var(--ink); font-size: 14px; }
+.fp-list .fp-card button.fp-round { display: grid; place-items: center; flex: none; width: 40px; height: 40px; min-height: 0; padding: 0; border: 1px solid var(--line); border-radius: 999px; font-size: 17px; }
+.fp-mini { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
+.fp-mini div { display: flex; flex-direction: column; align-items: center; padding: 6px 0; border-radius: 10px; background: var(--soft); }
+.fp-mini small { font-size: 10.5px; color: var(--muted); }
+.fp-mini b { font-size: 14px; font-weight: 600; }
+.fp-mini em { font-style: normal; font-size: 11px; color: var(--muted); }
+.fp-list .fp-card button.fp-card-use { display: block; width: 100%; height: auto; min-height: 42px; margin-top: 6px; padding: 6px 10px; border: 1px solid var(--ink); border-radius: 999px; font-size: 13px; font-weight: 600; text-align: center; }
+html body .fp.is-phone .fp-done { flex: none; width: 100%; height: 48px; justify-content: center; }
+html[data-kb] body .fp.is-phone .fp-done { display: none; }

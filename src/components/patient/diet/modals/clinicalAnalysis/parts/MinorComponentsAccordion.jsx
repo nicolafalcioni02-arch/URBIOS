@@ -1,4 +1,5 @@
 import React from 'react';
+import { nomeCampo } from '../../../data/foodLabels';
 
 export const MinorComponentsAccordion = ({ groupedMicros, multiplier, otherMicros }) => {
     return (
@@ -30,9 +31,9 @@ export const MinorComponentsAccordion = ({ groupedMicros, multiplier, otherMicro
 
                                         <span
                                             className="text-[11px] font-semibold text-gray-400 truncate transition-colors duration-300 group-hover/mini:text-gray-800 relative z-10"
-                                            title={item.key.replace(/_/g, ' ')}
+                                            title={nomeCampo(item.key)}
                                         >
-                                            {item.key.replace(/_/g, ' ')}
+                                            {nomeCampo(item.key)}
                                         </span>
                                         <span className="text-sm font-black text-gray-800 mt-1 relative z-10 group-hover/mini:text-blue-600 transition-colors duration-300">
                                             {(item.val * multiplier).toFixed(2)}

@@ -177,7 +177,7 @@ export const GuidedBar = ({ steps = [], current, onGo, onMore, groups, extra }) 
             {createPortal(
                 <div className="ph-next no-print">
                     <button type="button" className="ph-next-b" onClick={() => (prev ? onGo(prev.id) : foot.exit())} aria-label={prev ? `Torna a ${prev.label}` : 'Esci dal piano'}>
-                        <i className="ph ph-arrow-left"></i>
+                        <i className="ph ph-caret-left"></i>
                     </button>
                     {next ? (
                         <button type="button" className={`vw-next ${next.locked ? 'is-locked' : ''}`} onClick={() => onGo(next.id)}>Avanti: {next.label} <i className="ph ph-arrow-right"></i></button>

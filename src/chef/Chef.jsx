@@ -12,6 +12,9 @@ import { guidedCss } from '../components/patient/shared/guidedStyles';
 import { AiRecipe } from './AiRecipe';
 import { PrintCenterProvider, usePrintCenter } from '../components/reports/printCenter/PrintCenterProvider';
 import { defaultFoodDB } from '../components/patient/diet/data/defaultFoodDB';
+import { ask } from '../components/ui/ask';
+import { MobileTabBar } from '../components/mobile/MobileChrome';
+import { useCompact } from '../hooks/useCompact';
 
 // Chef URBIOS: il ricettario. Ricette in db.diet_meal_library (le stesse della Dieta), menù in db.chef_menus. Vedi README.md.
 // Il Centro stampa lavora su un "paziente": per il ricettario basta uno studio vuoto (nessuna visita, nessun nome)
@@ -28,6 +31,7 @@ const ChefInner = ({ db, onUpdateDb, onBack, initialMenuId }) => {
     const [aiOpen, setAiOpen] = useState(false);
     const [aiAsk, setAiAsk] = useState(false); // avviso sui dati sanitari
     const [tab, setTab] = useState(initialMenuId ? 'menu' : 'ricette');
+    const compact = useCompact(639); // telefono: le sezioni stanno nella barra in basso
     const [q, setQ] = useState('');
     const [cat, setCat] = useState('');
     const [openId, setOpenId] = useState(null);
@@ -68,8 +72,8 @@ const ChefInner = ({ db, onUpdateDb, onBack, initialMenuId }) => {
         onUpdateDb((prev) => ({ ...prev, chef_menus: [m, ...(prev.chef_menus || [])] }));
         setMenuOpenId(m.id);
     };
-    const remove = () => {
-        if (!window.confirm(`Eliminare «${open.title}»? Sparisce anche dalla Dieta.`)) return;
+    const remove = async () => {
+        if (!(await ask(`Eliminare «${open.title}»? Sparisce anche dalla Dieta.`))) return;
         onUpdateDb((prev) => ({ ...prev, diet_meal_library: (prev.diet_meal_library || []).filter((x) => x.id !== openId) }));
         setOpenId(null);
     };
@@ -83,16 +87,18 @@ const ChefInner = ({ db, onUpdateDb, onBack, initialMenuId }) => {
         body = (
             <>
                 <div className="ch-top">
-                    <button className="vw-chip !px-0 w-9 !h-9 justify-center" onClick={onBack} aria-label="Indietro">
-                        <i className="ph ph-arrow-left"></i>
+                    <button className="vw-chip !px-0 w-9 !h-9 justify-center nav-back ch-back" onClick={onBack} aria-label="Indietro">
+                        <i className="ph ph-caret-left"></i>
                     </button>
                     <span className="ch-mark" style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}><UrbiosLogo size={18} />URBIOS</span>
                     <b className="ch-ph-title">Chef</b>
                 </div>
-                <div className="ch-tabs" role="tablist">
+                {compact && !form && !aiAsk && !(tab === 'menu' && menuOpenId) && <MobileTabBar fissa active={tab} onSelect={(id) => (id === 'back' ? onBack() : setTab(id))}
+                    items={[{ id: 'back', label: 'Indietro', icon: 'ph-caret-left' }, { id: 'ricette', label: 'Ricette', icon: 'ph-cooking-pot' }, { id: 'menu', label: 'Menù', icon: 'ph-book-open' }]} />}
+                {!compact && <div className="ch-tabs" role="tablist">
                     <button className={tab === 'ricette' ? 'on' : ''} onClick={() => setTab('ricette')}>Ricette</button>
                     <button className={tab === 'menu' ? 'on' : ''} onClick={() => setTab('menu')}>Menù</button>
-                </div>
+                </div>}
                 <header className="ch-hero rise">
                     <div>
                         <h1 className="ch-serif">Chef</h1>
@@ -103,7 +109,7 @@ const ChefInner = ({ db, onUpdateDb, onBack, initialMenuId }) => {
                             <button className="vw-next" style={{ height: 48 }} aria-label="Nuovo menù" onClick={newMenuHere}><i className="ph-bold ph-plus"></i><span>Nuovo menù</span></button>
                         ) : (
                             <>
-                                <button className="vw-chip" style={{ height: 48 }} onClick={() => setAiAsk(true)}><i className="ph ph-magic-wand"></i>URBIOS AI</button>
+                                <button className="vw-chip" style={{ height: 48 }} onClick={() => (document.documentElement.dataset.look === 'nuovo' ? setAiAsk(true) : setAiOpen(true))}><i className="ph ph-chat-circle-text"></i>URBIOS AI</button>
                                 {recipes.length > 0 && <button className="vw-chip" style={{ height: 48, width: 48, padding: 0, justifyContent: 'center' }} onClick={() => printCenter.open([{ type: 'ricettario', ids: list.map((r) => r.id) }])} title="Stampa il ricettario" aria-label="Stampa il ricettario"><i className="ph ph-printer"></i></button>}
                                 <button className="vw-next" style={{ height: 48 }} aria-label="Nuova ricetta" onClick={() => setForm(emptyForm())}><i className="ph-bold ph-plus"></i><span>Nuova ricetta</span></button>
                             </>

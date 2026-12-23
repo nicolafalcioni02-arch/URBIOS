@@ -65,7 +65,7 @@ export const Work = ({ rec, lab, section, onSave, onEdit, protoVersion, onSavePr
                 <div className="m-bar-r">{!edit && <Pill light onClick={() => setMep(true)}>Mise en place</Pill>}<Pill light={edit} onClick={() => { setEdit((x) => !x); setOpen(null); }}>{edit ? 'Fine' : 'Modifica'}</Pill></div>
             </header>
             <div className="m-scroll m-recipe qd-sheet">
-                <div className="wk-title"><h2>{section.title(d)}</h2><button type="button" className="wk-color" style={d.colore ? { background: d.colore } : undefined} onClick={() => setPalette(true)} aria-label="Colore della pagina" /></div>
+                <div className="wk-title"><h2>{section.title(d)}</h2><button type="button" className="wk-color" style={d.colore ? { background: d.colore } : undefined} onClick={() => setPalette(true)} aria-label="Colore della pagina"><Icon name="pen" size={14} /></button></div>
                 {sub && <p className="m-sub">{sub}</p>}
                                 {steps.length > 0 && (
                     <div className="m-prog" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done}>

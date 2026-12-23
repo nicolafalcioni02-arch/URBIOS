@@ -207,17 +207,17 @@ html[data-look='vetro'] .m-tabbar::before {
     mask-image: linear-gradient(180deg, transparent calc(100% - var(--barra) - 40px), #000 calc(100% - var(--barra)));
 }
 
-/* i passi della visita, come l'intestazione: ridisegnano la loro fetta di fondo, senza velo né stacco.
+/* i passi della visita e dei piani, come l'intestazione: ridisegnano la loro fetta di fondo, senza velo né stacco.
    L'elenco dei passi scorre di lato e taglierebbe l'ombra della pastiglia a rettangolo: sul telefono non c'è. */
 @media (max-width: 639px) {
-    html[data-look='vetro'] body .visit-wizard > .vw-steps {
+    html[data-look='vetro'] body :is(.visit-wizard > .vw-steps, .vw-steps:has(~ .ph-foot)) {
         overflow: hidden;
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
         -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 8px), transparent);
         mask-image: linear-gradient(180deg, #000 calc(100% - 8px), transparent);
     }
-    html[data-look='vetro'] body .visit-wizard > .vw-steps::before {
+    html[data-look='vetro'] body :is(.visit-wizard > .vw-steps, .vw-steps:has(~ .ph-foot))::before {
         content: '';
         position: absolute;
         top: 0;
@@ -312,7 +312,6 @@ html[data-look='vetro'] body .sp-close {
 }
 
 /* assistente AI: la barra dei tasti in basso lascia vedere lo sfondo, niente fascia con bordo netto */
-html[data-look='vetro'] body .uai-foot { background: transparent; border-top-color: transparent; }
 
 /* passi e piede dei piani (Obiettivo / Menù / Consegna, Scheda): niente fascia beige piatta, sfumano sullo sfondo come la barra in alto */
 html[data-look='vetro'] body .dg-stepbar {
@@ -656,3 +655,32 @@ html[data-look] body .vw-steps .vw-next, html[data-look] body .vw-steps .vw-next
 
 /* niente ombre sotto i tasti d'azione */
 html body .vw-next, html body .vw-back, html[data-look] body .vw-next, html[data-look] body .vw-back, html[data-look='vetro'] body .gs-back .vw-next, html[data-look='vetro'] body .dg-foot button { box-shadow: none !important; filter: none; }
+
+/* matita a sinistra e X a destra, in una riga loro: il nome sta sotto e non ci finisce sopra */
+html body .gm-line.gm-line .gm-meal.gm-meal { padding-top: 32px; }
+html body .gm-line.gm-line .gm-meal.gm-meal .gm-x { position: absolute; top: 3px; right: 3px; width: 30px; height: 28px; display: grid; place-items: center; font-size: 14px; }
+html body .gm-line.gm-line .gm-meal.gm-meal .gm-pen { left: 3px; right: auto; }
+
+/* telefono: obiettivo in tre tasti uguali, icona sopra il nome */
+@media (max-width: 639px) and (orientation: portrait) {
+    html body .gs-grid .gs-goal > .flex-wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    html body .gs-grid .gs-goal > .flex-wrap .dg-chip { width: 100%; min-height: 56px; padding: 6px 2px; align-items: center; justify-content: center; font-size: 13px; }
+    html body .gs-grid .gs-goal > .flex-wrap .dg-chip > span { display: flex; flex-direction: column; align-items: center; gap: 2px; white-space: nowrap; }
+    html body .gs-grid .gs-goal > .flex-wrap .dg-chip i { font-size: 18px; }
+    /* paziente: cinque dati in riquadri uguali più «Modifica», sotto la visita */
+    html body .gs-grid .dg-card.gs-paz:not([hidden]) .gp-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; order: 1; }
+    html body .gp-tiles > * { min-height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+    html body .gp-tiles small { font-size: 11.5px; color: var(--muted); }
+    html body .gp-tiles b { font-size: 17px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+    html body .gp-tiles b span { font-size: 12px; font-weight: 400; color: var(--muted); }
+    html body .gp-tiles button { flex-direction: row; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink); }
+    html body .gs-grid .gp-visit { flex-wrap: nowrap; margin: 0 0 12px; padding: 6px 6px 6px 12px; border: 1px solid var(--line); border-radius: 14px; }
+    html body .gs-grid .gp-visit > span { min-width: 0; font-size: 13px; }
+    html body .gs-grid .gp-visit > button { flex: none; }
+}
+
+/* linguette delle visite (Metabolico, Organi…): scritte piccole, scelta a pastiglia */
+@media (max-width: 639px) and (orientation: portrait) {
+    html body .visit-bar .ph-parti { grid-auto-columns: auto; justify-content: space-between; }
+    html body .visit-bar .ph-parti button { font-size: 10px; border-radius: 999px; padding: 0 7px; min-height: 34px; }
+}

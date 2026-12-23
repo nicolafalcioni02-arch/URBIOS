@@ -3,13 +3,13 @@ import { ChefPick } from '../../chef/ChefPick';
 import { EXPENSE_CATEGORIES } from '../accountingLogic';
 import { euro, num } from '../invoiceLogic';
 
-const blank = () => ({ data: new Date().toISOString().slice(0, 10), descrizione: '', categoria: EXPENSE_CATEGORIES[0], importo: '' });
+const blank = () => ({ data: new Date().toISOString().slice(0, 10), descrizione: '', categoria: '', importo: '' });
 
 // Spese dell'anno (db.spese): servono per il margine indicativo della panoramica
 export const Expenses = ({ expenses, onAdd, onRemove }) => {
     const [f, setF] = useState(blank);
     const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
-    const ok = num(f.importo) > 0 && f.descrizione.trim();
+    const ok = num(f.importo) > 0 && f.descrizione.trim() && f.categoria;
     const add = () => { onAdd({ ...f, id: `sp_${Date.now()}` }); setF(blank()); };
     const byCat = Object.entries(expenses.reduce((a, e) => ({ ...a, [e.categoria]: (a[e.categoria] || 0) + num(e.importo) }), {})).sort((a, b) => b[1] - a[1]);
     return (
@@ -19,9 +19,9 @@ export const Expenses = ({ expenses, onAdd, onRemove }) => {
                 <div className="grid gap-2 mt-1" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
                     <input type="date" className="fld" value={f.data} onChange={(e) => set('data', e.target.value)} />
                     <input className="fld" placeholder="Descrizione" value={f.descrizione} onChange={(e) => set('descrizione', e.target.value)} />
-                    <ChefPick className="fld-pick" style={{ gridColumn: '1 / -1' }} searchable={false} value={f.categoria} options={EXPENSE_CATEGORIES.map((c) => ({ value: c, label: c }))} onChange={(v) => set('categoria', v)} />
+                    <ChefPick className="fld-pick" style={{ gridColumn: '1 / -1' }} searchable={false} placeholder="Scegli la categoria…" value={f.categoria} options={EXPENSE_CATEGORIES.map((c) => ({ value: c, label: c }))} onChange={(v) => set('categoria', v)} />
                     <input className="fld" inputMode="decimal" placeholder="Importo €" value={f.importo} onChange={(e) => set('importo', e.target.value)} />
-                    <button className="vw-next justify-center" disabled={!ok} onClick={add} style={{ height: 44, opacity: ok ? 1 : 0.4 }}><i className="ph-bold ph-plus"></i><span>Aggiungi</span></button>
+                    <button className="vw-next justify-center" disabled={!ok} onClick={add} style={{ height: 44 }}><i className="ph-bold ph-plus"></i><span>Aggiungi</span></button>
                 </div>
             </div>
             {byCat.length > 0 && (

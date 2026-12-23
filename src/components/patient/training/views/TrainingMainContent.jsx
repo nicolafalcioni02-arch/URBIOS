@@ -71,7 +71,7 @@ export const TrainingMainContent = ({
                     >
                         <i className="ph ph-hand-pointing" style={{ fontSize: 48, marginBottom: 16, opacity: 0.5 }}></i>
                         <h3 style={{ fontSize: 20, fontWeight: 600, color: '#121317' }}>Seleziona un Giorno</h3>
-                        <p style={{ fontSize: 14 }}>Clicca su un giorno dall'indice a sinistra per compilare la scheda.</p>
+                        <p style={{ fontSize: 14 }}>Scegli un giorno dall'indice per compilare la scheda.</p>
                     </div>
                 )}
 

@@ -1,8 +1,30 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { InputGroup } from '../../ui/InputGroup';
 import { oggi, fmtDate } from './documentsLogic';
+import { ask } from '../../ui/ask';
 
 const COMUNI = ['Vitamina D', 'Ferro', 'Magnesio', 'Omega-3', 'Creatina', 'Proteine whey'];
+
+// Un tasto che chiede conferma nello stesso posto: il primo tocco lo fa diventare «Confermi?».
+const Interrompi = ({ onConfirm }) => {
+    const [sicuro, setSicuro] = useState(false);
+    useEffect(() => {
+        if (!sicuro) return undefined;
+        const t = setTimeout(() => setSicuro(false), 4000);
+        return () => clearTimeout(t);
+    }, [sicuro]);
+    return (
+        <button
+            type="button"
+            className="vw-chip !h-8 text-[12.5px] min-w-[128px] justify-center"
+            style={sicuro ? { background: 'var(--ink)', color: '#fff' } : undefined}
+            aria-live="polite"
+            onClick={() => (sicuro ? onConfirm() : setSicuro(true))}
+        >
+            {sicuro ? 'Confermi?' : 'Interrompi oggi'}
+        </button>
+    );
+};
 
 // Elenco di integratori e farmaci con dose e date. Serve allo storico e alla Ricerca.
 export const TherapyList = ({ patient, updatePatientInfo }) => {
@@ -30,15 +52,17 @@ export const TherapyList = ({ patient, updatePatientInfo }) => {
                 <InputGroup label="Tipo" name="tipo" options={['Integratore', 'Farmaco']} value={t.tipo} onChange={(k, v) => set(t.id, k, v)} />
                 <InputGroup label="Dose" name="dose" placeholder="es. 1000 UI/die" value={t.dose} onChange={(k, v) => set(t.id, k, v)} />
                 <InputGroup label="Dal" name="inizio" type="date" value={t.inizio} onChange={(k, v) => set(t.id, k, v)} />
-                <InputGroup label="Al" name="fine" type="date" value={t.fine} onChange={(k, v) => set(t.id, k, v)} />
+                <InputGroup label={t.fine ? 'Al' : 'Al (in corso)'} name="fine" type="date" value={t.fine} onChange={(k, v) => set(t.id, k, v)} />
             </div>
             <div className="flex justify-end gap-2 mt-2">
-                {!t.fine && (
-                    <button type="button" className="vw-chip !h-8 text-[12.5px]" onClick={() => set(t.id, 'fine', today)}>
-                        Interrompi oggi
+                {t.fine ? (
+                    <button type="button" className="vw-chip !h-8 text-[12.5px] min-w-[128px] justify-center" onClick={() => set(t.id, 'fine', '')}>
+                        <i className="ph ph-arrow-counter-clockwise"></i> Riprendi
                     </button>
+                ) : (
+                    <Interrompi onConfirm={() => set(t.id, 'fine', today)} />
                 )}
-                <button type="button" className="vw-chip !h-8 text-[12.5px]" onClick={() => window.confirm(`Eliminare "${t.nome}"? Sparisce anche dallo storico: se ha solo smesso, usa "Interrompi".`) && save(list.filter((x) => x.id !== t.id))}>
+                <button type="button" className="vw-chip !h-8 text-[12.5px]" onClick={async () => (await ask(`Eliminare "${t.nome}"? Sparisce anche dallo storico: se ha solo smesso, usa "Interrompi".`)) && save(list.filter((x) => x.id !== t.id))}>
                     Elimina
                 </button>
             </div>

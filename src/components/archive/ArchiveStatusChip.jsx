@@ -4,7 +4,7 @@ import { useArchive } from '../../storage/ArchiveProvider';
 // Stato del salvataggio e pulsante "Salva": pastiglia in basso a sinistra, oppure tondo (orb) nella barra in alto.
 // Dove c'è il tondo la pastiglia si nasconde (index.css).
 export const ArchiveStatusChip = ({ orb = false }) => {
-    const { dirty, ephemeral, encrypted, lastSavedAt, saveFile, folderActive } = useArchive();
+    const { dirty, ephemeral, encrypted, lastSavedAt, saveFile, folderActive, phoneSync } = useArchive();
     const [busy, setBusy] = useState(false);
 
     if (ephemeral) {
@@ -26,13 +26,15 @@ export const ArchiveStatusChip = ({ orb = false }) => {
         setBusy(false);
     };
 
+    if (phoneSync && !orb) return null; // su iPhone niente pastiglie sopra le schermate: si sincronizza da «Altro»
+
     const time = lastSavedAt ? new Date(lastSavedAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : null;
 
     if (orb) {
-        const label = busy ? 'Salvataggio…' : dirty ? 'Non salvato: salva ora' : `Salvato${time ? ' alle ' + time : ''}${folderActive ? ', resta solo sul tuo computer' : ''}`;
+        const label = phoneSync ? (dirty ? 'Invia al Mac' : 'Sincronizza con il Mac') : busy ? 'Salvataggio…' : dirty ? 'Non salvato: salva ora' : `Salvato${time ? ' alle ' + time : ''}${folderActive ? ', nella tua cartella' : ''}`;
         return (
             <button className="save-orb vw-chip relative !px-0 w-10 !h-10 justify-center flex-none" onClick={onSave} disabled={busy} title={label} aria-label={label}>
-                <i className={`ph ${busy ? 'ph-circle-notch animate-spin' : 'ph-floppy-disk'}`}></i>
+                <i className={`ph ${busy ? 'ph-circle-notch animate-spin' : phoneSync ? 'ph-arrows-down-up' : 'ph-floppy-disk'}`}></i>
                 <span className="absolute top-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[color:var(--surface)]" style={{ background: dirty ? 'var(--ink)' : 'var(--ok)' }}></span>
             </button>
         );
@@ -49,7 +51,7 @@ export const ArchiveStatusChip = ({ orb = false }) => {
         >
             <span className={`w-2 h-2 rounded-full ${dirty ? 'bg-white' : 'bg-green-500'}`}></span>
             {encrypted && <i className="ph-fill ph-lock-key text-sm"></i>}
-            {busy ? 'Salvataggio…' : dirty ? (folderActive ? 'Salvo da solo…' : 'Non salvato · Salva ora') : `Salvato${time ? ' alle ' + time : ''}${folderActive ? ', solo sul tuo computer' : ''}`}
+            {busy ? 'Salvataggio…' : dirty ? (folderActive ? 'Salvo da solo…' : 'Non salvato · Salva ora') : `Salvato${time ? ' alle ' + time : ''}${folderActive ? ', nella cartella' : ''}`}
         </button>
     );
 };

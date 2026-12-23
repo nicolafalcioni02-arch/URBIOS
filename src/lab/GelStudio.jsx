@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './ui/icons';
 import { GEL_TINTS, curveLut, gelPng, zoneDef, LADDERS, defaultProc, gelLayout, gelStyle, gelSvg, laneTop, processGel } from './figures';
+import { ask } from '../components/ui/ask';
 
 // Box di lavoro del gel: un unico spazio. A sinistra gli strumenti (icone), al centro il gel su cui si clicca e si trascina,
 // a destra un pannello a gruppi comprimibili con i soli valori che non si possono regolare sul gel.
@@ -10,10 +11,10 @@ const STEPS = [
     { k: 'foto', t: 'Foto', h: 'Carica la foto del gel e raddrizzala. Regola luminosità e contrasto se serve.' },
     { k: 'zone', t: 'Zone colore', h: 'Disegna zone di qualsiasi forma (rettangolo, ellisse, a mano libera) e regola i colori di ognuna.' },
     { k: 'ritaglio', t: 'Ritaglia', h: 'Trascina i bordi del riquadro per tenere solo la parte che ti serve.' },
-    { k: 'tagli', t: 'Parti', h: 'Facoltativo: taglia il gel in parti (es. per togliere corsie). Clicca sul gel dove tagliare.' },
+    { k: 'tagli', t: 'Parti', h: 'Facoltativo: taglia il gel in parti (es. per togliere corsie). Indica sul gel dove tagliare.' },
     { k: 'corsie', t: 'Corsie', h: 'Trascina i pallini neri sopra ogni pozzetto. I quadratini agli angoli fissano la prima e l\'ultima corsia.' },
-    { k: 'marker', t: 'Marcatori', h: 'Clicca sul gel all\'altezza di ogni banda del marcatore, poi scrivi il peso. Oppure scegli una scala pronta.' },
-    { k: 'bande', t: 'Bande', h: 'Clicca sulla banda da indicare e scrivi il nome. Trascina il pallino per spostarla.' },
+    { k: 'marker', t: 'Marcatori', h: 'Indica sul gel l\'altezza di ogni banda del marcatore, poi scrivi il peso. Oppure scegli una scala pronta.' },
+    { k: 'bande', t: 'Bande', h: 'Indica la banda e scrivi il nome. Trascina il pallino per spostarla.' },
     { k: 'stile', t: 'Aspetto', h: 'Colori e dimensione dei testi.' },
     { k: 'esporta', t: 'Esporta', h: 'Aggiungi una didascalia e salva il gel come immagine PNG ad alta risoluzione.' },
 ];
@@ -265,7 +266,7 @@ const GelStudioInner = ({ gel, onChange, onPickPhoto, onClose, onSave, embedded 
     const undo = () => { const p = past.current.pop(); if (!p) return; future.current.push(gRef.current); lastAt.current = 0; gRef.current = p; onChange(p); bump((x) => x + 1); };
     const redo = () => { const f = future.current.pop(); if (!f) return; past.current.push(gRef.current); lastAt.current = 0; gRef.current = f; onChange(f); bump((x) => x + 1); };
     // le modifiche restano nel box finché non premi Salva: il resto dell'app non si muove mentre lavori
-    const askClose = () => { if (!past.current.length || window.confirm('Chiudere senza salvare le modifiche al gel?')) onClose(); };
+    const askClose = async () => { if (!past.current.length || (await ask('Chiudere senza salvare le modifiche al gel?', 'Chiudi'))) onClose(); };
     const [saving, setSaving] = useState(false);
     const saveGel = async () => {
         setSaving(true);
@@ -492,7 +493,7 @@ const GelStudioInner = ({ gel, onChange, onPickPhoto, onClose, onSave, embedded 
                 <div className="gs-btns four">
                     {[['rect', 'Rettangolo'], ['ell', 'Ellisse'], ['free', 'Libera']].map(([k, l]) => <Btn key={k} label={l} on={zoneTool === k} disabled={!g.img} onClick={() => { setZoneTool(zoneTool === k ? null : k); setDraft([]); }}>{l}</Btn>)}
                 </div>
-                {zoneTool === 'free' && <div className="gs-btns"><span className="lab-note">Clicca i punti; chiudi con doppio clic o sul primo punto.</span><Btn icon="check" label="Chiudi la forma" disabled={draft.length < 3} onClick={finishFree}>Chiudi</Btn></div>}
+                {zoneTool === 'free' && <div className="gs-btns"><span className="lab-note">Segna i punti; chiudi sul primo punto o con un doppio tocco.</span><Btn icon="check" label="Chiudi la forma" disabled={draft.length < 3} onClick={finishFree}>Chiudi</Btn></div>}
                 {zoneTool && zoneTool !== 'free' && <span className="lab-note">Trascina sulla foto.</span>}
                 {!zoneTool && zones.length === 0 && <span className="lab-note">Scegli una forma e disegnala sulla foto: puoi farne quante vuoi.</span>}
                 {zones.length > 0 && (<>
@@ -576,7 +577,7 @@ const GelStudioInner = ({ gel, onChange, onPickPhoto, onClose, onSave, embedded 
         </>);
         if (tool === 'bande') return (<>
             <Rng label="Testo bande" value={st.size3 || st.size2} def={st.size2} min={8} max={24} step={0.5} onChange={(v) => setSt({ size3: v })} />
-            {marks.length === 0 && <p className="lab-note">Nessuna banda indicata. Clicca sul gel.</p>}
+            {marks.length === 0 && <p className="lab-note">Nessuna banda indicata: indicala sul gel.</p>}
             {marks.map((m, i) => (
                 <div className="lab-item" key={i}>
                     <input className="lab-sw-i" type="color" aria-label="Colore" title="Colore di questa banda" value={m.color || st.marks} onChange={(e) => upd('marks', marks, i, { color: e.target.value })} />

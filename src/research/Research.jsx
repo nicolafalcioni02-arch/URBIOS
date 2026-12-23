@@ -36,8 +36,8 @@ export const Research = ({ db, onBack }) => {
             <style>{researchStyles}</style>
             <div className="rs-wrap">
                 <div className="rs-top">
-                    <button className="vw-chip !px-0 w-9 !h-9 justify-center" onClick={onBack} aria-label="Indietro">
-                        <i className="ph ph-arrow-left"></i>
+                    <button className="nav-back vw-chip !px-0 w-9 !h-9 justify-center" onClick={onBack} aria-label="Indietro">
+                        <i className="ph ph-caret-left"></i>
                     </button>
                     <div className="min-w-0">
                         <h1 className="display text-[30px] sm:text-[38px] text-[color:var(--ink)] leading-none">Ricerca</h1>

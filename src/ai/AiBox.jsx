@@ -68,7 +68,7 @@ export const AiBox = ({ area, question, placeholder, chips, kind, onKind, detail
                         <ol className="nv-aihow">
                             <li>Scegli le risposte in questo riquadro.</li>
                             <li>Premi <b>Chiedi a {ai}</b>: la richiesta viene copiata e si apre la chat.</li>
-                            <li>Lì premi <b>{/Mac/.test(navigator.platform) ? '⌘ V' : 'Ctrl V'}</b> per incollare, poi <b>Invio</b>.</li>
+                            <li>Lì {window.matchMedia('(pointer: coarse)').matches ? <>tieni premuto, scegli <b>Incolla</b> e invia</> : <>premi <b>{/Mac/.test(navigator.platform) ? '⌘ V' : 'Ctrl V'}</b> per incollare, poi <b>Invio</b></>}.</li>
                             {fillsPlan && <li>Copia la risposta, torna qui e premi <b>Incolla la risposta</b>.</li>}
                             {fillsPlan && <li>Controlla la proposta e confermala.</li>}
                         </ol>
@@ -111,7 +111,7 @@ export const AiBox = ({ area, question, placeholder, chips, kind, onKind, detail
                             <>
                                 {fillsPlan && (
                                     <ol className="nv-aihow">
-                                        <li>In {ai} premi <b>{/Mac/.test(navigator.platform) ? '⌘ V' : 'Ctrl V'}</b> per incollare, poi <b>Invio</b>.</li>
+                                        <li>In {ai} {window.matchMedia('(pointer: coarse)').matches ? <>tieni premuto, scegli <b>Incolla</b> e invia</> : <>premi <b>{/Mac/.test(navigator.platform) ? '⌘ V' : 'Ctrl V'}</b> per incollare, poi <b>Invio</b></>}.</li>
                                         <li>Quando ha finito, premi <b>Copia</b> sul riquadro di codice della risposta.</li>
                                         <li>Torna qui e premi il tasto qui sotto.</li>
                                     </ol>

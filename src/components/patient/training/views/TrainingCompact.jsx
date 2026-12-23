@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { DayEditorModal } from './dayEditor/DayEditorModal';
 import { TrainingHeaderCard } from './TrainingHeaderCard';
 import { analyzeDay } from '../logic/analysis';
+import { ask } from '../../../ui/ask';
 
 // Vista del Training per telefono e tablet: tutto a portata di pollice.
 // In alto le settimane, al centro i giorni come schede grandi (un tocco per modificarli),
@@ -39,8 +40,8 @@ export const TrainingCompact = ({
     const week = weeks.find((w) => w.id === weekId) || weeks[0];
     const wIndex = week ? weeks.indexOf(week) : 0;
 
-    const askDelete = (what, fn) => {
-        if (window.confirm(`Eliminare ${what}?`)) fn();
+    const askDelete = async (what, fn) => {
+        if (await ask(`Eliminare ${what}?`)) fn();
     };
 
     const dayInfo = (d) => {

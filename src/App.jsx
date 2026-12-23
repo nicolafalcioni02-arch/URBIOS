@@ -10,6 +10,7 @@ import { RecoveryCodeModal } from './components/archive/RecoveryCodeModal';
 import { ExitDialog } from './components/archive/ExitDialog';
 import { SaveReminder } from './components/archive/SaveReminder';
 import { FolderNotice } from './components/archive/FolderNotice';
+import { PhoneSync } from './components/archive/PhoneSync';
 import { ArchiveStatusChip } from './components/archive/ArchiveStatusChip';
 import { useKeyboardInset } from './hooks/useKeyboardInset';
 import { useLook } from './looks/useLook';
@@ -68,9 +69,10 @@ const AppShell = () => {
 
     return (
         <>
-            {content}
+            <React.Fragment key={a.mergeEpoch}>{content}</React.Fragment>
             {a.pendingRecoveryCode && <RecoveryCodeModal code={a.pendingRecoveryCode} onConfirm={a.acknowledgeRecoveryCode} />}
             {a.status === 'open' && <FolderNotice />}
+            {a.status === 'open' && a.phone.screen && <PhoneSync />}
             {a.exitDialogOpen && a.status === 'open' && <ExitDialog />}
             {/* Hacker mode ha il suo "salva" in testata: la pastiglia coprirebbe la riga dei comandi */}
             {a.status === 'open' && welcomeDone && mode !== 'lab' && !(mode && mode !== 'rotta' && lookOf(a.db) === 'terminale') && <ArchiveStatusChip />}

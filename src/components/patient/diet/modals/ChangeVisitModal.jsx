@@ -53,7 +53,7 @@ export const ChangeVisitModal = ({ isChangeVisitOpen, listaVisite, selectedVisit
                                             <div>
                                                 <div style={{ fontWeight: 800, fontSize: '14px', color: '#121317' }}>Visita del {v.data}</div>
                                                 <div style={{ fontSize: '11px', color: '#6E6D69', marginTop: '2px', fontWeight: 600 }}>
-                                                    Peso rilevato: {v.peso} kg
+                                                    Peso rilevato: {String(v.peso).replace('.', ',')} kg
                                                 </div>
                                             </div>
                                             {isCurrent && (

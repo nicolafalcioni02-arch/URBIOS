@@ -69,7 +69,7 @@ export const BookNuovo = ({ patient, header, weeks, book, setBook, setWeeks, loa
         </button>
     );
     const single = entry?.single;
-    const facts = entry ? (single ? [`${entry.weeks[0].days[0].exercises.length} esercizi`] : [`${entry.weeks.length} settimane`, `${entry.weeks[0].days.length} sedute a settimana`]) : [];
+    const facts = entry ? (single ? [`${entry.weeks[0].days[0].exercises.length} ${entry.weeks[0].days[0].exercises.length === 1 ? 'esercizio' : 'esercizi'}`] : [`${entry.weeks.length} settimane`, `${entry.weeks[0].days.length} sedute a settimana`]) : [];
     if (entry?.livello) facts.push(`Livello ${entry.livello}`);
     const alerts = entry?.alerts || {};
     const who = patient?.nome || 'il paziente';

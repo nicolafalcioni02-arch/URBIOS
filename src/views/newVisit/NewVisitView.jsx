@@ -4,6 +4,7 @@ import { usePrintCenter, usePrintDraft } from '../../components/reports/printCen
 import { calculateEquation } from '../../logic/calculations';
 import { Analisi } from '../analisi/Analisi';
 import { Measure3DModal } from './modals/Measure3DModal';
+import { useCompact } from '../../hooks/useCompact';
 import { DEFAULT_RANGE_EMATO } from '../../logic/db_defaults';
 import { VisitWizard } from './layout/VisitWizard';
 import { StepContext } from '../../components/ui/Card';
@@ -27,10 +28,11 @@ import { WomenHealth } from '../../components/patient/info/WomenHealth';
 import { TherapyList } from '../../components/patient/info/TherapyList';
 import { valoriDubbi } from '../../logic/limiti';
 import { measureLabel } from '../../components/patient/measureLabels';
-import { ask } from '../../components/ui/ask';
+import { ask, avvisa } from '../../components/ui/ask';
 import { SexMissing } from '../../components/ui/SexMissing';
 
 export const NewVisitView = ({ patient, visitDraft, updateDraft, handleFinalizeVisit, updatePatientInfo, configA, setConfigA, configB, setConfigB, db, onUpdateDb, onDone, initialMode, initialVisitId, updateDraftMany, onAi }) => {
+    const telefono = useCompact(639);
     const printCenter = usePrintCenter();
     const [showAnalisi, setShowAnalisi] = useState(false);
     const [show3D, setShow3D] = useState(null); // 'circ' | 'pliche': misure guidate sul corpo 3D
@@ -217,7 +219,8 @@ export const NewVisitView = ({ patient, visitDraft, updateDraft, handleFinalizeV
         );
     };
 
-    const btn3D = (layer) => (
+    // sul telefono i punti del modello sono troppo piccoli per il dito: il tasto non c'è
+    const btn3D = (layer) => !telefono && (
         <button
             onClick={() => setShow3D(layer)}
             className="vw-chip mb-4"
@@ -240,7 +243,13 @@ export const NewVisitView = ({ patient, visitDraft, updateDraft, handleFinalizeV
                 {id === 'antropometria' && (
                     <>
                         {btn3D('circ')}
-                        <AnthropometrySection {...common} />
+                        <AnthropometrySection {...common} prima={(nome) => {
+                            // la misura dell'ultima visita in cui è stata presa (non quella che si sta compilando, né dopo)
+                            const v = (patient.visite || []).filter((x) => x.id !== visitDraft.id && (!visitDraft.data || String(x.data) < String(visitDraft.data).slice(0, 10) + 'z'))
+                                .sort((a, b) => String(b.data).localeCompare(String(a.data)))
+                                .map((x) => x[nome] ?? x.dettagli?.[nome]).find((x) => parseFloat(x));
+                            return v == null ? null : String(v).replace('.', ',');
+                        }} />
                     </>
                 )}
                 {id === 'plicometria' && (
@@ -318,7 +327,7 @@ export const NewVisitView = ({ patient, visitDraft, updateDraft, handleFinalizeV
 
     if (inPlans) {
         return (
-            <PlansWorkspace patient={patient} plans={path.plans} active={plan} setActive={setPlan} onBack={() => { setPath(null); setInPlans(false); }}>
+            <PlansWorkspace patient={patient} plans={path.plans} active={plan} setActive={setPlan} onBack={() => { if (initialMode && onDone) { onDone(); return; } setPath(null); setInPlans(false); }}>
                 {plan === 'dieta' ? <DietPlan patient={patient} onUpdateDb={onUpdateDb} db={db} initialVisitId={resumeId || initialVisitId} /> : <TrainingPlan patient={patient} onUpdateDb={onUpdateDb} db={db} />}
             </PlansWorkspace>
         );
@@ -347,6 +356,7 @@ export const NewVisitView = ({ patient, visitDraft, updateDraft, handleFinalizeV
                     }
                     // salvata la visita non si apre nulla: si torna a «Che visita è»
                     if (handleFinalizeVisit({ stay: true })) {
+                        avvisa('Visita salvata');
                         setStep(0);
                         setPath(null);
                     }

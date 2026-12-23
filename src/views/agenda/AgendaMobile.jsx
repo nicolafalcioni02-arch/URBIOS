@@ -277,7 +277,7 @@ export const AgendaMobile = ({ db, items, settings, date, setDate, onNew, onOpen
                     groups={[
                         [
                             { label: 'Vai a oggi', icon: 'ph-calendar-check', onClick: () => setDate(new Date()) },
-                            { label: 'Orari, durate e sedi', icon: 'ph-gear', onClick: onOpenSettings },
+                            { label: 'Orari e durate', icon: 'ph-gear', onClick: onOpenSettings },
                         ],
                         [
                             { label: 'Esporta calendario (.ics)', icon: 'ph-export', note: 'senza nomi', onClick: () => onExport(false) },

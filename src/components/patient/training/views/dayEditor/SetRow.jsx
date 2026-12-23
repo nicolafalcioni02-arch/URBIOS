@@ -30,12 +30,12 @@ export const SetRow = ({ set, index, cardio, oneRm, onChange, onRemove }) => {
                     {tipo === 'riscaldamento' ? 'R' : tipo === 'drop' ? 'D' : index + 1}
                 </div>
             </td>
-            <td>{inp('reps', cardio ? "20'" : '10')}</td>
+            <td>{inp('reps', cardio ? 'min' : 'rip.')}</td>
             {!cardio && <td>{inp('load', derivedLoad !== null ? String(derivedLoad) : 'kg')}</td>}
             {!cardio && <td>{inp('pct', derivedPct !== null ? String(Math.round(derivedPct)) : '%')}</td>}
-            <td>{inp('rpe', '8')}</td>
-            {!cardio && <td>{inp('tempo', '3-1-1-0')}</td>}
-            <td>{inp('rec', "90''")}</td>
+            <td>{inp('rpe', 'RPE')}</td>
+            {!cardio && <td>{inp('tempo', 'tempo')}</td>}
+            <td>{inp('rec', 'rec.')}</td>
             <td>{inp('note', cardio ? 'Intensità, zona FC...' : 'Esecuzione controllata...')}</td>
             <td style={{ textAlign: 'center' }}>
                 <i className="ph ph-x" style={{ cursor: 'pointer', color: '#C2413A' }} onClick={onRemove}></i>
@@ -73,9 +73,9 @@ export const SetRowCompact = ({ set, index, cardio, oneRm, onChange, onRemove, d
                 >
                     {tipo === 'riscaldamento' ? 'R' : tipo === 'drop' ? 'D' : index + 1}
                 </button>
-                {inp('reps', cardio ? "20'" : '10', cardio ? 'Durata' : 'Ripetizioni')}
+                {inp('reps', cardio ? 'min' : 'rip.', cardio ? 'Durata' : 'Ripetizioni')}
                 {!cardio && inp('load', derivedLoad !== null ? String(derivedLoad) : 'kg', 'Carico in kg')}
-                {inp('rpe', '8', 'RPE')}
+                {inp('rpe', 'RPE', 'RPE')}
                 <button type="button" className="t-setc-del" onClick={onRemove} aria-label="Elimina la serie">
                     <i className="ph ph-x"></i>
                 </button>

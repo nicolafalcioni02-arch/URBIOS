@@ -2,7 +2,7 @@
 //   in chiaro : { format:'URBIOS', formatVersion:1, encrypted:false, savedAt, data:{...db} }
 //   cifrato   : { format:'URBIOS', formatVersion:1, encrypted:true,  savedAt, keys:{kdf,pwd,rec}, payload:{iv,ct} }
 // I vecchi file (solo il database, senza `format`) vengono ancora letti ("legacy").
-import { encryptJson, decryptJson, unlockVault } from './cryptoVault';
+import { encryptJson, decryptJson, unlockVault } from './cryptoVault.js';
 
 export const FORMAT = 'URBIOS';
 export const FORMAT_VERSION = 1;

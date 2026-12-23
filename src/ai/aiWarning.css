@@ -1,24 +1,33 @@
 /* avviso AI esterne: uguale in tutti gli aspetti (i !important vincono sulle regole .nv-aiask dell'aspetto Nuovo) */
+/* un solo margine a sinistra, due sole grandezze: titoletti 16, testo 15 */
 html .av.av { display: flex; flex-direction: column; align-items: stretch; gap: 16px; text-align: left; }
-html .av.av .av-testa { text-align: center; }
 html .av.av h3 { margin: 0; font-size: 27px; font-weight: 700; letter-spacing: -.03em !important; line-height: 1.15; }
-html .av.av .av-testa p { margin: 6px 0 0; font-size: 15px; color: #55555b; }
-.av .av-perche { margin: 0; padding: 0; list-style: none; }
-.av .av-perche li { display: flex; gap: 14px; align-items: flex-start; padding: 10px 2px; }
-.av .av-perche i { font-size: 26px; color: #1d1d1f; flex: none; }
-.av .av-perche span { font-size: 14px; line-height: 1.4; color: #55555b; }
-.av .av-perche b { display: block; font-size: 15.5px; color: #1d1d1f; }
-.av .av-fare { padding: 14px 18px; border-radius: 18px; background: rgba(120, 120, 135, .09); }
-.av .av-fare b { font-size: 15.5px; }
-.av .av-fare p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.45; color: #47474d; }
-html .av.av .av-si { width: 100%; height: 54px; min-height: 54px; margin: 0; border: 0; border-radius: 999px; background: #1d1d1f; color: #fff; font-size: 17px; font-weight: 600; }
-html .av.av .av-no { align-self: center; border: 0; background: none; height: auto; padding: 0; font-size: 15px; color: #55555b; cursor: pointer; }
-html .av.av .av-nota { margin: 0; text-align: center; font-size: 12px; line-height: 1.4; color: #6b6b72; }
+.av .av-perche { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.av .av-fare { padding-top: 14px; border-top: 1px solid #e3e3e8; }
+.av .av-perche b, .av .av-fare b { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 16px; line-height: 1.3; color: #1d1d1f; }
+.av .av-perche b i, .av .av-fare b i { flex: none; font-size: 21px; }
+html .av.av .av-testa p, html .av.av .av-perche p, html .av.av .av-fare p, html .av.av .av-nota { margin: 3px 0 0; text-align: left; font-size: 15px; line-height: 1.42; color: #3c3c43; text-wrap: pretty; }
+html .av.av .av-testa p { margin-top: 6px; }
+html .av.av .av-fare p + p { margin-top: 8px; }
+.av .av-fare strong { color: #1d1d1f; }
+.av .av-fare p span { white-space: nowrap; }
+.av .av-tasti { display: flex; flex: none; align-items: center; gap: 8px; }
+html .av.av .av-si { flex: 1; min-width: 0; height: 54px; min-height: 54px; margin: 0; border: 0; border-radius: 999px; background: #1d1d1f; color: #fff; font-size: 17px; font-weight: 600; }
+html .av.av .av-no { flex: none; width: 54px; height: 54px; display: grid; place-items: center; padding: 0; border-radius: 999px; border: 1px solid #e3e3e8; background: #fff; font-size: 20px; color: #1d1d1f; cursor: pointer; }
 html .av.av .nv-aiwit { padding-top: 10px; border-top: 1px solid #e8e8ed; font-style: italic; }
-/* nell'aspetto Vetro: lo stesso vetro di "Vecchie misure" (importVisits.css); altrove resta un foglio quasi pieno */
+/* nell'aspetto Vetro: lo stesso vetro di "Vecchie misure" (aiScreen.css); altrove resta un foglio quasi pieno */
 html body .nv-aiback .nv-aipage[role="alertdialog"] { background: rgba(255, 255, 255, .86) !important; -webkit-backdrop-filter: blur(30px) saturate(1.6) !important; backdrop-filter: blur(30px) saturate(1.6) !important; }
 html[data-look='vetro'] body .nv-aiback:has(.av) { background: rgba(40, 40, 90, .12) !important; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 html[data-look='vetro'] body .nv-aiback .nv-aipage[role="alertdialog"] { background: rgba(255, 255, 255, .76) !important; border: 1px solid rgba(255, 255, 255, .9); border-radius: 30px !important; box-shadow: 0 30px 80px -30px rgba(40, 40, 110, .4); -webkit-backdrop-filter: blur(30px) saturate(1.8) !important; backdrop-filter: blur(30px) saturate(1.8) !important; }
-html[data-look='vetro'] body .av .av-fare { background: rgba(255, 255, 255, .75); }
-.av .av-perche span, .av .av-fare p { font-size: 14.5px; }
-html .av.av .av-nota { font-size: 12.5px; }
+/* il testo scorre, i tasti restano fermi in fondo */
+html body .nv-aiback .nv-aipage[role="alertdialog"] { display: flex; flex-direction: column; overflow: hidden; }
+html body .nv-aiback .av.av { flex: 0 1 auto; min-height: 0; }
+html body .nv-aiback .av.av > .av-scorri { display: flex; flex: 0 1 auto; flex-direction: column; gap: 16px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+/* telefono: non un foglio dentro la pagina ma una schermata intera, con lo stesso fondo dell'app */
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
+    html body .nv-aiback.nv-aiback.nv-aiback.nv-aiback.nv-aiback:has(.av) { padding: 0 !important; background: var(--v-bg, #fff) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    html body .nv-aiback.nv-aiback .nv-aipage[role="alertdialog"] { width: 100% !important; max-width: none; height: 100%; max-height: 100%; box-sizing: border-box; padding: calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 10px) !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; animation: av-su .38s ease both; }
+    html body .nv-aiback .av.av, html body .nv-aiback .av.av > .av-scorri { flex: 1 1 auto; }
+}
+@keyframes av-su { from { opacity: 0; transform: translateY(28px); } }
+@media (prefers-reduced-motion: reduce) { html body .nv-aiback .nv-aipage[role="alertdialog"] { animation: none !important; } }

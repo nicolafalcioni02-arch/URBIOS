@@ -79,7 +79,7 @@ export const SmartPlotModal = ({ patient, onClose }) => {
             borderColor: m.colore,
             backgroundColor: m.colore,
             borderWidth: 2.5,
-            tension: 0.3,
+            tension: 0, // linee dritte: la curva morbida inventava andamenti tra una visita e l'altra
             spanGaps: true,
             pointRadius: 4,
             pointHoverRadius: 6,
@@ -98,7 +98,7 @@ export const SmartPlotModal = ({ patient, onClose }) => {
             tooltip: { backgroundColor: '#17181C', padding: 10, cornerRadius: 12, usePointStyle: true },
         },
         scales: {
-            x: { grid: { display: false }, border: { display: false }, ticks: { color: '#8A8781', maxRotation: 0, autoSkipPadding: 14 } },
+            x: { grid: { display: false }, border: { display: false }, ticks: { color: '#8A8781', maxRotation: 50, autoSkip: sortedVisits.length > 10, autoSkipPadding: 14 } },
             y: { grace: '8%', grid: { color: 'rgba(23,24,28,.07)' }, border: { display: false }, ticks: { color: '#8A8781', maxTicksLimit: 6 } },
         },
     };
@@ -106,10 +106,10 @@ export const SmartPlotModal = ({ patient, onClose }) => {
     return ReactDOM.createPortal(
         <div className="sp-root">
             <div className="sp-velo" onClick={onClose}></div>
-            <div className="sp-foglio fade-enter" role="dialog" aria-label="Smart Plot">
+            <div className="sp-foglio fade-enter" role="dialog" aria-label="Grafico libero">
                 <header className="sp-testa">
                     <div className="min-w-0">
-                        <h2>Smart Plot</h2>
+                        <h2>Grafico libero</h2>
                         <p>{patient.nome} {patient.cognome} · {sortedVisits.length} {sortedVisits.length === 1 ? 'visita' : 'visite'}</p>
                     </div>
                     <button onClick={onClose} className="sp-close" aria-label="Chiudi">

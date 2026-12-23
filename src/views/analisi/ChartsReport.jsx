@@ -102,7 +102,7 @@ export const ChartsPage = ({ page, patient, visitData, report, sesso, eta, model
                     {sesso === 'F' ? 'Donna' : 'Uomo'}
                     {eta ? ` · ${eta} anni` : ''}
                     {model.altezza ? ` · ${model.altezza} cm` : ''}
-                    {model.peso ? ` · ${model.peso} kg` : ''}
+                    {model.peso ? ` · ${String(model.peso).replace('.', ',')} kg` : ''}
                 </p>
             </div>
             <p className="cr-date">{fmtDate(date)}</p>

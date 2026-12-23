@@ -18,8 +18,8 @@ export const RecipeView = ({ recipe, onEdit, onDelete, onBack, onServings, onWei
     return (
         <div className="rise">
             <div className="ch-top ch-noprint">
-                <button className="vw-chip !px-0 w-9 !h-9 justify-center" onClick={onBack} aria-label="Indietro">
-                    <i className="ph ph-arrow-left"></i>
+                <button className="nav-back vw-chip !px-0 w-9 !h-9 justify-center" onClick={onBack} aria-label="Indietro">
+                    <i className="ph ph-caret-left"></i>
                 </button>
                 <span className="flex-1"></span>
                 <button className="vw-chip" onClick={() => setCook(true)} style={{ background: 'var(--ink)', color: '#fff', borderColor: 'var(--ink)' }}>

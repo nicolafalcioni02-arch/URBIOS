@@ -17,6 +17,7 @@ import { stepDir, GuidedBar } from '../../shared/GuidedParts';
 import { createPortal } from 'react-dom';
 import { useCompact } from '../../../../hooks/useCompact';
 import { ActionSheet } from '../../../mobile/MobileChrome';
+import { ask } from '../../../ui/ask';
 
 // Dieta — un'unica schermata guidata. Gerarchia (dall'alto):
 //  1. testata: il piano (nome, data, stato) + gli strumenti globali (Libro diete, Aiuto AI)
@@ -74,10 +75,10 @@ export const DietGuided = ({
     // le diete del paziente, elencate nel menu a sinistra (la più recente per prima)
     // elimina la dieta di quella data: un piano a sé sparisce, da una visita con misure si toglie solo la dieta
     const toHome = useContext(PlanHome);
-    const deleteDiet = (v) => {
+    const deleteDiet = async (v) => {
         const alone = isIndependent(v);
         const giorno = new Date(planDateInfo(v).iso || v.data).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
-        if (!window.confirm(alone ? `Eliminare la dieta del ${giorno}? Non si può annullare.` : `Eliminare la dieta del ${giorno}? La visita con le sue misure resta. Non si può annullare.`)) return;
+        if (!(await ask(alone ? `Eliminare la dieta del ${giorno}? Non si può annullare.` : `Eliminare la dieta del ${giorno}? La visita con le sue misure resta. Non si può annullare.`))) return;
         const clean = (x) => {
             const { diet_calc_data, diet_targets, diet_plan_data, diet_saved_reports, diet_supplements, diet_notes, diet_meta, ...dettagli } = x.dettagli || {};
             const { dietSavedAt, ...visit } = x;
@@ -256,7 +257,7 @@ export const DietGuided = ({
                 {!visitaAttiva ? (
                     <div className="max-w-xl mx-auto text-center dg-in py-10">
                         <div className="mx-auto w-16 h-16 rounded-full grid place-items-center text-3xl" style={{ background: 'var(--soft)' }}>
-                            <i className="ph ph-carrot"></i>
+                            <i className="ph ph-fork-knife"></i>
                         </div>
                         <h2 className="dg-h mt-5">Piano alimentare per {patient.nome}</h2>
                         <p className="dg-sub">Crea un piano indipendente: non serve una visita. Potrai collegarlo a una visita più avanti, quando vuoi.</p>
@@ -337,7 +338,7 @@ export const DietGuided = ({
                         [
                             ...(visitaAttiva ? [{ label: 'Nome, data e stato del piano', icon: 'ph-pencil-simple', onClick: () => setPlanOpen(true) }] : []),
                         ],
-                        ai ? [] : [{ label: 'Aiuto AI', icon: 'ph-sparkle', note: 'crea o rivedi la dieta', onClick: () => setHelpOpen(true) }],
+                        ai ? [] : [{ label: 'Aiuto AI', icon: 'ph-chat-circle-text', note: 'crea o rivedi la dieta', onClick: () => setHelpOpen(true) }],
                         [
                             { label: 'Database alimenti', icon: 'ph-database', onClick: onFoods },
                             { label: 'Analisi nutrienti', icon: 'ph-stethoscope', onClick: onAnalysis },

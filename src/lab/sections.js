@@ -8,6 +8,11 @@ const join = (a) => (a || []).map((r) => [r.nome, [r.quantita, r.unita].filter(B
 const stepsText = (a) => (a || []).map((s, i) => `${i + 1}. ${s.testo}${s.durata ? ` (${s.durata})` : ''}`).join('\n');
 const textOf = (r) => JSON.stringify(r).toLowerCase();
 
+// il codice nuovo continua la serie che il laboratorio usa già (CMP-0146 → CMP-0147); senza serie resta vuoto
+const nextCode = (rows) => {
+    const last = (rows || []).map((r) => String(r.codice || '').match(/^(.*?)(\d+)$/)).filter(Boolean).sort((a, b) => a.input.localeCompare(b.input, 'it', { numeric: true })).pop();
+    return last ? last[1] + String(Number(last[2]) + 1).padStart(last[2].length, '0') : '';
+};
 const byDateDesc = (a, b) => String(b.data || '').localeCompare(String(a.data || ''));
 
 export const SECTIONS = [
@@ -26,7 +31,7 @@ export const SECTIONS = [
         sub: (r) => (r.data ? fmtDay(r.data) : ''),
         badge: () => null,
         sort: byDateDesc,
-        empty: () => ({ data: new Date().toISOString().slice(0, 10), materiali: [] }),
+        empty: (lab) => ({ data: new Date().toISOString().slice(0, 10), materiali: [], codice: nextCode(lab && lab.quaderno) }),
         fields: [
             { key: 'titolo', label: 'Titolo', type: 'text', full: true },
             { key: 'codice', label: 'Pagina / codice', ph: 'es. QL-2026-014', type: 'text' },
@@ -183,7 +188,7 @@ export const SECTIONS = [
         title: (r) => r.codice || 'Campione senza codice',
         sub: (r) => [r.tipo, r.descrizione, r.data && fmtDay(r.data)].filter(Boolean).join(', '),
         badge: (r) => (r.stato ? { label: r.stato, tone: r.stato === 'Analizzato' ? 'ok' : r.stato === 'In lavorazione' ? 'warn' : 'muted' } : null),
-        empty: () => ({ stato: 'Ricevuto', data: new Date().toISOString().slice(0, 10) }),
+        empty: (lab) => ({ stato: 'Ricevuto', data: new Date().toISOString().slice(0, 10), codice: nextCode(lab && lab.campioni) }),
         fields: [
             { key: 'codice', label: 'Codice campione', type: 'text' },
             { key: 'tipo', label: 'Tipo / matrice', ph: 'siero, urina…', type: 'text', list: 'categorie' },

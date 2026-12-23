@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { GelStudio } from '../GelStudio';
 import { Icon } from '../ui/icons';
 import { emptyGel, gelPng, readImage } from '../figures';
+import { ask } from '../../components/ui/ask';
 
 const KEY = 'urbios-lab-gel-app';
 const load = () => { try { const g = JSON.parse(localStorage.getItem(KEY)); return g && typeof g === 'object' ? g : emptyGel(); } catch (e) { return emptyGel(); } };
@@ -43,7 +44,7 @@ export const GelApp = ({ onDesk, onDone, initial, files }) => {
         try { const img = await readImage(f); const [w, h] = await imgSize(img); setGel((g) => ({ ...g, src: img, img, w, h })); } catch (err) { window.alert('Immagine non leggibile.'); }
     };
     // Nuovo: gel vuoto. Importa: si sceglie tra i file della scrivania (gel .gelraw o immagini), mai dal dispositivo
-    const fresh = () => { if (gel.img && !window.confirm('Cominciare un nuovo gel? Le modifiche non salvate vanno perse.')) return; setGel(emptyGel()); setN((x) => x + 1); };
+    const fresh = async () => { if (gel.img && !(await ask('Cominciare un nuovo gel? Le modifiche non salvate vanno perse.', 'Nuovo gel'))) return; setGel(emptyGel()); setN((x) => x + 1); };
     const [pickOpen, setPickOpen] = useState(false);
     const list = (files || []).filter((f) => f.type === 'gelraw' || f.type === 'img');
     const importDesk = async (f) => {

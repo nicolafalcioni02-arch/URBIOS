@@ -19,13 +19,13 @@ export const MetabolismTab = ({ adjustedW, calcData, idealW, rmr, setCalcData, s
                             className={`segmented-btn ${calcData.weightTarget === 'ideal' ? 'active' : ''}`}
                             onClick={() => setCalcData({ ...calcData, weightTarget: 'ideal' })}
                         >
-                            Ideale ({idealW.toFixed(1)}kg)
+                            Ideale ({idealW.toFixed(1).replace('.', ',')} kg)
                         </button>
                         <button
                             className={`segmented-btn ${calcData.weightTarget === 'adjusted' ? 'active' : ''}`}
                             onClick={() => setCalcData({ ...calcData, weightTarget: 'adjusted' })}
                         >
-                            Aggiustato ({adjustedW.toFixed(1)}kg)
+                            Aggiustato ({adjustedW.toFixed(1).replace('.', ',')} kg)
                         </button>
                     </div>
                 </div>

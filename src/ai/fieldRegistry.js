@@ -61,7 +61,7 @@ export const getVisitFields = (rangeEmato) => {
 export const SECTIONS = [
     { id: 'anagrafica', title: 'Anagrafica e salute', icon: 'ph-user', ready: true },
     { id: 'visita', title: 'Visita (misure, stato generale, esami)', icon: 'ph-stethoscope', ready: true },
-    { id: 'dieta', title: 'Piano alimentare', icon: 'ph-carrot', ready: true },
+    { id: 'dieta', title: 'Piano alimentare', icon: 'ph-fork-knife', ready: true },
     { id: 'training', title: 'Piano di allenamento', icon: 'ph-barbell', ready: true },
 ];
 
