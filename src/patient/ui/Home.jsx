@@ -45,6 +45,11 @@ export const Home = ({ rt, onNav, onAct, onReconnect }) => {
     const sotto = meal ? mealName + ' ti aspetta' : scheda ? hero.day.titolo + ' ti aspetta' : docs.length ? 'Giornata piena' : 'In attesa del piano';
     const meta = meal ? { nome: 'Vai a ' + mealName, vai: 'diet' } : scheda ? { nome: 'Vai in palestra', vai: 'train' } : null;
     const segno = (k) => (tiles.find((x) => x.k === k) || {}).v || '';
+    const controllo = <Lato key="v" icona="calendar" nome="Controllo" segno={segno('visit')} onClick={() => onAct('visit')} />;
+    const spesa = hasDiet ? <Lato key="s" icona="cart" nome="Spesa" segno={segno('shop')} onClick={() => onAct('shop')} /> : null;
+    const appunti = <Lato key="n" icona="note" nome="Appunti" segno={segno('notes')} onClick={() => onAct('notes')} />;
+    const profilo = <Lato key="me" icona="user" nome="Profilo" onClick={() => onAct('me')} />;
+    // niente da fare adesso (piani non ancora arrivati, o giornata finita): senza tasto grande i tasti stanno in fila, al centro
     return (
         <div className="mo mo-oggi">
             <div className="pf-firma mo-firma"><UrbiosLogo size={26} /><b>URBIOS</b></div>
@@ -53,11 +58,11 @@ export const Home = ({ rt, onNav, onAct, onReconnect }) => {
             <Palco chiave="sfera" crea={sfera} etichetta={'La tua giornata è piena al ' + Math.round(livello * 100) + '%'} />
             <Livello v={livello} />
             <div className="mo-basso">
-                <Comandi
-                    sinistra={[hasDiet ? null : <span key="x" className="mo-lato" aria-hidden="true" />, <Lato key="v" icona="calendar" nome="Controllo" segno={segno('visit')} onClick={() => onAct('visit')} />, hasDiet ? <Lato key="s" icona="cart" nome="Spesa" segno={segno('shop')} onClick={() => onAct('shop')} /> : null]}
-                    destra={[<Lato key="n" icona="note" nome="Appunti" segno={segno('notes')} onClick={() => onAct('notes')} />, <Lato key="me" icona="user" nome="Profilo" onClick={() => onAct('me')} />]}>
-                    {meta ? <Tasto icona="chev" nome={meta.nome} sotto={meta.vai === 'diet' ? 'Pasti' : 'Palestra'} onTocco={() => onNav({ name: 'vai', tab: meta.vai })} /> : <div className="mo-tasto-w" />}
-                </Comandi>
+                {meta ? (
+                    <Comandi sinistra={[hasDiet ? null : <span key="x" className="mo-lato" aria-hidden="true" />, controllo, spesa]} destra={[appunti, profilo]}>
+                        <Tasto icona="chev" nome={meta.nome} sotto={meta.vai === 'diet' ? 'Pasti' : 'Palestra'} onTocco={() => onNav({ name: 'vai', tab: meta.vai })} />
+                    </Comandi>
+                ) : <div className="mo-fila">{controllo}{spesa}{appunti}{profilo}</div>}
             </div>
         </div>
     );

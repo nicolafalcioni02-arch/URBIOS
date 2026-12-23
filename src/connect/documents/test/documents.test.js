@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { dietToDocument } from '../dietDoc.js';
+import { microPer } from '../micro.js';
+import { validateMessage } from '../../sync/message.js';
 import { trainingToDocument } from '../trainingDoc.js';
-import { buildPut, forbiddenTermsOf } from '../outgoing.js';
+import { buildPut, buildParti, forbiddenTermsOf } from '../outgoing.js';
+import { secondaria, unisci } from '../parti.js';
 import { encodeMessage } from '../../sync/message.js';
 
 const MAX = 1024 * 1024;
@@ -62,4 +65,43 @@ test('scheda: i drop set viaggiano con l\'esercizio e il messaggio resta entro l
     assert.equal(curl.drop, '0|10|8;0|10|6');
     assert.ok(!('drop' in squat));
     assert.doesNotThrow(() => encodeMessage(buildPut({ doc: d, link: null, maxBytes: MAX }).msg));
+});
+
+test('vitamine e minerali: una volta per alimento, ricette pesate, dentro i limiti del messaggio', () => {
+    const db = { Pasta: { iron: 1.5, calcium: 20 }, Pomodoro: { vitamin_c: 24, calcium: 10 } };
+    const items = [
+        { name: 'Pasta', weight: 80, kcal: 350 },
+        { name: 'Sugo', weight: 100, kcal: 60, recipeBase: 200, recipeParts: [{ name: 'Pomodoro', grams: 150 }, { name: 'Pasta', grams: 50 }] },
+        { name: 'Sconosciuto', weight: 10, kcal: 1 },
+    ];
+    const giorno = { title: 'G', meals: [{ title: 'Pranzo', items }, { title: 'Cena', items }] };
+    const d = dietToDocument({ days: Array.from({ length: 7 }, () => giorno), targets: null, foodOf: (n) => db[n] });
+    assert.deepEqual(d.body.micro.map((x) => x.n), ['Pasta', 'Sugo']);
+    const sugo = microPer(d.body.micro[1].v, 100);
+    assert.equal(sugo.find((x) => x.nome === 'Vitamina C').q, 18);
+    assert.equal(sugo.find((x) => x.nome === 'Calcio').q, 12.5);
+    assert.equal(microPer(d.body.micro[0].v, 80).find((x) => x.nome === 'Ferro').q, 1.2);
+    validateMessage({ v: 1, t: 'doc.put', kind: 'diet', docId: 'c1.' + 'a'.repeat(22), ref: 'b'.repeat(22), rev: 1, parentRev: null, title: d.title, at: 1, body: d.body });
+    assert.equal(dietToDocument({ days: [giorno], targets: null }).body.micro, undefined);
+});
+
+test('scheda lunga: divisa in parti che passano tutte, ricomposta intera e nello stesso ordine', () => {
+    const esercizi = Array.from({ length: 10 }, (_, i) => ({ nome: 'Distensioni su panca inclinata ' + i, serie: '4 × 8-10', carico: '62,5', note: 'Controlla la discesa e tieni le scapole addotte' }));
+    const settimane = Array.from({ length: 12 }, (_, w) => ({ titolo: 'Settimana ' + (w + 1), giorni: Array.from({ length: 6 }, () => ({ titolo: 'G', esercizi })) }));
+    const doc = { kind: 'training', title: 'Scheda', body: { settimane } };
+    const max = 80 * 1024, uno = buildParti({ doc, maxBytes: max, now: 1e12 });
+    assert.ok(uno.msgs.length > 1);
+    for (const m of uno.msgs) assert.ok(encodeMessage(m, max).length <= 40 * 1024);
+    assert.equal(new Set(uno.msgs.map((m) => m.rev)).size, 1);
+    const arrivati = [...uno.msgs].reverse();                               // l'ordine di arrivo non conta
+    const capo = arrivati.find((m) => !secondaria(m));
+    assert.deepEqual(unisci(capo, arrivati).body, { settimane });
+    const primaSola = unisci(capo, [capo]).body.settimane;                  // parti mancanti: le prime settimane, senza buchi
+    assert.deepEqual(primaSola, settimane.slice(0, primaSola.length));
+    const due = buildParti({ doc, link: uno.link, maxBytes: max, now: 1e12 });
+    assert.deepEqual(due.msgs.map((m) => m.docId), uno.msgs.map((m) => m.docId));
+    assert.ok(due.msgs[0].rev > uno.msgs[0].rev);
+    const corta = buildParti({ doc: { ...doc, body: { settimane: settimane.slice(0, 1) } }, link: due.link, maxBytes: max });
+    assert.equal(corta.msgs.length, 1);
+    assert.equal(corta.msgs[0].body.parte, undefined);
 });

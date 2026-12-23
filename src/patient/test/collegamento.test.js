@@ -11,6 +11,7 @@ import { newOpaqueId } from '../../connect/identity/opaqueId.js';
 import { randomBytes } from '../../connect/crypto/random.js';
 import { b64u } from '../../connect/crypto/bytes.js';
 import { createFakeBroker } from '../../connect/transport/mqtt/test/fakeBroker.js';
+import { buildParti } from '../../connect/documents/outgoing.js';
 
 const consent = { terms: true, sync: true }, PASS = 'una frase lunga e solida 2026';
 const docMaster = randomBytes(32), deriveKey = async () => docMaster.slice();
@@ -133,4 +134,17 @@ test('due servizi: collegati, poi uno sparisce, il piano e la conferma viaggiano
     assert.equal(w.doc.peers.list()[0].queued, 0);              // conferma arrivata
     assert.deepEqual((await w.doc.health()).map((x) => x.ok), [false, true]);
     await w.doc.stop(); await w.pat.stop();
+});
+
+test('scheda troppo lunga per un messaggio: arriva divisa in parti e sul telefono è una sola, intera', async () => {
+    const w = await world(), pid = await pair(w);
+    const esercizi = Array.from({ length: 10 }, (_, i) => ({ nome: 'Distensioni su panca inclinata ' + i, serie: '4 × 8-10', note: 'Controlla la discesa e tieni le scapole addotte' }));
+    const settimane = Array.from({ length: 16 }, (_, k) => ({ titolo: 'Settimana ' + (k + 1), giorni: Array.from({ length: 6 }, () => ({ titolo: 'G', esercizi })) }));
+    const { msgs, link } = buildParti({ doc: { kind: 'training', title: 'Scheda', body: { settimane } }, maxBytes: 80 * 1024 });
+    assert.ok(msgs.length > 1);
+    for (const m of msgs) await send(w, pid, m);
+    await w.pat.sync(); await w.doc.pumpAll();
+    assert.deepEqual(w.pat.docs.list().map((d) => d.docId), [link.docId]);      // un piano solo
+    assert.deepEqual(w.pat.docs.get(link.docId).body.settimane, settimane);
+    assert.equal(w.doc.peers.list()[0].queued, 0);                              // tutte le parti confermate
 });

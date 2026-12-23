@@ -18,7 +18,7 @@ const DOCS = {
     t2: { docId: 't2', kind: 'training', title: 'Mobilità (prova)', rev: 1, at: 1793000000, body: { settimane: [{ titolo: 'Settimana 1', scarico: false, nota: '', giorni: [
         { titolo: 'Mobilità e core', nota: '', esercizi: [ex('Cat-cow', '2x10', '', '20s'), ex('Dead bug', '3x8', '', '30s'), ex('Ponte glutei', '3x12', '', '30s')] },
     ] }] } },
-    d1: { docId: 'd1', kind: 'diet', title: 'Piano alimentare', rev: 3, at: 1793000000, body: { obiettivo: { kcal: 2200, p: 150, c: 240, f: 65 }, indicazioni: ['Bevi almeno 2 litri d’acqua al giorno.'], giorni: [
+    d1: { docId: 'd1', kind: 'diet', title: 'Piano alimentare', rev: 3, at: 1793000000, body: { micro: [{"n":"Mirtilli","v":"13,0.02,0.05,0.5,0,0,0,0,0,15,0,0,0,41,31,0,160,2,0.7"},{"n":"Noci","v":"6,0.58,0.17,0.8,0,0,0,0,0,0,0,0,0,131,238,0,0,3,2.6"},{"n":"Riso basmati integrale","v":"0,0.48,0.05,4.7,0,0,0,0,0,0,0,0.7,0,32,221,0,214,9,1.6"},{"n":"Salmone al vapore","v":"13,0.2,0.15,7,0,0,0,0,0,0,0,0,0,27,280,0,310,98,0.7"},{"n":"Zucchine","v":"6,0.08,0.12,0.7,0,0,0,0,0,11,0,0,0,18,55,22,290,1,0.5,0.28,0.47,0.22"},{"n":"Yogurt greco","v":"38,0.04,0.19,0.11,0,0,0,16,0,1,0,0.08,0,125,105,12,170,48,0.1,0.41,0,0,2"},{"n":"Mela","v":"8,0.02,0.02,0.3,0,0,0,0,0,6,0,0,0,7,12,0,125,2,0.3,0,0.03"},{"n":"Pollo alla piastra","v":"0,0.1,0.2,8.3,0,0,0,0,0,0,0,0,0,4,210,32,370,33,0.4,0.7,0.05,0,10"},{"n":"Patate al forno","v":"3,0.1,0.04,2.5,0,0,0,38,0,16,0,0,0,10,54,28,570,7,0.6,1.24,0.19"},{"n":"Insalata mista","v":"229,0.05,0.18,0.7,0,0,0,0,0,6,0,0,0,45,31,0,240,9,0.8"}], obiettivo: { kcal: 2200, p: 150, c: 240, f: 65 }, indicazioni: ['Bevi almeno 2 litri d’acqua al giorno.'], giorni: [
         { titolo: 'Giorno allenamento', pasti: [
             { nome: 'Colazione', voci: [{ n: 'Pancake proteici', g: 120, kcal: 300, mm: { p: 20, c: 30, f: 6 } }, { n: 'Mirtilli', g: 80, kcal: 45, mm: { p: 1, c: 14, f: 0 } }, { n: 'Noci', g: 20, kcal: 130, mm: { p: 15, c: 14, f: 65 } }] },
             { nome: 'Pranzo', voci: [{ n: 'Riso basmati integrale', g: 90, kcal: 320, mm: { p: 8, c: 77, f: 3 } }, { n: 'Salmone al vapore', g: 150, kcal: 310, mm: { p: 22, c: 0, f: 13 } }, { n: 'Zucchine', g: 200, kcal: 34, mm: { p: 1, c: 3, f: 0 } }], alternative: [{ i: 0, n: 'Pasta integrale', g: 90, kcal: 320, mm: { p: 13, c: 67, f: 3 } }] },
@@ -54,7 +54,7 @@ export const createDemoRuntime = ({ onChange }) => {
     return {
         demo: true, deviceId: 'prova00000000',
         status: () => ({ linked: true, consent: null, lastSync: Date.now(), lastError: null }),
-        docs: { list: () => Object.values(DOCS).filter((d) => !/[?&]solo=/.test(location.search) || (location.search.includes('solo=dieta') ? d.kind === 'diet' : d.kind === 'training')).map((d) => ({ ...d, body: undefined })), get: (id) => DOCS[id], conflicts: () => [] },
+        docs: { list: () => Object.values(DOCS).filter((d) => !/[?&]solo=/.test(location.search) || (location.search.includes('solo=dieta') ? d.kind === 'diet' : location.search.includes('solo=scheda') && d.kind === 'training')).map((d) => ({ ...d, body: undefined })), get: (id) => DOCS[id], conflicts: () => [] },
         log: { get: () => log, update: async (fn) => { fn(log); onChange(); } },
         sync: async () => {}, stop() {}, forgetAll: async () => {},
     };

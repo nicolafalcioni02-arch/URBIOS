@@ -4,6 +4,7 @@ import { b64u } from '../crypto/bytes.js';
 import { randomBytes } from '../crypto/random.js';
 import { encodeMessage } from '../sync/message.js';
 import { findIdentifiers } from '../sync/identifiers.js';
+import { dividi } from './parti.js';
 
 // Il titolo non deve mai contenere il nome del paziente; il controllo riguarda anche note e voci.
 export const buildPut = ({ doc, link, forbidden = [], maxBytes, now = Date.now() }) => {
@@ -17,6 +18,18 @@ export const buildPut = ({ doc, link, forbidden = [], maxBytes, now = Date.now()
     const msg = { v: 1, t: 'doc.put', ref: b64u.enc(randomBytes(16)), docId, kind: doc.kind, rev, parentRev: link?.rev ?? null, title: doc.title.slice(0, 120), body: doc.body, at: Math.floor(now / 1000) };
     encodeMessage(msg, maxBytes);                        // valida schema e dimensione prima di accodare
     return { msg, link: { docId, rev, n, ref: msg.ref } };
+};
+
+// Il piano intero, in uno o più messaggi. `link.parti` = docId delle parti oltre la prima: restano gli stessi nei nuovi
+// invii, così sul telefono si aggiornano invece di accumularsi. Tutti i messaggi hanno la stessa revisione.
+export const buildParti = ({ doc, link, forbidden = [], maxBytes, now = Date.now() }) => {
+    const docId = link?.docId || 'c1.' + b64u.enc(randomBytes(16));
+    const corpi = dividi(doc, docId, maxBytes);
+    const parti = [...(link?.parti || [])];
+    while (parti.length < corpi.length - 1) parti.push('c1.' + b64u.enc(randomBytes(16)));
+    const fatti = corpi.map((body, i) => buildPut({ doc: { ...doc, body }, link: { ...(link || {}), docId: i ? parti[i - 1] : docId }, forbidden, maxBytes, now }));
+    const msgs = fatti.map((x) => x.msg);
+    return { msgs, link: { ...fatti[0].link, ...(parti.length ? { parti } : {}), ...(msgs.length > 1 ? { refs: msgs.map((m) => m.ref) } : {}) } };
 };
 
 // Termini da vietare ricavati dal paziente (nome, cognome, soprannome): MAI inviati, solo confrontati in locale.

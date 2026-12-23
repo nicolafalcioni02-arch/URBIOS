@@ -43,11 +43,14 @@ export const Shell = ({ rt, onRefresh, onReconnect, onLock, onForget, initial, o
     const go = (t) => { setTab(t); setSub(null); };
     const nav = (n) => { if (n.name === 'vai') go(n.tab); else if (n.name === 'diet') { setTab('diet'); setSub({ name: 'diet', id: n.id }); } else setSub(n); };
     // il puntatore sta solo in memoria (useRef in App): mai salvato; niente pulizia, così sopravvive al blocco
-    useEffect(() => { if (onWhere) onWhere(sub && sub.name === 'live' ? { name: 'live', id: sub.id, w: sub.w, d: sub.d, at: Date.now() } : null); }, [sub]);
+    useEffect(() => { if (onWhere) onWhere(sub && sub.name === 'live' ? { name: 'live', id: sub.id, w: sub.w, d: sub.d, da: sub.da, at: Date.now() } : null); }, [sub]);
     if (sub && sub.name === 'live' && hi) return <div className="pt-hi" role="status"><UrbiosLogo size={84} /><b>Buon allenamento</b></div>;
     // finito l'allenamento si va sulla strada, a vedere la sfera che passa alla tappa dopo (col retrò si torna alla home)
     if (sub && sub.name === 'live') return <Live rt={rt} id={sub.id} w={sub.w} d={sub.d} onExit={(done) => {
-        setSub(done && !retro ? { name: 'fine', id: sub.id, w: sub.w, d: sub.d } : null); if (done) setTab(retro ? 'home' : 'train');
+        // partito da una scheda d'archivio: si torna sulla sua strada, col titolo e il tasto indietro
+        const archivio = !retro && sub.da === 'percorso', fatto = { id: sub.id, w: sub.w, d: sub.d };
+        setSub(archivio ? { name: 'percorso', id: sub.id, fine: done ? fatto : null } : done && !retro ? { name: 'fine', ...fatto } : null);
+        if (done || archivio) setTab(retro ? 'home' : 'train');
     }} />;
     const docs = rt.docs.list();
     const tabs = (retro ? TABS_RETRO : TABS).filter(([k]) => !docs.length || (k === 'diet' ? docs.some((d) => d.kind === 'diet') : k === 'train' ? docs.some((d) => d.kind === 'training') : true));
@@ -60,7 +63,7 @@ export const Shell = ({ rt, onRefresh, onReconnect, onLock, onForget, initial, o
     };
     // con le bollicine tutto sta a tutta altezza; il retrò tiene le sue schermate
     const piena = !retro;
-    const meal = (s) => setSheet({ kind: 'meal', ...s }), extra = (s) => setSheet({ kind: 'extra', ...s }), avvia = (s) => { setHi(true); setSub({ name: 'live', ...s }); };
+    const meal = (s) => setSheet({ kind: 'meal', ...s }), extra = (s) => setSheet({ kind: 'extra', ...s }), avvia = (s) => { setHi(true); setSub({ name: 'live', ...s, da: sub && sub.da }); };
     const schede = (vista0) => <Schede rt={rt} docs={docs} onOpen={nav} vista0={vista0} onBack={retro ? undefined : () => setSub(null)} onStart={avvia} />;
     let body;
     // la scheda di un giorno si apre dalla strada: indietro torna lì
@@ -69,7 +72,7 @@ export const Shell = ({ rt, onRefresh, onReconnect, onLock, onForget, initial, o
     else if (tab === 'home') body = <Home rt={rt} onNav={nav} onAct={act} onReconnect={onReconnect} />;
     else if (tab === 'train' && retro) body = schede(sub && sub.name === 'archivio' ? 'archivio' : 'scheda');
     else if (tab === 'train') body = sub && (sub.name === 'archivio' || sub.name === 'analisi') ? schede(sub.name)
-        : sub && sub.name === 'percorso' ? <Palestra rt={rt} id={sub.id} onBack={() => setSub({ name: 'archivio' })} onScheda={(s) => setSub({ name: 'train', ...s, da: 'percorso' })} />
+        : sub && sub.name === 'percorso' ? <Palestra rt={rt} id={sub.id} finito={sub.fine} onBack={() => setSub({ name: 'archivio' })} onScheda={(s) => setSub({ name: 'train', ...s, da: 'percorso' })} />
             : <Palestra rt={rt} finito={sub && sub.name === 'fine' ? sub : null} onScheda={(s) => setSub({ name: 'train', ...s })} onAnalisi={() => setSub({ name: 'analisi' })} onArchivio={() => setSub({ name: 'archivio' })} />;
     else if (tab === 'diet' && retro) body = <Nutrition rt={rt} id={sub && sub.id} onMeal={meal} onExtra={extra} />;
     else if (tab === 'diet') body = sub && sub.name === 'tutta' ? <Nutrition rt={rt} onMeal={meal} onExtra={extra} onBack={() => setSub(null)} />

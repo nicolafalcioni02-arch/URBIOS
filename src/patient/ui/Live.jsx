@@ -270,7 +270,7 @@ export const Live = ({ rt, id, w, d, onExit }) => {
     const rif = isRest && lastSet.current ? { e: list[lastSet.current.exI], i: Math.max(0, doneOf(lastSet.current.exI).length - 1) } : { e: cur, i: setNo };
     const consigliato = retro || !rif.e || !rif.e.rpe ? '' : String(repsOfSet(rif.e.rpe, rif.i) || '');
     const rpeRow = <><span className="pt-fl">RPE{consigliato ? <b className="pt-rpe-c">consigliato {consigliato}</b> : null}</span><div className="pt-rpe">{RPES.map((r) => <button key={r} type="button" className={shownRpe === r ? 'is-on' : +consigliato.replace(',', '.') === r ? 'is-sug' : ''} aria-pressed={shownRpe === r} onClick={() => (isRest || edit ? pickRpe(r) : setPreRpe(preRpe === r ? null : r))}>{r}</button>)}</div></>;
-    const stepKg = <Step value={kg} onChange={setKg} step={2.5} min={0} max={1000} fmt={fmtKg} unit="kg" text={cur.kg0 === 0 && kg === 0 ? 'Corpo libero' : undefined} label="Carico" onTap={retro ? undefined : () => setPad({ kg: true, v: '' })} />;
+    const stepKg = <Step value={kg} onChange={setKg} step={2.5} min={0} max={1000} fmt={fmtKg} unit="kg" text={cur.kg0 === 0 && kg === 0 ? <span className="pt-libero">Corpo libero</span> : undefined} label="Carico" onTap={retro ? undefined : () => setPad({ kg: true, v: '' })} />;
     return (
         <div className={'pt-live pt-lv2' + (paused ? ' is-paused' : '') + (isRest ? ' is-rest' : '') + (edit ? ' is-fatta' : '')}>
             {hype && <div className="pt-hype" role="status" onClick={() => setHype(null)}>{hype}</div>}

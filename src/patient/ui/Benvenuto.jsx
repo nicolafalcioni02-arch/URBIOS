@@ -58,7 +58,7 @@ export const Benvenuto = ({ onStart }) => {
                 <div className="pb-testi" key={p.k}>
                     <h1 className="pb-t" aria-label={p.t}><Lettere testo={p.t} /></h1>
                     {p.s && <p className="pb-s">{p.s}</p>}
-                    {ultima && <input className="pb-in" type="text" autoComplete="name" autoCapitalize="words" enterKeyHint="go" maxLength={40} placeholder="Nome e cognome" aria-label="Il tuo nome" value={nome} onChange={(e) => setN(e.target.value)} />}
+                    {ultima && <input className="pb-in" type="text" autoComplete="given-name" autoCapitalize="words" enterKeyHint="go" maxLength={30} placeholder="Nome" aria-label="Il tuo nome" value={nome} onChange={(e) => setN(e.target.value)} />}
                 </div>
             </div>
             <footer className="pb-f">

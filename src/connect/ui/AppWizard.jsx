@@ -24,7 +24,7 @@ export const AppWizard = ({ db, mode, patient, kind, source, status, onUpdateDb,
         ? <PairPatient api={connectManager.api()} patients={[patient]} onClose={onClose} onLinked={(id, pid) => setLink(id, { pid, collegatoIl: Date.now() })} />
         : !accepted
             ? <Disclosure lead="Accetta di nuovo le condizioni per proseguire." onCancel={onClose} onAccept={() => { diary.record('informativa', 'riaccettata per questo invio'); setAccepted(true); }} />
-            : <div className="aw-send"><SendAction patient={patient} kind={kind} source={source} status={status} onUpdateDb={onUpdateDb} /></div>;
+            : <div className="aw-send"><SendAction db={db} patient={patient} kind={kind} source={source} status={status} onUpdateDb={onUpdateDb} /></div>;
 
     return createPortal(
         <div className="aw-ov" role="dialog" aria-modal="true" aria-label="App del paziente">

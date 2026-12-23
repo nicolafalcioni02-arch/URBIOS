@@ -9,6 +9,7 @@ import { createPersistence } from '../connect/persist/persistence.js';
 import { createTransport } from '../connect/transport/index.js';
 import { createPeerRegistry } from '../connect/peers/registry.js';
 import { createDocStore } from '../connect/sync/docStore.js';
+import { secondaria, unisci } from '../connect/documents/parti.js';
 import { startPatientPairing } from '../connect/pairing/flow.js';
 import { loadConfig } from '../connect/config/load.js';
 import { decodeOffer } from '../connect/pairing/qrPayload.js';
@@ -100,8 +101,9 @@ export const startPatient = async ({ master, kv, consent, fetchImpl = globalThis
             status: () => ({ linked: registry.all().length > 0, unlinkedAt, relayUrl, lastSync, lastError, consent: consentRec }),
             docs: {
                 // Il più recente per primo: la dieta e la scheda proposte sono quelle dell'ultimo invio.
-                list: () => docs.list().map((d) => ({ ...d, ...(docs.current(d.docId) || {}), body: undefined })).filter((d) => docs.current(d.docId)).sort((a, b) => b.at - a.at || b.rev - a.rev),
-                get: (id) => docs.current(id),
+                list: () => docs.list().map((d) => ({ ...d, ...(docs.current(d.docId) || {}), body: undefined })).filter((d) => docs.current(d.docId) && !secondaria(docs.current(d.docId))).sort((a, b) => b.at - a.at || b.rev - a.rev),
+                // un piano lungo arriva in più parti: qui torna intero
+                get: (id) => unisci(docs.current(id), docs.list().map((d) => docs.current(d.docId)).filter(Boolean)),
                 conflicts: () => docs.conflicts(),
             },
             // Il diario si salva in locale PRIMA di tutto il resto (anche senza rete).

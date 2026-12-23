@@ -5,8 +5,9 @@ import { KcalWeek, MealsWeek } from './Progress.jsx';
 import { useRetro } from '../aspetto.js';
 import { vociBase } from './MealSheet.jsx';
 import { IconaPasto } from './Disegni.jsx';
-import { Scena, Scelte, Lato, Perla } from './mondo/pezzi.jsx';
-import { scritta, sfera } from './mondo/forme.js';
+import { Scena, Scelte, Lato, Tasto, Comandi } from './mondo/pezzi.jsx';
+import { sfera } from './mondo/forme.js';
+import { microPer } from '../../connect/documents/micro.js';
 import { arr, mealKcal, mealKey, ymd, fmtDay, dietDayToday, toolsOf, dayMacros } from './logic.js';
 
 
@@ -65,11 +66,27 @@ const Guide = ({ body }) => {
     </>);
 };
 
+const misura = (x) => (x >= 100 ? Math.round(x) : x).toLocaleString('it-IT', { maximumSignificantDigits: x >= 100 ? 6 : 2 });
+// La «i» di un alimento: macro e vitamine/minerali per i grammi prescritti, con i valori mandati dal professionista.
+const Nutrienti = ({ cibo, onClose }) => {
+    const l = microPer(cibo.mi, cibo.g);
+    return (
+        <Lst title={cibo.n} label={'Nutrienti di ' + cibo.n} onClose={onClose}>
+            <p className="dt-per">In {cibo.g} g</p>
+            {cibo.mm && <div className="dt-macro">{[['Proteine', cibo.mm.p], ['Carboidrati', cibo.mm.c], ['Grassi', cibo.mm.f]].map(([n, x]) => <div key={n}><b>{misura((x * cibo.g) / 100)} g</b><span>{n}</span></div>)}</div>}
+            {['Vitamine', 'Minerali'].map((gr) => { const righe = l.filter((x) => x.gruppo === gr); return righe.length ? (
+                <section key={gr} className="dt-micro"><h3>{gr}</h3>{righe.map((x) => <div key={x.nome}><span>{x.nome}</span><b>{misura(x.q)} {x.unita}</b></div>)}</section>
+            ) : null; })}
+            {!l.length && <p className="dt-per">Per questo alimento non ci sono vitamine e minerali.</p>}
+        </Lst>
+    );
+};
+
 // Dieta del giorno. Il diario dei pasti resta sul telefono: il professionista non lo riceve.
 export const Nutrition = ({ rt, id, onMeal, onExtra, onBack }) => {
     const docs = rt.docs.list().filter((d) => d.kind === 'diet');
     const [cur, setCur] = useState(id || (docs[0] && docs[0].docId)), [di0, setDi] = useState(null), [info, setInfo] = useState(false), [hist, setHist] = useState(false), [hd, setHd] = useState(null), [hdi, setHdi] = useState(0), [cm, setCm] = useState(0);
-    const retro = useRetro();
+    const retro = useRetro(), [sel, setSel] = useState(null), [note, setNote] = useState(false), [cibo, setCibo] = useState(null);
     const doc = cur && rt.docs.get(cur);
     if (!doc || !doc.body) return !retro ? <Scena t="La tua dieta" onBack={onBack} chiave="sfera" crea={sfera} etichetta="La sfera di URBIOS" dida="Nessuna dieta ricevuta ancora" /> : <><header className="pt-top"><b className="pt-hi">Nutrizione</b></header><div className="pt-empty">Nessuna dieta ricevuta ancora.</div></>;
     const days = arr(doc.body.giorni), log = rt.log.get(), date = ymd(), di = di0 ?? dietDayToday(log, cur, days), day = days[Math.min(di, days.length - 1)], meals = arr(day.pasti);
@@ -79,6 +96,7 @@ export const Nutrition = ({ rt, id, onMeal, onExtra, onBack }) => {
             {hist && (
                 <Lst title={hd ? dayLabel(hd) : 'Storico'} onClose={() => { setHist(false); setHd(null); }} xLabel={hd ? 'Indietro' : 'Chiudi'} xIcon={hd ? 'back' : 'close'} onX={() => (hd ? setHd(null) : setHist(false))}>
                             {!hd && <Cal log={log} off={cm} setOff={setCm} docId={cur} total={meals.length} onPick={(dt) => { setHd(dt); setHdi(di); }} />}
+                            {!hd && !retro && <><Extras rt={rt} date={date} /><div className="pg pg-lt"><MealsWeek log={log} docId={cur} total={meals.length} /></div></>}
                             {hd && <>
                                 {days.length > 1 && <div className="pt-seg3 is-l">{days.map((x, i) => <button key={i} type="button" className={i === hdi ? 'is-on' : ''} onClick={() => setHdi(i)}>{x.titolo}</button>)}</div>}
                                 {arr(days[Math.min(hdi, days.length - 1)].pasti).map((m, i) => { const rec = log.meals[mealKey(cur, hdi, i, hd)]; return (
@@ -95,51 +113,50 @@ export const Nutrition = ({ rt, id, onMeal, onExtra, onBack }) => {
                                 {(() => { const sh = share(o.c, o.p, o.f); return [['Carboidrati', o.c], ['Proteine', o.p], ['Grassi', o.f]].map(([n, g], i) => <div key={n}><b>{g} g <small>{sh[i]}%</small></b><span><u style={{ background: SH[i] }} />{n}</span></div>); })()}
                             </div>
                             <div className="pt-cd"><MacroDonut c={o.c} p={o.p} f={o.f} kcal={target} /></div>
+                            {!retro && dm.n > 0 && <div className="pt-mm" aria-label="Macro dei prodotti di oggi"><span><b>{Math.round(dm.p)}</b> g proteine</span><span><b>{Math.round(dm.c)}</b> g carboidrati</span><span><b>{Math.round(dm.f)}</b> g grassi</span></div>}
                             <div className="pt-cd"><MealBars rows={meals.map((m, i) => { const rec = log.meals[mealKey(cur, di, i, date)]; return { n: m.nome, plan: mealKcal(m), eaten: rec ? rec.kcal : 0 }; })} /></div>
                             <div className="pg pg-lt"><KcalWeek log={log} goal={target} /></div>
                 </Lst>
             )}
+            {note && <Lst title="Indicazioni" label="Indicazioni per te" onClose={() => setNote(false)}><Guide body={doc.body} /></Lst>}
     </>);
     const scegliGiorno = (i) => { setDi(i); rt.log.update((l) => { toolsOf(l).dietDay = { date: ymd(), docId: cur, d: i }; }); };
     if (!retro) {
-        const resta = target - eaten, numero = (resta >= 0 ? '' : '+') + Math.abs(resta);
+        // un pasto alla volta: si apre su quello che tocca adesso, gli altri si scelgono dalle bollicine
+        const segnati = meals.map((m, i) => log.meals[mealKey(cur, di, i, date)]);
+        const primo = segnati.findIndex((r) => !r), mi = Math.min(sel ?? Math.max(0, primo), meals.length - 1), m = meals[mi], rec = segnati[mi];
+        const cibi = m ? (rec && rec.list ? rec.list : vociBase(m, tl)) : [], altre = (k) => (rec ? [] : arr(m.alternative).filter((a) => a.i === k));
+        // dati per alimento: quelli spediti col piano, ritrovati per nome (vale anche per ciò che è già segnato)
+        const micro = new Map(arr(doc.body.micro).map((x) => [x.n, x.v])), macro = new Map(days.flatMap((x) => arr(x.pasti)).flatMap((x) => [...arr(x.voci), ...arr(x.alternative)]).filter((x) => x.mm).map((x) => [x.n, x.mm]));
+        const guida = arr(doc.body.indicazioni).length > 0 || arr(doc.body.integratori).length > 0;
+        const vuoto = <span key="x" className="mo-lato" aria-hidden="true" />;
         return (
-            <Scena t="La tua dieta" onBack={onBack} classe="sc-dieta" chiave={'n:' + numero} crea={(n) => scritta(n, numero)} etichetta={eaten + ' chilocalorie su ' + target}
-                dida={resta >= 0 ? `kcal da mangiare, ${eaten} di ${target}` : `kcal oltre il piano di ${target}`}
-                scelte={<>
-                    {docs.length > 1 && <Scelte etichetta="Dieta" i={docs.findIndex((x) => x.docId === cur)} onScegli={(i) => { setCur(docs[i].docId); setDi(null); }} voci={docs.map((x, i) => ({ t: 'Dieta ' + (i + 1) }))} />}
-                    {days.length > 1 && <Scelte etichetta="Giorno della dieta" i={Math.min(di, days.length - 1)} onScegli={scegliGiorno} voci={days.map((x) => ({ t: dayName(x.titolo) }))} />}
-                </>}
-                piede={<div className="sc-piede">
-                    <Lato icona="calendar" nome="Storico" onClick={() => setHist(true)} />
-                    {o && <Lato icona="chart" nome="Macro" onClick={() => setInfo(true)} />}
-                    <Lato icona="plus" nome="Fuori piano" onClick={() => onExtra({ names: meals.map((m) => m.nome) })} />
-                </div>}
-                fogli={fogli}>
-                {o && <p className="sc-macro">{[['Carboidrati', o.c], ['Proteine', o.p], ['Grassi', o.f]].map(([n, g], k) => <span key={n}><u style={{ background: ['#B4E600', '#17181B', '#9B8CF0'][k] }} /><b>{g} g</b>{n}</span>)}</p>}
-                <div className="die" key={cur + '|' + di}>
-                    {meals.map((m, i) => {
-                        const rec = log.meals[mealKey(cur, di, i, date)];
-                        const cibi = rec && rec.list ? rec.list : vociBase(m, tl);
-                        const altre = (k) => (rec ? [] : arr(m.alternative).filter((a) => a.i === k));
-                        return (
-                            <section key={i} className={rec ? 'is-fatto' : ''}>
-                                <header>
-                                    <Perla ok={!!rec} chiara={!rec}><IconaPasto nome={m.nome} size={30} /></Perla>
-                                    <div><h2>{m.nome}</h2><small>{rec ? `Segnato, ${rec.kcal} kcal` : `${mealKcal(m)} kcal`}</small></div>
-                                    <button type="button" onClick={() => onMeal({ docId: cur, d: di, m: i })} aria-label={(rec ? 'Modifica ' : 'Segna ') + m.nome}>{rec ? 'Modifica' : 'Segna'}</button>
-                                </header>
-                                <ul>{cibi.map((v, k) => <li key={k}><span><b>{v.n}</b>{altre(k).map((x) => <small key={x.n}>oppure {x.n} {x.g} g</small>)}</span><em>{v.g} g</em></li>)}</ul>
-                            </section>
-                        );
-                    })}
-                    {meals.length === 0 && <p className="sc-vuoto">Nessun pasto in questo giorno</p>}
+            <div className="mo sc dt">
+                <header className="sc-h">
+                    {onBack && <button type="button" className="sc-indietro" aria-label="Indietro" onClick={onBack}><Icon name="back" /></button>}
+                    <h1>La tua dieta</h1>
+                </header>
+                {docs.length > 1 && <Scelte etichetta="Dieta" i={docs.findIndex((x) => x.docId === cur)} onScegli={(i) => { setCur(docs[i].docId); setDi(null); setSel(null); }} voci={docs.map((x, i) => ({ t: 'Dieta ' + (i + 1) }))} />}
+                {days.length > 1 && <Scelte etichetta="Giorno della dieta" i={Math.min(di, days.length - 1)} onScegli={(i) => { setSel(null); scegliGiorno(i); }} voci={days.map((x) => ({ t: dayName(x.titolo) }))} />}
+                <nav className="dt-bolle" aria-label="Pasti del giorno">{meals.map((x, i) => (
+                    <button key={i} type="button" className={(i === mi ? 'on ' : '') + (segnati[i] ? 'fatto' : '')} aria-pressed={i === mi} aria-label={x.nome + (segnati[i] ? ', segnato' : '')} onClick={() => setSel(i)}>
+                        <i>{segnati[i] ? <Icon name="check" size={22} /> : <IconaPasto nome={x.nome} size={28} />}</i><b>{x.nome}</b>
+                    </button>))}</nav>
+                <div className="dt-piatto">{m ?
+                    <ul className="dt-cibo" key={cur + di + '|' + mi} aria-label={m.nome}>{cibi.map((v, k) => { const mm = v.mm || macro.get(v.n), mi = micro.get(v.n); return (
+                        <li key={k}><span>{v.n}{altre(k).map((x) => <small key={x.n}>oppure {x.n} {x.g} g</small>)}</span>
+                            {mm || mi ? <button type="button" className="dt-i" aria-label={'Nutrienti di ' + v.n} onClick={() => setCibo({ n: v.n, g: v.g, mm, mi })}><Icon name="info" size={22} /></button> : null}<b>{v.g} g</b></li>); })}</ul>
+                : <p className="sc-vuoto">Nessun pasto in questo giorno</p>}</div>
+                <div className="mo-basso dt-basso">
+                    <Comandi
+                        sinistra={[guida ? <Lato key="i" icona="info" nome="Indicazioni" onClick={() => setNote(true)} /> : vuoto, <Lato key="s" icona="calendar" nome="Storico" onClick={() => setHist(true)} />]}
+                        destra={[<Lato key="f" icona="plus" nome="Fuori piano" onClick={() => onExtra({ names: meals.map((x) => x.nome) })} />, o ? <Lato key="m" icona="chart" nome="Macro" onClick={() => setInfo(true)} /> : vuoto]}>
+                        {m ? <Tasto icona={rec ? 'note' : 'check'} nome={(rec ? 'Modifica ' : 'Segna ') + m.nome.toLowerCase()} sotto={rec ? 'Modifica' : 'Segna'} onTocco={() => { setSel(mi); onMeal({ docId: cur, d: di, m: mi }); }} /> : <div className="mo-tasto-w" />}
+                    </Comandi>
                 </div>
-                {dm.n > 0 && <div className="pt-mm" aria-label="Macro dei prodotti di oggi"><span><b>{Math.round(dm.p)}</b> g proteine</span><span><b>{Math.round(dm.c)}</b> g carboidrati</span><span><b>{Math.round(dm.f)}</b> g grassi</span></div>}
-                <Extras rt={rt} date={date} />
-                <Guide body={doc.body} />
-                <div className="pg pg-lt"><MealsWeek log={log} docId={cur} total={meals.length} /></div>
-            </Scena>
+                {cibo && <Nutrienti cibo={cibo} onClose={() => setCibo(null)} />}
+                {fogli}
+            </div>
         );
     }
     return (

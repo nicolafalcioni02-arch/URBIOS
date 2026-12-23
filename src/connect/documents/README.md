@@ -3,6 +3,8 @@
 | File | Ruolo |
 |---|---|
 | `dietDoc.js` | giorni → pasti → voci `{n, g, kcal, mm}` (`mm` = proteine/carboidrati/grassi per 100 g, se scritti) + `alternative` del pasto, obiettivo giornaliero, `indicazioni`, `integratori` (D-21). **Non legge `calcData`** (peso, sesso, età, misure) |
+| `micro.js` | elenco di vitamine e minerali che viaggiano con la dieta (`micro: [{n, v}]`, per 100 g, una volta per alimento) e loro lettura sul telefono |
+| `parti.js` | un piano più grande del limite viaggia in più `doc.put` (settimane o giorni divisi, `body.parte`); il telefono lo ricompone (`unisci`). Si ritira solo la prima parte |
 | `trainingDoc.js` | settimane → giorni → esercizi con serie/carico/RPE/recupero (riassunti con `summarizeSets`, passata dal chiamante). Scartati `cliente`, `obiettivo`, massimali, foto. Le serie «drop» viaggiano in `drop` («dopo\|rip\|carico;…») |
 | `outgoing.js` | `buildPut`: controllo nomi (`findIdentifiers` con nome/cognome/soprannome del paziente, solo in locale), revisione = precedente + 1, `docId` casuale stabile per fonte, validazione schema/dimensione. `forbiddenTermsOf(paziente)` |
 **Interfaccia:** `ui/SendToPatient.jsx` (barra sopra Dieta e Allenamento in `PatientTabContent.jsx`): visibile solo se il paziente è collegato e la connettività è Online. Lo stato dell'invio sta in `paziente.connessione.documenti[«diet:<idVisita>» | «training:<idScheda>»] = { docId, rev }`.

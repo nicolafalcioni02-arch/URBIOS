@@ -27,7 +27,7 @@ export const Settings = ({ rt, onBack, onLock, onForget, onRefresh, onAct, onRec
         {bozza !== null && (
             <Sheet title="Il tuo nome" onClose={() => setBozza(null)}>
                 <form onSubmit={salvaNome}>
-                    <input className="pt-input pa-nome-in" autoFocus autoComplete="name" autoCapitalize="words" enterKeyHint="done" maxLength={40} placeholder="Nome e cognome" aria-label="Nome e cognome" value={bozza} onChange={(e) => setBozza(e.target.value)} />
+                    <input className="pt-input pa-nome-in" autoFocus autoComplete="given-name" autoCapitalize="words" enterKeyHint="done" maxLength={30} placeholder="Nome" aria-label="Il tuo nome" value={bozza} onChange={(e) => setBozza(e.target.value)} />
                     <button type="submit" className="pt-cta">Salva</button>
                 </form>
             </Sheet>

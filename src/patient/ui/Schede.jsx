@@ -98,7 +98,7 @@ export const Schede = ({ rt, docs, onOpen, onStart, vista0 = 'scheda', onBack })
     const torna = onBack || (() => setVista('scheda'));
     const testa = (titolo) => <div className="pt-sp-top"><header className="rt-bar rt-sk-bar"><button type="button" aria-label="Torna alla scheda" onClick={torna}><Icon name="back" size={18} /></button><b>{titolo}</b></header></div>;
     if (!retro && vista === 'archivio') return (
-        <Scena t="Archivio" onBack={torna} dida={archive.length === 1 ? '1 scheda finita' : `${archive.length} schede finite`}>
+        <Scena t="Archivio" onBack={torna} dida={archive.length === 1 ? '1 scheda' : `${archive.length} schede`}>
             <div className="sc-righe">
                 {archive.map((a) => (
                     <button key={a.meta.docId} type="button" className="sc-riga" onClick={() => onOpen({ name: 'percorso', id: a.meta.docId })}>

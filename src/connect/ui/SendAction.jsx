@@ -3,8 +3,10 @@ import './sendToPatient.css';
 import { connectManager } from '../manager';
 import { diary } from '../help/diary';
 import { dietToDocument } from '../documents/dietDoc';
+import { buildFoodMap, normName } from '../../components/patient/diet/analysis/drvEngine';
+import { archivioAlimenti } from '../../rotta/logic/dieta';
 import { trainingToDocument } from '../documents/trainingDoc';
-import { buildPut, buildWithdraw, forbiddenTermsOf } from '../documents/outgoing';
+import { buildParti, buildWithdraw, forbiddenTermsOf } from '../documents/outgoing';
 import { summarizeSets } from '../../components/patient/training/logic/trainingModel';
 import { dayTarget } from '../../components/patient/diet/guided/guidedLogic';
 
@@ -23,15 +25,16 @@ const labelOf = (patient, key) => {
 export const stateOf = (link, info) => {
     const gone = link.ritirato === link.rev;
     if (!info) return { id: 'wait', text: 'Stato non disponibile: collegamento spento' };
-    if (link.ref && info.failedRefs.includes(link.ref)) return { id: 'fail', text: gone ? 'Ritiro non consegnato in 7 giorni: ritira di nuovo' : 'Non consegnato in 7 giorni: invialo di nuovo' };
-    if (link.ref && info.pendingRefs.includes(link.ref)) {
+    const refs = link.refs || (link.ref ? [link.ref] : []);
+    if (refs.some((r) => info.failedRefs.includes(r))) return { id: 'fail', text: gone ? 'Ritiro non consegnato in 7 giorni: ritira di nuovo' : 'Non consegnato in 7 giorni: invialo di nuovo' };
+    if (refs.some((r) => info.pendingRefs.includes(r))) {
         if (info.sendError) return { id: 'wait', text: 'Il servizio di scambio non risponde: riprovo da solo' };
         return { id: 'wait', text: gone ? 'Ritiro in attesa di consegna' : 'In attesa di consegna' };
     }
     return gone ? { id: 'gone', text: 'Ritirato: il paziente non lo vede' } : { id: 'ok', text: `Il paziente lo vede · versione ${link.n || link.rev}` };
 };
 
-export const SendAction = ({ patient, kind, source, status, onUpdateDb }) => {
+export const SendAction = ({ db, patient, kind, source, status, onUpdateDb }) => {
     const st = useSyncExternalStore(connectManager.subscribe, connectManager.getState);
     const [busy, setBusy] = useState(false);
     const [msg, setMsg] = useState(null);
@@ -47,17 +50,18 @@ export const SendAction = ({ patient, kind, source, status, onUpdateDb }) => {
     const info = api && conn ? api.peers.list().find((p) => p.pid === conn.pid) : null;
 
     const setLink = (k, link) => onUpdateDb((d) => ({ ...d, pazienti: (d.pazienti || []).map((x) => x.id !== patient.id ? x : { ...x, connessione: { ...x.connessione, documenti: { ...(x.connessione.documenti || {}), [k]: link } } }) }));
+    const foodOf = (() => { let mappa; return (nome) => (mappa ||= buildFoodMap(archivioAlimenti(db))).get(normName(nome)); })();
     const toDoc = () => (kind === 'diet'
-        ? dietToDocument({ days: source.visit.dettagli.diet_plan_data || [], targets: source.visit.dettagli.diet_targets, targetOf: (d) => dayTarget(d, source.visit.dettagli.diet_targets), notes: source.visit.dettagli.diet_notes, supplements: source.visit.dettagli.diet_supplements })
+        ? dietToDocument({ foodOf, days: source.visit.dettagli.diet_plan_data || [], targets: source.visit.dettagli.diet_targets, targetOf: (d) => dayTarget(d, source.visit.dettagli.diet_targets), notes: source.visit.dettagli.diet_notes, supplements: source.visit.dettagli.diet_supplements })
         : trainingToDocument({ scheda: source.scheda, summarizeSets }));
 
     const send = async (anyway = false) => {
         setBusy(true); setMsg(null); setNames(false);
         try {
-            const { msg: m, link } = buildPut({ doc: toDoc(), link: prev, forbidden: anyway ? [] : forbiddenTermsOf(patient), maxBytes: api.cfg.maxPayloadBytes });
-            await api.peers.sendDocument(conn.pid, m);
+            const { msgs, link } = buildParti({ doc: toDoc(), link: prev, forbidden: anyway ? [] : forbiddenTermsOf(patient), maxBytes: api.cfg.maxPayloadBytes });
+            for (const m of msgs) await api.peers.sendDocument(conn.pid, m);
             setLink(key, link);
-            diary.record('invio', `${kind === 'diet' ? 'dieta' : 'scheda'} versione ${link.rev} accodata`);
+            diary.record('invio', `${kind === 'diet' ? 'dieta' : 'scheda'} versione ${link.rev} accodata${msgs.length > 1 ? ` in ${msgs.length} parti` : ''}`);
         } catch (e) {
             const big = e && /troppo (grande|complesso)/.test(e.message);
             setMsg(big ? (kind === 'diet' ? 'Il piano è troppo grande per essere inviato: togli qualche alternativa o qualche giorno.' : 'Il piano è troppo grande per essere inviato: dividilo in due (per esempio per mesociclo).') : e && e.message ? e.message : 'Invio non riuscito.');
@@ -73,7 +77,7 @@ export const SendAction = ({ patient, kind, source, status, onUpdateDb }) => {
         try {
             const w = buildWithdraw({ link, maxBytes: api.cfg.maxPayloadBytes });
             await api.peers.sendDocument(conn.pid, w);
-            setLink(k, { ...link, ritirato: link.rev, ref: w.ref });
+            setLink(k, { ...link, ritirato: link.rev, ref: w.ref, refs: undefined });
             diary.record('ritiro', 'ritiro accodato');
         } catch (e) { setMsg(e && e.message ? e.message : 'Ritiro non riuscito.'); diary.record('errore', 'ritiro: ' + (e && e.message ? e.message : 'non riuscito')); }
         setBusy(false);
