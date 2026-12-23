@@ -8,6 +8,12 @@
 export const genId = () => 'id-' + Math.random().toString(36).slice(2, 11);
 
 // serie di lavoro: riscaldamento e defaticamento non contano nel volume
+// Il telefono del paziente disegna il grafico del ritmo solo se il tempo è di tre o quattro cifre («3-1-1-0», «30X1», «3/1/1/0»)
+export const tempoLeggibile = (t) => {
+    const v = String(t || '').trim(); if (!v) return true;
+    const n = (/[^0-9xX]/.test(v) ? v.split(/[^0-9xX]+/).filter(Boolean) : v.split('')).length;
+    return n === 3 || n === 4;
+};
 export const isWorkSet = (s) => s.tipo !== 'riscaldamento' && s.tipo !== 'defaticamento';
 // serie: reps (anche "8-12" o "45''"), load (kg), pct (% del 1RM), rpe (1-10), tempo ("3-1-1-0"), rec (recupero), note, tipo ('' lavoro | 'riscaldamento' | 'defaticamento' | 'drop')
 export const blankSet = () => ({ id: genId(), reps: '', load: '', pct: '', rpe: '', tempo: '', rec: '', note: '', tipo: '' });

@@ -1,5 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Sfondo } from '../../views/ProfileSetupPhone.jsx';
 import { UrbiosLogo } from '../../brand/UrbiosLogo.jsx';
+import { useRetro } from '../aspetto.js';
+import { Palco } from './mondo/Mondo.jsx';
+import { sfera } from './mondo/forme.js';
 
 const P = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' };
 const PATHS = {
@@ -64,71 +68,25 @@ export const IconBtn = ({ icon, label, onClick }) => <button type="button" class
 export const Note = ({ tone = '', children }) => <div className={`pt-note ${tone}`} role={tone === 'bad' ? 'alert' : undefined}>{children}</div>;
 
 // Cornice delle schermate di accesso: logo, passi (1 Informativa · 2 Passphrase · 3 Collegamento), titolo e testo.
-export const AuthShell = ({ step, title, sub, children, big, fit }) => (
-    <section className={'pt-auth' + (fit ? ' is-fit' : '')}>
-        <div className={'pt-auth-logo' + (big ? ' is-big' : '')}><UrbiosLogo size={big ? 96 : 52} /></div>
-        {big && <span className="pt-auth-word">URBIOS</span>}
-        {step ? <div className="pt-steps" aria-label={`Passo ${step} di 3`}>{[1, 2, 3].map((i) => <i key={i} className={i === step ? 'on' : i < step ? 'done' : ''} />)}</div> : null}
-        {title ? <h1 className="pt-auth-t">{title}</h1> : null}
-        {sub && <p className="pt-auth-s">{sub}</p>}
-        {children}
-    </section>
-);
-
-// Sfondo «acqua»: riflessi di luce che si muovono sul fondo, come sul fondo di una piscina. Disegnato in piccolo su un canvas
-// (circa 90x160 punti, ingrandito dal browser: l'effetto morbido viene gratis) e a 20 fotogrammi al secondo: leggero.
-// Fermo se la pagina è nascosta o se il telefono chiede «riduci animazioni». Nessun dato, nessuna rete.
-const W = 90, H = 160, SPEED = 0.6;   // 1 = velocità originale
-const paint = (ctx, img, t) => {
-    const light = document.body.classList.contains('pt-light-bg');
-    const d = img.data;
-    let p = 0;
-    for (let j = 0; j < H; j++) {
-        const y = j / H * 1.9;
-        for (let i = 0; i < W; i++) {
-            const x = i / W;
-            const a = Math.sin(x * 7 + t * 0.9 + Math.sin(y * 4.2 + t * 0.7) * 1.6);
-            const b = Math.sin(y * 6.5 - t * 0.8 + Math.sin(x * 5.1 - t * 0.6) * 1.7);
-            const c = Math.sin((x * 0.8 + y) * 5.2 + t * 0.55 + Math.sin(x * 9 + t) * 0.5);
-            const v = (a + b + c) / 3;
-            let k = 1 - Math.abs(v); k = k * k * k * k * k * k;            // linee chiare sottili dove le onde si incontrano
-            const glow = (Math.sin(x * 2.4 + y * 1.6 + t * 0.35) + 1) * 0.5;  // chiazze lente di luce
-            const m = (Math.sin(x * 3 + t * 0.2) + 1) * 0.5;                 // dal turchese al lavanda
-            const L = k * 0.34 + glow * 0.07;
-            if (light) {   // tema chiaro: lilla statico (#EFEAFF) con riflessi bianchi e chiazze appena più lilla
-                const w = Math.min(1, k * 0.9), s = glow * 0.5;
-                d[p++] = 239 + w * 16 - s * 22; d[p++] = 234 + w * 21 - s * 26; d[p++] = 255;
-            } else {
-                d[p++] = 22 + L * (110 + 60 * m);
-                d[p++] = 12 + L * (215 - 60 * m);
-                d[p++] = 51 + L * (210 + 40 * m);
-            }
-            d[p++] = 255;
-        }
-    }
-    ctx.putImageData(img, 0, 0);
+export const AuthShell = ({ step, title, sub, children, big, fit }) => {
+    const retro = useRetro();
+    return (
+        <section className={'pt-auth' + (fit ? ' is-fit' : '') + (retro ? '' : ' is-mo') + (big ? ' is-big' : '')}>
+            {retro ? <div className={'pt-auth-logo' + (big ? ' is-big' : '')}><UrbiosLogo size={big ? 96 : 52} /></div>
+                : <div className="pt-auth-arte"><Palco chiave="sfera" crea={sfera} etichetta="La sfera di URBIOS" /></div>}
+            {big && <span className="pt-auth-word">URBIOS</span>}
+            {step ? <div className="pt-steps" aria-label={`Passo ${step} di 3`}>{[1, 2, 3].map((i) => <i key={i} className={i === step ? 'on' : i < step ? 'done' : ''} />)}</div> : null}
+            {title ? <h1 className="pt-auth-t">{title}</h1> : null}
+            {sub && <p className="pt-auth-s">{sub}</p>}
+            {children}
+        </section>
+    );
 };
 
+// Sfondo: le stesse macchie e bollicine del primo accesso del professionista (retro.css le nasconde e mette il suo).
 export const Backdrop = ({ light }) => {
     React.useEffect(() => { document.body.classList.toggle('pt-light-bg', !!light); return () => document.body.classList.remove('pt-light-bg'); }, [light]);
-    const ref = React.useRef(null);
-    React.useEffect(() => {
-        const cv = ref.current, ctx = cv && cv.getContext && cv.getContext('2d');
-        if (!ctx) return undefined;
-        const img = ctx.createImageData(W, H);
-        const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        let raf = 0, last = 0, t = 3;
-        const frame = (now) => {
-            raf = requestAnimationFrame(frame);
-            if (document.hidden || now - last < 50) return;
-            t += (now - last > 500 ? 0.05 : (now - last) / 1000) * SPEED; last = now;
-            paint(ctx, img, t);
-        };
-        paint(ctx, img, t);
-        if (!still) raf = requestAnimationFrame(frame);
-        return () => cancelAnimationFrame(raf);
-    }, []);
-    return <div className="pt-bg" aria-hidden="true"><canvas ref={ref} width={W} height={H} /><i className="pt-bg-v" /></div>;
+    return <div className="pt-bg" aria-hidden="true"><Sfondo step={0} /><i className="pt-bg-v" /></div>;
 };
 
 const EASE = 'cubic-bezier(.2,.8,.2,1)';
@@ -150,12 +108,12 @@ export const useDragClose = (onClose) => {
 };
 
 // Foglio dal basso con maniglia: stesso markup di sempre, più il trascinamento per chiudere.
-export const Sheet = ({ title, extra, label, onClose, onBack, children }) => {
+export const Sheet = ({ title, extra, label, onClose, onBack, full, children }) => {
     const { ref, grab } = useDragClose(onClose);
     return (
         <div className="pt-ov" role="dialog" aria-modal="true" aria-label={label || title}>
             <div className="pt-ov-back" onClick={onClose} />
-            <section className="pt-dsheet" ref={ref}>
+            <section className={'pt-dsheet' + (full ? ' is-full' : '')} ref={ref}>
                 <header {...grab}><i className="pt-grab" /><b>{title}</b>{extra}{onBack ? <button type="button" className="pt-round" aria-label="Indietro" onClick={onBack}><Icon name="back" /></button> : <button type="button" className="pt-round" aria-label="Chiudi" onClick={onClose}><Icon name="close" /></button>}</header>
                 {children}
             </section>
@@ -176,7 +134,7 @@ export const useHold = (fn) => {
 };
 
 // Stepper «− valore +»: il valore è toccabile e si può scrivere (virgola o punto).
-export const Step = ({ value, onChange, step = 1, min = 0, max = 1e9, fmt = (x) => String(x).replace('.', ','), unit = '', text, dark, hot, label }) => {
+export const Step = ({ value, onChange, step = 1, min = 0, max = 1e9, fmt = (x) => String(x).replace('.', ','), unit = '', text, dark, hot, label, onTap }) => {   // onTap: al posto della tastiera del telefono
     const [ed, setEd] = useState(false), [raw, setRaw] = useState('');
     const clamp = (x) => Math.min(max, Math.max(min, Math.round(x * 10) / 10));
     const hm = useHold((k) => onChange(clamp(value - step * k))), hp = useHold((k) => onChange(clamp(value + step * k)));
@@ -185,7 +143,7 @@ export const Step = ({ value, onChange, step = 1, min = 0, max = 1e9, fmt = (x) 
         <div className={'pt-step' + (dark ? ' dark' : '') + (hot ? ' is-hot' : '')}>
             <button type="button" aria-label="Meno" {...hm}><Icon name="minus" size={16} /></button>
             {ed ? <input className="pt-step-in" type="text" inputMode="decimal" autoFocus aria-label={label} value={raw} onFocus={(e) => e.target.select()} onChange={(e) => setRaw(e.target.value)} onBlur={done} onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); }} />
-                : <button type="button" className="pt-step-v" aria-label={label} onClick={() => { setRaw(fmt(value)); setEd(true); }}><b>{text || (fmt(value) + (unit ? ' ' + unit : ''))}</b></button>}
+                : <button type="button" className="pt-step-v" aria-label={label} onClick={() => { if (onTap) { onTap(); return; } setRaw(fmt(value)); setEd(true); }}><b>{text || (fmt(value) + (unit ? ' ' + unit : ''))}</b></button>}
             <button type="button" aria-label="Più" {...hp}><Icon name="plus" size={16} /></button>
         </div>
     );

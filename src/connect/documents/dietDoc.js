@@ -6,7 +6,9 @@ import { macroGrams } from '../../components/patient/diet/logic/macros.js';
 const dec = (x) => parseFloat(String(x ?? '').replace(',', '.')) || 0; // «12,5» vale 12,5
 const int = (x) => { const n = Math.round(dec(x)); return n >= 0 ? n : 0; };
 const txt = (x, max = 120) => String(x ?? '').trim().slice(0, max);
-const food = (it) => ({ n: txt(it.name), g: int(it.weight), kcal: int(dec(it.kcal) * dec(it.weight) / 100) });
+// Proteine, carboidrati e grassi per 100 g (interi), così il telefono li ricalcola sui grammi; niente campo se mancano.
+const per100 = (it) => (['p', 'c', 'f'].some((k) => dec(it[k]) > 0) ? { mm: { p: int(it.p), c: int(it.c), f: int(it.f) } } : {});
+const food = (it) => ({ n: txt(it.name), g: int(it.weight), kcal: int(dec(it.kcal) * dec(it.weight) / 100), ...per100(it) });
 
 // Nel piano i macro sono percentuali; il paziente li legge in grammi.
 const goal = (t) => { const g = macroGrams(dec(t.kcal), { p: dec(t.p), c: dec(t.c), f: dec(t.f) }); return { kcal: int(t.kcal), p: int(g.p), c: int(g.c), f: int(g.f) }; };

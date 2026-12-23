@@ -4,13 +4,16 @@ import { useSyncExternalStore } from 'react';
 // fuori dalla cassaforte, così vale già sulle schermate di accesso.
 const KEY = 'urbios-aspetto';
 
-export const isRetro = () => { try { return localStorage.getItem(KEY) === 'retro'; } catch (e) { return false; } };
+// Per ora il Retrò è spento (il codice e retro.css restano): per riaccenderlo basta RETRO_ATTIVO = true.
+export const RETRO_ATTIVO = false;
+
+export const isRetro = () => { if (!RETRO_ATTIVO) return false; try { return localStorage.getItem(KEY) === 'retro'; } catch (e) { return false; } };
 
 const apply = (on) => {
     if (on) document.documentElement.dataset.look = 'retro';
     else delete document.documentElement.dataset.look;
     const meta = document.querySelector('meta[name="theme-color"]'); // la barra del telefono segue lo sfondo
-    if (meta) meta.content = on ? '#ECE9FF' : '#EFEAFF';
+    if (meta) meta.content = on ? '#ECE9FF' : '#FFFFFF';
 };
 
 // Le schermate che cambiano struttura (non solo colori) si ridisegnano quando si tocca l'interruttore

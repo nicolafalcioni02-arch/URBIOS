@@ -1,35 +1,22 @@
-import React, { useState } from 'react';
-import { UrbiosLogo } from '../../brand/UrbiosLogo.jsx';
-import { Icon, Note } from './bits.jsx';
+import React, { useEffect } from 'react';
+import { Note } from './bits.jsx';
 import { daysTo, shopItems } from './Tools.jsx';
-import { Clamp } from './Clamp.jsx';
 import { useRetro } from '../aspetto.js';
+import { primoNome, saluto } from './nome.js';
 import { RetroHome } from './retro/RetroHome.jsx';
-import { arr, estMinutes, lastWeight, fmtKg, dayStatus, nextMeal, toolsOf, dietDayToday, mealKey, ymd } from './logic.js';
+import { Titolo, Lato, Tasto, Comandi } from './mondo/pezzi.jsx';
+import { Palco } from './mondo/Mondo.jsx';
+import { sfera, liquido } from './mondo/forme.js';
+import { UrbiosLogo } from '../../brand/UrbiosLogo.jsx';
+import { arr, lastWeight, fmtKg, nextMeal, toolsOf, dietDayToday, mealKey, ymd, setsDone, prossimoAllenamento, obiettivoKcal, kcalDelGiorno, pienezza } from './logic.js';
 
-
-// Segno del logo: decorazione grande, ferma
-const Mark = () => {
-    return <div className="hm2-mark" aria-hidden="true"><div className="hm2-mark-k"><UrbiosLogo size={440} /></div></div>;
-};
 const dayTag = (() => { const d = new Date(); return d.toLocaleDateString('it-IT', { weekday: 'short' }).replace('.', '').toUpperCase() + ' ' + d.getDate(); });
 
-// Elenco delle sessioni (un riquadro per giorno della prima settimana di ogni scheda), usato da Home e dalla tab Schede.
+// Home «Oggi». Con l'aspetto retrò resta quella retrò (RetroHome).
 export const Home = ({ rt, onNav, onAct, onReconnect }) => {
     const retro = useRetro();
     const st = rt.status(), docs = rt.docs.list(), conflicts = rt.docs.conflicts().length, log = rt.log.get();
-    // Riquadro principale: il PROSSIMO allenamento da fare (prima uno iniziato, poi il primo non fatto); se è tutto fatto, l'ultimo.
-    const hero = (() => {
-        let todo = null, part = null, last = null;
-        for (const meta of docs.filter((d) => d.kind === 'training')) {
-            const doc = rt.docs.get(meta.docId), weeks = arr(doc && doc.body && doc.body.settimane);
-            weeks.forEach((wk, w) => arr(wk.giorni).forEach((day, di) => {
-                const st = dayStatus(log, meta.docId, w, di, day), h = { meta, day, di, w, st, done: st.done, tot: st.tot };
-                if (st.state === 'part' && !part) part = h; else if (st.state === 'todo' && !todo) todo = h; else if (st.state === 'done') last = h;
-            }));
-        }
-        return part || todo || last;
-    })();
+    const hero = (() => { const h = prossimoAllenamento(docs, rt.docs.get, log); return h && { ...h, done: h.st.done, tot: h.st.tot }; })();
     const w = lastWeight(log), tools = toolsOf(log), dv = daysTo(tools.visit), notes = arr(tools.notes).length;
     const meal = nextMeal(docs, rt.docs.get, log), hasDiet = docs.some((d) => d.kind === 'diet');
     const mealDoc = meal && rt.docs.get(meal.docId), mealName = meal && mealDoc && mealDoc.body && arr(arr(mealDoc.body.giorni)[meal.d] && arr(mealDoc.body.giorni)[meal.d].pasti)[meal.m] ? arr(arr(mealDoc.body.giorni)[meal.d].pasti)[meal.m].nome : null;
@@ -50,38 +37,30 @@ export const Home = ({ rt, onNav, onAct, onReconnect }) => {
         {conflicts > 0 && <Note tone="warn">Due versioni dello stesso piano non coincidono. Mostro quella ricevuta per prima: chiedi conferma al professionista.</Note>}
         </div>;
     if (retro) return <RetroHome hero={hero} meal={meal} mealName={mealName} hasDiet={hasDiet} empty={docs.length === 0} tiles={tiles} alerts={alerts} date={dayTag()} onNav={onNav} onAct={onAct} />;
+    // Oggi: la sfera si riempie con la giornata, il tasto grande porta alla prossima cosa da fare
+    const nome = primoNome(), oggi = ymd();
+    const target = obiettivoKcal(docs, rt.docs.get, log), livello = pienezza(docs, rt.docs.get, log);
+    const allenato = Object.keys(log.sessions).some((k) => k.endsWith('|' + oggi) && setsDone(log, k));
+    const scheda = hero && hero.st.state !== 'done' && (!allenato || hero.st.state === 'part');
+    const sotto = meal ? mealName + ' ti aspetta' : scheda ? hero.day.titolo + ' ti aspetta' : docs.length ? 'Giornata piena' : 'In attesa del piano';
+    const meta = meal ? { nome: 'Vai a ' + mealName, vai: 'diet' } : scheda ? { nome: 'Vai in palestra', vai: 'train' } : null;
+    const segno = (k) => (tiles.find((x) => x.k === k) || {}).v || '';
     return (
-        <>
-            <header className="pt-top" aria-hidden="true" />
-            <div className="hm2">
-                <div className="hm2-brand"><UrbiosLogo size={22} /><span>URBIOS</span></div>
-                <span className="hm2-date">{dayTag()}</span>
-                {alerts}
-                <Mark />
-                {hero ? (
-                    <div className="hm2-next" role="group" aria-label={(hero.st.state === 'done' ? 'Ultimo allenamento' : hero.st.state === 'part' ? 'Allenamento iniziato' : 'Prossimo allenamento') + ': ' + hero.day.titolo}>
-                        <div className="hm2-t">{hero.st.state === 'done' && <span className="hm2-ic is-ok"><Icon name="check" size={20} /></span>}
-                            <div><Clamp as="b" lines={2} title="Allenamento" text={hero.day.titolo} className={hero.day.titolo.length > 18 ? 'is-long' : ''} /></div></div>
-                        {hero.st.state === 'part' && daysTo(hero.st.date) < 0
-                            ? <span className="hm2-s">{daysTo(hero.st.date) === -1 ? 'Iniziato ieri · scade domani' : "Iniziato l'altro ieri · scade oggi"}</span>
-                            : <div className="hm2-pills"><span className="hm2-pill"><Icon name="dumbbell" size={14} />{arr(hero.day.esercizi).length}</span><span className="hm2-pill"><Icon name="clock" size={14} />{estMinutes(hero.day)}′</span></div>}
-                        <button type="button" className="hm2-go" onClick={() => onNav({ name: hero.st.state === 'part' ? 'live' : 'train', id: hero.meta.docId, w: hero.w, d: hero.di })}><Icon name="play" size={18} />{hero.st.state === 'part' ? 'Riprendi' : 'Inizia'}</button>
-                    </div>
-                ) : hasDiet ? (
-                    <div className="hm2-next" role="group" aria-label={(meal ? 'Prossimo pasto' : 'Pasti di oggi') + ': ' + (mealName || 'Tutto registrato')}>
-                        <div className="hm2-t"><span className="hm2-ic is-eat"><Icon name="fork" size={20} /></span><div><b>{mealName || 'Tutto registrato'}</b></div></div>
-                        <button type="button" className="hm2-go" onClick={() => onAct('eat')}>{meal ? 'Registra' : 'Apri la dieta'}<Icon name="chev" size={18} /></button>
-                    </div>
-                ) : docs.length === 0 ? (
-                    <div className="hm2-next">
-                        <div className="hm2-t"><div><b className="is-long">In attesa del piano</b></div></div>
-                        <span className="hm2-s">Quando il professionista te lo invia compare qui.</span>
-                    </div>
-                ) : null}
-                <nav className="hm2-q" aria-label="Azioni rapide">
-                    {tiles.map((x) => <button key={x.k} type="button" aria-label={x.q + (x.v ? ' ' + x.v : '')} onClick={() => onAct(x.k)}><i><Icon name={x.ic} size={22} /></i></button>)}
-                </nav>
+        <div className="mo mo-oggi">
+            <div className="pf-firma mo-firma"><UrbiosLogo size={26} /><b>URBIOS</b></div>
+            <Titolo t={nome ? 'Ciao, ' + nome : saluto()} sotto={sotto} piccolo={target ? kcalDelGiorno(log, oggi) + ' di ' + target + ' kcal' : null} />
+            {alerts}
+            <Palco chiave="sfera" crea={sfera} etichetta={'La tua giornata è piena al ' + Math.round(livello * 100) + '%'} />
+            <Livello v={livello} />
+            <div className="mo-basso">
+                <Comandi
+                    sinistra={[hasDiet ? null : <span key="x" className="mo-lato" aria-hidden="true" />, <Lato key="v" icona="calendar" nome="Controllo" segno={segno('visit')} onClick={() => onAct('visit')} />, hasDiet ? <Lato key="s" icona="cart" nome="Spesa" segno={segno('shop')} onClick={() => onAct('shop')} /> : null]}
+                    destra={[<Lato key="n" icona="note" nome="Appunti" segno={segno('notes')} onClick={() => onAct('notes')} />, <Lato key="me" icona="user" nome="Profilo" onClick={() => onAct('me')} />]}>
+                    {meta ? <Tasto icona="chev" nome={meta.nome} sotto={meta.vai === 'diet' ? 'Pasti' : 'Palestra'} onTocco={() => onNav({ name: 'vai', tab: meta.vai })} /> : <div className="mo-tasto-w" />}
+                </Comandi>
             </div>
-        </>
+        </div>
     );
 };
+// il livello del liquido segue la giornata (la sfera lo raggiunge piano)
+const Livello = ({ v }) => { useEffect(() => { liquido.livello = v; }, [v]); return null; };

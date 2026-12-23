@@ -5,8 +5,8 @@ import { TempoBar, parseTempo } from './Tempo.jsx';
 import { Clamp } from './Clamp.jsx';
 import { useRetro } from '../aspetto.js';
 import { Cifre } from './retro/Cifre.jsx';
-import { TastoFigura } from './Figura.jsx';
-import { arr, mmss, parseSets, parseRest, repsOfSet, sessionKey, suggestLoad, fmtDay, fmtKg, ymd, workoutSummary, sessionDate, HYPE_END } from './logic.js';
+import { TastoFigura, useFigure } from './Figura.jsx';
+import { arr, mmss, parseSets, parseRest, repsOfSet, sessionKey, suggestLoad, fmtDay, fmtKg, ymd, workoutSummary, sessionDate, HYPE_END, parseDrop, gruppo, daFare, frontiera, avanti, tempoOfSet } from './logic.js';
 
 // Allenamento guidato, un esercizio alla volta. Ogni serie fatta (carico, RPE, nota) si salva SUBITO sul telefono, anche senza rete.
 // Non c'è video né calorie consumate: non fanno parte di ciò che il professionista invia. Il diario resta qui.
@@ -28,7 +28,7 @@ export const Live = ({ rt, id, w, d, onExit }) => {
     const doc = rt.docs.get(id), wk = arr(doc && doc.body && doc.body.settimane)[w], day = arr(wk && wk.giorni)[d];
     const list = useMemo(() => arr(day && day.esercizi).map((e) => {
         const s = parseSets(e.serie);
-        return { name: e.nome, n: s.n, reps: s.reps, rest: parseRest(e.rec), kg0: parseFloat(String(e.carico).replace(',', '.')) || 0, note: e.note, rpe: e.rpe, tempo: e.tempo, pct: e.pct, ss: e.ss, scala: String(e.carico || '').includes('/') ? e.carico : null };
+        return { name: e.nome, n: s.n, reps: s.reps, rest: parseRest(e.rec), kg0: parseFloat(String(e.carico).replace(',', '.')) || 0, note: e.note, rpe: e.rpe, tempo: e.tempo, pct: e.pct, ss: e.ss, drops: parseDrop(e.drop), scala: String(e.carico || '').includes('/') ? e.carico : null };
     }), [day]);
     const sDate = useRef(sessionDate(rt.log.get(), id, w, d, day)).current;   // fissata all'apertura: la chiave non salta a metà seduta
     const key = sessionKey(id, w, d, sDate);
@@ -39,15 +39,22 @@ export const Live = ({ rt, id, w, d, onExit }) => {
     const start = useMemo(() => {                       // riprende da dove avevi lasciato (anche se hai saltato esercizi), altrimenti dalla prima serie non fatta
         const all = list.every((e, i) => doneOf(i).length >= e.n); if (all) return { ex: 0, set: 0, fresh: true };
         const sess = rt.log.get().sessions[key] || {}, p = sess.pos;
-        if (p && list[p.ex]) return { ex: p.ex, set: Math.min(doneOf(p.ex).length, list[p.ex].n - 1), secs: sess.secs || 0 };
-        for (let i = 0; i < list.length; i++) if (doneOf(i).length < list[i].n) return { ex: i, set: doneOf(i).length, secs: sess.secs || 0 };
-        return { ex: 0, set: 0, fresh: true };
+        const fatte = (j) => doneOf(j).length;
+        if (p && list[p.ex]) { const t = list[p.ex].ss ? daFare(list, fatte, p.ex) : fatte(p.ex) < list[p.ex].n ? [p.ex, fatte(p.ex)] : null; if (t) return { ex: t[0], set: t[1], secs: sess.secs || 0 }; }
+        const f = frontiera(list, fatte);
+        return f ? { ...f, secs: sess.secs || 0 } : { ex: 0, set: 0, fresh: true };
     }, []);
     const [ex, setEx] = useState(start.ex), [setNo, setSetNo] = useState(start.set), [phase, setPhase] = useState('work');
     const [rest, setRest] = useState(0), [setSecs, setSetSecs] = useState(0), [elapsed, setElapsed] = useState(start.secs || 0);
     const [paused, setPaused] = useState(false), [listOpen, setListOpen] = useState(false), [fin, setFin] = useState(false), [kg, setKg] = useState(() => kgOf(start.ex, start.set));
     const [note, setNote] = useState(''), [panel, setPanel] = useState(null), [hit, setHit] = useState(0);
+    // ripetizioni davvero fatte, se diverse da quelle della scheda; `pad` = tastierino aperto: cosa si scrive (kg o ripetizioni) e le cifre battute
+    const [reps, setReps] = useState(null), [pad, setPad] = useState(null);
     const [hype, setHype] = useState(null);
+    // foto dell'esercizio: escono dal riquadro bianco e restano mentre si usano i tasti; il valore è il nome dell'esercizio aperto
+    const [foto, setFoto] = useState(null), figure = useFigure((list[Math.min(ex, list.length - 1)] || {}).name) || [];
+    // drop set in corso dopo una serie: { exI, serie, lista, k }
+    const [drop, setDrop] = useState(null);
     const [edit, setEdit] = useState(null), bak = useRef(undefined);      // modifica di una serie già fatta: { ret } = dove tornare
     useEffect(() => { if (!hype) return undefined; const t = setTimeout(() => setHype(null), 3200); return () => clearTimeout(t); }, [hype]);
     const [lastRpe, setLastRpe] = useState(null), [preRpe, setPreRpe] = useState(null);                 // RPE della serie appena fatta (si cambia durante il riposo)
@@ -98,7 +105,7 @@ export const Live = ({ rt, id, w, d, onExit }) => {
     if (!list.length) return null;
     const cur = list[Math.min(ex, list.length - 1)];
     const past = arr(rt.log.get().hist[cur.name]).slice(-4).reverse();
-    const frontier = () => { for (let i = 0; i < list.length; i++) if (doneOf(i).length < list[i].n) return { ex: i, set: doneOf(i).length }; return null; };
+    const frontier = () => frontiera(list, (j) => doneOf(j).length);
     const retPos = () => (edit ? edit.ret : doneOf(ex).length < cur.n ? { ex, set: setNo } : frontier());   // dove tornare dopo una modifica (null = tutto fatto)
     const goto = (i, s) => {
         if (edit) { setEdit(null); setLastRpe(null); lastSet.current = bak.current === undefined ? null : bak.current; bak.current = undefined; }
@@ -106,19 +113,19 @@ export const Live = ({ rt, id, w, d, onExit }) => {
         if (f) { openEdit(i, Math.max(0, Math.min(s, list[i].n - 1)), retPos()); return; }
         go(i, s);
     };
-    const go = (i, s) => { rt.log.update((l) => { const q = l.sessions[key] || (l.sessions[key] = { sets: {}, started: Date.now() }); q.pos = { ex: i }; q.secs = elapsed; }); setEx(i); setSetNo(s); setKg(kgOf(i, s)); setNote(''); setPhase('work'); setSetSecs(0); setRest(0); T.current.restEnd = 0; T.current.setAt = Date.now(); T.current.lastBeep = null; };
+    const go = (i, s) => { rt.log.update((l) => { const q = l.sessions[key] || (l.sessions[key] = { sets: {}, started: Date.now() }); q.pos = { ex: i }; q.secs = elapsed; }); setEx(i); setSetNo(s); setKg(kgOf(i, s)); setNote(''); setReps(null); setPad(null); setDrop(null); setPhase('work'); setSetSecs(0); setRest(0); T.current.restEnd = 0; T.current.setAt = Date.now(); T.current.lastBeep = null; };
     const openEdit = (exI, idx, ret) => {
         const rec = doneOf(exI)[idx]; if (!rec) return;
         if (bak.current === undefined) bak.current = lastSet.current;
-        setEdit({ ret }); setEx(exI); setSetNo(idx); setKg(rec.kg); setNote(rec.note || ''); setLastRpe(rec.rpe || null);
+        setEdit({ ret }); setEx(exI); setSetNo(idx); setKg(rec.kg); setReps(rec.reps || null); setPad(null); setDrop(null); setNote(rec.note || ''); setLastRpe(rec.rpe || null);
         setPhase('work'); setRest(0); setSetSecs(0); T.current.restEnd = 0; T.current.setAt = Date.now(); T.current.lastBeep = null;
         lastSet.current = { exI, name: list[exI].name, date: ymd(), idx };
     };
-    // scrive kg e nota della serie aperta (voce di sessione e voce di storico di oggi)
+    // scrive kg, ripetizioni e nota della serie aperta (voce di sessione e voce di storico di oggi)
     const commitEdit = () => {
         const exI = ex, idx = setNo, name = cur.name, n = note.trim().slice(0, 200), k = kg, date = ymd();
         rt.log.update((l) => {
-            const a = ((l.sessions[key] || {}).sets || {})[exI], put = (x) => { if (!x) return; x.kg = k; if (n) x.note = n; else delete x.note; };
+            const a = ((l.sessions[key] || {}).sets || {})[exI], put = (x) => { if (!x) return; x.kg = k; if (reps) x.reps = reps; else delete x.reps; if (n) x.note = n; else delete x.note; };
             put(a && a[idx]);
             const h = arr(l.hist[name]).find((x) => x.date === date); if (h && a) put(h.sets[h.sets.length - a.length + idx]);
             if (a && idx === a.length - 1) l.last[name] = k;
@@ -136,19 +143,47 @@ export const Live = ({ rt, id, w, d, onExit }) => {
     const prev = () => {
         if (edit) commitEdit();
         if (hasPrevSet) { openEdit(ex, setNo - 1, retPos()); return; }
-        if (ex > 0) { const dn = doneOf(ex - 1).length; if (dn) openEdit(ex - 1, Math.min(dn, list[ex - 1].n) - 1, retPos()); else goto(ex - 1, 0); }
+        if (ex > 0) { const dn = doneOf(ex - 1).length, n = list[ex - 1].n; if (dn >= n) openEdit(ex - 1, n - 1, retPos()); else goto(ex - 1, dn); }
     };
     const nextEdit = () => {
         commitEdit();
         if (hasNextSet) { openEdit(ex, setNo + 1, edit.ret); return; }
+        if (setNo + 1 < cur.n) { goto(ex, setNo + 1); return; }
         if (ex + 1 < list.length) { if (doneOf(ex + 1).length) openEdit(ex + 1, 0, edit.ret); else goto(ex + 1, 0); return; }
         leaveEdit();
     };
-    const nextEx = (i) => { if (i + 1 < list.length) { go(i + 1, Math.min(doneOf(i + 1).length, list[i + 1].n - 1)); return true; } return false; };
+    // carico di un drop: quello scritto in scheda se è un numero, altrimenti si parte da quello che hai e si scala a mano
+    const kgDrop = (x, ora) => (/^\d+([.,]\d+)?( ?kg)?$/i.test(x.carico) ? parseFloat(x.carico.replace(',', '.')) : ora);
+    // passa alla serie dopo: nelle superserie si cambia esercizio a ogni serie e si riposa solo a fine giro
+    const prosegui = (exI, serie) => {
+        const poi = avanti(list, (j) => doneOf(j).length, exI, serie);
+        if (!poi) { setFin(true); buzz([80, 50, 80, 50, 200]); return; }
+        const gia = doneOf(poi.ex), ultimo = gia.length && !list[poi.ex].scala ? gia[gia.length - 1].kg : null;
+        if (poi.ex === exI) { setSetNo(poi.set); if (list[exI].scala) setKg(kgOf(exI, poi.set)); } else go(poi.ex, poi.set);
+        if (ultimo != null) setKg(ultimo);
+        setSetSecs(0);
+        if (!poi.riposo) { setPhase('work'); setRest(0); T.current.restEnd = 0; T.current.setAt = Date.now(); return; }
+        const pausa = list[exI].rest;
+        setPhase('rest'); setRest(pausa); T.current.restEnd = Date.now() + pausa * 1000; T.current.restTot = pausa; T.current.lastBeep = null;
+    };
+    // un drop si scrive dentro la serie a cui appartiene (le serie restano tante quante in scheda)
+    const fattoDrop = () => {
+        const { exI, serie, lista, k } = drop, x = lista[k], r = reps || (/^\d+$/.test(x.reps) ? +x.reps : 0), voce = { kg, ...(r ? { reps: r } : {}) };
+        const name = list[exI].name, date = lastSet.current && lastSet.current.date;
+        rt.log.update((l) => {
+            const a = ((l.sessions[key] || {}).sets || {})[exI]; if (!a || !a[serie]) return;
+            const giu = [...arr(a[serie].drop), voce], h = arr(l.hist[name]).find((y) => y.date === date), z = h && h.sets[h.sets.length - a.length + serie];
+            a[serie].drop = giu; if (z) z.drop = giu;
+        });
+        buzz(30); beep(740, 90); setPad(null); setReps(null);
+        if (k + 1 < lista.length) { setDrop({ ...drop, k: k + 1 }); setKg(kgDrop(lista[k + 1], kg)); return; }
+        setDrop(null); prosegui(exI, serie);
+    };
+    const saltaDrop = () => { const { exI, serie } = drop; setDrop(null); setPad(null); setReps(null); prosegui(exI, serie); };
     const complete = () => {
         if (edit) { saveEdit(); return; }
         if (!ac.current) beep(1, 1);                      // il primo tocco sblocca l'audio
-        const exI = ex, rec = { kg, ...(preRpe ? { rpe: preRpe } : {}), ...(note.trim() ? { note: note.trim().slice(0, 200) } : {}) }, secs = elapsed, date = ymd();
+        const exI = ex, fatteRip = reps || (/^\d+$/.test(previste) ? +previste : 0), rec = { kg, ...(fatteRip ? { reps: fatteRip } : {}), ...(preRpe ? { rpe: preRpe } : {}), ...(note.trim() ? { note: note.trim().slice(0, 200) } : {}) }, secs = elapsed, date = ymd();
         rt.log.update((l) => {
             const s = l.sessions[key] || (l.sessions[key] = { sets: {}, started: Date.now() });
             (s.sets[exI] = s.sets[exI] || []).push(rec); s.secs = secs; l.last[cur.name] = kg;
@@ -156,11 +191,10 @@ export const Live = ({ rt, id, w, d, onExit }) => {
             t.sets.push(rec); if (h.length > 12) h.splice(0, h.length - 12);
         });
         total.current += 1; buzz(30); beep(740, 90);
-        setNote(''); setLastRpe(preRpe); setPreRpe(null); lastSet.current = { exI, name: cur.name, date }; setHit((x) => x + 1);
-        let more = true;
-        if (setNo + 1 < cur.n) { setSetNo(setNo + 1); if (cur.scala) setKg(kgOf(ex, setNo + 1)); } else more = nextEx(ex);
-        if (!more) { setFin(true); buzz([80, 50, 80, 50, 200]); return; }
-        setPhase('rest'); setRest(cur.rest); T.current.restEnd = Date.now() + cur.rest * 1000; T.current.restTot = cur.rest; T.current.lastBeep = null;
+        setNote(''); setReps(null); setFoto(null); setLastRpe(preRpe); setPreRpe(null); lastSet.current = { exI, name: cur.name, date }; setHit((x) => x + 1);
+        const giu = cur.drops.filter((x) => Math.min(x.dopo, cur.n - 1) === setNo);
+        if (giu.length) { setDrop({ exI, serie: setNo, lista: giu, k: 0 }); setKg(kgDrop(giu[0], kg)); return; }
+        prosegui(exI, setNo);
     };
     const skipRest = () => { setPhase('work'); setRest(0); setSetSecs(0); T.current.restEnd = 0; T.current.setAt = Date.now(); T.current.lastBeep = null; };
     // ±15 secondi di riposo (il livello si adegua: restTot cresce col «+»)
@@ -188,24 +222,57 @@ export const Live = ({ rt, id, w, d, onExit }) => {
                 {sm.records.slice(0, 2).map((r) => <span key={r.name} className="pt-win-r">Nuovo record: {r.name}, {r.kg} kg</span>)}
                 <p>{msg}</p>
                 {lastSet.current && <div className="pt-win-rpe"><span className="pt-fl">RPE</span><div className="pt-rpe">{RPES.map((r) => <button key={r} type="button" className={lastRpe === r ? 'is-on' : ''} aria-pressed={lastRpe === r} onClick={() => pickRpe(r)}>{r}</button>)}</div></div>}
-                <button type="button" className="pt-cta" onClick={() => onExit(true)}>Torna alla dashboard</button>
+                <button type="button" className="pt-cta" onClick={() => onExit(true)}>{retro ? 'Torna alla dashboard' : 'Avanti'}</button>
             </div>
         );
     }
     const logged = doneOf(ex).length;
     const pro = [wk && wk.nota && ['Settimana', wk.nota], day && day.nota && ['Giornata', day.nota], cur.note && ['Esercizio', cur.note]].filter(Boolean);
     const mine = arr(rt.log.get().hist[cur.name]).flatMap((h) => arr(h.sets).filter((x) => x.note).map((x) => ({ date: h.date, text: x.note }))).reverse().slice(0, 8);
-    const tempo = parseTempo(cur.tempo), isRest = phase === 'rest';
+    const testoTempo = tempoOfSet(cur.tempo, setNo), tempo = parseTempo(testoTempo), isRest = phase === 'rest';   // ogni serie può avere il suo
     const lastT = arr(rt.log.get().hist[cur.name]).filter((h) => h.date !== ymd() && arr(h.sets).length).slice(-1)[0];   // ultima seduta passata
     const lastKg = lastT ? Math.max(...lastT.sets.map((x) => +x.kg || 0)) : 0;
     const nx = list[ex], showNext = isRest && nx && lastSet.current && nx.name !== lastSet.current.name;
     const lvl = isRest ? Math.max(0, Math.min(100, rest / Math.max(1, T.current.restTot) * 100)) : 0;
-    const dots = <span className="pt-live-dots" aria-label={`Serie ${Math.min(setNo + 1, cur.n)} di ${cur.n}`}>{Array.from({ length: Math.min(cur.n, 12) }, (_, i) => <i key={i + '-' + (i === logged - 1 ? hit : 0)} className={edit && i === setNo ? 'cur' : i < logged ? 'done' + (i === logged - 1 && hit ? ' pop' : '') : i === Math.min(setNo, cur.n - 1) ? 'cur' : ''} />)}</span>;
+    // i pallini si toccano: su una serie fatta la si riapre per correggerla, sulla prima da fare si torna lì. Più avanti
+    // non si salta, perché le serie si registrano in ordine
+    const vaiSerie = (i) => { if (i === setNo) return; if (edit) commitEdit(); if (i < logged) openEdit(ex, i, retPos()); else goto(ex, i); };
+    const dots = <span className="pt-live-dots" aria-label={`Serie ${Math.min(setNo + 1, cur.n)} di ${cur.n}`}>{Array.from({ length: Math.min(cur.n, 12) }, (_, i) => {
+        const punto = <i className={edit && i === setNo ? 'done cur' : i < logged ? 'done' + (i === logged - 1 && hit ? ' pop' : '') : i === Math.min(setNo, cur.n - 1) ? 'cur' : ''} />, k = i + '-' + (i === logged - 1 ? hit : 0);
+        return retro ? React.cloneElement(punto, { key: k }) : <button key={k} type="button" disabled={i > logged} aria-label={`Serie ${i + 1}${i < logged ? ', fatta: riaprila' : ''}`} onClick={() => vaiSerie(i)}>{punto}</button>;
+    })}</span>;
+    const passo = drop ? drop.lista[drop.k] : null;
+    const [ga, gb] = gruppo(list, ex), inSuper = !retro && gb > ga;
+    const previste = passo ? passo.reps || 'max' : repsOfSet(cur.reps, setNo), aTempo = /^\s*\d+\s*(s|sec|secondi|min|''|″|")/i.test(previste);
+    // tastierino interno: kg con una cifra dopo la virgola, ripetizioni intere
+    const batti = (k) => setPad((p) => {
+        const v = p.v;
+        if (k === ',') return v.includes(',') ? p : { ...p, v: (v || '0') + ',' };
+        if (v.includes(',') ? v.split(',')[1].length >= 1 : v !== '0' && v.length >= 3) return p;
+        return { ...p, v: v === '0' ? String(k) : v + k };
+    });
+    const conferma = () => {
+        const q = parseFloat(pad.v.replace(',', '.'));
+        if (Number.isFinite(q)) { if (pad.kg) setKg(Math.min(1000, Math.max(0, q))); else if (q > 0) setReps(q); }
+        setPad(null);
+    };
+    // ripetizioni di una seduta vecchia senza il numero salvato: quelle della scheda di quel giorno, se si ritrova
+    const repsDel = (date) => {
+        for (const k of Object.keys(rt.log.get().sessions)) {
+            const [doc, ww, dd, quando] = k.split('|'); if (quando !== date) continue;
+            const g = ((((rt.docs.get(doc) || {}).body || {}).settimane || [])[ww] || {}).giorni, e = arr(g && g[dd] && g[dd].esercizi).find((x) => x.nome === cur.name);
+            if (e) return parseSets(e.serie).reps;
+        }
+        return cur.reps;
+    };
     const shownRpe = isRest || edit ? lastRpe : preRpe;
-    const rpeRow = <><span className="pt-fl">RPE</span><div className="pt-rpe">{RPES.map((r) => <button key={r} type="button" className={shownRpe === r ? 'is-on' : ''} aria-pressed={shownRpe === r} onClick={() => (isRest || edit ? pickRpe(r) : setPreRpe(preRpe === r ? null : r))}>{r}</button>)}</div></>;
-    const stepKg = <Step value={kg} onChange={setKg} step={2.5} min={0} max={1000} fmt={fmtKg} unit="kg" text={cur.kg0 === 0 && kg === 0 ? 'Corpo libero' : undefined} label="Carico" />;
+    // RPE indicato dal professionista per la serie a cui si riferiscono i tasti (in riposo: quella appena fatta)
+    const rif = isRest && lastSet.current ? { e: list[lastSet.current.exI], i: Math.max(0, doneOf(lastSet.current.exI).length - 1) } : { e: cur, i: setNo };
+    const consigliato = retro || !rif.e || !rif.e.rpe ? '' : String(repsOfSet(rif.e.rpe, rif.i) || '');
+    const rpeRow = <><span className="pt-fl">RPE{consigliato ? <b className="pt-rpe-c">consigliato {consigliato}</b> : null}</span><div className="pt-rpe">{RPES.map((r) => <button key={r} type="button" className={shownRpe === r ? 'is-on' : +consigliato.replace(',', '.') === r ? 'is-sug' : ''} aria-pressed={shownRpe === r} onClick={() => (isRest || edit ? pickRpe(r) : setPreRpe(preRpe === r ? null : r))}>{r}</button>)}</div></>;
+    const stepKg = <Step value={kg} onChange={setKg} step={2.5} min={0} max={1000} fmt={fmtKg} unit="kg" text={cur.kg0 === 0 && kg === 0 ? 'Corpo libero' : undefined} label="Carico" onTap={retro ? undefined : () => setPad({ kg: true, v: '' })} />;
     return (
-        <div className={'pt-live pt-lv2' + (paused ? ' is-paused' : '') + (isRest ? ' is-rest' : '')}>
+        <div className={'pt-live pt-lv2' + (paused ? ' is-paused' : '') + (isRest ? ' is-rest' : '') + (edit ? ' is-fatta' : '')}>
             {hype && <div className="pt-hype" role="status" onClick={() => setHype(null)}>{hype}</div>}
             <div className="pt-live-bg pt-lb2">
                 <div className="pt-lv-mark" aria-hidden="true"><UrbiosLogo size={440} /></div>
@@ -215,41 +282,92 @@ export const Live = ({ rt, id, w, d, onExit }) => {
                     <b className={'pt-rest-t' + (rest <= 3 ? ' is-end' : '')} key={rest <= 3 ? rest : 'n'} role="timer" aria-label="Riposo" data-win="riposo.exe">{retro ? <Cifre text={mmss(rest)} /> : mmss(rest)}</b>
                     <div className="pt-live-row">{dots}</div>
                     {showNext && <div className="pt-nx2" aria-label={'Dopo: ' + nx.name}><Icon name="chev" size={16} /><b>{nx.name}</b><span>{Math.min(setNo + 1, nx.n)}/{nx.n}</span></div>}
+                </> : passo ? <>
+                    <p className="pt-drop-s">Drop set{drop.lista.length > 1 ? ` ${drop.k + 1} di ${drop.lista.length}` : ''}</p>
+                    <b className="pt-drop-t" key={drop.k}>{/^\d+([.,]\d+)?( ?kg)?$/i.test(passo.carico) ? `Scendi a ${fmtKg(kgDrop(passo, 0))} kg` : passo.carico ? `Scendi: ${passo.carico}` : 'Togli un po’ di peso'}</b>
+                    <p className="pt-drop-p">Subito, senza riposare. {cur.name}</p>
+                    <div className="pt-live-row">{dots}</div>
                 </> : <>
-                    <Clamp as="b" lines={3} title="Esercizio" text={(cur.ss ? cur.ss + ' · ' : '') + cur.name} className={'pt-live-ex' + (cur.name && cur.name.length > 44 ? ' is-xl' : cur.name && cur.name.length > 26 ? ' is-long' : '')} />
-                    {tempo && <TempoBar key={ex + '-' + setNo} tempo={tempo} dark run />}
+                    {inSuper ? (
+                        <div className="pt-super" key={ex}>
+                            <p>Superserie: una serie a testa, senza pausa</p>
+                            {list.slice(ga, gb + 1).map((e, k) => <span key={ga + k} className={ga + k === ex ? 'is-on' : ''} aria-current={ga + k === ex || undefined}><i>{e.ss}{k + 1}</i><b>{e.name}</b></span>)}
+                        </div>
+                    ) : <Clamp as="b" lines={3} title="Esercizio" text={(cur.ss ? cur.ss + ' · ' : '') + cur.name} className={'pt-live-ex' + (cur.name && cur.name.length > 44 ? ' is-xl' : cur.name && cur.name.length > 26 ? ' is-long' : '')} />}
+                    {tempo ? <TempoBar key={ex + '-' + setNo} tempo={tempo} dark run />
+                        : !retro && <p className="pt-senza-tempo">{testoTempo ? 'Ritmo: ' + testoTempo : 'Ritmo libero: nessun tempo indicato'}</p>}
                     <div className="pt-live-row">{dots}</div>
                 </>}
             </div>
             <div className="pt-live-top pt-lt2">
                 <div className="pt-lp" aria-label={`Esercizio ${ex + 1} di ${list.length}`}>{list.map((_, i) => <i key={i} className={i < ex ? 'done' : i === ex ? 'cur' : ''} />)}</div>
                 <span className="pt-el">{mmss(elapsed)}</span>
-                <TastoFigura key={cur.name} nome={cur.name} className="pt-pause" testo="" />
+                {retro ? <TastoFigura key={cur.name} nome={cur.name} className="pt-pause" testo="" />
+                    : figure.length > 0 && <button type="button" className={'pt-pause' + (foto === cur.name ? ' is-su' : '')} aria-label={'Foto di ' + cur.name} aria-pressed={foto === cur.name} onClick={() => setFoto(foto === cur.name ? null : cur.name)}><Icon name="image" size={22} /></button>}
                 <button type="button" className="pt-pause pt-note-b" aria-label="Note" onClick={() => setPanel('note')}><Icon name="note" size={22} />{pro.length > 0 && <u />}</button>
                 <button type="button" className="pt-pause" aria-label="Esercizi" onClick={() => setListOpen(true)}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></svg></button>
                 <button type="button" className="pt-pause" aria-label="Pausa" onClick={() => setPaused(true)}><Icon name="pause" size={22} /></button>
             </div>
             <section className="pt-sheet pt-sh2" data-win={retro ? (isRest ? 'prossimo.exe' : 'serie.exe') : undefined}>
+                {!retro && foto === cur.name && figure.length > 0 && (
+                    <div className="pt-foto">
+                        <div className="pt-foto-c" role="group" aria-label={'Come si fa: ' + cur.name}>
+                            <div className={'pt-foto-i' + (figure[1] ? ' is-mossa' : '')}>{figure.map((src, i) => <img key={src} src={src} alt={(i ? 'Posizione finale: ' : 'Posizione iniziale: ') + cur.name} />)}</div>
+                            <button type="button" aria-label="Chiudi le foto" onClick={() => setFoto(null)}><Icon name="close" size={20} /></button>
+                        </div>
+                    </div>
+                )}
                 <svg className="pt-sw" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V36Q0 26 18 26H62C118 26 132 12 200 12S282 26 338 26H382Q400 26 400 36V40Z" fill="#fff" /></svg>
-                {!isRest && !edit && <div className="pt-t2"><b>{retro ? <Cifre text={mmss(setSecs)} /> : mmss(setSecs)}</b></div>}
-                {!isRest && <div className="pt-rk">{cur.reps ? <span className={'pt-reps' + (repsOfSet(cur.reps, setNo).length > 3 ? ' is-s' : '')}><b>{repsOfSet(cur.reps, setNo)}</b><i>×</i></span> : null}{stepKg}</div>}
-                {!isRest && !edit && lastT && <button type="button" className="pt-lastb" onClick={() => setPanel('storia')}><span>{String(lastT.date).split('-').reverse().slice(0, 2).join('/')} · {fmtKg(lastKg)} kg</span><Icon name="chev" size={16} /></button>}
-                {!isRest && rpeRow}
-                {isRest && nx && <div className="pt-nxt" aria-label={'Prossimo: ' + nx.name}><Icon name="chev" size={18} /><b>{nx.name}</b><span>{Math.min(setNo + 1, nx.n)}/{nx.n}</span></div>}
-                <div className="pt-bt">
-                    {isRest ? <button type="button" className="pt-rnd pt-rnd-t" aria-label="Quindici secondi in meno" onClick={() => adjRest(-15000)}>−15</button>
-                        : <button type="button" className="pt-rnd" aria-label={hasPrevSet ? 'Serie precedente' : 'Esercizio precedente'} disabled={!hasPrevSet && ex === 0} onClick={prev}><Icon name="back" size={22} /></button>}
-                    {isRest ? <button type="button" className="pt-done is-sec" onClick={skipRest}>Salta</button> : <button type="button" className="pt-done" onClick={complete}><Icon name="check" size={20} />{edit ? 'Salva' : 'Fatta'}</button>}
-                    {isRest ? <button type="button" className="pt-rnd pt-rnd-t" aria-label="Quindici secondi in più" onClick={() => adjRest(15000)}>+15</button>
-                        : <button type="button" className="pt-rnd" aria-label={edit ? (hasNextSet ? 'Serie successiva' : 'Esercizio successivo') : 'Salta esercizio'} onClick={edit ? nextEdit : skipEx}><Icon name="chev" size={22} /></button>}
-                </div>
+                {pad !== null && !isRest ? (
+                    <div className="pt-pad" role="group" aria-label={pad.kg ? 'Tastierino del peso' : 'Tastierino delle ripetizioni'}>
+                        <p>{pad.kg ? 'Quanti chili?' : aTempo ? 'Quanti secondi?' : 'Quante ripetizioni hai fatto?'}</p>
+                        <output aria-live="polite" className={pad.v ? '' : 'is-prima'}>{pad.v || (pad.kg ? fmtKg(kg) : reps ?? previste)}{pad.kg ? <small> kg</small> : null}</output>
+                        <div className="pt-pad-g">
+                            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => <button key={k} type="button" onClick={() => batti(k)}>{k}</button>)}
+                            {pad.kg ? <button type="button" aria-label="Virgola" onClick={() => batti(',')}>,</button> : <span />}
+                            <button type="button" onClick={() => batti(0)}>0</button>
+                            <button type="button" className="is-testo" onClick={() => setPad((p) => ({ ...p, v: p.v.slice(0, -1) }))}>Cancella</button>
+                            <button type="button" className="is-testo is-ok" onClick={conferma}>Va bene</button>
+                        </div>
+                    </div>
+                ) : <>
+                    {/* il cronometro della serie ripartiva ogni volta: resta solo dove la serie si misura a tempo (e nel retrò) */}
+                    {!isRest && !edit && !passo && (retro || aTempo) && <div className="pt-t2"><b>{retro ? <Cifre text={mmss(setSecs)} /> : mmss(setSecs)}</b></div>}
+                    {!isRest && <div className="pt-rk">{cur.reps || passo ? (retro
+                        ? <span className={'pt-reps' + (previste.length > 3 ? ' is-s' : '')}><b>{reps ?? previste}</b><i>×</i></span>
+                        : <button type="button" className={'pt-reps is-tocca' + (String(reps ?? previste).length > 3 ? ' is-s' : '')} aria-label={`${reps ?? previste} ripetizioni: tocca per cambiare`} onClick={() => setPad({ kg: false, v: '' })}><b>{reps ?? previste}</b><i>×</i></button>) : null}{stepKg}</div>}
+                    {!isRest && !edit && !passo && lastT && <button type="button" className="pt-lastb" onClick={() => setPanel('storia')}><span>{String(lastT.date).split('-').reverse().slice(0, 2).join('/')} · {fmtKg(lastKg)} kg</span><Icon name="chev" size={16} /></button>}
+                    {!isRest && !passo && rpeRow}
+                    {isRest && nx && <div className="pt-nxt" aria-label={'Prossimo: ' + nx.name}><Icon name="chev" size={18} /><b>{nx.name}</b><span>{Math.min(setNo + 1, nx.n)}/{nx.n}</span></div>}
+                    {passo ? (
+                        <div className="pt-bt">
+                            <button type="button" className="pt-done is-sec is-salta" onClick={saltaDrop}>Salta</button>
+                            <button type="button" className="pt-done" onClick={fattoDrop}><Icon name="check" size={20} />Fatto il drop</button>
+                        </div>
+                    ) : <div className="pt-bt">
+                        {isRest ? <button type="button" className="pt-rnd pt-rnd-t" aria-label="Quindici secondi in meno" onClick={() => adjRest(-15000)}>−15</button>
+                            : <button type="button" className="pt-rnd" aria-label={hasPrevSet ? 'Serie precedente' : 'Esercizio precedente'} disabled={!hasPrevSet && ex === 0} onClick={prev}><Icon name="back" size={22} /></button>}
+                        {isRest ? <button type="button" className="pt-done is-sec" onClick={skipRest}>Salta</button> : <button type="button" className="pt-done" onClick={complete}><Icon name="check" size={20} />{edit ? 'Salva' : 'Fatta'}</button>}
+                        {isRest ? <button type="button" className="pt-rnd pt-rnd-t" aria-label="Quindici secondi in più" onClick={() => adjRest(15000)}>+15</button>
+                            : <button type="button" className="pt-rnd" aria-label={edit ? (setNo + 1 < cur.n ? 'Serie successiva' : 'Esercizio successivo') : 'Salta esercizio'} onClick={edit ? nextEdit : skipEx}><Icon name="chev" size={22} /></button>}
+                    </div>}
+                </>}
             </section>
             {panel === 'storia' && (
                 <Lst title="Storico" onClose={() => setPanel(null)}>
                     {past.length ? past.map((h, hi) => (
                         <div className="pt-past" key={h.date + '-' + hi}>
                             <b className="pt-past-d">{String(h.date).split('-').reverse().join('/')}</b>
-                            <div className="pt-past-b"><div className="pt-past-s">{groupSets(h.sets).map((g, i) => <u key={i}>{g.n > 1 ? <b>{g.n} serie</b> : null}{fmtKg(g.kg)}<small>kg</small>{g.reps ? <s>× {g.reps} rep</s> : null}{g.rpe ? <i>RPE {g.rpe}</i> : null}</u>)}</div></div>
+                            {retro ? <div className="pt-past-b"><div className="pt-past-s">{groupSets(h.sets).map((g, i) => <u key={i}>{g.n > 1 ? <b>{g.n} serie</b> : null}{fmtKg(g.kg)}<small>kg</small>{g.reps ? <s>× {g.reps} rep</s> : null}{g.rpe ? <i>RPE {g.rpe}</i> : null}</u>)}</div></div> : (
+                                <ol className="pt-serie">
+                                    {arr(h.sets).map((x, i) => { const r = x.reps || repsOfSet(repsDel(h.date), i); return (
+                                        <React.Fragment key={i}>
+                                            <li><span>{i + 1}ª serie</span><b>{x.kg > 0 ? fmtKg(x.kg) + ' kg' : 'Corpo libero'}{r ? <> × {r} <small>rip.</small></> : null}</b>{x.rpe ? <em>RPE {x.rpe}</em> : null}</li>
+                                            {arr(x.drop).map((y, k) => <li key={k} className="is-drop"><span>drop</span><b>{y.kg > 0 ? fmtKg(y.kg) + ' kg' : 'Corpo libero'}{y.reps ? <> × {y.reps} <small>rip.</small></> : null}</b></li>)}
+                                        </React.Fragment>
+                                    ); })}
+                                </ol>
+                            )}
                         </div>
                     )) : <p className="pt-muted">–</p>}
                 </Lst>

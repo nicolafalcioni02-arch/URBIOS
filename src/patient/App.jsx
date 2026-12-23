@@ -1,13 +1,16 @@
 import React, { useEffect, useReducer, useRef, useState } from 'react';
 import { idbKv } from '../connect/persist/kv.js';
 import { hasVault, createPatientVault, unlockPatientVault, startPatient } from './runtime.js';
-import { Welcome } from './ui/Welcome.jsx';
+import { Benvenuto } from './ui/Benvenuto.jsx';
 import { Consent } from './ui/Consent.jsx';
 import { Passphrase } from './ui/Passphrase.jsx';
 import { Pair } from './ui/Pair.jsx';
 import { Shell } from './ui/Shell.jsx';
+import { Mondo } from './ui/mondo/Mondo.jsx';
 import { createDemoRuntime } from './demo.js';
 import { Note, Backdrop } from './ui/bits.jsx';
+import { setNome } from './ui/nome.js';
+import { useKeyboardInset } from '../hooks/useKeyboardInset.js';
 
 const kv = idbKv('urbios-patient');
 // Anteprima temporanea: con ?prova l'app si apre subito con dati finti (in memoria, nulla viene salvato né inviato)
@@ -36,6 +39,7 @@ export default function App() {
     const [rt, setRt] = useState(null);
     const [consent, setConsent] = useState(null);
     const [, bump] = useReducer((x) => x + 1, 0);
+    useKeyboardInset();   // con la tastiera aperta i fogli si restringono a quello che si vede (app.css)
     const rtRef = useRef(null), resume = useRef(null);   // dove eri (solo in memoria, mai salvato): serve a rientrare in Live dopo il blocco
 
     useEffect(() => { if (PROVA) { setRt(createDemoRuntime({ onChange: bump })); setView({ name: 'home' }); setStage('demo'); return; } hasVault(kv).then((v) => setStage(v ? 'unlock' : 'welcome')).catch(() => setStage('consent')); }, []);
@@ -60,19 +64,21 @@ export default function App() {
     return (
         <main className="pt-app">
             <Backdrop light={pairing || (stage !== 'main' && stage !== 'demo')} />
+            <Mondo>
             {stage === 'demo' && rt && <><Shell rt={rt} onRefresh={() => {}} onReconnect={() => {}} onLock={lock} onForget={lock} /></>}
-            {stage === 'welcome' && <Welcome onStart={() => setStage('consent')} />}
+            {stage === 'welcome' && <Benvenuto onStart={() => setStage('consent')} />}
             {stage === 'consent' && <Consent onContinue={(c) => { setConsent(c); setStage('setup'); }} />}
             {stage === 'setup' && <Passphrase mode="setup" onSubmit={async (p) => { const v = await createPatientVault(kv, p, consent); await open(v.master, v.consent); }} />}
             {stage === 'unlock' && <Passphrase mode="unlock" onSubmit={async (p) => open(await unlockPatientVault(kv, p))}
                 onForgot={() => setView({ name: 'forgot' })} />}
             {stage === 'unlock' && view.name === 'forgot' && (
                 <Note tone="warn">Senza la passphrase i dati non si possono recuperare. Puoi cancellare questa app e ricollegarti al professionista, che ti invierà di nuovo i piani.
-                    <div className="pt-btns"><button type="button" className="pt-btn danger" onClick={async () => { resume.current = null; for (const k of ['vault', 'identity', 'state', 'anchor']) await kv.delete(k); setView({ name: 'home' }); setStage('welcome'); }}>Cancella e ricomincia</button></div></Note>
+                    <div className="pt-btns"><button type="button" className="pt-btn danger" onClick={async () => { resume.current = null; for (const k of ['vault', 'identity', 'state', 'anchor']) await kv.delete(k); setNome(''); setView({ name: 'home' }); setStage('welcome'); }}>Cancella e ricomincia</button></div></Note>
             )}
             {stage === 'main' && rt && (pairing ? <Pair rt={rt} onDone={() => { setView({ name: 'home' }); bump(); }} onCancel={rt.status().linked || rt.docs.list().length ? () => setView({ name: 'home' }) : null} /> : (
-                <Shell rt={rt} initial={resume.current} onWhere={(x) => { resume.current = x; }} onRefresh={() => rt.sync().then(bump)} onReconnect={() => setView({ name: 'pair' })} onLock={lock} onForget={async () => { resume.current = null; await rt.forgetAll(); rtRef.current = null; setRt(null); setStage('welcome'); }} />
+                <Shell rt={rt} initial={resume.current} onWhere={(x) => { resume.current = x; }} onRefresh={() => rt.sync().then(bump)} onReconnect={() => setView({ name: 'pair' })} onLock={lock} onForget={async () => { resume.current = null; await rt.forgetAll(); setNome(''); rtRef.current = null; setRt(null); setStage('welcome'); }} />
             ))}
+            </Mondo>
         </main>
     );
 }

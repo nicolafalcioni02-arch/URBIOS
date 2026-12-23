@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { startScan } from '../scan.js';
+import { liquido } from './mondo/forme.js';
+import { useMondo } from './mondo/Mondo.jsx';
 import { AuthShell, Icon, Note } from './bits.jsx';
 
 // Collegamento al professionista: inquadra il QR mostrato in studio e fagli leggere il codice che compare.
@@ -7,7 +9,8 @@ export const Pair = ({ rt, onDone, onCancel }) => {
     const [mode, setMode] = useState('choose'); // choose | scan | pairing
     const [text, setText] = useState(''), [err, setErr] = useState(null), [paste, setPaste] = useState(false);
     const [ctl, setCtl] = useState(null), [view, setView] = useState({});
-    const video = useRef(null);
+    const video = useRef(null), mondo = useMondo();
+    useEffect(() => { liquido.livello = view.state === 'done' ? 1 : mode === 'pairing' ? .7 : .25; if (view.state === 'done') mondo.scoppio(1.3); }, [mode, view.state, mondo]);
 
     const begin = async (qr) => {
         setErr(null);

@@ -13,7 +13,7 @@ test('dieta: solo voci utili, numeri interi, nessun dato clinico', () => {
     const d = dietToDocument({ days, targets: { isConfigured: true, kcal: 1800.4, p: 20, c: 50, f: 30 }, calcData: { weight: 80, sex: 'M' } });
     assert.deepEqual(d.body.obiettivo, { kcal: 1800, p: 90, c: 225, f: 60 }); // percentuali del piano → grammi sul telefono
     assert.equal(d.body.giorni[0].pasti.length, 1);
-    assert.deepEqual(d.body.giorni[0].pasti[0].voci, [{ n: 'Avena', g: 41, kcal: 151 }]);
+    assert.deepEqual(d.body.giorni[0].pasti[0].voci, [{ n: 'Avena', g: 41, kcal: 151, mm: { p: 13, c: 60, f: 7 } }]);
     assert.equal(d.body.obiettivo.kcal, 1800);
     assert.ok(!JSON.stringify(d).includes('weight'));
     assert.doesNotThrow(() => encodeMessage(buildPut({ doc: d, forbidden: [], maxBytes: MAX }).msg, MAX));
@@ -53,4 +53,13 @@ test('invio: revisioni crescenti con lo stesso docId; il nome del paziente blocc
     const bad = dietToDocument({ days: [{ title: 'Dieta Rossi', meals: [{ title: 'Pranzo', items: [{ name: 'Pasta', weight: 80, kcal: 350 }] }] }], targets: null });
     assert.throws(() => buildPut({ doc: bad, forbidden, maxBytes: MAX }), (e) => e.code === 'IDENTIFIERS');
     assert.throws(() => buildPut({ doc, maxBytes: 20 }));
+});
+
+test('scheda: i drop set viaggiano con l\'esercizio e il messaggio resta entro la profondità ammessa', () => {
+    const scheda = { titolo: 'Drop', weeks: [{ days: [{ exercises: [{ name: 'Curl', sets: [{ reps: '12', load: '12' }, { tipo: 'drop', reps: '10', load: '8' }, { tipo: 'drop', reps: '10', load: '6' }] }, { name: 'Squat', sets: [{}] }] }] }] };
+    const d = trainingToDocument({ scheda, summarizeSets: sets });
+    const [curl, squat] = d.body.settimane[0].giorni[0].esercizi;
+    assert.equal(curl.drop, '0|10|8;0|10|6');
+    assert.ok(!('drop' in squat));
+    assert.doesNotThrow(() => encodeMessage(buildPut({ doc: d, link: null, maxBytes: MAX }).msg));
 });

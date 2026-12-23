@@ -1,4 +1,5 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { liquido } from './mondo/forme.js';
 import { AuthShell, Icon } from './bits.jsx';
 
 // Informativa e consensi distinti (SEC-95/96). TESTO DA FAR REVISIONARE da un consulente privacy/DPO prima dell'uso reale.
@@ -8,12 +9,13 @@ export const Consent = ({ onContinue }) => {
     const more = () => { const el = box.current; if (el) el.scrollBy({ top: el.clientHeight * 0.8, behavior: 'smooth' }); };
     const [c, setC] = useState({ terms: false, sync: false });
     const set = (k) => (e) => setC({ ...c, [k]: e.target.checked });
+    useEffect(() => { liquido.livello = .12 + (read ? .2 : 0) + (c.terms ? .3 : 0) + (c.sync ? .3 : 0); }, [read, c]);
     return (
         <AuthShell step={1} title="Prima di iniziare" fit>
             <div className="pt-card pt-waiver" tabIndex={0} aria-label="Condizioni di utilizzo">
                 <i className="pt-waiver-p" style={{ '--p': read ? 1 : prog }} aria-hidden="true" />
                 <div className="pt-waiver-t" onScroll={onScroll} ref={(el) => { box.current = el; if (el && el.scrollHeight <= el.clientHeight + 8 && !read) setRead(true); }}>
-                    <p><b>1. Trattamento dei dati.</b> Nell'applicazione non viene inserito il nome dell'utente: il professionista lo identifica tramite un codice anonimo. I documenti ricevuti sono cifrati, restano cifrati sul dispositivo e sono protetti dalla passphrase scelta dall'utente; solo l'utente e il professionista possono leggerli. L'utente può revocare il consenso ed eliminare ogni dato dal dispositivo in qualsiasi momento, dal Profilo.</p>
+                    <p><b>1. Trattamento dei dati.</b> Il professionista identifica l'utente tramite un codice anonimo. Il nome che l'utente può scrivere nell'applicazione resta solo su questo dispositivo e non viene mai trasmesso. I documenti ricevuti sono cifrati, restano cifrati sul dispositivo e sono protetti dalla passphrase scelta dall'utente; solo l'utente e il professionista possono leggerli. L'utente può revocare il consenso ed eliminare ogni dato dal dispositivo in qualsiasi momento, dal Profilo.</p>
                     <p><b>2. Trasmissione e protezione dei dati.</b> La trasmissione avviene con cifratura end-to-end: i documenti sono cifrati sul dispositivo del professionista con AES-256-GCM (cifratura autenticata, che rileva qualsiasi alterazione) e possono essere decifrati unicamente sul dispositivo dell'utente. Le chiavi di sessione sono concordate con uno scambio ibrido X25519 + ML-KEM, che unisce la crittografia a curve ellittiche a un algoritmo post-quantistico standardizzato NIST, così da proteggere i dati anche da futuri computer quantistici, e sono derivate con HKDF. L'autenticità del mittente è garantita da firme digitali Ed25519. Sul dispositivo i dati restano cifrati e sono protetti da una chiave ricavata dalla passphrase con PBKDF2-SHA256 (600.000 iterazioni), che rallenta gli attacchi a forza bruta. Nessun server o intermediario ha accesso al contenuto in chiaro. Pur adottando le tecnologie più avanzate oggi disponibili, nessun sistema informatico può essere dichiarato immune da rischi.</p>
                     <p><b>3. Natura dell'applicazione.</b> L'applicazione è un mero strumento informatico, paragonabile a un programma di videoscrittura, che consente di consultare i documenti trasmessi dal professionista e di tenere un diario personale. URBIOS non presta prestazioni sanitarie o professionali, non fornisce diagnosi, cure o prescrizioni e non interviene nel rapporto tra utente e professionista.</p>
                     <p><b>4. Responsabilità del professionista.</b> URBIOS non esercita alcun controllo, vigilanza o verifica sui professionisti che utilizzano il servizio. Piani alimentari, schede di allenamento e ogni altro contenuto visualizzato nell'applicazione sono redatti e trasmessi esclusivamente dal professionista, che ne è l'unico responsabile quanto a correttezza, adeguatezza e sicurezza. URBIOS non ne ha conoscenza e non risponde in alcun modo del loro contenuto né dell'uso che ne viene fatto.</p>

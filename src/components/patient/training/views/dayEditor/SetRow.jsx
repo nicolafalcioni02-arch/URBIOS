@@ -1,5 +1,6 @@
 import React from 'react';
 import { loadFromPct, pctFromLoad } from '../../logic/science/oneRm';
+import { tempoLeggibile } from '../../logic/trainingModel';
 
 const TIPI = [
     ['', 'Serie di lavoro'],
@@ -34,7 +35,7 @@ export const SetRow = ({ set, index, cardio, oneRm, onChange, onRemove }) => {
             {!cardio && <td>{inp('load', derivedLoad !== null ? String(derivedLoad) : 'kg')}</td>}
             {!cardio && <td>{inp('pct', derivedPct !== null ? String(Math.round(derivedPct)) : '%')}</td>}
             <td>{inp('rpe', 'RPE')}</td>
-            {!cardio && <td>{inp('tempo', 'tempo')}</td>}
+            {!cardio && <td>{inp('tempo', '3-1-1-0')}</td>}
             <td>{inp('rec', 'rec.')}</td>
             <td>{inp('note', cardio ? 'Intensità, zona FC...' : 'Esecuzione controllata...')}</td>
             <td style={{ textAlign: 'center' }}>
@@ -46,6 +47,15 @@ export const SetRow = ({ set, index, cardio, oneRm, onChange, onRemove }) => {
 
 // La stessa serie su telefono: in alto i numeri che si toccano di più (reps, kg, %1RM, RPE),
 // sotto tempo, recupero e nota con la loro etichetta. Niente tabella da scorrere di lato.
+// Come va scritto il tempo perché arrivi bene al paziente; se è scritto in altro modo lo dice.
+// `soloSeScritto`: nelle viste con tante schede l'indicazione compare solo dove il tempo si usa
+export const TempoHint = ({ sets, className = 't-hint', soloSeScritto = false }) => {
+    const male = [...new Set((sets || []).map((x) => String((x && x.tempo) || '').trim()).filter((t) => !tempoLeggibile(t)))];
+    if (male.length) return <p className={className} role="alert" style={{ color: 'var(--warn)', fontWeight: 700 }}>Tempo «{male.join('», «')}»: scritto così il paziente non vede il grafico. Scrivilo come 3-1-1-0.</p>;
+    if (soloSeScritto && !(sets || []).some((x) => x && x.tempo)) return null;
+    return <p className={className}>Tempo: scrivilo come 3-1-1-0 (scendi, fermo, sali, fermo), così il paziente vede il grafico del ritmo.</p>;
+};
+
 export const SetRowCompact = ({ set, index, cardio, oneRm, onChange, onRemove, detail = false, noRec = false, recLabel = 'Rec.' }) => {
     const tipo = set.tipo || '';
     const b = BADGE[tipo] || BADGE[''];

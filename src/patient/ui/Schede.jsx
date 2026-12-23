@@ -7,13 +7,14 @@ import { BodyMap } from './BodyMap.jsx';
 import { arr, dayStatus, currentWeek, fmtDay, fmtKg } from './logic.js';
 import { Streak, ExProgress, Records, RpeMix } from './Progress.jsx';
 import { setsByMuscle, summary, weekly, strength, MUSCLES } from './muscles.js';
+import { Scena, Scelte, Perla } from './mondo/pezzi.jsx';
 
-const ACTIVE = { bg: '#6B3DFF', ink: '#fff' };
-const OLD = { bg: '#DCD2FF', ink: '#0B0C0E' };
-const LIME = '#B4E600', LIME_L = '#DCD2FF', VIOLA = '#6B3DFF', INK = '#0B0C0E';
+const ACTIVE = { bg: '#17181B', ink: '#fff' };
+const OLD = { bg: '#E9E7F6', ink: '#0B0C0E' };
+const LIME = '#B4E600', LIME_L = '#E9E7F6', VIOLA = '#17181B', INK = '#0B0C0E';
 
 // Torta: quota di serie per muscolo (primi 5, il resto «altri»); i segmenti si disegnano in sequenza
-const SHADES = ['#6B3DFF', '#B4E600', '#FF7A59', '#0B0C0E', '#DCD2FF', '#C9CDD4'];
+const SHADES = ['#17181B', '#B4E600', '#9B8CF0', '#5E6068', '#DCD9F2', '#C9CDD4'];
 const Donut = ({ sets }) => {
     const rows = Object.entries(sets).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]), tot = rows.reduce((t, r) => t + r[1], 0); if (!tot) return null;
     const top = rows.slice(0, 5), rest = rows.slice(5).reduce((t, r) => t + r[1], 0), items = [...top.map(([k, v]) => [MUSCLES[k], v]), ...(rest > 0 ? [['Altri', rest]] : [])];
@@ -75,7 +76,7 @@ const Strength = ({ st }) => {
 
 // Tab Schede. In prima vista la scheda attiva (TrainDetail, ogni scheda è una visita, es. «Mesociclo 1») con i tasti «Analisi» e archivio.
 // Analisi e archivio sono schermate a parte. L'analisi: riepilogo, omino, grafici, tutto calcolato dal diario del telefono. Senza scheda attiva si apre lì.
-export const Schede = ({ rt, docs, onOpen, onStart, vista0 = 'scheda' }) => {
+export const Schede = ({ rt, docs, onOpen, onStart, vista0 = 'scheda', onBack }) => {
     const log = rt.log.get(), [range, setRange] = useState(7), [tab, setTab] = useState('a');
     const retro = useRetro(), [vista, setVista] = useState(vista0);   // 'scheda' | 'analisi' | 'archivio'
     const active = [], archive = [];
@@ -93,10 +94,45 @@ export const Schede = ({ rt, docs, onOpen, onStart, vista0 = 'scheda' }) => {
     archive.sort((a, b) => String(b.last || '').localeCompare(String(a.last || '')));
     const sets = setsByMuscle(log.hist, range), sm = summary(log.hist, range), lav = Object.values(sets).filter((v) => v > 0).length;
     const st = strength(log.hist, range), wk = weekly(log.hist, 6), hasData = sm.sets > 0 || wk.some((x) => x.sets > 0);
-    // testata delle schermate interne, con la freccia per tornare alla scheda
-    const testa = (titolo) => retro
-        ? <div className="pt-sp-top"><header className="rt-bar rt-sk-bar"><button type="button" aria-label="Torna alla scheda" onClick={() => setVista('scheda')}><Icon name="back" size={18} /></button><b>{titolo}</b></header></div>
-        : <div className="pt-sp-top pt-td-top"><button type="button" className="pt-round pt-td-back" aria-label="Torna alla scheda" onClick={() => setVista('scheda')}><Icon name="back" /></button><b className="pt-td-t">{titolo}</b></div>;
+    // testata delle schermate interne (retrò), con la freccia per tornare alla scheda
+    const torna = onBack || (() => setVista('scheda'));
+    const testa = (titolo) => <div className="pt-sp-top"><header className="rt-bar rt-sk-bar"><button type="button" aria-label="Torna alla scheda" onClick={torna}><Icon name="back" size={18} /></button><b>{titolo}</b></header></div>;
+    if (!retro && vista === 'archivio') return (
+        <Scena t="Archivio" onBack={torna} dida={archive.length === 1 ? '1 scheda finita' : `${archive.length} schede finite`}>
+            <div className="sc-righe">
+                {archive.map((a) => (
+                    <button key={a.meta.docId} type="button" className="sc-riga" onClick={() => onOpen({ name: 'percorso', id: a.meta.docId })}>
+                        <Perla chiara><Icon name="archive" size={20} /></Perla>
+                        <span><b>{a.meta.title || 'Scheda'}</b><small>{a.last ? 'Ultima volta ' + fmtDay(a.last) : 'Mai iniziata'}{a.pct ? ', ' + Math.round(a.pct * 100) + '% fatta' : ''}</small></span>
+                        <Icon name="chev" size={18} />
+                    </button>
+                ))}
+            </div>
+        </Scena>
+    );
+    if (!retro) {
+        // niente forma in testa: qui servono subito calendario e grafici
+        const VOCI = [['a', 'Allenamenti'], ['s', 'Serie'], ['m', 'Muscoli'], ['f', 'Forza']], top = Object.entries(sets).sort((x, y) => y[1] - x[1])[0];
+        const periodo = ` negli ultimi ${range} giorni`;
+        const frase = tab === 's' ? sm.sets + ' serie fatte' + periodo
+            : tab === 'm' ? lav + (lav === 1 ? ' muscolo allenato' : ' muscoli allenati') + periodo
+            : tab === 'f' ? (st.avg != null ? 'Forza ' + sign(st.avg) + '%' + periodo : 'Servono due periodi per il confronto') : null;
+        return (
+            <Scena t="Analisi" onBack={torna} dida={frase}
+                scelte={<>
+                    <Scelte etichetta="Che cosa" i={VOCI.findIndex((v) => v[0] === tab)} onScegli={(i) => setTab(VOCI[i][0])} voci={VOCI.map((v) => ({ t: v[1] }))} />
+                    {tab !== 'a' && <Scelte etichetta="Periodo" i={range === 7 ? 0 : 1} onScegli={(i) => setRange(i ? 30 : 7)} voci={[{ t: '7 giorni' }, { t: '30 giorni' }]} />}
+                </>}>
+                <div key={tab + range}>
+                    {tab === 'a' && <div className="pg pg-lt"><Streak log={log} /></div>}
+                    {(tab === 'a' || tab === 's') && !hasData && <p className="sc-vuoto">Dopo il primo allenamento qui trovi sedute e serie.</p>}
+                    {tab === 's' && hasData && <><div className="pt-cd"><WeekBars data={wk} /></div><div className="pg pg-lt"><RpeMix hist={log.hist} /></div></>}
+                    {tab === 'm' && <>{top && top[1] > 0 ? <p className="pg-cap"><em>{MUSCLES[top[0]]}</em> è il muscolo più lavorato</p> : null}<div className="pt-cd"><BodyMap sets={sets} full={range === 7 ? 10 : 40} /></div><div className="pt-cd"><MuscleBars sets={sets} /></div></>}
+                    {tab === 'f' && <div className="pg pg-lt"><ExProgress hist={log.hist} /><Records hist={log.hist} /></div>}
+                </div>
+            </Scena>
+        );
+    }
     if (vista === 'archivio') return (
         <div className="pt-sp">
             {testa('Archivio')}
@@ -124,7 +160,7 @@ export const Schede = ({ rt, docs, onOpen, onStart, vista0 = 'scheda' }) => {
     }
     return (
         <div className="pt-sp">
-            {active.length ? testa('Analisi') : (
+            {active.length || onBack ? testa('Analisi') : (
                 <div className="pt-sp-top">
                     <div className="pt-sp-list">
                         <div className="pt-sh-row">

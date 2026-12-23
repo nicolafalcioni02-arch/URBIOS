@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { InstallaIphone } from '../../views/InstallaIphone.jsx';
 
 // Proposta di installazione sul telefono, alla prima apertura: va fatta PRIMA di collegarsi,
 // perché su iPhone l'app installata ha un archivio separato da quello di Safari.
@@ -15,8 +16,9 @@ export default function Installa() {
   const [passi, setPassi] = useState(false);
   if (!aperto) return null;
 
-  const chiudi = () => { localStorage.setItem('urbios_pt_installa', '1'); setAperto(false); };
+  const chiudi = () => { localStorage.setItem('urbios_pt_installa', '1'); setAperto(false); window.dispatchEvent(new Event('urbios:installa-chiusa')); };
   const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  if (iphone) return <InstallaIphone onClose={chiudi} />;
   const installa = async () => {
     if (passi) return chiudi();
     if (!prompt) return setPassi(true);
@@ -33,19 +35,9 @@ export default function Installa() {
         <h2 id="pt-inst-t">Installa URBIOS</h2>
         {passi ? (
           <ol>
-            {iphone ? (
-              <>
-                <li><span>Tocca <b>Condividi</b>, il quadrato con la freccia. Se non c'è, apri il menu accanto all'indirizzo</span></li>
-                <li><span>Scegli <b>Aggiungi alla schermata Home</b>. Se non c'è, tocca <b>Visualizza altro</b></span></li>
-                <li><span>Tocca <b>Aggiungi</b> e apri URBIOS dalla sua icona</span></li>
-              </>
-            ) : (
-              <>
-                <li><span>Tocca i <b>tre puntini</b> in alto</span></li>
-                <li><span>Scegli <b>Installa app</b> o <b>Aggiungi a schermata Home</b></span></li>
-                <li><span>Apri URBIOS dalla sua icona</span></li>
-              </>
-            )}
+            <li><span>Tocca i <b>tre puntini</b> in alto</span></li>
+            <li><span>Scegli <b>Installa app</b> o <b>Aggiungi a schermata Home</b></span></li>
+            <li><span>Apri URBIOS dalla sua icona</span></li>
           </ol>
         ) : (
           <p>La tua dieta e i tuoi allenamenti, sempre a un tocco.</p>

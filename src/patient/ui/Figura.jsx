@@ -7,11 +7,16 @@ import { Icon, Sheet } from './bits.jsx';
 let modulo = null;
 const carica = () => modulo || (modulo = import('../../components/patient/training/logic/exerciseMedia.js').catch((e) => { modulo = null; throw e; }));
 
+// Le figure di un esercizio: null finché si caricano, lista vuota se non ce ne sono
+export const useFigure = (nome) => {
+    const [media, setMedia] = useState(null);
+    useEffect(() => { let vivo = true; carica().then((m) => vivo && setMedia(m)).catch(() => {}); return () => { vivo = false; }; }, []);
+    return media ? (nome ? media.getCatalogImages(nome) : []) : null;
+};
+
 // Il tasto compare solo se la figura c'è; si apre in un foglio dal basso, così nella schermata non occupa posto
 export const TastoFigura = ({ nome, className = 'pt-fig-b', testo = 'Immagine' }) => {
-    const [media, setMedia] = useState(null), [aperta, setAperta] = useState(false);
-    useEffect(() => { let vivo = true; carica().then((m) => vivo && setMedia(m)).catch(() => {}); return () => { vivo = false; }; }, []);
-    const figure = media ? media.getCatalogImages(nome) : [];
+    const [aperta, setAperta] = useState(false), figure = useFigure(nome) || [];
     if (!figure.length) return null;
     return (
         <>

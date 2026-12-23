@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Icon, Sheet, Step } from './bits.jsx';
+import { useRetro } from '../aspetto.js';
 import { arr, ymd, toolsOf } from './logic.js';
 import { startBarcode, validEan } from '../barcode.js';
 import { lookupEan } from '../foodlookup.js';
@@ -12,13 +13,15 @@ export const fmtLong = (date) => new Date(date + 'T00:00:00').toLocaleDateString
 
 // Prossimo controllo: data scelta dal paziente (il professionista non invia appuntamenti)
 export const VisitSheet = ({ rt, onClose }) => {
-    const cur = toolsOf(rt.log.get()).visit, [d, setD] = useState(cur || '');
+    const cur = toolsOf(rt.log.get()).visit, [d, setD] = useState(cur || ''), retro = useRetro();
     const save = async (v) => { await rt.log.update((l) => { toolsOf(l).visit = v || null; }); onClose(); };
     const n = cur ? daysTo(cur) : null;
     return (
         <Shell title="Prossimo controllo" onClose={onClose}>
             {n !== null && n >= 0 && <p className="pt-vd">{n === 0 ? <b>Oggi</b> : <><b>{n}</b><small>{n === 1 ? 'giorno' : 'giorni'}</small></>}</p>}
+            {!retro && <p className="pt-domanda">Tra quanto è?</p>}
             <div className="pt-quick pt-quick-4">{[['2 sett', 14], ['1 mese', 30], ['2 mesi', 60], ['3 mesi', 90]].map(([l, k]) => <button key={l} type="button" onClick={() => save(addDays(k))}>{l}</button>)}</div>
+            {!retro && <p className="pt-domanda">Oppure scegli il giorno</p>}
             <div className="pt-vdate">
                 <input className="pt-input" type="date" aria-label="Data" min={ymd()} value={d} onChange={(e) => setD(e.target.value)} />
                 {cur && <button type="button" className="pt-round" aria-label="Togli la data" onClick={() => save(null)}><Icon name="trash" size={20} /></button>}
@@ -30,14 +33,14 @@ export const VisitSheet = ({ rt, onClose }) => {
 
 // Cose da dire al professionista al prossimo appuntamento
 export const NotesSheet = ({ rt, onClose }) => {
-    const notes = toolsOf(rt.log.get()).notes, [t, setT] = useState(''), [sure, setSure] = useState(null);
+    const notes = toolsOf(rt.log.get()).notes, [t, setT] = useState(''), [sure, setSure] = useState(null), retro = useRetro();
     const add = async () => { const x = t.trim().slice(0, 300); if (!x) return; await rt.log.update((l) => { toolsOf(l).notes.push({ t: x, at: Date.now() }); }); setT(''); };
     const del = async (i) => { setSure(null); await rt.log.update((l) => { toolsOf(l).notes.splice(i, 1); }); };
     return (
         <Shell title="Appunti" onClose={onClose}>
             {notes.map((n, i) => sure === i
                 ? <div className="pt-todo is-sure" key={n.at + '-' + i} role="alertdialog" aria-label="Elimina appunto"><span>Eliminare l'appunto? Non si può annullare.</span><div className="pt-todo-c"><button type="button" className="pt-todo-y" onClick={() => del(i)}>Elimina</button><button type="button" className="pt-todo-n" onClick={() => setSure(null)}>Annulla</button></div></div>
-                : <div className="pt-todo" key={n.at + '-' + i}><span>{n.t}</span><button type="button" className="pt-todo-x" aria-label="Togli" onClick={() => setSure(i)}><Icon name="close" size={16} /></button></div>)}
+                : <div className="pt-todo" key={n.at + '-' + i}><span>{n.t}</span><button type="button" className="pt-todo-x" aria-label="Togli" onClick={() => setSure(i)}><Icon name={retro ? 'close' : 'trash'} size={retro ? 16 : 18} /></button></div>)}
             <div className="pt-ns">
                 <textarea className="pt-input pt-todo-in" rows={2} maxLength={300} placeholder="Per la prossima visita…" aria-label="Appunto" value={t} onChange={(e) => setT(e.target.value)} />
                 <button type="button" className="pt-note-send" aria-label="Aggiungi" disabled={!t.trim()} onClick={add}><Icon name="send" size={20} /></button>
@@ -206,9 +209,9 @@ export const ShopSheet = ({ rt, docs, onClose }) => {
                 : view && view.form ? <PriceForm init={view.form} items={items} stores={stores} pick={pick} setPick={setPick} onSave={savePrice} onScan={(k, d) => { setWant(k); setBack({ form: { ...view.form, ...d, k } }); setView('scan'); }} />
                 : items.length === 0 ? <p className="pt-muted">Quando riceverai la dieta, qui troverai gli alimenti da comprare.</p> : <>
                     <div className="pt-shop-r">
-                        <span><Icon name="calendar" size={18} /><Step dark value={cfg.days} onChange={(v) => setCfg({ days: v })} step={1} min={1} max={30} label="Per quanti giorni" /></span>
-                        <span><Icon name="user" size={18} /><Step dark value={cfg.people} onChange={(v) => setCfg({ people: v })} step={1} min={1} max={8} label="Per quante persone" /></span>
-                        <button type="button" className="pt-round pt-shop-bc" aria-label="Leggi il codice a barre" onClick={() => { setWant(''); setView('scan'); }}><Icon name="barcode" size={22} /></button>
+                        <span><Icon name="calendar" size={18} /><small>Giorni</small><Step dark value={cfg.days} onChange={(v) => setCfg({ days: v })} step={1} min={1} max={30} label="Per quanti giorni" /></span>
+                        <span><Icon name="user" size={18} /><small>Persone</small><Step dark value={cfg.people} onChange={(v) => setCfg({ people: v })} step={1} min={1} max={8} label="Per quante persone" /></span>
+                        <button type="button" className="pt-round pt-shop-bc" aria-label="Leggi il codice a barre" onClick={() => { setWant(''); setView('scan'); }}><Icon name="barcode" size={22} /><small>Scansiona</small></button>
                     </div>
                     {buys.length > 0 && <button type="button" className="pt-shop-t" aria-label="Acquisti" onClick={() => setView('buys')}><b>{eur(buys.reduce((t, b) => t + (b.price || 0), 0))}</b><span>{buys.length}</span><Icon name="chev" size={18} /></button>}
                     {ask && <div className="pt-todo is-sure pt-shop-ask" role="alertdialog" aria-label="Registra l'acquisto"><span><b>{ask.n}</b> Registrare peso e prezzo?</span><div className="pt-todo-c"><button type="button" className="pt-todo-y" onClick={() => { setView({ form: { ean: '', name: ask.n, g: ask.g, k: ask.k } }); setAsk(null); }}>Sì</button><button type="button" className="pt-todo-n" onClick={() => setAsk(null)}>No</button></div></div>}

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { genId, isWorkSet as isWork } from '../logic/trainingModel';
 import { Info } from '../tools/ui';
+import { TempoHint } from '../views/dayEditor/SetRow';
 
 // Aspetto Nuovo: un esercizio in due passi. 1) si compila la prima settimana; 2) si sceglie come si compilano le altre.
 const FIELDS = [['reps', 'Ripetizioni'], ['load', 'Kg'], ['rpe', 'Sforzo (RPE)'], ['rec', 'Recupero']];
@@ -252,6 +253,7 @@ export const CellNuovo = ({ weeks, setWeeks, dayIndex, exKey, massimali, onClose
                                                             ))}
                                                         </tbody>
                                                     </table>
+                                                    <TempoHint sets={ex.sets} className="nv-tool-note" />
                                                 </td>
                                             </tr>
                                         )}

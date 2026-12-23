@@ -5,6 +5,7 @@ import { Icon } from './bits.jsx';
 export const parseTempo = (s) => {
     const v = String(s || '').trim(); if (!v) return null;
     const a = /[^0-9xX]/.test(v) ? v.split(/[^0-9xX]+/).filter(Boolean) : v.split('');
+    if (a.length === 3) a.push('0');   // «2-0-1»: senza pausa in alto
     return a.length === 4 ? a.map((x) => x.toUpperCase()) : null;
 };
 const secs = (x) => (x === 'X' ? 0.5 : x === '0' ? 0.3 : +x || 0.3);

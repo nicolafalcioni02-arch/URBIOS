@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SetRow, SetRowCompact } from './SetRow';
+import { SetRow, SetRowCompact, TempoHint } from './SetRow';
 import { getExerciseImages } from '../../logic/exerciseMedia';
 import { isCardio } from '../../logic/analysis';
 import { estimate1RM } from '../../logic/science/oneRm';
@@ -189,6 +189,7 @@ export const ExerciseCard = ({ ex, label, weekId, dayId, exerciseDB, suggestions
             </table>
             </div>
             )}
+            {!cardio && <TempoHint sets={ex.sets} soloSeScritto={!(compact && detail)} />}
 
             <div style={{ marginTop: 14, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
                 <button style={{ ...chip, color: '#121317', borderColor: '#CFCBC2' }} onClick={() => ops.addSet(weekId, dayId, ex.id)}>

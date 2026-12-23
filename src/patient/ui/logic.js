@@ -13,6 +13,52 @@ export const parseSets = (s) => {
 };
 // «12 / 10 / 8»: ogni serie ha le sue ripetizioni
 export const repsOfSet = (reps, i) => { const p = String(reps || '').split('/').map((x) => x.trim()), v = p[Math.min(i, p.length - 1)]; return v === '–' ? '' : v; };
+// Drop set ricevuti dal professionista (vedi connect/documents/trainingDoc.js)
+export const parseDrop = (s) => String(s || '').split(';').map((x) => x.split('|')).filter((v) => v.length === 3).map(([dopo, reps, carico]) => ({ dopo: +dopo || 0, reps: reps.trim(), carico: carico.trim() }));
+// Superserie: esercizi di fila con la stessa sigla, si alternano una serie a testa. `list` = [{ n, ss }], `fatte(j)` = serie già fatte
+export const gruppo = (list, i) => {
+    const s = list[i] && list[i].ss; let a = i, b = i;
+    if (s) { while (a > 0 && list[a - 1].ss === s) a--; while (b < list.length - 1 && list[b + 1].ss === s) b++; }
+    return [a, b];
+};
+export const ordine = (list, i) => {
+    const [a, b] = gruppo(list, i), giri = Math.max(...list.slice(a, b + 1).map((e) => e.n)), out = [];
+    for (let r = 0; r < giri; r++) for (let j = a; j <= b; j++) if (r < list[j].n) out.push([j, r]);
+    return out;
+};
+// prima serie da fare del blocco (da `dopo` in avanti, se indicata): [esercizio, serie] o null
+export const daFare = (list, fatte, i, dopo) => {
+    const o = ordine(list, i), manca = ([j, r]) => r >= fatte(j);
+    if (dopo) { const n = o.slice(o.findIndex(([j, r]) => j === dopo[0] && r === dopo[1]) + 1).find(manca); if (n) return n; }
+    return o.find(manca) || null;
+};
+export const frontiera = (list, fatte) => {
+    for (let i = 0; i < list.length; i = gruppo(list, i)[1] + 1) { const t = daFare(list, fatte, i); if (t) return { ex: t[0], set: t[1] }; }
+    return null;
+};
+// dopo la serie `r` dell'esercizio `ex`: cosa viene e se si riposa (dentro lo stesso giro di una superserie no). null = finito
+export const avanti = (list, fatte, ex, r) => {
+    const n = daFare(list, fatte, ex, [ex, r]);
+    if (n) return { ex: n[0], set: n[1], riposo: !(n[1] === r && n[0] > ex) };
+    const i = gruppo(list, ex)[1] + 1;
+    if (i >= list.length) return null;
+    const t = daFare(list, fatte, i) || [i, list[i].n - 1];
+    return { ex: t[0], set: t[1], riposo: true };
+};
+// «Drop set dopo la 3ª serie: 40 kg × 8, poi 30 kg × 8»
+export const testoDrop = (drops, n) => {
+    const per = new Map();
+    drops.forEach((d) => { const k = Math.min(d.dopo, n - 1); per.set(k, [...(per.get(k) || []), d]); });
+    const uno = (d) => [d.carico && (/^\d+([.,]\d+)?$/.test(d.carico) ? d.carico + ' kg' : d.carico), d.reps].filter(Boolean).join(' × ') || 'meno peso';
+    return [...per].map(([k, l]) => `Drop set dopo la ${k + 1}ª serie: ${l.map(uno).join(', poi ')}`).join('. ');
+};
+
+// Tempo della serie `i`. Tempi diversi per serie arrivano uniti da « / » (con gli spazi): «3/1/1/0» invece è un tempo solo
+export const tempoOfSet = (tempo, i) => {
+    const t = String(tempo || ''), p = t.split(' / '), v = p.length > 1 && p.some((x) => x.length > 2) ? p[Math.min(i, p.length - 1)] : t;
+    return v === '–' ? '' : v;
+};
+
 // «90''», «90s», «1'30», «2'», «1,5 min», «90» → secondi di recupero (10–600). Non indicato: 60.
 export const parseRest = (r) => {
     const t = String(r || '').toLowerCase().replace(/,/g, '.').replace(/[’′]/g, "'").replace(/[″”]/g, '"');
@@ -98,12 +144,44 @@ export const currentWeek = (log, docId, weeks) => {
     for (let w = 0; w < weeks.length; w++) if (arr(weeks[w].giorni).some((day, d) => dayStatus(log, docId, w, d, day).state !== 'done')) return w;
     return Math.max(0, weeks.length - 1);
 };
+// Il PROSSIMO allenamento da fare (prima uno iniziato, poi il primo non fatto); se è tutto fatto, l'ultimo.
+export const prossimoAllenamento = (docs, getDoc, log) => {
+    let todo = null, part = null, last = null;
+    for (const meta of docs.filter((d) => d.kind === 'training')) {
+        const doc = getDoc(meta.docId), weeks = arr(doc && doc.body && doc.body.settimane);
+        weeks.forEach((wk, w) => arr(wk.giorni).forEach((day, di) => {
+            const st = dayStatus(log, meta.docId, w, di, day), h = { meta, day, di, w, st };
+            if (st.state === 'part' && !part) part = h; else if (st.state === 'todo' && !todo) todo = h; else if (st.state === 'done') last = h;
+        }));
+    }
+    return part || todo || last;
+};
+// Kcal segnate in un giorno (pasti e fuori piano)
+export const kcalDelGiorno = (log, date) => Object.entries(log.meals).filter(([k]) => k.endsWith('|' + date)).reduce((t, [, r]) => t + (r.kcal || 0), 0) + arr(log.extras[date]).reduce((t, x) => t + (x.kcal || 0), 0);
+// Obiettivo kcal della dieta in corso nel giorno scelto oggi (null se non c'è una dieta)
+export const obiettivoKcal = (docs, getDoc, log, date = ymd()) => {
+    const m = docs.find((d) => d.kind === 'diet'), doc = m && getDoc(m.docId), gg = arr(doc && doc.body && doc.body.giorni); if (!gg.length) return null;
+    const g = gg[Math.min(dietDayToday(log, m.docId, gg, date), gg.length - 1)], o = g.obiettivo || doc.body.obiettivo;
+    return (o && o.kcal) || arr(g.pasti).reduce((t, p) => t + mealKcal(p), 0);
+};
+// Quanto è piena la sfera (0..1): pasti segnati sull'obiettivo e serie fatte oggi nell'allenamento più avanti
+export const pienezza = (docs, getDoc, log, date = ymd()) => {
+    const target = obiettivoKcal(docs, getDoc, log, date), pasti = target ? Math.min(1, kcalDelGiorno(log, date) / target) : 0;
+    let palestra = 0;
+    Object.keys(log.sessions).filter((k) => k.endsWith('|' + date)).forEach((k) => {
+        const [docId, w, d] = k.split('|'), doc = getDoc(docId), day = arr(arr(doc && doc.body && doc.body.settimane)[w] && doc.body.settimane[w].giorni)[d], tot = day ? daySets(day) : 0;
+        if (tot) palestra = Math.max(palestra, Math.min(1, setsDone(log, k) / tot));
+    });
+    const scheda = docs.some((d) => d.kind === 'training');
+    return target && scheda ? .12 + .68 * pasti + .2 * palestra : target ? .12 + .88 * pasti : scheda ? .12 + .88 * palestra : .3;
+};
+
 // Strumenti del paziente nel diario (visita, appunti, spesa): crea i campi se mancano (anche nella modalità prova)
 export const toolsOf = (log) => { const x = log.tools || (log.tools = {}); if (!Array.isArray(x.notes)) x.notes = []; if (!x.shop) x.shop = {}; if (x.visit === undefined) x.visit = null; if (x.dietDay === undefined) x.dietDay = null; if (!x.cfg) x.cfg = { days: 7, people: 1 }; if (!x.prods) x.prods = {}; if (!x.links) x.links = {}; return x; };
 
 // Riepilogo di fine allenamento: kg sollevati (kg × ripetizioni prescritte, 10 se non indicate), confronto con l'ultima volta e nuovi record
 export const repsNum = (s) => { const m = /\d+/.exec(String(s || '')); return m ? +m[0] : 10; };
-const volOf = (sess, list) => Object.entries((sess && sess.sets) || {}).reduce((t, [i, a]) => t + arr(a).reduce((s, r) => s + (Number.isFinite(r.kg) ? r.kg * (r.reps || repsNum(list[i] && list[i].reps)) : 0), 0), 0);
+const volOf = (sess, list) => Object.entries((sess && sess.sets) || {}).reduce((t, [i, a]) => t + arr(a).reduce((s, r) => s + (Number.isFinite(r.kg) ? r.kg * (r.reps || repsNum(list[i] && list[i].reps)) : 0) + arr(r.drop).reduce((q, x) => q + (x.kg || 0) * (x.reps || 0), 0), 0), 0);
 export const workoutSummary = (log, docId, w, d, list, date = ymd()) => {
     const pre = `${docId}|${w}|${d}|`, cur = log.sessions[pre + date], vol = Math.round(volOf(cur, list));
     const olds = Object.keys(log.sessions).filter((k) => k.startsWith(pre) && k !== pre + date && k.slice(pre.length) < date).sort();
@@ -125,7 +203,7 @@ export const HYPE_END = ['Grande lavoro, oggi hai fatto la differenza!', 'Un all
 export const macrosOf = (list) => arr(list).reduce((t, e) => (e && e.mm ? { p: t.p + (e.mm.p || 0) * e.g / 100, c: t.c + (e.mm.c || 0) * e.g / 100, f: t.f + (e.mm.f || 0) * e.g / 100, n: t.n + 1 } : t), { p: 0, c: 0, f: 0, n: 0 });
 export const dayMacros = (log, date) => {
     const l = []; Object.entries(log.meals || {}).forEach(([k, r]) => { if (k.endsWith('|' + date)) l.push(...arr(r.list)); });
-    l.push(...arr((log.extras || {})[date])); return macrosOf(l);
+    l.push(...arr((log.extras || {})[date])); return macrosOf(l.filter((e) => !(e && e.piano)));
 };
 
 // Un prodotto letto dal codice entra tra gli alimenti dell'app (al massimo 200, i più vecchi escono)

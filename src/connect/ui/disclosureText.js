@@ -1,6 +1,6 @@
 // Informativa tecnica che si deve leggere per attivare la modalità Online. Va tenuta ALLINEATA al codice (src/connect, docs/sicurezza):
 // se cambia qualcosa di ciò che descrive, si cambia il testo E la versione (chi l'aveva accettata la deve rileggere).
-export const DISCLOSURE_VERSION = '2026-12-v4';
+export const DISCLOSURE_VERSION = '2026-12-v5';
 
 export const DISCLOSURE = [
     { h: 'A cosa serve', p: [
@@ -34,7 +34,7 @@ export const DISCLOSURE = [
         'Un broker MQTT pubblico è aperto a tutti: chiunque, non solo chi lo gestisce, può mettersi in ascolto di tutto il traffico e vede argomenti e blocchi cifrati. Non può leggerli né falsificarli, ma può cancellarli o aggiungere spazzatura, ritardando o impedendo la consegna: il programma rimanda da solo, e con due servizi è più difficile. I broker pubblici hanno limiti di dimensione (un documento fino a 80 KB; con il solo shiftr.io circa 50 KB, e con due servizi un piano oltre quella soglia viaggia solo sull\'altro) e possono cambiare o chiudere senza preavviso.',
     ] },
     { h: 'Che cosa viene inviato', p: [
-        'Dieta: alimenti, grammi, calorie, alternative agli alimenti, pasti per giorno, obiettivo giornaliero, le tue indicazioni e gli integratori (prodotto, dose, quando; il motivo non parte). Scheda: esercizi, serie, carichi, recuperi e note. Non vengono mai inviati: anagrafica, peso e misure, diagnosi, referti, note cliniche, nome del paziente.',
+        'Dieta: alimenti, grammi, calorie, proteine, carboidrati e grassi di ogni alimento, alternative agli alimenti, pasti per giorno, obiettivo giornaliero, le tue indicazioni e gli integratori (prodotto, dose, quando; il motivo non parte). Scheda: esercizi, serie, carichi, recuperi e note. Non vengono mai inviati: anagrafica, peso e misure, diagnosi, referti, note cliniche, nome del paziente.',
         'Il titolo, le note, le indicazioni e gli integratori li scrivi tu: prima di ogni invio il programma cerca nome, cognome e soprannome del paziente (parole intere) e, se li trova, si ferma: si procede solo confermando a mano che non identificano il paziente. È solo una rete di sicurezza: un testo può identificare una persona in altri modi (per esempio «la signora del terzo piano»). Cosa scrivi lì resta una tua responsabilità.',
         'Un dato dell\'alimentazione o dell\'allenamento riferito a una persona può essere un dato sulla salute: anche se anonimo per il servizio di scambio, per il paziente resta un dato personale.',
     ] },

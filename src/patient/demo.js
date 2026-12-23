@@ -2,31 +2,33 @@
 // Non tocca cassaforte, chiavi né IndexedDB; non viene inclusa nella versione pubblicata.
 const SQ = 'Squat bulgaro con bilanciere olimpico, presa larga e pausa al fondo';
 const ex = (nome, serie, carico, rec, extra = {}) => ({ nome, ss: '', serie, carico, pct: '', rpe: '', tempo: '', rec, note: '', ...extra });
+// otto settimane da cinque allenamenti, per provare la strada quando è lunga
+const GIORNI = [
+    { titolo: 'Lower body', nota: '', esercizi: [ex(SQ, '4x10', '70', '35s', { rpe: '8', tempo: '3-1-2-1', note: 'Schiena neutra, scendi sotto il parallelo.' }), ex('Stacco rumeno', '3x12', '50', '35s', { rpe: '7', tempo: '1-1-1-1' }), ex('Affondi con manubri', '3x10', '16', '35s', { tempo: '2-0-1' }), ex('Calf in piedi', '4x15', '40', '45s')] },
+    { titolo: 'Upper body', nota: '', esercizi: [ex('Panca piana', '4x8', '60', '2 min', { rpe: '8', tempo: '3-1-1-0', ss: 'A' }), ex('Rematore con manubrio', '3x10', '24', '90s', { ss: 'A' }), ex('Military press', '3x8', '35', '35s'), ex('Curl con manubri', '3x12 + 2 drop', '12', '35s', { drop: '2|10|30;2|10|20' })] },
+    { titolo: 'Full body', nota: 'Veloce: 3 giri, riposo breve.', esercizi: [ex('Goblet squat', '3x12', '20', '45s'), ex('Piegamenti', '3x10', '', '45s'), ex('Plank', '3x1', '', '30s', { note: '40 secondi a serie.' })] },
+    { titolo: 'Schiena e bicipiti', nota: '', esercizi: [ex('Lat machine', '4x10', '45', '90s'), ex('Rematore con manubrio', '3x10', '24', '90s'), ex('Curl con manubri', '3x12', '12', '45s')] },
+    { titolo: 'Spalle e core', nota: '', esercizi: [ex('Military press', '3x8', '35', '90s'), ex('Alzate laterali', '3x15', '8', '45s'), ex('Plank', '3x1', '', '30s', { note: '40 secondi a serie.' })] },
+];
 const DOCS = {
-    t1: { docId: 't1', kind: 'training', title: 'Scheda forza (prova)', rev: 2, at: 1793000000, body: { settimane: [
-        { titolo: 'Settimana 1', scarico: false, nota: 'Settimana di adattamento: lascia 2 ripetizioni di scorta.', giorni: [
-            { titolo: 'Lower body', nota: '', esercizi: [ex(SQ, '4x10', '70', '35s', { rpe: '8', tempo: '3-1-2-1', note: 'Schiena neutra, scendi sotto il parallelo.' }), ex('Stacco rumeno', '3x12', '50', '35s', { rpe: '7', tempo: '1-1-1-1' }), ex('Affondi con manubri', '3x10', '16', '35s', { tempo: '2-0-1' }), ex('Calf in piedi', '4x15', '40', '45s')] },
-            { titolo: 'Upper body', nota: '', esercizi: [ex('Panca piana', '4x8', '60', '2 min', { rpe: '8' }), ex('Rematore con manubrio', '3x10', '24', '35s'), ex('Military press', '3x8', '35', '35s'), ex('Curl con manubri', '3x12', '12', '35s')] },
-            { titolo: 'Full body', nota: 'Veloce: 3 giri, riposo breve.', esercizi: [ex('Goblet squat', '3x12', '20', '45s'), ex('Piegamenti', '3x10', '', '45s'), ex('Plank', '3x1', '', '30s', { note: '40 secondi a serie.' })] },
-        ] },
-        { titolo: 'Settimana 2', scarico: true, nota: 'Scarico: carichi al 70%.', giorni: [
-            { titolo: 'Lower body', nota: '', esercizi: [ex(SQ, '3x8', '50', '35s'), ex('Stacco rumeno', '2x10', '40', '35s')] },
-        ] },
-    ] } },
+    t1: { docId: 't1', kind: 'training', title: 'Scheda forza (prova)', rev: 2, at: 1793000000, body: { settimane: Array.from({ length: 8 }, (_, w) => {
+        const scarico = w % 4 === 3;
+        return { titolo: `Settimana ${w + 1}`, scarico, nota: w === 0 ? 'Settimana di adattamento: lascia 2 ripetizioni di scorta.' : scarico ? 'Scarico: carichi al 70%.' : '', giorni: structuredClone(GIORNI) };
+    }) } },
     t2: { docId: 't2', kind: 'training', title: 'Mobilità (prova)', rev: 1, at: 1793000000, body: { settimane: [{ titolo: 'Settimana 1', scarico: false, nota: '', giorni: [
         { titolo: 'Mobilità e core', nota: '', esercizi: [ex('Cat-cow', '2x10', '', '20s'), ex('Dead bug', '3x8', '', '30s'), ex('Ponte glutei', '3x12', '', '30s')] },
     ] }] } },
-    d1: { docId: 'd1', kind: 'diet', title: 'Piano alimentare', rev: 3, at: 1793000000, body: { obiettivo: { kcal: 2200, p: 150, c: 240, f: 65 }, giorni: [
+    d1: { docId: 'd1', kind: 'diet', title: 'Piano alimentare', rev: 3, at: 1793000000, body: { obiettivo: { kcal: 2200, p: 150, c: 240, f: 65 }, indicazioni: ['Bevi almeno 2 litri d’acqua al giorno.'], giorni: [
         { titolo: 'Giorno allenamento', pasti: [
-            { nome: 'Colazione', voci: [{ n: 'Pancake proteici', g: 120, kcal: 300 }, { n: 'Mirtilli', g: 80, kcal: 45 }, { n: 'Noci', g: 20, kcal: 130 }] },
-            { nome: 'Pranzo', voci: [{ n: 'Riso basmati integrale', g: 90, kcal: 320 }, { n: 'Salmone al vapore', g: 150, kcal: 310 }, { n: 'Zucchine', g: 200, kcal: 34 }] },
-            { nome: 'Spuntino', voci: [{ n: 'Yogurt greco', g: 170, kcal: 100 }, { n: 'Mela', g: 150, kcal: 78 }] },
-            { nome: 'Cena', voci: [{ n: 'Pollo alla piastra', g: 160, kcal: 260 }, { n: 'Patate al forno', g: 200, kcal: 170 }, { n: 'Insalata mista', g: 150, kcal: 30 }] },
+            { nome: 'Colazione', voci: [{ n: 'Pancake proteici', g: 120, kcal: 300, mm: { p: 20, c: 30, f: 6 } }, { n: 'Mirtilli', g: 80, kcal: 45, mm: { p: 1, c: 14, f: 0 } }, { n: 'Noci', g: 20, kcal: 130, mm: { p: 15, c: 14, f: 65 } }] },
+            { nome: 'Pranzo', voci: [{ n: 'Riso basmati integrale', g: 90, kcal: 320, mm: { p: 8, c: 77, f: 3 } }, { n: 'Salmone al vapore', g: 150, kcal: 310, mm: { p: 22, c: 0, f: 13 } }, { n: 'Zucchine', g: 200, kcal: 34, mm: { p: 1, c: 3, f: 0 } }], alternative: [{ i: 0, n: 'Pasta integrale', g: 90, kcal: 320, mm: { p: 13, c: 67, f: 3 } }] },
+            { nome: 'Spuntino', voci: [{ n: 'Yogurt greco', g: 170, kcal: 100, mm: { p: 10, c: 4, f: 2 } }, { n: 'Mela', g: 150, kcal: 78, mm: { p: 0, c: 14, f: 0 } }] },
+            { nome: 'Cena', voci: [{ n: 'Pollo alla piastra', g: 160, kcal: 260, mm: { p: 31, c: 0, f: 4 } }, { n: 'Patate al forno', g: 200, kcal: 170, mm: { p: 2, c: 20, f: 3 } }, { n: 'Insalata mista', g: 150, kcal: 30, mm: { p: 1, c: 3, f: 0 } }] },
         ] },
         { titolo: 'Giorno riposo', pasti: [
-            { nome: 'Colazione', voci: [{ n: 'Fiocchi d\'avena', g: 60, kcal: 220 }, { n: 'Latte parzialmente scremato', g: 200, kcal: 92 }] },
-            { nome: 'Pranzo', voci: [{ n: 'Pasta di farro', g: 80, kcal: 270 }, { n: 'Legumi', g: 150, kcal: 180 }] },
-            { nome: 'Cena', voci: [{ n: 'Merluzzo', g: 200, kcal: 160 }, { n: 'Verdure grigliate', g: 250, kcal: 70 }] },
+            { nome: 'Colazione', voci: [{ n: 'Fiocchi d\'avena', g: 60, kcal: 220 }, { n: 'Latte parzialmente scremato', g: 200, kcal: 92, mm: { p: 3, c: 5, f: 2 } }] },
+            { nome: 'Pranzo', voci: [{ n: 'Pasta di farro', g: 80, kcal: 270, mm: { p: 14, c: 66, f: 3 } }, { n: 'Legumi', g: 150, kcal: 180, mm: { p: 9, c: 20, f: 1 } }] },
+            { nome: 'Cena', voci: [{ n: 'Merluzzo', g: 200, kcal: 160, mm: { p: 18, c: 0, f: 1 } }, { n: 'Verdure grigliate', g: 250, kcal: 70, mm: { p: 2, c: 5, f: 2 } }] },
         ] },
     ] } },
 };

@@ -1,5 +1,6 @@
 import React from 'react';
 import { ask } from '../../../ui/ask';
+import { TempoHint } from '../views/dayEditor/SetRow';
 
 // Aspetto Nuovo: la scheda tutta in una tabella. Righe = serie di ogni esercizio, colonne = per ogni settimana i valori della serie.
 const FIELDS = [['reps', 'Rip.'], ['load', 'Kg'], ['pct', '%1RM'], ['rpe', 'RPE'], ['tempo', 'Tempo'], ['rec', 'Rec.']];
@@ -101,6 +102,7 @@ export const FullGrid = ({ weeks, d, rows, sigs, setWeeks, onWeek, onAddWeek, on
                 })}
             </table>
         </div>
+        <TempoHint sets={weeks.flatMap((w) => rows.flatMap((r) => exOf(w, r.k)?.sets || []))} className="nv-tool-note" />
         {/* fuori dall’area che scorre: resta sempre in vista */}
         <button type="button" className="nv-addweek" onClick={onAddWeek}>+ Settimana</button>
         {onOne && <button type="button" className="nv-addweek" onClick={onOne}>Una settimana alla volta</button>}

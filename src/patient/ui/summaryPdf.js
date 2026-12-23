@@ -3,6 +3,7 @@
 // Nessuna libreria: un piccolo scrittore PDF con font standard Helvetica (WinAnsi).
 import { arr, toolsOf, fmtKg, fmtDay } from './logic.js';
 import { shopItems } from './Tools.jsx';
+import { getNome } from './nome.js';
 
 const W = 595.28, H = 841.89, M = 42, BOT = 60;
 const INK = [0.122, 0.141, 0.169], MUTED = [0.45, 0.47, 0.5], LINE = [0.86, 0.87, 0.89], SOFT = [0.955, 0.96, 0.97];
@@ -161,6 +162,9 @@ export const buildSummaryPdf = (rt) => {
     pdf.logo(M, H - M, 26); pdf.text(M + 36, H - M - 18, 'URBIOS', { size: 15, bold: true });
     pdf.y = H - M - 52;
     pdf.text(M, pdf.y, 'RIASSUNTO', { size: 8, bold: true, color: MUTED });
+    // il nome, se scritto: distingue le stampe di persone diverse (in testata e a piè di ogni pagina)
+    const nome = getNome();
+    if (nome) pdf.text(M + tw('RIASSUNTO', 8, true) + 8, pdf.y, nome, { size: 11, bold: true, max: CW - 160 });
     pdf.text(M, pdf.y - 24, 'del percorso', { size: 24, bold: true });
     const chip = fullDate(today); pdf.rect(W - M - tw(chip, 9, true) - 20, pdf.y - 20, tw(chip, 9, true) + 20, 20, SOFT, 10); pdf.text(W - M - 10, pdf.y - 14, chip, { size: 9, bold: true, align: 'r' });
     pdf.y -= 42;
@@ -223,13 +227,15 @@ export const buildSummaryPdf = (rt) => {
     if (!notes.length && !s.weights.length && !s.trainDates.length && !s.mealDates.length) para('Nel diario non c’è ancora nulla: pesi, allenamenti e pasti registrati compariranno qui.', { color: MUTED });
 
     const yr = now.getFullYear(), tz = 6.5, ls = tz * 0.3, wU = tw('URBIOS', tz, true) + ls * 6, wC = tw('\xa9 ' + yr, tz, false), tot = 9.6 + 3.7 + wU + 3.7 + wC, x0 = W / 2 - tot / 2, cy = 34, base = cy - 2.3;
-    const left = 'Documento personale e riservato, ' + fullDate(today);
+    let firma = clean(nome);
+    while (firma && tw(firma, 7.5) > 105) firma = firma.slice(0, -1);
+    const left = firma ? firma + ', riservato, ' + fullDate(today) : 'Documento personale e riservato, ' + fullDate(today);
     return pdf.bytes((i, n) => `${col(LINE)} RG 0.6 w ${M} 46 m ${W - M} 46 l S\n${col(INK)} rg ${logoOps(x0, cy + 4.8, 9.6)}\nBT /F2 ${tz} Tf ${col(INK)} rg ${ls.toFixed(2)} Tc ${n2(x0 + 13.3)} ${n2(base)} Td (URBIOS) Tj ET\nBT /F1 ${tz} Tf ${col(MUTED)} rg 0 Tc ${n2(x0 + 13.3 + wU + 3.7)} ${n2(base)} Td (\\251 ${yr}) Tj ET\nBT /F1 7.5 Tf ${col(MUTED)} rg ${M} ${n2(base)} Td (${esc(left)}) Tj ET\nBT /F2 ${tz} Tf ${col(INK)} rg ${n2(W - M - tw('Pagina ' + i + ' di ' + n, tz, true))} ${n2(base)} Td (Pagina ${i} di ${n}) Tj ET`);
 };
 
 // Crea il file e lo passa a WhatsApp & co. dal foglio di condivisione del telefono; se non c'è, lo scarica.
 export const shareSummary = async (rt) => {
-    const bytes = buildSummaryPdf(rt), name = `Riassunto-percorso-${new Date().toISOString().slice(0, 10)}.pdf`;
+    const bytes = buildSummaryPdf(rt), name = `Riassunto-${getNome().normalize('NFD').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'percorso'}-${new Date().toISOString().slice(0, 10)}.pdf`;
     const file = new File([bytes], name, { type: 'application/pdf' });
     try {
         if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Riassunto del percorso' }); return 'shared'; }

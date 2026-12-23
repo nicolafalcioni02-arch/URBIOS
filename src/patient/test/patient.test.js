@@ -208,3 +208,30 @@ test('stato dell\'invio: in attesa finché il paziente non conferma, poi ricevut
     assert.ok(!info().pendingRefs.includes(w.ref)); assert.equal(p.docs.list().length, 0);
     await doctor.stop(); p.stop();
 });
+
+test('superserie: si alterna una serie a testa e si riposa solo a fine giro; drop set letti dalla scheda', async () => {
+    const { avanti, frontiera, parseDrop, parseSets, testoDrop } = await import('../ui/logic.js');
+    const list = [{ n: 3, ss: 'A' }, { n: 2, ss: 'A' }, { n: 2, ss: '' }], fatte = [0, 0, 0], giro = [];
+    let p = frontiera(list, (j) => fatte[j]);
+    while (p) {
+        fatte[p.ex]++;
+        const poi = avanti(list, (j) => fatte[j], p.ex, p.set);
+        giro.push(`${p.ex}.${p.set}${poi && poi.riposo ? '+' : ''}`);
+        p = poi;
+    }
+    assert.deepEqual(giro, ['0.0', '1.0+', '0.1', '1.1+', '0.2+', '2.0+', '2.1']);
+    assert.deepEqual(parseSets('3 × 12 + 2 drop'), { n: 3, reps: '12' });
+    const d = parseDrop('2|10|8;2|10|6');
+    assert.deepEqual(d, [{ dopo: 2, reps: '10', carico: '8' }, { dopo: 2, reps: '10', carico: '6' }]);
+    assert.equal(testoDrop(d, 3), 'Drop set dopo la 3ª serie: 8 kg × 10, poi 6 kg × 10');
+    assert.deepEqual(parseDrop(undefined), []);
+});
+
+test('tempo di esecuzione: uno per serie se diversi, intero se scritto con le barre', async () => {
+    const { tempoOfSet } = await import('../ui/logic.js');
+    assert.equal(tempoOfSet('3-1-1-0 / 2-0-1-0', 1), '2-0-1-0');
+    assert.equal(tempoOfSet('– / 3-1-1-0', 0), '');
+    assert.equal(tempoOfSet('3/1/1/0', 1), '3/1/1/0');
+    assert.equal(tempoOfSet('3 / 1 / 1 / 0', 2), '3 / 1 / 1 / 0');
+    assert.equal(tempoOfSet(undefined, 0), '');
+});

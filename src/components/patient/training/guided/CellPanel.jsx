@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { SetRowCompact } from '../views/dayEditor/SetRow';
+import { SetRowCompact, TempoHint } from '../views/dayEditor/SetRow';
 import { oneRmFor } from '../logic/analysis';
 import { blankExercise, genId } from '../logic/trainingModel';
 import { isNuovo } from '../tools/ui';
@@ -73,6 +73,7 @@ export const CellPanel = ({ weeks, setWeeks, dayIndex, exKey, startWeekId, massi
                                 ))}
                             </div>
                             <p className="t-hint">Tocca il numero della serie per cambiarne il tipo: lavoro, <b>R</b> riscaldamento, <b>D</b> drop set.</p>
+                            {!cardio && <TempoHint sets={ex.sets} soloSeScritto={!detail} />}
                             <div className="t-cell-actions">
                                 <button className="dg-sm" onClick={() => ops.addSet(week.id, day.id, ex.id)}>
                                     <i className="ph ph-plus"></i> Serie
