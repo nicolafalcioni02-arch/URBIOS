@@ -1,7 +1,7 @@
 // Stili del Laboratorio per iPhone (classi m-*): solo token di index.css, tasti da almeno 44px, zona del pollice in basso.
 export const mobileStyles = `
 .m-swipe{position:relative;height:100%;touch-action:pan-y pinch-zoom}
-.lab-ws.phone{display:block;height:100%;background:radial-gradient(52vmax 44vmax at 92% -8%,rgba(225,234,76,.85),transparent 64%),radial-gradient(46vmax 42vmax at -10% 30%,rgba(226,222,248,.8),transparent 62%),radial-gradient(50vmax 40vmax at 72% 110%,rgba(226,222,248,.9),transparent 62%),radial-gradient(32vmax 28vmax at 16% 100%,rgba(225,234,76,.35),transparent 62%),linear-gradient(#fff,#fff) fixed}
+.lab-ws.phone{display:block;height:100%;background:var(--bordi,linear-gradient(transparent,transparent)),radial-gradient(52vmax 44vmax at 92% -8%,rgba(225,234,76,.85),transparent 64%),radial-gradient(46vmax 42vmax at -10% 30%,rgba(226,222,248,.8),transparent 62%),radial-gradient(50vmax 40vmax at 72% 110%,rgba(226,222,248,.9),transparent 62%),radial-gradient(32vmax 28vmax at 16% 100%,rgba(225,234,76,.35),transparent 62%),linear-gradient(#fff,#fff) fixed}
 .phone .m-screen{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;background:transparent;color:var(--ink)}
 .m-bar,.m-home-head{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:transparent;border-bottom:1px solid var(--line)}
 .m-bar h1,.m-home-head h1{flex:1;min-width:0;margin:0;font-size:20px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -65,7 +65,7 @@ export const mobileStyles = `
 .m-app:active .m-app-i{transform:scale(.92);background:var(--soft)}
 .m-app-i i{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--warn);color:#fff;font-size:12px;font-weight:600;line-height:22px;font-style:normal;text-align:center}
 .m-app-l{font-size:13px;font-weight:500}
-.m-dock{position:absolute;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;border-radius:32px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:saturate(1.6) blur(22px);backdrop-filter:saturate(1.6) blur(22px);border:1px solid rgba(255,255,255,.7);box-shadow:0 10px 30px rgba(18,19,23,.16)}
+.m-dock{position:absolute;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;border-radius:32px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:saturate(1.6) blur(22px);backdrop-filter:saturate(1.6) blur(22px);border:1px solid rgba(255,255,255,.7);box-shadow:0 2px 10px rgba(18,19,23,.1)}
 .m-dock button{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
 .m-dock button:active,.m-dock button.on{background:var(--soft)}
 .m-dock .m-dock-main{background:var(--ink);color:#fff}.m-dock .m-dock-main:active{background:var(--ink);transform:scale(.94)}

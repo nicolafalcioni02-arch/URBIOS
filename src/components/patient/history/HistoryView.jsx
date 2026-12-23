@@ -6,12 +6,14 @@ import { usePrintCenter } from '../../reports/printCenter/PrintCenterProvider';
 import { Analisi } from '../../../views/analisi/Analisi';
 import { DietPreviewModal } from './modals/DietPreviewModal';
 import { HistoryStatsCards } from './sections/HistoryStatsCards';
+import { versoPeso } from '../../../logic/peso';
 import { HistoryToolbar } from './sections/HistoryToolbar';
 import { VisitList } from './sections/VisitList';
 import { PatientShow } from './PatientShow';
 import { InvoiceModal } from '../../../invoices/InvoiceModal';
 import { isIndependent } from '../diet/guided/guidedLogic';
 import { statusById } from '../shared/planCommon';
+import { ask } from '../../ui/ask';
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export const HistoryView = ({ patient, events = [], recipes = {}, onOpenChef, onUpdateDb, onOpenDiet, onOpenTraining, prof = {}, onImport }) => {
@@ -27,7 +29,6 @@ export const HistoryView = ({ patient, events = [], recipes = {}, onOpenChef, on
     const [dietFromDetail, setDietFromDetail] = useState(false); // l'anteprima è stata aperta dal dettaglio della visita: la freccia indietro ci torna
     const [invoiceFor, setInvoiceFor] = useState(null); // { visit, invoice } mentre si emette o modifica una fattura
     const [showPatient, setShowPatient] = useState(false); // schermo da guardare insieme al paziente
-    const [toDelete, setToDelete] = useState(null); // visita da eliminare, in attesa di conferma
 
     useEffect(() => {
         const closeMenu = () => setActiveMenu(null);
@@ -92,18 +93,15 @@ export const HistoryView = ({ patient, events = [], recipes = {}, onOpenChef, on
         return { label, step, tone: st.color, bg: st.bg, icon: st.icon };
     };
 
-    // conferma dentro l'app: confirm() del browser non funziona in tutte le finestre incorporate
-    const handleDelete = (e, visit) => {
+    // conferma in primo piano (ask): un foglio disegnato qui dentro finiva in fondo alla pagina
+    const handleDelete = async (e, visit) => {
         e.stopPropagation();
-        setToDelete(visit);
-    };
-    const confirmDelete = () => {
-        const visitId = toDelete.id;
+        const quando = new Date(visit.data).toLocaleDateString('it-IT', { dateStyle: 'long' });
+        if (!(await ask(`Eliminare la visita del ${quando}${visit.peso ? ` (${Number(visit.peso).toLocaleString('it-IT')} kg)` : ''}?\n\nVerrà eliminata definitivamente, con tutto ciò che contiene.`))) return;
         onUpdateDb((prev) => ({
             ...prev,
-            pazienti: prev.pazienti.map((p) => (p.id === patient.id ? { ...p, visite: p.visite.filter((v) => v.id !== visitId) } : p)),
+            pazienti: prev.pazienti.map((p) => (p.id === patient.id ? { ...p, visite: p.visite.filter((v) => v.id !== visit.id) } : p)),
         }));
-        setToDelete(null);
     };
 
     // ── Filtered visits ───────────────────────────────────────────────────────
@@ -128,7 +126,7 @@ export const HistoryView = ({ patient, events = [], recipes = {}, onOpenChef, on
             </button>
 
             {/* ── KPI CARDS ─────────────────────────────────────────────── */}
-            <HistoryStatsCards stats={stats} visits={measured} />
+            <HistoryStatsCards stats={stats} visits={measured} verso={versoPeso(patient)} />
 
             {/* ── ACTION BAR ────────────────────────────────────────────── */}
             <HistoryToolbar
@@ -249,25 +247,6 @@ export const HistoryView = ({ patient, events = [], recipes = {}, onOpenChef, on
                     onOpenDiet && onOpenDiet(v.id);
                 }}
             />
-
-            {toDelete && (
-                <div className="sheet-back" onClick={() => setToDelete(null)}>
-                    <div className="sheet" onClick={(e) => e.stopPropagation()}>
-                        <h3 className="text-[19px] font-semibold tracking-[-0.01em] text-[color:var(--ink)]">Eliminare la visita?</h3>
-                        <p className="text-[14px] text-[color:var(--muted)] mt-2 leading-relaxed">
-                            La visita del {new Date(toDelete.data).toLocaleDateString('it-IT', { dateStyle: 'long' })} ({toDelete.peso} kg) verrà eliminata definitivamente, con tutto ciò che contiene.
-                        </p>
-                        <div className="flex justify-end gap-2 mt-6">
-                            <button onClick={() => setToDelete(null)} className="vw-chip text-[14px] font-medium">
-                                Annulla
-                            </button>
-                            <button onClick={confirmDelete} className="vw-chip text-[14px] font-semibold" style={{ background: 'var(--bad)', borderColor: 'var(--bad)', color: '#fff' }}>
-                                Elimina visita
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
         </div>
     );
 };

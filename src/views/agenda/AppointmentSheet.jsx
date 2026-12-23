@@ -1,6 +1,6 @@
 // Scheda per creare/modificare un appuntamento. Durate, luoghi e politica di cancellazione arrivano dalle
 // impostazioni del professionista (le stesse del contratto).
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChefPick } from '../../chef/ChefPick';
 import { TIPI, STATI, defaultDur, conflictsWith, outsideHours, apptTitle, startOf, tipoOf, fmtTime } from '../../components/agenda/agendaLogic';
 
@@ -11,6 +11,9 @@ export const AppointmentSheet = ({ draft, isNew, db, settings, items, onSave, on
     const [day, time] = a.start.split('T');
     const set = (patch) => setA((x) => ({ ...x, ...patch }));
     const patients = (db && db.pazienti) || [];
+    const [tentato, setTentato] = useState(false); // «Salva» premuto senza paziente né titolo
+    const titoloRef = useRef(null);
+    const anonimo = !a.pid && !a.titolo.trim();
 
     useEffect(() => {
         const onKey = (e) => e.key === 'Escape' && onClose();
@@ -37,6 +40,11 @@ export const AppointmentSheet = ({ draft, isNew, db, settings, items, onSave, on
                 onPointerDown={(e) => e.stopPropagation()}
                 onSubmit={(e) => {
                     e.preventDefault();
+                    if (anonimo) {
+                        setTentato(true);
+                        titoloRef.current?.scrollIntoView({ block: 'center' });
+                        return;
+                    }
                     onSave({ ...a, titolo: a.pid ? '' : a.titolo.trim() });
                 }}
             >
@@ -48,13 +56,14 @@ export const AppointmentSheet = ({ draft, isNew, db, settings, items, onSave, on
                 </div>
 
                 <label className="fld-label">Paziente</label>
-                <ChefPick className="fld-pick" minSearch={0} value={a.pid} placeholder="Nessuno (appuntamento libero)" onChange={(v) => set({ pid: v })}
-                    options={[{ value: '', label: 'Nessuno (appuntamento libero)' }, ...[...patients].sort((x, y) => `${x.cognome} ${x.nome}`.localeCompare(`${y.cognome} ${y.nome}`)).map((p) => ({
+                <ChefPick className="fld-pick" minSearch={0} value={a.pid} placeholder="Nessuno (impegno personale)" onChange={(v) => set({ pid: v })}
+                    options={[{ value: '', label: 'Nessuno (impegno personale)' }, ...[...patients].sort((x, y) => `${x.cognome} ${x.nome}`.localeCompare(`${y.cognome} ${y.nome}`)).map((p) => ({
                         value: p.id,
                         label: `${p.nome} ${p.cognome}`.trim(),
                         sub: [p.dataNascita ? new Date(p.dataNascita).toLocaleDateString('it-IT') : '', (p.visite || []).length ? `${p.visite.length} visite` : ''].filter(Boolean).join(' · '),
                     }))]} />
-                {!a.pid && <input className="fld mt-2" value={a.titolo} onChange={(e) => set({ titolo: e.target.value })} placeholder="Titolo (es. Riunione, Corso…)" />}
+                {!a.pid && <input ref={titoloRef} className="fld mt-2" value={a.titolo} onChange={(e) => set({ titolo: e.target.value })} placeholder="Titolo (es. Palestra, Riunione…)" aria-label="Titolo" aria-invalid={tentato && anonimo ? true : undefined} />}
+                {tentato && anonimo && <p className="fld-warn" role="alert">Scegli un paziente oppure, per un impegno personale, scrivi un titolo.</p>}
 
                 <label className="fld-label mt-4">Tipo</label>
                 <div className="seg">

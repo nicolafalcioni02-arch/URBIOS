@@ -13,6 +13,16 @@ import './looks/orizzontale.css'; // telefono coricato: per ultimo, vale per tut
 // viewport-fit=cover sempre: i margini per la tacca li dà looks/orizzontale.css.
 if (isIos()) document.querySelector('meta[name="viewport"]')?.setAttribute('content', 'width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1');
 
+// Toccando un numero lo si seleziona tutto: su iPhone il cursore finiva all'inizio e scrivendo 8 su 70 g usciva 870.
+document.addEventListener('focusin', (e) => {
+    const el = e.target;
+    if (!el.matches?.('input[inputmode="decimal"], input[inputmode="numeric"], input[type="number"]')) return;
+    // dopo il tocco, altrimenti iOS rimette il cursore dov'era il dito
+    setTimeout(() => {
+        if (document.activeElement === el) el.select();
+    }, 50);
+});
+
 ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>
         <App />

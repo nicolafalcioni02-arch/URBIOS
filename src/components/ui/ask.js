@@ -10,6 +10,7 @@ export const ask = (message, yes = 'Elimina') =>
             return n;
         };
         const back = el('div', 'position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:20px;background:rgba(18,19,23,.35)');
+        back.className = 'ask-veil';
         const box = el('div', 'width:min(380px,100%);background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 20px 60px rgba(18,19,23,.25)');
         box.setAttribute('role', 'alertdialog');
         box.setAttribute('aria-modal', 'true');
@@ -42,9 +43,29 @@ export const ask = (message, yes = 'Elimina') =>
             if (e.target === back) done(false);
         };
         row.append(no, ok);
-        box.append(el('p', 'font-size:15px;line-height:1.45;margin:0', message), row);
+        box.append(el('p', 'font-size:15px;line-height:1.45;margin:0;white-space:pre-line', message), row);
         back.append(box);
         document.body.append(back);
         document.addEventListener('keydown', onKey, true);
         no.focus();
     });
+
+// Importa un database da file JSON: controlla la forma e chiede conferma, perché sostituisce quello che c'è
+export const importaDb = (event, attuale, applica, cosa) => {
+    const input = event.target;
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    const conta = (x) => (Array.isArray(x) ? x.length : Object.keys(x).length);
+    reader.onload = async (ev) => {
+        let dati = null;
+        try { dati = JSON.parse(ev.target.result); } catch { /* non è JSON */ }
+        input.value = ''; // lo stesso file si può scegliere di nuovo
+        if (!dati || typeof dati !== 'object' || Array.isArray(dati) !== Array.isArray(attuale) || !conta(dati)) {
+            alert(`Il file non contiene ${cosa}: non ho cambiato nulla.`);
+            return;
+        }
+        if (await ask(`Sostituire ${cosa} con quelli del file (${conta(dati)} voci)? Gli attuali (${conta(attuale)}) si perdono.`, 'Sostituisci')) applica(dati);
+    };
+    reader.readAsText(file);
+};

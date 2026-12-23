@@ -1,6 +1,6 @@
 import { esc, multiline } from '../logic/visits';
 import { figureVisual } from '../../../../lab/figures';
-import { labOf, fmtDay, num, scaleFactor, scaledQty, stockState } from '../../../../lab/labLogic';
+import { labOf, fmtDay, num, scaleFactor, scaledQty, scaledText, stockState } from '../../../../lab/labLogic';
 
 // Laboratorio: protocolli, ricette di reagenti, magazzino e registro campioni (db.lab). Si apre da Laboratorio (src/lab/).
 // opts: { kind: 'protocolli'|'reagenti'|'magazzino'|'campioni', ids?: [id], volume?: volume finale a cui scalare le ricette }
@@ -114,7 +114,7 @@ const reagentHtml = (r, brk, volume) => {
 <div class="d-rb-head"><div><h2 class="d-title d-rb-title">${esc(r.nome || 'Soluzione senza nome')}</h2><span class="d-kicker">${esc(r.categoria || 'Ricetta di laboratorio')}</span></div></div>
 ${meta([['Volume finale', final], ['Solvente', r.solvente], ['pH', r.ph], ['Concentrazione', r.concentrazione]])}
 ${f !== 1 ? `<p class="d-placeholder">Quantità ricalcolate da ${esc(r.volumeFinale)} ${esc(unit)} a ${esc(final)}.</p>` : ''}
-${form([['Componenti', comps], ['Preparazione', stepsIn(r.passaggi)], ['Conservazione', [r.conservazione, r.validita && `validità ${r.validita}`].filter(Boolean).map(esc).join(', ')], ['Sicurezza', txt(r.sicurezza)], ['Note', txt(r.note)]])}
+${form([['Componenti', comps], ['Preparazione', stepsIn((r.passaggi || []).map((p) => ({ ...p, testo: scaledText(p.testo, f) })))], ['Conservazione', [r.conservazione, r.validita && `validità ${r.validita}`].filter(Boolean).map(esc).join(', ')], ['Sicurezza', txt(r.sicurezza)], ['Note', txt(r.note)]])}
 </section>`;
 };
 

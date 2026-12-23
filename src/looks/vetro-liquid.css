@@ -190,6 +190,48 @@ html[data-look='vetro'] .m-nav::before {
 }
 html[data-look='vetro'] .m-brand { padding-left: 4px; }
 
+/* sopra la barra delle sezioni il contenuto sfuma nel fondo, come sotto l'intestazione: tagliato di netto, le schede
+   e le loro ombre lasciavano una riga con due tinte diverse. La fetta di fondo è quella della pagina, in trasparenza. */
+html[data-look='vetro'] .m-tabbar::before {
+    --barra: calc(60px + max(10px, env(safe-area-inset-bottom)));
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100dvh;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--v-bg);
+    -webkit-mask-image: linear-gradient(180deg, transparent calc(100% - var(--barra) - 40px), #000 calc(100% - var(--barra)));
+    mask-image: linear-gradient(180deg, transparent calc(100% - var(--barra) - 40px), #000 calc(100% - var(--barra)));
+}
+
+/* i passi della visita, come l'intestazione: ridisegnano la loro fetta di fondo, senza velo né stacco.
+   L'elenco dei passi scorre di lato e taglierebbe l'ombra della pastiglia a rettangolo: sul telefono non c'è. */
+@media (max-width: 639px) {
+    html[data-look='vetro'] body .visit-wizard > .vw-steps {
+        overflow: hidden;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 8px), transparent);
+        mask-image: linear-gradient(180deg, #000 calc(100% - 8px), transparent);
+    }
+    html[data-look='vetro'] body .visit-wizard > .vw-steps::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100dvh;
+        z-index: -1;
+        pointer-events: none;
+        background: var(--v-bg);
+    }
+    html[data-look='vetro'] body .visit-wizard > .vw-steps .vw-step { box-shadow: none; }
+    html[data-look='vetro'] body .visit-wizard > .vw-steps .vw-step.is-active { box-shadow: inset 0 0 0 1px rgba(23, 24, 27, 0.1); }
+}
+
 /* barra delle sezioni: capsula di vetro sospesa, etichette monocromatiche, la scheda scelta ha la sua lente */
 html[data-look='vetro'] .m-tabbar {
     margin: 0 16px max(10px, env(safe-area-inset-bottom));
@@ -259,9 +301,6 @@ html[data-look='vetro'] .hq-tip { background: rgba(255, 255, 255, 0.92); border:
 /* la pillola di vetro ha 8px di bordo attorno ai tasti: l'etichetta scende un po' di più per staccarsi */
 html[data-look='vetro'] .hq-text { top: calc(100% + 18px); }
 
-/* avanzamento della nuova visita: filo con l'accento, come il tasto Avanti */
-html[data-look='vetro'] .vw-progress { top: 0; height: 3px; }
-html[data-look='vetro'] .vw-progress span { background: var(--accent); }
 
 /* tasto di chiusura delle finestre grafiche (Smart Plot): lente di vetro invece del nero pieno */
 html[data-look='vetro'] body .sp-close {

@@ -76,7 +76,7 @@ html body .fp-compare .vw-next.fp-add { flex: none; margin-top: 10px; width: 100
 /* sul telefono in verticale il nome sta sopra, intero; i quattro valori sotto, allineati alle intestazioni */
 @media (max-width: 639px) and (orientation: portrait) {
     html body .fp-cols, html body .fp-list button { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 6px; }
-    html body .fp-cols span:first-child { display: none; }
+    html body .fp-cols span:first-child { grid-column: 1 / -1; text-align: right; font-size: 11px; } /* di cosa sono i numeri sotto */
     html body .fp-list button > :first-child { grid-column: 1 / -1; text-align: left; white-space: normal; overflow: visible; }
     html body .fp-list button { height: auto; min-height: 52px; padding-top: 6px; padding-bottom: 6px; }
 }

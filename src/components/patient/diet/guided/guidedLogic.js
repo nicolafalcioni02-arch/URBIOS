@@ -1,5 +1,6 @@
 // Dieta guidata — logica pura (niente React): preset, calcolo del fabbisogno, scrittura degli obiettivi, totali.
 import { calculateRMR } from '../logic/clinicalFormulas';
+import { macroGrams } from '../logic/macros';
 import { foodValues, normalize } from '../../../../ai/foodMatcher';
 
 import { genId, todayIso, fmtLong, STATUSES } from '../../shared/planCommon';
@@ -103,7 +104,7 @@ export const typeTargetKcal = (calc, id) => computeTdee({ ...calc, laf: typeLaf(
 // ripartizione dei pasti: quella del tipo di giornata (se diversa) oppure quella comune
 export const distFor = (calc, type) => (type && calc.guided?.distByType?.[type]) || calc.distribution || [];
 
-export { macroGrams } from '../logic/macros';
+export { macroGrams };
 
 // Riempie SOLO i campi vuoti con i dati già noti (anagrafica e ultima visita), senza sovrascrivere nulla.
 export const prefillCalc = (calc, known) => {
@@ -264,15 +265,27 @@ export const scaleDayTo = (day, targetKcal) => {
     return { ...day, meals: day.meals.map((m) => ({ ...m, items: m.items.map((i) => ((parseFloat(i.weight) || 0) < 5 ? i : withGrams(i, Math.max(5, Math.round((parseFloat(i.weight) * f) / 5) * 5)))) })) };
 };
 
-// Stato di un giorno rispetto all'obiettivo: ok entro ±8%, altrimenti lontano.
-export const dayStatus = (day, tdee) => {
-    const k = dayTotals(day).kcal;
+// Stato di un giorno rispetto all'obiettivo (quello di `dayTarget`): in linea solo se kcal E macro stanno entro ±8%,
+// la stessa soglia dei grafici. `macro: true` = le kcal tornano ma un macronutriente no.
+export const TOLLERANZA = 0.08;
+export const dayStatus = (day, target) => {
+    const tot = dayTotals(day);
+    const k = tot.kcal;
     const empty = !day.meals.some((m) => m.items.length);
     if (empty) return { id: 'empty', label: 'Vuoto', color: '#9A988F', kcal: k };
+    const tdee = target?.isConfigured ? Number(target.kcal) : 0;
     if (!tdee) return { id: 'na', label: '', color: '#9A988F', kcal: k };
+    const off = (label, macro) => ({ id: 'off', macro, label, color: '#C2413A', kcal: k });
     const d = (k - tdee) / tdee;
-    if (Math.abs(d) <= 0.08) return { id: 'ok', label: 'In linea', color: '#1F8A5B', kcal: k };
-    return { id: 'off', label: d < 0 ? `${Math.round(-d * 100)}% sotto` : `${Math.round(d * 100)}% sopra`, color: '#C2413A', kcal: k };
+    if (Math.abs(d) > TOLLERANZA) return off(d < 0 ? `${Math.round(-d * 100)}% sotto` : `${Math.round(d * 100)}% sopra`, false);
+    const goal = macroGrams(tdee, target);
+    const [worst] = [['Carboidrati', 'c'], ['Proteine', 'p'], ['Grassi', 'f']]
+        .filter(([, m]) => goal[m] > 0)
+        .map(([name, m]) => [name, (tot[m] - goal[m]) / goal[m]])
+        .filter(([, x]) => Math.abs(x) > TOLLERANZA)
+        .sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]));
+    if (worst) return off(`${worst[0]} ${worst[1] > 0 ? '+' : '−'}${Math.round(Math.abs(worst[1]) * 100)}%`, true);
+    return { id: 'ok', label: 'In linea', color: '#1F8A5B', kcal: k };
 };
 
 // Adatta un piano proposto dall'AI al piano già impostato: stessi pasti, stesso LAF e macro.

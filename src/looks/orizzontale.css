@@ -3,6 +3,7 @@
 @media (orientation: landscape) and (max-height: 500px) {
     /* schermata iniziale: saluto a sinistra e tasti a destra, tutti e due centrati in altezza */
     html body .start-wrap.st-home:not(.st-new) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); grid-template-rows: 1fr auto auto 1fr; align-content: stretch; align-items: center; justify-content: center; column-gap: 40px; padding: 12px 24px; }
+    html body .start-wrap.st-home.st-home { padding-left: max(24px, env(safe-area-inset-left)) !important; padding-right: max(24px, env(safe-area-inset-right)) !important; }
     html body .st-home:not(.st-new) .st-testa { grid-column: 1; grid-row: 2; margin: 0; }
     html body .st-home:not(.st-new) > .start-foot { grid-column: 1; grid-row: 3; }
     html body .st-home:not(.st-new) > div.w-full, html body .st-home:not(.st-new) > .st-fine { grid-column: 2; grid-row: 1 / -1; margin: 0; }
@@ -67,11 +68,13 @@
     html body :is(.sheet-back, .vd-back, .dg-overlay, .fixed.inset-0):not(canvas, .sp-root) { padding-left: env(safe-area-inset-left) !important; padding-right: env(safe-area-inset-right) !important; }
 
     /* le sezioni: colonna a sinistra, al posto della barra in basso */
-    .m-rail { position: fixed; z-index: 40; left: env(safe-area-inset-left); top: 0; bottom: 0; width: 84px; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); border-right: 1px solid var(--line); }
+    .m-rail { position: fixed; z-index: 40; left: env(safe-area-inset-left); top: 0; bottom: 0; width: 84px; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); }
     .m-rail button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 60px; border-radius: 16px; font-size: 11px; font-weight: 600; line-height: 1.15; text-align: center; color: var(--muted); }
     .m-rail button i { font-size: 24px; }
     html body .m-rail button.on { background: var(--ink); color: #fff; }
     html body:has(.m-rail):not(:has(.vw-steps, .visit-bar)) #root .m-shell, html body:has(.m-rail):not(:has(.vw-steps, .visit-bar)) #root > .h-screen > div:not(.contents) { padding-left: calc(env(safe-area-inset-left) + 92px); }
+    /* le schermate dentro la schermata (Agenda) non rimettono il margine della barra laterale */
+    html body:has(.m-rail):not(:has(.vw-steps, .visit-bar)) #root .m-shell .m-shell.m-shell:not(.fixed) { padding-left: 0 !important; padding-right: 0 !important; }
 
     /* intestazione bassa, col titolo sempre visibile */
     html body .m-nav.m-nav { padding: 6px 12px 8px; }
@@ -254,10 +257,11 @@ html[data-kb] body :is(.m-tabbar, .ph-foot, .visit-bar, .dg-foot) { display: non
 
 .ph-fab { display: none; }
 @media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
-    .ph-fab { position: fixed; z-index: 35; right: calc(16px + env(safe-area-inset-right)); bottom: calc(92px + env(safe-area-inset-bottom)); width: 58px; height: 58px; display: grid; place-items: center; border-radius: 999px; background: var(--ink); color: #fff; font-size: 26px; box-shadow: 0 10px 26px rgba(18, 19, 23, .28); }
+    .ph-fab { position: fixed; z-index: 35; right: calc(16px + env(safe-area-inset-right)); bottom: calc(112px + env(safe-area-inset-bottom)); width: 58px; height: 58px; display: grid; place-items: center; border-radius: 999px; background: var(--ink); color: #fff; font-size: 26px; box-shadow: 0 10px 26px rgba(18, 19, 23, .28); }
     html[data-kb] body .ph-fab { display: none; }
 }
-@media (orientation: landscape) and (max-height: 500px) { .ph-fab { bottom: calc(14px + env(safe-area-inset-bottom)); } }
+/* coricato l'ombra è corta: Safari la taglierebbe di netto al margine di sicurezza */
+@media (orientation: landscape) and (max-height: 500px) { .ph-fab { bottom: calc(14px + env(safe-area-inset-bottom)); box-shadow: 0 6px 14px -2px rgba(18, 19, 23, .26); } }
 
 html body:has(.vw-steps, .visit-bar) :is(.m-tabbar, .m-rail) { display: none; }
 
@@ -314,7 +318,6 @@ html body:has(.ph-foot) .dg-root .dg-body { padding-bottom: 10px; }
 @media (orientation: landscape) and (max-height: 500px) {
     html body .visit-wizard .visit-bar:has(.ph-parti) { display: flex; align-items: center; gap: 10px; }
     html body .visit-wizard .visit-bar .ph-parti { flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; }
-    html body .visit-wizard .visit-bar:has(.ph-parti) .vw-progress { display: none; }
     html body .visit-wizard .visit-bar:has(.ph-parti) > .max-w-5xl { flex: none; margin: 0; }
 }
 @media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {

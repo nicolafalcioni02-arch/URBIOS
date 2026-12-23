@@ -3,7 +3,6 @@ import { computeTotals, euro, label, num } from '../../../../invoices/invoiceLog
 
 // Fattura/parcella: si compone SOLO dalla fotografia salvata in patient.fatture, quindi si ristampa sempre uguale.
 
-const LOGO = '<svg class="d-inv-logo" xmlns="http://www.w3.org/2000/svg" viewBox="304.2 290.6 647.1 647.1"><path fill="#1F242B" d="M945.28,614.13 A317.54,317.54 0 1,0 940.29,670.16 A92.62,92.62 0 1,0 757.31,641.74 A211.69,211.69 0 0,1 378.07,741.14 A145.54,145.54 0 0,1 403.97,539.87 L534.29,436.27 A277.85,277.85 0 0,1 783.13,386.57 A105.85,105.85 0 0,1 859.53,478.14 A52.92,52.92 0 0,0 887.94,520.05 A105.85,105.85 0 0,1 945.28,614.13 Z"/></svg>';
 
 export const invoicesOf = (patient) => [...(patient?.fatture || [])].sort((a, b) => String(b.data).localeCompare(String(a.data)) || b.numero - a.numero);
 export const pickInvoice = (patient, id) => invoicesOf(patient).find((x) => x.id === id) || invoicesOf(patient)[0];
@@ -33,7 +32,7 @@ export const buildInvoiceHtml = ({ patient, opts = {} }) => {
     const pay = [inv.metodo && `<div><b>${esc(inv.metodo)}</b></div>`, e.iban && `<div>IBAN ${esc(e.iban)}</div>`, e.banca && `<div>${esc(e.banca)}</div>`].filter(Boolean).join('');
     const foot = [e.nome, e.indirizzo, e.piva && `P.IVA ${e.piva}`].filter(Boolean).join(' · ');
     return `<div class="d-doc d-inv-doc">
-        <div class="d-inv-head"><div class="d-inv-brand">${LOGO}<span>URBIOS</span></div>
+        <div class="d-inv-head"><div class="d-inv-brand">${e.logo ? `<img class="d-inv-logo" src="${esc(e.logo)}" alt="">` : ''}<span>${esc(e.nome || '')}</span></div>
         <div class="d-inv-contact">${String(e.contatti || '').split(' · ').filter(Boolean).map((x) => `<div>${esc(x)}</div>`).join('')}</div></div>
         <div class="d-inv-title"><div><div class="d-inv-kick">Fattura</div><div class="d-inv-num">N. ${esc(label(inv))}</div></div><span class="d-inv-chip ${status[1]}">${status[0]}</span></div>
         <div class="d-inv-meta">${cell('Data di emissione', fmtDate(inv.data))}${cell('Pagamento', inv.metodo || '—')}${cell(paid ? 'Incassata il' : 'Da pagare entro', paid ? fmtDate(inv.dataPag || inv.data) : inv.scadenza ? fmtDate(inv.scadenza) : status[0])}</div>

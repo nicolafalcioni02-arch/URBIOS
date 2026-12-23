@@ -83,6 +83,7 @@ const LabInner = ({ db, onUpdateDb, onBack }) => {
     const printIds = (ids, extra) => printCenter.open([{ type: 'lab', kind: view, ids, volume: view === 'reagenti' ? vol : '', ...extra }]);
     // nuovo esperimento da un protocollo registrato: titolo, stanza, posizioni, materiali e passaggi si copiano (poi si lavora in sola lettura)
     const startFrom = (proto, stay) => {
+        if (proto.stato && proto.stato !== 'In vigore' && !window.confirm(`«${proto.titolo || 'Questo protocollo'}» è in stato «${proto.stato}», non «In vigore». Avviare lo stesso l’esperimento?`)) return null;
         const sec = sectionOf('quaderno');
         const rec = { id: newId(sec.prefix), ...sec.empty(lab), titolo: proto.titolo, protocolloId: proto.id, stanza: proto.stanza || '', posizioni: proto.posizioni || '', passaggi: (proto.passaggi || []).map((x) => ({ ...x, fatto: false })), materiali: (proto.materiali || []).map((m) => ({ ...m })) };
         saveRecord(onUpdateDb, 'quaderno', rec);

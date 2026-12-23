@@ -66,7 +66,7 @@ export const draftInvoice = (patient, prof = {}, visit = null, menu = null, serv
         metodo: String(prof.metodi_pagamento || '').split(',')[0].trim(),
         stato: 'da_incassare',
         scadenza: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
-        note: (menu ? '' : prof.note_fattura) || (forf ? 'Operazione effettuata ai sensi dell’art. 1, commi 54-89, L. 190/2014 (regime forfettario).' : ''),
+        note: (menu ? '' : prof.note_fattura) || (forf ? 'Operazione effettuata ai sensi dell’art. 1, commi 54-89, L. 190/2014 (regime forfettario).' : !menu && Number(prof.fatt_iva ?? 22) === 0 ? 'Prestazione sanitaria esente IVA ai sensi dell’art. 10, n. 18, DPR 633/72.' : ''),
     };
 };
 

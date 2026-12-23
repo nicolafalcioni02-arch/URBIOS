@@ -15,7 +15,7 @@ training/
 │   └── useTrainingDragDrop.js
 ├── logic/                    PURE (niente React): si collaudano da sole
 │   ├── trainingModel.js      struttura dati, factory, riassunto serie, massimali, profilo cliente
-│   ├── analysis.js           volume per muscolo, tonnellaggio, durata, kcal, sRPE, monotonia/strain, ACWR, AVVISI
+│   ├── analysis.js           volume per muscolo, tonnellaggio, durata, kcal, sRPE, monotonia/strain, ACWR, AVVISI, mancanze (cosa impedisce il «tutto in ordine»)
 │   ├── periodization.js      generatore di progressioni (lineare, doppia, 5/3/1, RPE) con scarico
 │   ├── printPlan.js          scheda → struttura di stampa (colonne dinamiche)
 │   ├── exerciseMedia.js      nome esercizio → figure (catalogo + foto del professionista)

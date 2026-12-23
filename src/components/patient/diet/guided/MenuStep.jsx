@@ -158,7 +158,7 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
     }
 
     const tot = dayTotals(day);
-    const st = dayStatus(day, tdee);
+    const st = dayStatus(day, targetOf(day));
     const budgetFor = (meal) => {
         const d = distFor(calcData, day.type && day.targets ? day.type : undefined).find((x) => String(x.name).toLowerCase() === String(meal.title).toLowerCase());
         return d && tdee ? Math.round((tdee * (Number(d.value) || 0)) / 100) : 0;
@@ -173,7 +173,7 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
             <div className={compact && single ? 'hidden' : 'flex items-center gap-2 mt-4'}>
                 <div className={compact ? 'flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 flex-1 min-w-0 t-fade' : 'mt-view gd-tabs'}>
                     {dietDays.map((d, i) => {
-                        const sd = dayStatus(d, tdeeOf(d));
+                        const sd = dayStatus(d, targetOf(d));
                         return (
                             <button
                                 key={d.id}
@@ -229,7 +229,7 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
             {!compact && (
                 <div className="dg-sticky">
                     <DayCharts tot={tot} tdee={Math.round(tdee)} gT={gT} meals={day.meals.map((m) => ({ id: m.id, title: m.title, kcal: mealKcal(m), target: budgetFor(m) }))}>
-                        {st.id === 'off' && tot.kcal > 0 && tdee / tot.kcal >= 0.5 && tdee / tot.kcal <= 1.8 ? (
+                        {st.id === 'off' && !st.macro && tot.kcal > 0 && tdee / tot.kcal >= 0.5 && tdee / tot.kcal <= 1.8 ? (
                             <button className="dg-link" onClick={() => update((days) => days.map((d) => (d.id === day.id ? scaleDayTo(d, tdee) : d)))}>
                                 <i className="ph ph-magic-wand"></i> Adatta le quantità a {Math.round(tdee)} kcal
                             </button>
@@ -259,7 +259,7 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
                     <Bar label="Proteine" value={tot.p} target={gT.p} unit="g" color="#1F8A5B" />
                     <Bar label="Grassi" value={tot.f} target={gT.f} unit="g" color="#8A8780" />
                 </div>
-                {st.id === 'off' && tot.kcal > 0 && tdee / tot.kcal >= 0.5 && tdee / tot.kcal <= 1.8 && (
+                {st.id === 'off' && !st.macro && tot.kcal > 0 && tdee / tot.kcal >= 0.5 && tdee / tot.kcal <= 1.8 && (
                     <button className="dg-link mt-3" onClick={() => update((days) => days.map((d) => (d.id === day.id ? scaleDayTo(d, tdee) : d)))}>
                         <i className="ph ph-magic-wand"></i> Adatta le quantità a {tdee} kcal
                     </button>
@@ -473,9 +473,10 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
                             </div>
                             <div className="ph-grams">
                                 <button type="button" aria-label="10 grammi in meno" onClick={() => grams(Math.max(0, g - 10))}><i className="ph ph-minus"></i></button>
-                                <label><input inputMode="decimal" value={it.weight} onChange={(e) => grams(e.target.value)} aria-label="Grammi" /> g</label>
+                                <label><input inputMode="decimal" value={it.weight} onChange={(e) => grams(e.target.value)} aria-label="Grammi" aria-invalid={g > 1500 || undefined} /> g</label>
                                 <button type="button" aria-label="10 grammi in più" onClick={() => grams(g + 10)}><i className="ph ph-plus"></i></button>
                             </div>
+                            {g > 1500 && <p className="fld-warn" role="status">{g} g sono tanti per un solo alimento: controlla la quantità.</p>}
                             {(it.subs || []).map((alt) => (
                                 <div key={alt.id} className="dg-alt">
                                     <span>oppure {alt.name}, {alt.weight} g</span>

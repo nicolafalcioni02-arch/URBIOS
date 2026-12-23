@@ -5,15 +5,16 @@ import { generateAdvancedInterpretation } from './logic/somatotypeInterpretation
 import { ConfirmSaveModal } from './modals/ConfirmSaveModal';
 import { AnalisiHeader } from './sections/AnalisiHeader';
 import { usePrintCenter } from '../../components/reports/printCenter/PrintCenterProvider';
-import { computeSomatotype } from './logic/somatotype';
+import { computeSomatotype, somatotipoCompleto } from './logic/somatotype';
 import { buildBodyModel } from './logic/bodyModel';
 import { getComposition } from './logic/composition';
 import { Body3D } from './sections/Body3D';
 import { BodyCompositionCharts } from './sections/BodyCompositionCharts';
+import { SexMissing } from '../../components/ui/SexMissing';
 
 export const Analisi = ({ onClose, patient, visitData, updateDraft, report, sesso, eta, visitId = null }) => {
     // --- STATI ---
-    const [somatoValues, setSomatoValues] = useState({ endo: 0, meso: 0, ecto: 0 });
+    const [somatoValues, setSomatoValues] = useState({ endo: null, meso: null, ecto: null, mancano: {} });
     const [tab, setTab] = useState('comp');
     const [layer3d, setLayer3d] = useState('circ');
     const printCenter = usePrintCenter();
@@ -36,7 +37,7 @@ export const Analisi = ({ onClose, patient, visitData, updateDraft, report, sess
         setSomatoValues(calculatedValues);
 
         if (!savedInterpretation) {
-            setInterpretationText(generateAdvancedInterpretation(calculatedValues.endo, calculatedValues.meso, calculatedValues.ecto));
+            setInterpretationText(somatotipoCompleto(calculatedValues) ? generateAdvancedInterpretation(calculatedValues.endo, calculatedValues.meso, calculatedValues.ecto) : '');
         } else {
             setInterpretationText(savedInterpretation);
         }
@@ -44,17 +45,18 @@ export const Analisi = ({ onClose, patient, visitData, updateDraft, report, sess
 
     // --- GESTORI ---
     const handleManualChange = (field, value) => {
-        const newVal = parseFloat(value) || 0;
+        const newVal = Number.isFinite(parseFloat(value)) ? parseFloat(value) : null;
         const newValues = { ...somatoValues, [field]: newVal };
         setSomatoValues(newValues);
-        setInterpretationText(generateAdvancedInterpretation(newValues.endo, newValues.meso, newValues.ecto));
+        setInterpretationText(somatotipoCompleto(newValues) ? generateAdvancedInterpretation(newValues.endo, newValues.meso, newValues.ecto) : '');
     };
 
     // Questo viene chiamato quando clicchi "Conferma" nel modale
     const executeSave = () => {
         if (updateDraft) {
             updateDraft('somatotipo_interpretazione', interpretationText);
-            updateDraft('somatotipo_valori', somatoValues);
+            const { endo, meso, ecto } = somatoValues;
+            updateDraft('somatotipo_valori', { endo, meso, ecto });
 
             setShowConfirmModal(false); // Chiudi modale conferma
             setShowSaveAlert(true); // Mostra successo
@@ -96,7 +98,7 @@ export const Analisi = ({ onClose, patient, visitData, updateDraft, report, sess
     const comp = getComposition(visitData || {}, report || {}, sesso, eta);
 
     return ReactDOM.createPortal(
-        <div className="fixed top-0 left-0 w-screen h-screen z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4 fade-enter">
+        <div className="an-veil fixed top-0 left-0 w-screen h-screen z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4 fade-enter">
             <div style={{ background: '#F6F5F2' }} className="w-full max-w-[1680px] h-full sm:h-[95vh] rounded-none sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden relative border border-gray-200">
                 {/* --- HEADER --- */}
                 <AnalisiHeader onClose={onClose} patient={patient} />
@@ -151,6 +153,7 @@ export const Analisi = ({ onClose, patient, visitData, updateDraft, report, sess
                             </button>}
                             </div>
                             <div className="flex-1 min-h-0 lg:overflow-y-auto pr-1 pb-6">
+                        <SexMissing patient={patient} />
                         {tab === 'comp' && <BodyCompositionCharts visitData={visitData} report={report} sesso={sesso} eta={eta} patient={patient} date={visitData?.data} />}
                         {tab === 'somato' && (<>
                         {/* ============================================================ */}
@@ -192,7 +195,16 @@ export const Analisi = ({ onClose, patient, visitData, updateDraft, report, sess
                             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 sm:gap-12">
                                 {/* --- COLONNA SINISTRA: GRAFICO --- */}
                                 <div className="flex items-center justify-center bg-gray-50/50 rounded-2xl border border-gray-100 p-4">
-                                    <Somatocarta endo={somatoValues.endo} meso={somatoValues.meso} ecto={somatoValues.ecto} />
+                                    {somatotipoCompleto(somatoValues) ? (
+                                        <Somatocarta endo={somatoValues.endo} meso={somatoValues.meso} ecto={somatoValues.ecto} />
+                                    ) : (
+                                        <div className="text-sm text-gray-700 w-full py-6" role="status">
+                                            <p className="font-bold mb-2">Dati insufficienti per la somatocarta</p>
+                                            {[['endo', 'Endo'], ['meso', 'Meso'], ['ecto', 'Ecto']]
+                                                .filter(([k]) => somatoValues[k] === null && somatoValues.mancano?.[k]?.length)
+                                                .map(([k, nome]) => <p key={k} className="leading-relaxed"><b>{nome}</b>: {somatoValues.mancano[k].length > 1 ? 'mancano' : 'manca'} {somatoValues.mancano[k].join(', ')}.</p>)}
+                                        </div>
+                                    )}
                                 </div>
 
                                 {/* --- COLONNA DESTRA: INPUT & REPORT --- */}
@@ -205,7 +217,9 @@ export const Analisi = ({ onClose, patient, visitData, updateDraft, report, sess
                                                 type="number"
                                                 step="0.1"
                                                 className="w-full text-center bg-transparent text-3xl font-black text-rose-600 outline-none group-hover:scale-110 transition-transform"
-                                                value={somatoValues.endo.toFixed(1)}
+                                                value={somatoValues.endo?.toFixed(1) ?? ''}
+                                                placeholder="–"
+                                                aria-label="Endo"
                                                 onChange={(e) => handleManualChange('endo', e.target.value)}
                                             />
                                         </div>
@@ -215,7 +229,9 @@ export const Analisi = ({ onClose, patient, visitData, updateDraft, report, sess
                                                 type="number"
                                                 step="0.1"
                                                 className="w-full text-center bg-transparent text-3xl font-black text-emerald-600 outline-none group-hover:scale-110 transition-transform"
-                                                value={somatoValues.meso.toFixed(1)}
+                                                value={somatoValues.meso?.toFixed(1) ?? ''}
+                                                placeholder="–"
+                                                aria-label="Meso"
                                                 onChange={(e) => handleManualChange('meso', e.target.value)}
                                             />
                                         </div>
@@ -225,7 +241,9 @@ export const Analisi = ({ onClose, patient, visitData, updateDraft, report, sess
                                                 type="number"
                                                 step="0.1"
                                                 className="w-full text-center bg-transparent text-3xl font-black text-blue-600 outline-none group-hover:scale-110 transition-transform"
-                                                value={somatoValues.ecto.toFixed(1)}
+                                                value={somatoValues.ecto?.toFixed(1) ?? ''}
+                                                placeholder="–"
+                                                aria-label="Ecto"
                                                 onChange={(e) => handleManualChange('ecto', e.target.value)}
                                             />
                                         </div>
@@ -241,7 +259,7 @@ export const Analisi = ({ onClose, patient, visitData, updateDraft, report, sess
                                                 className="w-full h-full bg-transparent border-none outline-none resize-none text-sm text-gray-700 leading-relaxed font-mono p-4"
                                                 value={interpretationText}
                                                 onChange={(e) => setInterpretationText(e.target.value)}
-                                                placeholder="Il referto verrà generato qui..."
+                                                placeholder={somatotipoCompleto(somatoValues) ? 'Il referto verrà generato qui...' : 'Il referto si genera quando ci sono tutti i dati.'}
                                                 style={{ whiteSpace: 'pre-wrap' }}
                                             />
                                         </div>

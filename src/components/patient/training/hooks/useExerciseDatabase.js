@@ -1,3 +1,4 @@
+import { ask, importaDb } from '../../../ui/ask';
 import { defaultDB } from '../data/defaultExerciseDB';
 import { mergeCatalogIntoDb, normName } from '../logic/exerciseMedia';
 
@@ -59,23 +60,10 @@ export const useExerciseDatabase = ({ exerciseDB, newEx, setExerciseDB, setNewEx
         a.click();
     };
 
-    const importJSON = (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-            try {
-                setExerciseDB(JSON.parse(ev.target.result));
-                alert('Importato!');
-            } catch (err) {
-                alert('File errato');
-            }
-        };
-        reader.readAsText(file);
-    };
+    const importJSON = (e) => importaDb(e, exerciseDB, setExerciseDB, 'gli esercizi');
 
     const resetDatabase = () => {
-        if (window.confirm('Reset Default?')) setExerciseDB([...defaultDB]);
+        ask('Ripristinare gli esercizi di partenza? Quelli aggiunti o modificati da te si perdono.', 'Ripristina').then((ok) => ok && setExerciseDB([...defaultDB]));
     };
 
     return { addExerciseToDB, updateDbEx, deleteExDB, exportJSON, importJSON, resetDatabase, addCatalog, setExercisePhotos };

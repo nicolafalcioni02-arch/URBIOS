@@ -3,6 +3,7 @@ import { NavSlot } from '../../../../stile/PatientNav';
 import ReactDOM from 'react-dom';
 import { InvoiceIcon } from '../../../../invoices/InvoiceIcon';
 import { fmtKg, fmtDelta } from './historyFormat';
+import { tonoPeso, versoPeso } from '../../../../logic/peso';
 
 // che cosa è stato fatto in una visita: documenti firmati quel giorno, misure, esami, piano alimentare, scheda di allenamento
 const MEASURE_KEYS = /^(peso|altezza|cm_|circ_|pl_|dm_|biva_)/;
@@ -81,6 +82,7 @@ export const VisitList = ({ patient, filteredVisits, events = [], recipes = {}, 
         </>
     );
     const firstVisit = [...sortedVisits].reverse().find((v) => !v.note?.includes('Solo Dieta'));
+    const verso = versoPeso(patient); // verde = va dalla parte giusta per questo paziente
 
     if (nuovo) {
         // ogni scheda sta sulla riga della visita di quel giorno; quelle di altri giorni hanno una riga loro
@@ -150,7 +152,7 @@ export const VisitList = ({ patient, filteredVisits, events = [], recipes = {}, 
                                         {visit.note && !onlyPlan && icon('Leggi la nota', 'Nota', () => setNoteVisit(visit))}
                                     </td>
                                     <td>{onlyPlan ? '' : fmtKg(visit.peso)}</td>
-                                    <td style={{ color: delta < 0 ? 'var(--ok)' : delta > 0 ? 'var(--bad)' : undefined }}>{delta === null ? '' : fmtDelta(delta)}</td>
+                                    <td style={{ color: tonoPeso(delta, verso) }}>{delta === null ? '' : fmtDelta(delta)}</td>
                                     <td>
                                         <button className="nv-link" title="Apri la dieta" onClick={stop(() => onOpenDiet && onOpenDiet(visit))}>{badge.label}</button>
                                     </td>
@@ -279,7 +281,7 @@ export const VisitList = ({ patient, filteredVisits, events = [], recipes = {}, 
                                                 </button>
                                             )}
                                         </div>
-                                        <div className="hs-l3" style={{ color: delta < 0 ? 'var(--ok)' : delta > 0 ? 'var(--bad)' : undefined }}>
+                                        <div className="hs-l3" style={{ color: tonoPeso(delta, verso) }}>
                                             {delta === null ? (
                                                 'prima visita'
                                             ) : (

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import ReactDOM from 'react-dom';
-import { analyzeScheda } from '../logic/analysis';
+import { analyzeScheda, mancanzeScheda } from '../logic/analysis';
 import { MuscleBars } from './MuscleBars';
 import { AnalysisNuovo } from './AnalysisNuovo';
 import { WeekLoadChart } from './WeekLoadChart';
@@ -16,6 +16,7 @@ export const AnalysisModal = ({ weeks, header, massimali, profile, onClose }) =>
     const [sel, setSel] = useState(A.weeks[0] ? A.weeks[0].id : null);
     const W = A.weeks.find((w) => w.id === sel) || A.weeks[0];
     const warns = A.warnings;
+    const gaps = mancanzeScheda(weeks, header);
     // Nuovo: lo stesso avviso ripetuto in più settimane diventa una riga sola
     const nuovo = document.documentElement.dataset.look === 'nuovo';
     const grouped = nuovo
@@ -62,7 +63,11 @@ export const AnalysisModal = ({ weeks, header, massimali, profile, onClose }) =>
                         hint="Indicazioni di supporto alla programmazione basate sulla letteratura: la decisione resta del professionista."
                     >
                         {warns.length === 0 && (
-                            <div style={{ fontSize: 13, color: '#1E7B34' }}>✓ Nessun avviso: volume, carico e distribuzione sono nelle fasce indicate.</div>
+                            gaps.length ? (
+                                <div style={{ fontSize: 13 }}>Nessun avviso, ma il controllo è incompleto. {gaps.join(' ')}</div>
+                            ) : (
+                                <div style={{ fontSize: 13, color: '#1E7B34' }}>Nessun avviso: volume, carico e distribuzione sono nelle fasce indicate.</div>
+                            )
                         )}
                         {grouped.slice(0, 40).map((w, i) => {
                             const [bg, fg, ic] = COLORS[w.level];

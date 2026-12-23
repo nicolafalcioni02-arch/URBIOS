@@ -4,7 +4,7 @@ import { ActionSheet } from '../../../mobile/MobileChrome';
 import { SupplementSheet } from './MealSheets';
 import { confetti } from '../../shared/fx';
 import { SendToPatient } from '../../../../connect/ui/SendToPatient';
-import { STATUSES, dayTarget, dayTypeOf, dayStatus, dayTotals, patchVisit, setPlanStatus, statusOf } from './guidedLogic';
+import { STATUSES, dayTarget, dayTypeOf, dayStatus, dayTotals, macroGrams, patchVisit, setPlanStatus, statusOf } from './guidedLogic';
 
 // Passo 3 — Consegna: controllo finale, poi stampa, analisi e stato del piano.
 
@@ -22,8 +22,17 @@ const Action = ({ icon, title, sub, onClick, primary }) => (
 export const DeliverStep = ({ db, patient, targets, dietDays, visitaAttiva, onUpdateDb, onPrint, onAnalysis, onChart, onMenu }) => {
     const tdee = targets?.isConfigured ? targets.kcal : 0;
     const tdeeOf = (d) => (dayTarget(d, targets)?.isConfigured ? dayTarget(d, targets).kcal : 0);
-    const rows = dietDays.map((d) => ({ d, st: dayStatus(d, tdeeOf(d)), tot: dayTotals(d), emptyMeals: d.meals.filter((m) => m.items.length === 0).length }));
+    const rows = dietDays.map((d) => ({ d, st: dayStatus(d, dayTarget(d, targets)), goal: tdeeOf(d) ? macroGrams(tdeeOf(d), dayTarget(d, targets)) : null, tot: dayTotals(d), emptyMeals: d.meals.filter((m) => m.items.length === 0).length }));
     const problems = rows.filter((r) => r.st.id === 'off' || r.st.id === 'empty' || r.emptyMeals > 0).length;
+    // senza giorni o senza obiettivo non c'è niente da confrontare: non si può dire «tutto in ordine»
+    const verdict = !rows.length
+        ? 'Il piano è ancora vuoto.'
+        : rows.some((r) => r.st.id === 'na')
+          ? 'Senza un obiettivo il piano non si può confrontare: impostalo negli Obiettivi.'
+          : problems === 0
+            ? 'Tutto in ordine: puoi consegnare il piano.'
+            : `${problems} ${problems === 1 ? 'giorno merita' : 'giorni meritano'} un’occhiata prima della consegna.`;
+    const macro = (tot, goal, m) => `${Math.round(tot[m])}${goal && goal[m] ? ` / ${goal[m]}` : ''} g`;
     const det = visitaAttiva?.dettagli || {};
     const supplements = Array.isArray(det.diet_supplements) ? det.diet_supplements : [];
     const advice = Array.isArray(det.diet_notes) ? det.diet_notes : [];
@@ -33,12 +42,12 @@ export const DeliverStep = ({ db, patient, targets, dietDays, visitaAttiva, onUp
     const sep = document.documentElement.dataset.look === 'nuovo' ? ', ' : ' · ';
     return (
         <div className="max-w-3xl mx-auto dg-in">
-            <p className="dg-sub">{problems === 0 ? 'Tutto in ordine: puoi consegnare il piano.' : `${problems} ${problems === 1 ? 'giorno merita' : 'giorni meritano'} un’occhiata prima della consegna.`}</p>
+            <p className="dg-sub">{verdict}</p>
 
             <section className="dg-card">
                 <p className="dg-q">Riepilogo dei giorni</p>
                 {rows.length === 0 && <p className="text-[14px] text-[color:var(--muted)]">Non c’è ancora nessun giorno nel piano.</p>}
-                {rows.map(({ d, st, tot, emptyMeals }) => (
+                {rows.map(({ d, st, tot, goal, emptyMeals }) => (
                     <div key={d.id} className="dg-row">
                         <i className={`ph ${st.id === 'ok' ? 'ph-check-circle' : st.id === 'empty' ? 'ph-circle-dashed' : 'ph-warning'} text-xl`} style={{ color: st.color }}></i>
                         <div className="flex-1 min-w-0">
@@ -47,7 +56,9 @@ export const DeliverStep = ({ db, patient, targets, dietDays, visitaAttiva, onUp
                                 {dayTypeOf(d) && d.targets && <em className="dg-badge-type">{dayTypeOf(d).short || dayTypeOf(d).label}</em>}
                             </p>
                             <p className="text-[12.5px] text-[color:var(--muted)]">
-                                {Math.round(tot.kcal)}{tdeeOf(d) ? ` / ${Math.round(tdeeOf(d))}` : ''} kcal{sep}C {Math.round(tot.c)} g{sep}P {Math.round(tot.p)} g{sep}G {Math.round(tot.f)} g
+                                {Math.round(tot.kcal)}{tdeeOf(d) ? ` / ${Math.round(tdeeOf(d))}` : ''} kcal{['c', 'p', 'f'].map((m) => (
+                                    <React.Fragment key={m}>{sep}<span className="whitespace-nowrap">{m === 'f' ? 'G' : m.toUpperCase()} {macro(tot, goal, m)}</span></React.Fragment>
+                                ))}
                                 {emptyMeals > 0 && st.id !== 'empty' ? ` · ${emptyMeals} ${emptyMeals === 1 ? 'pasto vuoto' : 'pasti vuoti'}` : ''}
                             </p>
                         </div>

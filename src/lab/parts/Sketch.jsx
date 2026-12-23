@@ -1,5 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Icon } from '../ui/icons';
+import { useCompact } from '../../hooks/useCompact';
 
 // Appunti a mano: scrivi o disegna con il dito (o la Apple Pencil), anche sopra una foto.
 // Strumenti: penna, evidenziatore, gomma, forme (linea, freccia, rettangolo, ellisse), testo, forbici (ritaglia / taglia via un'area).
@@ -58,6 +60,7 @@ const paint = (ctx, s) => {
 const norm = (a, b) => ({ x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(b[0] - a[0]), h: Math.abs(b[1] - a[1]) });
 
 export const Sketch = ({ initial, onSave, onDelete, onClose }) => {
+    const phone = useCompact(639);
     const wrap = useRef(null);
     const cv = useRef(null);
     const cur = useRef(null);
@@ -175,7 +178,7 @@ export const Sketch = ({ initial, onSave, onDelete, onClose }) => {
     const TOOLS = [['pen', 'Penna'], ['hl', 'Evidenziatore'], ['erase', 'Gomma'], ['shape', 'Forme'], ['text', 'Testo'], ['cut', 'Forbici']];
     const canSave = strokes.length > 0 || snaps.length > 0;
 
-    return (
+    const ui = (
         <div className="sk" role="dialog" aria-label="Scrivi o disegna">
             <header className="sk-top">
                 <button type="button" className="sk-ib" onClick={close} aria-label="Chiudi"><Icon name="x" size={22} /></button>
@@ -239,4 +242,6 @@ export const Sketch = ({ initial, onSave, onDelete, onClose }) => {
             )}
         </div>
     );
+    // sul telefono va messo sul body: dentro la pagina Safari lo lasciava sotto l'intestazione e il dock, e «Salva» non si vedeva
+    return phone ? createPortal(ui, document.body) : ui;
 };

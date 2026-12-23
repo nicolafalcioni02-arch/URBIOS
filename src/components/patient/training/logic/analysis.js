@@ -253,6 +253,25 @@ export const analyzeScheda = ({ weeks, header = {}, massimali = {}, profile = nu
     return { goal, level: header.livello || '', weeks: ws, warnings: buildWarnings(ws, goal, header.livello || '') };
 };
 
+// ---------- mancanze ----------
+// Cosa manca perché il controllo valga qualcosa: finché c'è una di queste voci niente «tutto in ordine».
+export const mancanzeScheda = (weeks, header = {}) => {
+    const days = (weeks || []).flatMap((w) => w.days || []);
+    const exs = days.flatMap((d) => d.exercises || []);
+    const named = (e) => String(e.name || '').trim();
+    const out = [];
+    const emptyDays = days.filter((d) => !(d.exercises || []).some(named)).length;
+    if (!days.length) out.push('La scheda non ha ancora nessuna seduta.');
+    else if (emptyDays) out.push(`${emptyDays} ${emptyDays === 1 ? 'seduta è vuota' : 'sedute sono vuote'}.`);
+    const unnamed = exs.filter((e) => !named(e)).length;
+    if (unnamed) out.push(`${unnamed} ${unnamed === 1 ? 'esercizio è senza nome' : 'esercizi sono senza nome'}.`);
+    const bare = exs.filter((e) => named(e) && !(e.sets || []).some((s) => String(s.reps ?? '').trim())).length;
+    if (bare) out.push(`${bare} ${bare === 1 ? 'esercizio è' : 'esercizi sono'} senza ripetizioni o tempo.`);
+    // header null: si guardano solo gli esercizi (spunta della singola settimana)
+    if (header && (!header.tipo || !header.livello)) out.push('Obiettivo o livello non scelti: volume, ripetizioni e recuperi non si possono controllare.');
+    return out;
+};
+
 // ---------- avvisi ----------
 const f1 = (x) => (Number.isFinite(x) ? Math.round(x * 10) / 10 : x);
 export const buildWarnings = (weeks, goal, level) => {

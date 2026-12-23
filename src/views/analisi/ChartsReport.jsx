@@ -3,6 +3,7 @@ import { SomatocartaPrint } from '../../components/charts/somatocarta/Somatocart
 import { BodyCompositionCharts } from './sections/BodyCompositionCharts';
 import { snapshotBody } from './sections/Body3D';
 import { PLI_SITES } from './sections/measureSites';
+import { somatotipoCompleto } from './logic/somatotype';
 
 // Report grafici: due pagine fisse (corpo 3D e indici; grafici, andamento e parametri) usate dal Centro stampa.
 export const chartsCss = `
@@ -41,8 +42,8 @@ const paramGroups = (d, rep) => {
         ])],
         ['Pliche', rows(PLI_SITES.map((s) => [s.label, pv(d[s.key]), 'mm']))],
         ['Diametri', rows([
-            ['Omero', pv(d.dm_omero), 'mm'], ['Femore', pv(d.dm_femore), 'mm'], ['Polso', pv(d.dm_polso), 'mm'],
-            ['Biacromiale', pv(d.dm_biacrom), 'mm'], ['Bi-iliaco', pv(d.dm_biiliaco), 'mm'], ['Torace trasv.', pv(d.dm_torace_trasv), 'mm'],
+            ['Omero', pv(d.dm_omero), 'cm'], ['Femore', pv(d.dm_femore), 'cm'], ['Polso', pv(d.dm_polso), 'cm'],
+            ['Biacromiale', pv(d.dm_biacrom), 'cm'], ['Bi-iliaco', pv(d.dm_biiliaco), 'cm'], ['Torace trasv.', pv(d.dm_torace_trasv), 'cm'],
         ])],
     ];
     const rz = parseFloat(d.biva_rz);
@@ -89,7 +90,7 @@ const bodyImages = (model) => {
 export const ChartsPage = ({ page, patient, visitData, report, sesso, eta, model, somatoValues, date }) => {
     const imgs = useMemo(() => (page === 1 ? bodyImages(model) : []), [page, model]);
     const groups = useMemo(() => paramGroups(visitData || {}, report), [visitData, report]);
-    const hasSomato = somatoValues && (somatoValues.endo > 0.1 || somatoValues.meso > 0.1 || somatoValues.ecto > 0.1);
+    const hasSomato = somatotipoCompleto(somatoValues);
     const name = `${patient?.nome || ''} ${patient?.cognome || ''}`.trim();
     const common = { visitData, report, sesso, eta, patient, date, compact: true };
     const header = (

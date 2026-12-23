@@ -137,6 +137,21 @@ export const scaledQty = (q, f) => {
     const x = num(q);
     return x === null || f === 1 ? String(q ?? '') : fmtNum(x * f);
 };
+// Le quantità (masse e volumi) scritte nel testo dei passaggi, ricalcolate sul nuovo volume; tra parentesi resta quella
+// della ricetta, così si controlla a occhio. Restano come sono: concentrazioni (g/L), capacità dei contenitori
+// («provette da 50 mL»), numeri ambigui («1.000») e i g di una centrifuga.
+const CONTENITORE = /(provett|beut|falcon|bottigli|cilindr|becher|tub[oi]|flacon|matracci|pallon|eppendorf|siring|pipett|aliquot)[^.;,\d]{0,15}\bda\s*$/i;
+const QUANTITA = /(?<![\w.,/])(\d+(?:[.,]\d+)?)(\s*[-–]\s*(\d+(?:[.,]\d+)?))?(\s*)(kg|mg|µg|μg|ng|g|grammi|grammo|mL|ml|µL|μL|µl|μl|L|l|litri|litro)(?![\wÀ-ÿ/⁻]|[.,]\d|\s*(?:mL|L)(?:-1|⁻¹))/g;
+export const scaledText = (text, f) => {
+    const s = String(text ?? '');
+    if (f === 1) return s;
+    const centrifuga = /centrifug|rpm|\brcf\b/i.test(s);
+    return s.replace(QUANTITA, (tutto, a, intervallo, b, spazio, unita, pos) => {
+        if ((centrifuga && unita === 'g') || CONTENITORE.test(s.slice(0, pos)) || [a, b].some((x) => /^\d{1,3}\.\d{3}$/.test(x || ''))) return tutto;
+        const nuovo = [a, b].filter(Boolean).map((x) => fmtNum(num(x) * f)).join('-');
+        return `${nuovo}${spazio}${unita} (ricetta: ${a}${b ? `-${b}` : ''})`;
+    });
+};
 
 // Calcoli di banco
 export const dilution = ({ c1, v1, c2, v2 }) => {

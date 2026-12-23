@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import ReactDOM from 'react-dom';
 import { useCompact } from '../hooks/useCompact';
-import { SERVICES, STATES, computeTotals, draftInvoice, euro, label, removeInvoice, saveInvoice, serviceRow } from './invoiceLogic';
+import { SERVICES, STATES, computeTotals, draftInvoice, euro, label, removeInvoice, saveInvoice, serviceRow, snapshotParties } from './invoiceLogic';
+import { ask } from '../components/ui/ask';
 
 const NOTE_SANITARIA = 'Prestazione sanitaria esente IVA ai sensi dell’art. 10, n. 18, DPR 633/72.';
 const NOTE_FORFETTARIO = 'Operazione effettuata ai sensi dell’art. 1, commi 54-89, L. 190/2014 (regime forfettario).';
@@ -20,7 +21,20 @@ export const InvoiceModal = ({ patient, prof, visit = null, menu = null, service
     const notes = [['', 'Nessuna nota'], [NOTE_SANITARIA, 'Esente IVA – prestazione sanitaria (art. 10 n. 18)'], [NOTE_FORFETTARIO, 'Regime forfettario'], ...(prof.note_fattura && ![NOTE_SANITARIA, NOTE_FORFETTARIO].includes(prof.note_fattura) ? [[prof.note_fattura, 'Nota del profilo']] : [])];
     const noteKey = notes.some(([t]) => t === (inv.note || '')) ? inv.note || '' : '__custom';
 
-    const save = (print) => {
+    const forfettario = prof.regime_fiscale === 'Forfettario';
+    const conIva = Number(String(inv.ivaPerc).replace(',', '.')) > 0;
+    const setIva = (v) => setInv((x) => ({ ...x, ivaPerc: v, note: v === '0' && !x.note && !forfettario && !menu ? NOTE_SANITARIA : x.note }));
+
+    const save = async (print) => {
+        const io = snapshotParties(patient, prof).emittente;
+        const manca = [
+            isNew && !io.piva && 'la tua partita IVA',
+            isNew && !io.cf && 'il tuo codice fiscale',
+            isNew && !io.indirizzo && 'l’indirizzo dello studio',
+            !t.imponibile && 'un importo (è a zero)',
+            !String(inv.metodo || '').trim() && 'il metodo di pagamento',
+        ].filter(Boolean);
+        if (manca.length && !await ask(`Nella fattura manca: ${manca.join(', ')}. I tuoi dati si scrivono in Impostazioni, Fatturazione. Salvare lo stesso?`, 'Salva comunque')) return;
         const out = { ...inv, anno: Number(String(inv.data).slice(0, 4)) || inv.anno };
         saveInvoice(onUpdateDb, patient.id, out, prof, patient);
         onClose();
@@ -75,10 +89,11 @@ export const InvoiceModal = ({ patient, prof, visit = null, menu = null, service
 
                     <Sec title="Imposte">
                         <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))' }}>
-                            <div><label className="fld-label">IVA %</label><input className="fld" inputMode="decimal" value={inv.ivaPerc} onChange={(e) => set('ivaPerc', e.target.value)} /></div>
+                            <div><label className="fld-label">IVA %</label><input className="fld" inputMode="decimal" value={inv.ivaPerc} onChange={(e) => setIva(e.target.value)} /></div>
                             <div><label className="fld-label">Rivalsa %</label><input className="fld" inputMode="decimal" value={inv.rivalsaPerc} onChange={(e) => set('rivalsaPerc', e.target.value)} /></div>
                             <div><label className="fld-label">Bollo 2 €</label><div className="seg">{[true, false].map((b) => <button key={String(b)} type="button" className={!!inv.bollo === b ? 'on' : ''} onClick={() => set('bollo', b)}>{b ? 'Sì' : 'No'}</button>)}</div></div>
                         </div>
+                        {conIva && !forfettario && !menu && <p className="text-[12.5px] text-[color:var(--muted)] mt-2">Le prestazioni sanitarie di solito sono esenti IVA (art. 10, n. 18): controlla col commercialista.</p>}
                     </Sec>
 
                     <Sec title="Incasso">

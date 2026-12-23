@@ -44,6 +44,7 @@ html[data-look='vetro'] {
 @media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
     html[data-look='vetro']:not([data-area='lab']) {
         --v-bg:
+            var(--bordi, linear-gradient(transparent, transparent)),
             radial-gradient(52vmax 44vmax at 92% -8%, rgba(216, 253, 56, 0.8), transparent 64%),
             radial-gradient(46vmax 42vmax at -10% 30%, rgba(186, 178, 240, 0.9), transparent 62%),
             radial-gradient(50vmax 40vmax at 76% 110%, rgba(186, 178, 240, 0.6), transparent 62%),
@@ -53,6 +54,17 @@ html[data-look='vetro'] {
     html[data-look='vetro'] body .start-wrap.start-wrap.start-wrap,
     html[data-look='vetro'] body .wv { background: var(--v-bg) !important; }
     html[data-look='vetro'] body .st-home:not(.st-new) .st-carta:nth-of-type(2) { border: 1px solid rgba(23, 24, 27, 0.12); }
+}
+
+/* telefono nel browser: Safari riempie di bianco le fasce sopra (Dynamic Island) e sotto la pagina, e lì non
+   si può disegnare. Il fondo sfuma nel bianco ai due bordi, così non si vede lo stacco. Da app installata
+   la pagina arriva fino in cima e non serve. */
+@media (display-mode: browser) and (max-width: 639px), (display-mode: browser) and (orientation: landscape) and (max-height: 500px) {
+    html[data-look='vetro'] {
+        --bordi: linear-gradient(180deg, #FFFFFF, rgba(255, 255, 255, 0) 90px, rgba(255, 255, 255, 0) calc(100% - 90px), #FFFFFF);
+    }
+    /* le tessere in fondo a «Dove vuoi lavorare»: un'ombra lunga finirebbe oltre il bordo, tagliata di netto */
+    html[data-look='vetro'] body .mode-select .home-list .patient-row.patient-row { box-shadow: 0 2px 10px rgba(18, 19, 23, 0.1); }
 }
 
 /* --- Fondo e caratteri --- */
@@ -67,6 +79,11 @@ html[data-look='vetro'] body :is(.font-sans, button, input, select, textarea):no
 }
 html[data-look='vetro'] body :is(.bg-\[var\(--paper\)\], .m-shell, .start-wrap, .sp-root .sp-foglio):not(.pc-main *) {
     background: var(--v-bg) fixed;
+}
+/* un fondo solo: un riquadro dentro un altro non lo ridisegna. iOS non tiene `fixed`, quindi ogni riquadro lo
+   ridipingeva con le sue misure e ai lati della barra in basso si vedeva lo stacco */
+html[data-look='vetro'] body :is(.bg-\[var\(--paper\)\], .m-shell) :is(.m-shell:not(.fixed), .h-full.bg-\[var\(--paper\)\]):not(.pc-main *) {
+    background: transparent;
 }
 /* granulosità leggerissima sopra il fondo, come nelle foto sfocate */
 html[data-look='vetro'] body::before {
@@ -129,8 +146,8 @@ html[data-look='vetro'] .m-nav {
 /* barra dei passi / Dieta-Training: nessun velo, solo sfocatura di ciò che scorre sotto */
 html[data-look='vetro'] .vw-steps {
     background: transparent;
-    -webkit-backdrop-filter: blur(14px) saturate(1.4);
-    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
     border-color: transparent;
     box-shadow: none;
 }
@@ -138,6 +155,11 @@ html[data-look='vetro'] .vw-steps {
 html[data-look='vetro'] :is(.vw-steps, .visit-bar) {
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent);
     mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+}
+
+/* sul telefono la colonna è tutto lo schermo: la sfumatura ai lati mangiava la «D» di Dieta */
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
+    html[data-look='vetro'] :is(.vw-steps, .visit-bar) { -webkit-mask-image: none; mask-image: none; }
 }
 
 /* --- AGENDA: fondo trasparente (si vede il fondo sfumato), pannelli e pillole di vetro --- */
@@ -153,7 +175,7 @@ html[data-look='vetro'] .ag-card { border-radius: 26px; padding: 18px; }
 html[data-look='vetro'] .ag-main { border-radius: 28px; padding: 20px; }
 html[data-look='vetro'] .ag-sheet { background: var(--v-material-thick); -webkit-backdrop-filter: var(--v-blur); backdrop-filter: var(--v-blur); border: 1px solid var(--v-edge); border-radius: 30px; }
 html[data-look='vetro'] .ag-work { background: rgba(255, 255, 255, 0.55); }
-html[data-look='vetro'] body :is(.ag-icon, .ag-places button, .ag-chips button, .ag-slotctl) { background: rgba(255, 255, 255, 0.7); border-color: var(--v-edge); }
+html[data-look='vetro'] body :is(.ag-icon, .ag-places button:not(.on), .ag-chips button:not(.on), .ag-slotctl) { background: rgba(255, 255, 255, 0.7); border-color: var(--v-edge); }
 
 /* le finestre grandi (Smart Plot, ecc.) sono un solo vetro: le fasce bianche interne non ne aggiungono altro */
 html[data-look='vetro'] body .rounded-\[2rem\].bg-white > :is(.bg-white, .bg-gray-50\/50) {

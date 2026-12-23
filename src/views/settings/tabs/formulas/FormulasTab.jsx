@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Page, Group, Btn, IconBtn, Field, Select } from '../../ui/kit';
+import { Page, Group, Btn, IconBtn, Field, Select, Note } from '../../ui/kit';
 import { copyText } from '../../ui/clipboard';
 import { FORMULA_PROMPT } from './formulaPrompt';
 
@@ -38,6 +38,8 @@ export const FormulasTab = ({ db, onUpdateDb }) => {
                 </Btn>
             }
         >
+            <Note tone="warn" title="Qui si cambia il codice dei calcoli">Una formula modificata o eliminata cambia i risultati nelle visite. Tocca solo se sai da dove viene.</Note>
+
             {adding && (
                 <Group title="Nuova formula" className="fade-enter">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

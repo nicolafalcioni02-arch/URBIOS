@@ -151,9 +151,9 @@ export const useDietSubstitutions = ({ foodDB, genId, setDietDays, setSuggestion
                                                     if (sub.id === subId) {
                                                         const mode = sub.mode || 'kcal';
                                                         const dbKcal = dbItem.energy_kcal || dbItem.kcal || 0;
-                                                        const dbP = dbItem.proteins || dbItem.p || 0;
-                                                        const dbC = dbItem.available_carbohydrates || dbItem.c || 0;
-                                                        const dbF = dbItem.lipids || dbItem.f || 0;
+                                                        const dbP = Number(dbItem.proteins || dbItem.p) || 0;
+                                                        const dbC = Number(dbItem.available_carbohydrates || dbItem.c) || 0;
+                                                        const dbF = Number(dbItem.lipids || dbItem.f) || 0;
 
                                                         let calcWeight = 0;
                                                         if (mode === 'kcal' && dbKcal > 0) calcWeight = (origTotal.kcal / dbKcal) * 100;

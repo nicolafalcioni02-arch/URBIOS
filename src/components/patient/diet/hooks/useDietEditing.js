@@ -59,9 +59,9 @@ export const useDietEditing = ({
                                                       name: dbItem.name,
                                                       // Mappa i campi del nuovo JSON avanzato nei campi usati per i calcoli
                                                       kcal: dbItem.energy_kcal || dbItem.kcal || 0,
-                                                      p: dbItem.proteins || dbItem.p || 0,
-                                                      c: dbItem.available_carbohydrates || dbItem.c || 0,
-                                                      f: dbItem.lipids || dbItem.f || 0,
+                                                      p: Number(dbItem.proteins || dbItem.p) || 0,
+                                                      c: Number(dbItem.available_carbohydrates || dbItem.c) || 0,
+                                                      f: Number(dbItem.lipids || dbItem.f) || 0,
                                                   }
                                                 : item
                                         ),

@@ -444,7 +444,7 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
                         <AiTextTools value={answers[q.id] || ''} onChange={(v) => setAnswer(q.id, v)} getEl={() => document.getElementById('uai-answer')} />
                         <textarea
                             id="uai-answer"
-                            autoFocus
+                            autoFocus={!window.matchMedia('(pointer: coarse)').matches}
                             className="fld"
                             rows={q.long ? 8 : 3}
                             style={{ height: 'auto', padding: 14, resize: 'vertical' }}
@@ -541,7 +541,7 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
                         <AiTextTools value={pasted} onChange={(v) => { setPasted(v); setResult(null); }} getEl={() => document.getElementById('uai-pasted')} />
                         <textarea
                             id="uai-pasted"
-                            autoFocus
+                            autoFocus={!window.matchMedia('(pointer: coarse)').matches}
                             className="fld uai-pre"
                             rows={14}
                             style={{ height: 'auto', padding: 14 }}
@@ -698,7 +698,7 @@ export const UrbiosAiModal = ({ patient, visitDraft, db, onClose, onApplyPatient
 };
 
 const Shell = ({ children, onClose }) => (
-    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-6" style={{ background: 'rgba(18,19,23,.45)', backdropFilter: 'blur(6px)' }} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="ai-veil fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-6" style={{ background: 'rgba(18,19,23,.45)', backdropFilter: 'blur(6px)' }} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
         <style>{STYLE}</style>
         <div className="w-full sm:max-w-3xl h-[100dvh] sm:h-[88vh] flex flex-col bg-[var(--paper)] sm:rounded-[28px] overflow-hidden shadow-2xl">{children}</div>
     </div>

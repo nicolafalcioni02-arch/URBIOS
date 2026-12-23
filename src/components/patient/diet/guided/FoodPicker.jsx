@@ -17,7 +17,7 @@ export const FoodPicker = ({ mealTitle, kcal, target, index, onAdd, onClose }) =
 
     // prima gli alimenti che contengono proprio la parola cercata ("pane" prima di "panettone")
     const word = q.trim().toLowerCase();
-    const rank = (f) => (words(f.name)[0] === word ? 2 : words(f.name).includes(word) ? 1 : 0);
+    const rank = (f) => { const w = words(f.name); return w[0] === word ? 3 : w[0].startsWith(word) ? 2 : w.includes(word) ? 1 : 0; }; // «yog»: prima gli yogurt, poi la soia
     const results = word.length >= 2 ? searchFoods(q, index, 40).sort((a, b) => rank(b) - rank(a)) : [];
 
     const g = parseFloat(String(grams).replace(',', '.')) || 0;

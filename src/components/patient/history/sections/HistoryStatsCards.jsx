@@ -1,6 +1,7 @@
 import { NavSlot } from '../../../../stile/PatientNav';
 import React, { useContext, useEffect, useState } from 'react';
 import { fmtKg, fmtDelta } from './historyFormat';
+import { tonoPeso } from '../../../../logic/peso';
 
 // numero che sale fino al valore (salta l'animazione se il sistema chiede meno movimento)
 const useCountUp = (target, ms = 900) => {
@@ -72,7 +73,7 @@ const followLight = (e) => {
     e.currentTarget.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
 };
 
-const Cards = ({ stats, visits = [] }) => {
+const Cards = ({ stats, visits = [], verso = 0 }) => {
     const delta = Number(stats.deltaPeso);
     const weight = useCountUp(stats.currentWeight);
     const deltaAnim = useCountUp(delta);
@@ -105,7 +106,7 @@ const Cards = ({ stats, visits = [] }) => {
             <div className="hs-side">
                 <div className="hs-tile rise" style={{ animationDelay: '.08s' }}>
                     <p className="hs-tile-label">Dalla prima visita</p>
-                    <p className="hs-tile-figure" style={{ color: down ? 'var(--ok)' : delta > 0 ? 'var(--bad)' : 'var(--ink)' }}>
+                    <p className="hs-tile-figure" style={{ color: tonoPeso(delta, verso) || 'var(--ink)' }}>
                         <i className={`ph-bold ${down ? 'ph-arrow-down-right' : delta > 0 ? 'ph-arrow-up-right' : 'ph-minus'}`}></i>
                         {fmtDelta(Math.round(deltaAnim * 10) / 10)}
                         <span>kg</span>

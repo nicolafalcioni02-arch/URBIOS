@@ -64,28 +64,52 @@ export const parseDur = (s) => {
 export const clock = (s) => { const m = Math.floor(s / 60); const h = Math.floor(m / 60); const p = (n) => String(n).padStart(2, '0'); return h ? `${h}:${p(m % 60)}:${p(s % 60)}` : `${m}:${p(s % 60)}`; };
 export const beep = () => { try { const A = window.AudioContext || window.webkitAudioContext; const ctx = new A(); [0, 0.25, 0.5].forEach((d) => { const o = ctx.createOscillator(); const g = ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.frequency.value = 880; g.gain.value = 0.2; o.start(ctx.currentTime + d); o.stop(ctx.currentTime + d + 0.15); }); } catch (e) { /* senza audio */ } if (navigator.vibrate) navigator.vibrate([200, 100, 200]); };
 
-const Steps = ({ value, onChange, phone }) => {
+// Timer dei passaggi: resta salvato l'istante di fine (per voce e passaggio), così uscire dalla pagina o ricaricare non lo azzera.
+// La sveglia è del modulo, non della schermata: suona anche se intanto sei altrove nell'app.
+const TKEY = 'urbios-lab-timer';
+let ends = {};
+try { ends = JSON.parse(localStorage.getItem(TKEY)) || {}; } catch (e) { /* memoria non disponibile */ }
+const alarms = {};
+const arm = (k) => { clearTimeout(alarms[k]); if (ends[k] > Date.now()) alarms[k] = setTimeout(beep, ends[k] - Date.now()); };
+const keep = (k, end) => {
+    if (end) ends[k] = end; else delete ends[k];
+    try { localStorage.setItem(TKEY, JSON.stringify(ends)); } catch (e) { /* resta in memoria */ }
+};
+Object.keys(ends).forEach((k) => (ends[k] < Date.now() - 864e5 ? keep(k) : arm(k)));
+
+export const useStepTimers = (id, onDone) => {
+    const [, tick] = useState(0);
+    const done = useRef(onDone); done.current = onDone;
+    const running = Object.keys(ends).some((k) => k.startsWith(`${id}:`));
+    useEffect(() => {
+        if (!running) return undefined;
+        const t = setInterval(() => {
+            const over = Object.keys(ends).filter((k) => k.startsWith(`${id}:`) && ends[k] <= Date.now());
+            over.forEach((k) => keep(k));
+            if (over.length) done.current(over.map((k) => +k.slice(k.lastIndexOf(':') + 1)));
+            tick((n) => n + 1);
+        }, 500);
+        return () => clearInterval(t);
+    }, [running, id]);
+    const left = (i) => (ends[`${id}:${i}`] ? Math.max(0, Math.round((ends[`${id}:${i}`] - Date.now()) / 1000)) : null);
+    const toggle = (i, secs) => {
+        const k = `${id}:${i}`;
+        if (ends[k]) { clearTimeout(alarms[k]); keep(k); } else { keep(k, Date.now() + secs * 1000); arm(k); }
+        tick((n) => n + 1);
+    };
+    return { left, toggle };
+};
+
+const Steps = ({ id, value, onChange, phone }) => {
     const list = value || [];
     const set = (i, patch) => onChange(list.map((s, k) => (k === i ? { ...s, ...patch } : s)));
-    const [timers, setTimers] = useState({}); // indice → istante di fine
-    const [, tick] = useState(0);
-    const listRef = useRef(list); listRef.current = list;
-    useEffect(() => {
-        if (!Object.keys(timers).length) return undefined;
-        const id = setInterval(() => {
-            tick((n) => n + 1);
-            const now = Date.now();
-            setTimers((t) => { const next = { ...t }; let fired = false; Object.entries(t).forEach(([i, end]) => { if (now >= end) { delete next[i]; fired = true; onChange(listRef.current.map((s, k) => (k === +i ? { ...s, fatto: true } : s))); } }); if (fired) beep(); return next; });
-        }, 500);
-        return () => clearInterval(id);
-    }, [Object.keys(timers).length]); // eslint-disable-line react-hooks/exhaustive-deps
-    const toggleTimer = (i, secs) => setTimers((t) => { const n = { ...t }; if (n[i]) delete n[i]; else n[i] = Date.now() + secs * 1000; return n; });
+    const timers = useStepTimers(id, (over) => onChange(list.map((s, k) => (over.includes(k) ? { ...s, fatto: true } : s))));
     const key = (e, s, i) => { if (e.key === 'Enter' && !e.shiftKey && (s.testo || '').trim()) { e.preventDefault(); onChange([...list.slice(0, i + 1), { testo: '', durata: '' }, ...list.slice(i + 1)]); setTimeout(() => e.target.closest('.lab-rows')?.querySelectorAll('textarea')[i + 1]?.focus(), 0); } };
     return (
         <div className="lab-rows">
             {list.map((s, i) => {
                 const secs = phone ? parseDur(s.durata) : null;
-                const left = timers[i] ? Math.max(0, Math.round((timers[i] - Date.now()) / 1000)) : null;
+                const left = timers.left(i);
                 const body = (
                     <div className={`lab-step${s.fatto ? ' is-done' : ''}`}>
                         {phone ? <button type="button" className={`lab-tick${s.fatto ? ' on' : ''}`} aria-pressed={!!s.fatto} aria-label={s.fatto ? 'Passaggio fatto' : 'Segna come fatto'} onClick={() => set(i, { fatto: !s.fatto })}>{s.fatto ? <Icon name="check" size={16} stroke={2.4} /> : i + 1}</button> : <span>{i + 1}</span>}
@@ -94,7 +118,7 @@ const Steps = ({ value, onChange, phone }) => {
                             {phone && <Mic onText={(t) => set(i, { testo: addText(s.testo || '', t) })} />}
                         </div>
                         <input className="fld" style={{ height: 40 }} value={s.durata || ''} placeholder="Tempo (es. 15 min)" onChange={(e) => set(i, { durata: e.target.value })} />
-                        {secs ? <button type="button" className={`lab-timer${left !== null ? ' on' : ''}`} onClick={() => toggleTimer(i, secs)}>{left !== null ? `${clock(left)}, Ferma` : `Avvia timer ${clock(secs)}`}</button> : null}
+                        {secs ? <button type="button" className={`lab-timer${left !== null ? ' on' : ''}`} onClick={() => timers.toggle(i, secs)}>{left !== null ? `${clock(left)}, Ferma` : `Avvia timer ${clock(secs)}`}</button> : null}
                         <button type="button" className="lab-x" aria-label="Togli passaggio" onClick={() => onChange(list.filter((_, k) => k !== i))}><Icon name="x" size={16} /></button>
                     </div>
                 );
@@ -237,7 +261,7 @@ export const RecordForm = ({ section, record, lab, isNew, inline, accordion, onS
         if (f.type === 'select' && f.options.length <= 5) return <div className="lab-opts" role="group" aria-label={f.label}>{f.options.map((o) => <button type="button" key={o} className={`lab-chip${(d[f.key] || '') === o ? ' on' : ''}`} aria-pressed={(d[f.key] || '') === o} onClick={() => set(f.key, o)}>{o}</button>)}</div>;
         if (f.type === 'select') return <select className="fld" value={d[f.key] || ''} onChange={(e) => set(f.key, e.target.value)}>{f.options.map((o) => <option key={o}>{o}</option>)}</select>;
         if (f.type === 'ref') return <select className="fld" value={d[f.key] || ''} onChange={(e) => pickRef(f, e.target.value)}><option value="">—</option>{lab[f.from].map((r) => <option key={r.id} value={r.id}>{[r.codice, r.titolo].filter(Boolean).join(', ')}</option>)}</select>;
-        if (f.type === 'steps') return <Steps phone={accordion} value={d[f.key]} onChange={(v) => set(f.key, v)} />;
+        if (f.type === 'steps') return <Steps id={d.id} phone={accordion} value={d[f.key]} onChange={(v) => set(f.key, v)} />;
         if (f.type === 'figures') return <FiguresEditor value={d[f.key]} onChange={(v) => set(f.key, v)} />;
         if (f.type === 'rows') return <Rows compact={accordion} cols={f.cols} lab={lab} value={d[f.key]} onChange={(v) => set(f.key, v)} />;
         if (f.type === 'storico') return <Storico list={(lab.magazzino.find((x) => x.id === d.id) || {}).storico} unit={d.unita} />;

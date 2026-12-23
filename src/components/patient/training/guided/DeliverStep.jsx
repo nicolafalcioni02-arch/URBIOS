@@ -1,6 +1,6 @@
 import { SendToPatient } from '../../../../connect/ui/SendToPatient';
 import React, { useMemo } from 'react';
-import { analyzeScheda } from '../logic/analysis';
+import { analyzeScheda, mancanzeScheda } from '../logic/analysis';
 import { STATUSES, statusById } from '../../shared/planCommon';
 import { confetti } from '../../shared/fx';
 
@@ -20,10 +20,11 @@ const Action = ({ icon, title, sub, onClick, primary }) => (
 export const DeliverStep = ({ db, patient, schedaId, onUpdateDb, weeks, header, setHeader, massimali, profile, onPrint, onAnalysis, onProgression, onTools, onProgram }) => {
     const A = useMemo(() => analyzeScheda({ weeks, header, massimali, profile }), [weeks, header, massimali, profile]);
     const st = statusById(header.stato);
-    const warnings = A.warnings.filter((w) => w.level === 'warn' || w.level === 'info');
-    const warn = warnings.filter((w) => w.level === 'warn');
-    const emptyDays = weeks.reduce((n, w) => n + w.days.filter((d) => !d.exercises.some((e) => e.name)).length, 0);
-    const problems = warn.length + (emptyDays ? 1 : 0);
+    // anche gli avvisi gravi ('alert': picco di carico) contano e si vedono
+    const rank = (w) => (w.level === 'info' ? 1 : 0);
+    const warnings = [...A.warnings].sort((a, b) => rank(a) - rank(b));
+    const gaps = mancanzeScheda(weeks, header);
+    const problems = warnings.filter((w) => !rank(w)).length + gaps.length;
     const nuovo = document.documentElement.dataset.look === 'nuovo';
     const sep = nuovo ? ', ' : ' · ';
     // Nuovo: tutti gli avvisi, una riga per testo con le settimane in cui compare (prima i più seri)
@@ -31,7 +32,7 @@ export const DeliverStep = ({ db, patient, schedaId, onUpdateDb, weeks, header, 
         const g = m.get(w.level + w.text) || { level: w.level, text: w.text, weeks: [] };
         if (w.weekTitle && !g.weeks.includes(w.weekTitle)) g.weeks.push(w.weekTitle);
         return m.set(w.level + w.text, g);
-    }, new Map()).values()].sort((a, b) => (a.level === 'warn' ? 0 : 1) - (b.level === 'warn' ? 0 : 1));
+    }, new Map()).values()];
     const whenOf = (g) => (weeks.length > 1 && g.weeks.length === weeks.length ? 'Tutte le settimane' : g.weeks.join(', '));
 
     return (
@@ -45,9 +46,10 @@ export const DeliverStep = ({ db, patient, schedaId, onUpdateDb, weeks, header, 
                     const exs = src.days.reduce((n, d) => n + d.exercises.filter((e) => e.name).length, 0);
                     const mins = w.days.filter((d) => d.trains).map((d) => d.minutes);
                     const avg = mins.length ? Math.round(mins.reduce((a, b) => a + b, 0) / mins.length) : 0;
+                    const full = !mancanzeScheda([src], null).length;
                     return (
                         <div key={src.id} className="dg-row">
-                            <i className={`ph ${exs ? 'ph-check-circle' : 'ph-circle-dashed'} text-xl`} style={{ color: exs ? '#1F8A5B' : '#9A988F' }}></i>
+                            <i className={`ph ${full ? 'ph-check-circle' : 'ph-circle-dashed'} text-xl`} style={{ color: full ? '#1F8A5B' : '#9A988F' }}></i>
                             <div className="flex-1 min-w-0">
                                 <p className="text-[14.5px] font-medium">
                                     {src.title}
@@ -60,13 +62,13 @@ export const DeliverStep = ({ db, patient, schedaId, onUpdateDb, weeks, header, 
                         </div>
                     );
                 })}
-                {emptyDays > 0 && (
-                    <p className="dg-warn">
-                        {emptyDays} {emptyDays === 1 ? 'seduta è vuota' : 'sedute sono vuote'}.{' '}
-                        <button className="dg-link" onClick={onProgram}>
-                            Torna alla scheda
-                        </button>
-                    </p>
+                {gaps.map((g) => (
+                    <p key={g} className="dg-warn">{g}</p>
+                ))}
+                {gaps.length > 0 && (
+                    <button className="dg-link mt-2" onClick={onProgram}>
+                        Torna alla scheda
+                    </button>
                 )}
             </section>
 
@@ -77,7 +79,7 @@ export const DeliverStep = ({ db, patient, schedaId, onUpdateDb, weeks, header, 
                         <div className="nv-warnlist">
                             {grouped.map((g) => (
                                 <div key={g.level + g.text}>
-                                    <i className={`ph ${g.level === 'warn' ? 'ph-warning' : 'ph-info'}`} style={{ color: g.level === 'warn' ? 'var(--bad)' : 'var(--muted)' }} aria-label={g.level === 'warn' ? 'Da controllare' : 'Nota'}></i>
+                                    <i className={`ph ${rank(g) ? 'ph-info' : 'ph-warning'}`} style={{ color: rank(g) ? 'var(--muted)' : 'var(--bad)' }} aria-label={rank(g) ? 'Nota' : 'Da controllare'}></i>
                                     <p>{g.text}<small>{whenOf(g)}</small></p>
                                 </div>
                             ))}
@@ -86,7 +88,7 @@ export const DeliverStep = ({ db, patient, schedaId, onUpdateDb, weeks, header, 
                     <div className="space-y-1.5 text-[13.5px]">
                         {warnings.slice(0, 8).map((w, i) => (
                             <p key={i}>
-                                <i className={`ph ${w.level === 'warn' ? 'ph-warning' : 'ph-info'} mr-1.5`} style={{ color: w.level === 'warn' ? '#C2413A' : '#6E6D69' }}></i>
+                                <i className={`ph ${rank(w) ? 'ph-info' : 'ph-warning'} mr-1.5`} style={{ color: rank(w) ? '#6E6D69' : '#C2413A' }}></i>
                                 <span className="text-[color:var(--muted)]">{w.weekTitle}:</span> {w.text}
                             </p>
                         ))}

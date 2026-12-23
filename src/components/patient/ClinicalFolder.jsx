@@ -4,6 +4,7 @@ import { NavSlot } from '../../stile/PatientNav';
 import { InputGroup } from '../ui/InputGroup';
 import { DocumentsPanel } from './info/DocumentsPanel';
 import { docsSummary, fmtDate } from './info/documentsLogic';
+import { sexKnown } from '../ui/SexMissing';
 
 // stato del percorso del paziente (compare nella testata e nell'elenco)
 const STATUSES = [
@@ -37,7 +38,7 @@ const Group = ({ title, children }) => (
 );
 
 // Scheda paziente: in alto chi è il paziente, poi i documenti da firmare e i dati fissi (l'anamnesi è il primo passo di Nuova visita)
-export const ClinicalFolder = ({ patient, updatePatientInfo, professionalData }) => {
+export const ClinicalFolder = ({ patient, updatePatientInfo, professionalData, onElimina }) => {
     const nuovo = !!useContext(NavSlot);
     const coricato = useMedia(CORICATO);
     const [parte, setParte] = useState('Identità');
@@ -56,7 +57,7 @@ export const ClinicalFolder = ({ patient, updatePatientInfo, professionalData })
         <>
                         <InputGroup label="Nome" value={patient.nome} name="nome" onChange={updatePatientInfo} />
                         <InputGroup label="Cognome" value={patient.cognome} name="cognome" onChange={updatePatientInfo} />
-                        <InputGroup label="Sesso biologico" options={['M', 'F']} value={patient.sesso || 'M'} name="sesso" onChange={updatePatientInfo} />
+                        <InputGroup label="Sesso biologico" options={['M', 'F']} value={patient.sesso || ''} name="sesso" onChange={updatePatientInfo} avviso={sexKnown(patient) ? null : 'Da scegliere: senza, i calcoli usano le formule maschili.'} />
                         <InputGroup label="Data di nascita" type="date" value={patient.dataNascita} name="dataNascita" onChange={updatePatientInfo} />
                         <InputGroup label="Comune di nascita" placeholder="Comune" value={patient.luogoNascita} name="luogoNascita" onChange={updatePatientInfo} />
                         <InputGroup label="Provincia" placeholder="MI" maxLength={2} inputClass="uppercase" value={patient.provinciaNascita} name="provinciaNascita" onChange={(k, v) => updatePatientInfo(k, String(v || '').toUpperCase().replace(/[^A-Z]/g, ''))} />
@@ -211,6 +212,7 @@ export const ClinicalFolder = ({ patient, updatePatientInfo, professionalData })
                     <Group title="Recapiti">{contacts}</Group>
                 </section>
             </div>
+            {onElimina && <button type="button" className="an-elimina" onClick={onElimina}><i className="ph ph-trash"></i> Elimina paziente</button>}
         </div>
     );
 };

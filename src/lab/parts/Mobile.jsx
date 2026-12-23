@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../ui/icons';
 import { Pill } from '../ui/Pill';
 import { SECTIONS, sectionOf } from '../sections';
-import { scaleFactor, scaledQty, searchAll, newId } from '../labLogic';
+import { scaleFactor, scaledQty, scaledText, searchAll, newId } from '../labLogic';
 import { fmtDay, latestVersions, stockState, versionsOf } from '../labLogic';
 import { COND, condOf } from './cond';
 import { CondInfo, CondInfoButton } from './CondInfo';
@@ -248,11 +248,12 @@ const Recipe = ({ rec, lab, section, onEdit, onSaveStock }) => {
                 {(rec.passaggi || []).length > 0 && (
                     <>
                         <h3>Preparazione</h3>
+                        {f !== 1 && <p className="m-sub">Quantità nel testo ricalcolate per {vol} {unit}, tra parentesi quelle della ricetta. Controllale prima di pesare.</p>}
                         <div className="m-list">
                             {rec.passaggi.map((p, i) => (
                                 <button key={i} className={`m-row m-check${done['p' + i] ? ' on' : ''}`} onClick={() => tick('p' + i)}>
                                     <span className="m-box">{done['p' + i] ? <Icon name="check" size={16} stroke={2.4} /> : <em>{i + 1}</em>}</span>
-                                    <span className="m-row-t m-wrap"><b>{p.testo}</b>{p.durata && <small>{p.durata}</small>}</span>
+                                    <span className="m-row-t m-wrap"><b>{scaledText(p.testo, f)}</b>{p.durata && <small>{p.durata}</small>}</span>
                                 </button>
                             ))}
                         </div>
@@ -441,7 +442,8 @@ export const Mobile = (props) => {
     const backRef = React.useRef(null);
     const start = (e) => {
         const t = e.touches[0];
-        const skip = e.target.closest('input,textarea,select,.m-chips,.sw');
+        // niente «indietro» con lo swipe dal foglio di disegno, dal gel e dalle schede aperte: si perderebbe il lavoro
+        const skip = e.target.closest('input,textarea,select,.m-chips,.sw,.sk,.ui-back,.lab-gel-back');
         t0.current = skip || props.split ? null : { x: t.clientX, y: t.clientY, at: Date.now() };
     };
     const end = (e) => {

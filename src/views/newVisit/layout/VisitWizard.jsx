@@ -127,9 +127,6 @@ export const VisitWizard = ({ patient, visitDraft, sections: SECTIONS, title, st
                         ))}
                     </div>
                 )}
-                <div className="vw-progress" aria-hidden="true">
-                    <span style={{ width: `${((step + 1) / SECTIONS.length) * 100}%` }}></span>
-                </div>
                 <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
                     {/* Indietro dal primo passo torna alla scelta di che visita è */}
                     <button

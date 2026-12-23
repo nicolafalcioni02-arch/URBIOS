@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Icon } from '../ui/icons';
 import { Pill } from '../ui/Pill';
-import { Mic, addText, beep, clock, parseDur } from '../RecordForm';
+import { Mic, addText, clock, parseDur, useStepTimers } from '../RecordForm';
 import { fmtDay, stockState } from '../labLogic';
 import { COND, condOf } from './cond';
 import { CondInfo, CondInfoButton } from './CondInfo';
@@ -39,25 +39,8 @@ export const Work = ({ rec, lab, section, onSave, onEdit, protoVersion, onSavePr
     };
     useEffect(() => () => { clearTimeout(timer.current); if (pending.current) save.current(latest.current); }, []);
 
-    // timer dei passaggi
     const [where, setWhere] = useState(null); // materiale di cui si chiede «dov'è»
-    const [timers, setTimers] = useState({});
-    const [, tick] = useState(0);
-    const toggleTimer = (i, secs) => setTimers((t) => { const n = { ...t }; if (n[i]) delete n[i]; else n[i] = Date.now() + secs * 1000; return n; });
-    useEffect(() => {
-        if (!Object.keys(timers).length) return undefined;
-        const id = setInterval(() => {
-            tick((n) => n + 1);
-            const now = Date.now();
-            setTimers((t) => {
-                const next = { ...t }; let fired = false;
-                Object.entries(t).forEach(([i, end]) => { if (now >= end) { delete next[i]; fired = true; commit({ ...latest.current, passaggi: (latest.current.passaggi || []).map((s, k) => (k === +i ? { ...s, fatto: true } : s)) }); } });
-                if (fired) beep();
-                return next;
-            });
-        }, 500);
-        return () => clearInterval(id);
-    }, [Object.keys(timers).length]); // eslint-disable-line react-hooks/exhaustive-deps
+    const timers = useStepTimers(rec.id, (over) => commit({ ...latest.current, passaggi: (latest.current.passaggi || []).map((s, k) => (over.includes(k) ? { ...s, fatto: true } : s)) }));
 
     const steps = d.passaggi || [];
     const mats = d.materiali || [];
@@ -133,7 +116,7 @@ export const Work = ({ rec, lab, section, onSave, onEdit, protoVersion, onSavePr
                         <div className="m-list">
                             {steps.map((s, i) => {
                                 const secs = parseDur(s.durata);
-                                const left = timers[i] ? Math.max(0, Math.round((timers[i] - Date.now()) / 1000)) : null;
+                                const left = timers.left(i);
                                 return (
                                     <React.Fragment key={i}><div className={`m-row m-check m-stepw${s.fatto ? ' on' : ''}${cls(df.steps[i], 's' + i)}`} onClick={pick('s' + i)}>
                                         <button type="button" className="m-box" onClick={hit('s' + i, () => tickStep(i))} aria-pressed={!!s.fatto} aria-label={s.fatto ? 'Fatto' : 'Segna come fatto'}>{s.fatto ? <Icon name="check" size={16} stroke={2.4} /> : <em>{i + 1}</em>}</button>
@@ -142,7 +125,7 @@ export const Work = ({ rec, lab, section, onSave, onEdit, protoVersion, onSavePr
                                             {s.stanza && s.stanza !== d.stanza && <small>{s.stanza}</small>}
                                             {s.durata && <small>{s.durata}</small>}
                                             {s.note && <small className="m-stepnote">{s.note}</small>}
-                                            {secs ? <button type="button" className={`lab-timer${left !== null ? ' on' : ''}`} onClick={(e) => { e.stopPropagation(); toggleTimer(i, secs); }}>{left !== null ? `${clock(left)}, Ferma` : `Avvia timer ${clock(secs)}`}</button> : null}
+                                            {secs ? <button type="button" className={`lab-timer${left !== null ? ' on' : ''}`} onClick={(e) => { e.stopPropagation(); timers.toggle(i, secs); }}>{left !== null ? `${clock(left)}, Ferma` : `Avvia timer ${clock(secs)}`}</button> : null}
                                         </span>
                                     </div>
                                     </React.Fragment>

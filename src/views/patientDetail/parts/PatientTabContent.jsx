@@ -28,6 +28,7 @@ export const PatientTabContent = ({
     setDietViewMode,
     updateDraft,
     updatePatientInfo,
+    onElimina,
     view,
     visitDraft,
     widgetsPad = false,
@@ -40,7 +41,7 @@ export const PatientTabContent = ({
 
     return (
         <div className={`flex-1 overflow-y-auto relative ${['visit', 'diet', 'Allenamento'].includes(view) ? '' : 'p-4 md:p-8'} ${widgetsPad ? 'wd-padded' : ''} ${view === 'history' ? 'hs-tab' : ''} ${view === 'history' || view === 'info' ? 'm-sotto' : ''}`}>
-            {view === 'info' && <ClinicalFolder patient={patient} updatePatientInfo={updatePatientInfo} professionalData={professionalFor(patient, db)} />}
+            {view === 'info' && <ClinicalFolder patient={patient} updatePatientInfo={updatePatientInfo} professionalData={professionalFor(patient, db)} onElimina={onElimina} />}
 
             {view === 'history' && <HistoryView patient={patient} events={(db?.chef_menus || []).filter((m) => m.patientId === patient.id)} recipes={Object.fromEntries((db?.diet_meal_library || []).filter((r) => r.kind === 'ricetta').map((r) => [r.id, r.title]))} onOpenChef={onOpenChef} onUpdateDb={onUpdateDb} onOpenDiet={onOpenDiet} onOpenTraining={onOpenTraining} prof={professionalFor(patient, db)} onImport={onImport} />}
 

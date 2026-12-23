@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useArchive } from '../../../../storage/ArchiveProvider';
 import { getAutoMinutes, setAutoMinutes } from '../../../../storage/autoSave';
+import { isIos } from '../../../../install'; // su iPhone anche Chrome ha il motore di Safari: non va consigliato
 import { Page, Group, Radio, Status } from '../../ui/kit';
 
 // Impostazioni → "Salvataggio automatico"
@@ -26,14 +27,14 @@ export const SaveTab = () => {
                             <Radio name="auto" value="60" current={auto} onChange={scegli} label="Ogni ora" hint="Salva da solo." />
                             <Radio name="auto" value="30" current={auto} onChange={scegli} label="Ogni 30 minuti" hint="Salva da solo." />
                             <Radio name="auto" value="10" current={auto} onChange={scegli} label="Ogni 10 minuti" hint="Salva da solo." />
-                            <Radio name="auto" value="-1" current={auto} onChange={scegli} label="A ogni modifica" hint="Va bene solo con Chrome." />
+                            <Radio name="auto" value="-1" current={auto} onChange={scegli} label="A ogni modifica" hint={isIos() ? 'Crea un file a ogni modifica.' : 'Va bene solo con Chrome.'} />
                         </div>
                     </Group>
                     {chiedi && (
                         <section role="alert" className="panel" style={{ marginTop: 14, padding: '22px 24px', border: '2px solid var(--ink)' }}>
                             <b style={{ display: 'block', fontSize: 17, letterSpacing: '-.01em' }}>Meglio non farlo con Safari</b>
                             <p style={{ margin: '6px 0 14px', fontSize: 14, lineHeight: 1.5, color: 'var(--muted)' }}>
-                                Ogni modifica crea un file nuovo. In un giorno ne hai centinaia. Scegli un tempo, oppure usa Chrome.
+                                Ogni modifica crea un file nuovo. In un giorno ne hai centinaia. {isIos() ? 'Scegli un tempo.' : 'Scegli un tempo, oppure usa Chrome.'}
                             </p>
                             <div className="st-btns">
                                 <button type="button" className="st-btn is-primary" onClick={() => setChiedi(false)}>Scelgo un tempo</button>
@@ -41,7 +42,7 @@ export const SaveTab = () => {
                             </div>
                         </section>
                     )}
-                    <section className="panel" style={{ marginTop: 14, padding: '22px 24px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+                    {!isIos() && <section className="panel" style={{ marginTop: 14, padding: '22px 24px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
                         <div style={{ flex: '1 1 280px', minWidth: 0 }}>
                             <b style={{ display: 'block', fontSize: 17, letterSpacing: '-.01em' }}>Meglio usare Chrome</b>
                             <p style={{ margin: '6px 0 0', fontSize: 14, lineHeight: 1.5, color: 'var(--muted)' }}>
@@ -49,7 +50,7 @@ export const SaveTab = () => {
                             </p>
                         </div>
                         <a className="st-btn is-primary" href="https://www.google.com/chrome/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>Installa Chrome</a>
-                    </section>
+                    </section>}
                 </>
             )}
         </Page>

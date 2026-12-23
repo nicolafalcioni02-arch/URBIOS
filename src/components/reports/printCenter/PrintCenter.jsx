@@ -508,7 +508,7 @@ export const PrintCenter = ({ patient: patient0, db, onUpdateDb, readOnly = fals
                     ) : (
                         <div
                             className="pc-flow"
-                            contentEditable={!p.stale}
+                            contentEditable={!p.stale && !window.matchMedia('(pointer: coarse)').matches /* col dito si apriva la tastiera invece di scorrere */}
                             suppressContentEditableWarning
                             spellCheck={false}
                             ref={(el) => {
@@ -658,7 +658,7 @@ export const PrintCenter = ({ patient: patient0, db, onUpdateDb, readOnly = fals
                         <i className="ph ph-envelope-simple"></i>
                         <span>
                             <b>Scrivi al paziente</b>
-                            <small>{patient.email ? `Apre l'email per ${patient.email} con il messaggio pronto` : "Apre l'email con il messaggio pronto (manca l'indirizzo in anagrafica)"}</small>
+                            <small>{patient.email ? `Apre l'email per ${patient.email} con il messaggio pronto. Il PDF va allegato a mano` : "Apre l'email con il messaggio pronto (manca l'indirizzo in anagrafica). Il PDF va allegato a mano"}</small>
                         </span>
                     </button>
                     <button onClick={copyText}>

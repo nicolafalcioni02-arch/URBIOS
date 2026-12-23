@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { Body3D } from '../../analisi/sections/Body3D';
 import { CIRC_SITES, PLI_SITES } from '../../analisi/sections/measureSites';
+import { valoreDubbio } from '../../../logic/limiti';
 
 const num = (v) => parseFloat(String(v ?? '').replace(',', '.')) || 0;
 
@@ -121,6 +122,8 @@ export const Measure3DModal = ({ layer: initialLayer = 'circ', sesso = 'M', visi
                                                     next(i);
                                                 }
                                             }}
+                                            aria-invalid={valoreDubbio(s.key, val) ? true : undefined}
+                                            title={valoreDubbio(s.key, val) || undefined}
                                             className="fld text-right"
                                             style={{ padding: '6px 8px', width: 84, flex: 'none' }}
                                         />

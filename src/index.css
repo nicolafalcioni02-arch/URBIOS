@@ -69,6 +69,14 @@ html { font-size: 16px; }
 .fld:focus { border-color: var(--ink); box-shadow: 0 0 0 4px rgba(18, 19, 23, .07); background: #fff; }
 .fld:not(:placeholder-shown):not(:focus) { background: #FBFAF8; }
 select.fld { appearance: none; padding-right: 34px; cursor: pointer; }
+/* valore fuori dai limiti di buon senso (logic/limiti.js) */
+input[aria-invalid='true'] { border-color: var(--warn) !important; box-shadow: 0 0 0 2px var(--warn) !important; }
+.fld-warn { margin: 6px 2px 0; padding-left: 7px; border-left: 4px solid var(--warn); font-size: 12px; line-height: 1.35; color: var(--ink); }
+/* iOS dà a data e ora una larghezza tutta sua, che sfonda i riquadri e si sovrappone ai campi vicini */
+@supports (-webkit-touch-callout: none) {
+    input[type='date'], input[type='time'], input[type='datetime-local'], input[type='month'] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
+    input::-webkit-date-and-time-value { min-height: 1.5em; margin: 0; text-align: left; }
+}
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
 @media (max-width: 639px), (orientation: landscape) and (max-height: 500px) { .panel { padding: 14px; border-radius: 16px; } }
 
@@ -320,6 +328,8 @@ body:has(.save-orb) .archive-chip { display: none; }
 .vw-back { background: transparent; color: var(--ink); border: 1px solid var(--line); }
 .vw-back:hover:not(:disabled) { border-color: var(--ink); }
 .vw-back:disabled { opacity: .35; cursor: default; }
+/* pulsante principale spento: grigio con testo leggibile, non il colore acceso sbiadito sotto un testo bianco */
+html body .vw-next:is(:disabled, .is-locked) { opacity: 1 !important; background: rgba(23, 24, 27, .08) !important; color: var(--muted) !important; box-shadow: none !important; }
 .vw-next { background: var(--ink); color: #fff; min-width: 132px; box-shadow: 0 8px 20px rgba(18, 19, 23, .18); }
 .vw-next:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(18, 19, 23, .24); }
 .vw-next i { transition: transform .3s var(--ease); }
@@ -402,7 +412,7 @@ body:has(.save-orb) .archive-chip { display: none; }
 @keyframes orb-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
 .start-brand { margin: 14px 0 20px; font-size: 12px; font-weight: 600; letter-spacing: .1em; color: var(--muted); }
 .start-body { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; }
-.start-foot { margin: auto 0 0; padding-top: 28px; font-size: 12px; color: #A7A5A0; text-align: center; }
+.start-foot { margin: auto 0 0; padding-top: 28px; font-size: 12px; color: var(--muted); text-align: center; }
 .start-actions { width: 100%; display: flex; flex-direction: column; gap: 10px; }
 .start-primary, .start-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 14px 18px; border-radius: 18px; text-align: left; transition: transform .25s var(--ease), box-shadow .3s var(--ease), border-color .2s, background-color .2s; }
 .start-primary { background: var(--ink); color: #fff; box-shadow: 0 12px 28px rgba(18, 19, 23, .22); justify-content: space-between; }
@@ -522,7 +532,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--ink); }
 
 .m-search { position: relative; display: block; margin: 14px 16px 16px; }
 .m-search input { width: 100%; height: 40px; padding: 0 12px 0 36px; border: 0; border-radius: 12px; background: var(--soft); color: var(--ink); font-size: 16px; -webkit-appearance: none; appearance: none; }
-.m-search input::placeholder { color: #A09E98; }
+.m-search input::placeholder { color: var(--muted); }
+.m-search > svg { z-index: 1; pointer-events: none; } /* il vetro del campo passava sopra la lente */
 .m-search input:focus { background: #E8E6E0; border: 0; }
 .m-search i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 17px; color: #A09E98; pointer-events: none; }
 
@@ -619,6 +630,30 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--ink); }
 .sheet-back { padding-bottom: var(--kb, 0px); transition: padding-bottom .25s var(--ease); }
 .sheet { max-height: calc(100dvh - var(--kb, 0px) - 12px); overflow-y: auto; overscroll-behavior: contain; }
 body .ag-back { padding-bottom: calc(16px + var(--kb, 0px)); transition: padding-bottom .25s var(--ease); }
+/* telefono, finestra aperta: Safari tiene bianche la barra di stato e ciò che sta dietro la tastiera, e lì il velo
+   non arriva. Un velo scuro lascerebbe due stacchi: è di vetro chiaro, e ai due bordi diventa bianco pieno, così
+   non traspare nulla che poi finisca di netto. Vale per tutte le finestre, anche quelle nuove vanno aggiunte qui */
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
+    html body :is(.ag-back, .vd-back, .sheet-back.sheet-back.sheet-back.sheet-back, .lab-ai-back.lab-ai-back, .dg-overlay.dg-overlay.dg-overlay.dg-overlay, .up-veil,
+        .ui-back, .lafm-back, .gs-back, .sr-overlay, .t-modal-overlay, .modal-backdrop, .t-nav-backdrop.open, .d-nav-backdrop.open, .hp-ov, .aw-ov, .st-velo, .fn-velo, .wd-labshade, .pc-scrim, .ask-veil, .ai-veil, .an-veil,
+        .fixed.inset-0[class*='bg-black/']) {
+        /* il bianco pieno arriva dove finisce la pagina che si vede: con la tastiera aperta è sopra i tasti */
+        --fondo-velo: var(--kb, 0px);
+        background: linear-gradient(180deg, #fff, rgba(255, 255, 255, .66) 90px, rgba(255, 255, 255, .66) calc(100% - var(--fondo-velo) - 90px), var(--colore-fondo, #fff) calc(100% - var(--fondo-velo))) !important;
+        -webkit-backdrop-filter: blur(14px) !important; backdrop-filter: blur(14px) !important;
+    }
+    /* menù dal basso («Altro»): la pagina finisce sopra la barra di Safari, e lì il menù sfuma invece di essere tagliato */
+    html body .sheet-back.m-sheet-back::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 28px; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(255, 255, 255, 0), #fff); }
+    /* ombra corta: quella lunga verrebbe tagliata al bordo */
+    html body :is(.ag-back .ag-sheet, .vd-back > *, .sheet-back.sheet-back.sheet-back .sheet, .fixed.inset-0[class*='bg-black/'] > *) { box-shadow: 0 -8px 18px -10px rgba(18, 19, 23, .2) !important; }
+    /* dietro la tastiera Safari dipinge un bianco appena più scuro: il velo finisce con quello, o resta una riga */
+    html[data-kb] { --colore-fondo: #fdfdfd; }
+    html[data-kb], html[data-kb] body { background: #fff !important; }
+    /* tastiera aperta senza finestre: il contenuto sfuma sopra i tasti invece di tagliarsi */
+    html[data-kb] body::after { content: ''; position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); height: 44px; z-index: 45; pointer-events: none; background: linear-gradient(180deg, transparent, var(--colore-fondo, #fff)); }
+    /* queste si sono già accorciate sopra la tastiera (orizzontale.css) */
+    html[data-kb] body > .fixed.inset-0.fixed.inset-0 { --fondo-velo: 0px; }
+}
 body .ag-sheet { max-height: calc(100dvh - var(--kb, 0px) - 32px); }
 
 /* --- STORICO DEL PAZIENTE --- */
@@ -1104,6 +1139,8 @@ body .ag-sheet { max-height: calc(100dvh - var(--kb, 0px) - 32px); }
 .st-ico { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 13px; background: var(--soft); font-size: 20px; color: var(--ink); }
 .st-ico.is-sm { width: 36px; height: 36px; border-radius: 11px; font-size: 18px; }
 .st-note { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--soft); color: var(--muted); }
+/* le Impostazioni usano lo stesso nome per i loro avvisi: qui niente barretta a sinistra */
+.st-path .st-note { display: inline-block; border: 0; padding: 4px 10px; border-radius: 999px; line-height: 1.4; }
 .st-title { margin-top: 16px; font-size: 22px; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; color: var(--ink); }
 .st-desc { margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--muted); }
 .st-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
@@ -1164,8 +1201,6 @@ body .ag-sheet { max-height: calc(100dvh - var(--kb, 0px) - 32px); }
 .vw-ring { position: relative; width: 48px; height: 48px; }
 .vw-ring span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; font-weight: 600; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .vw-filled { margin-left: 8px; display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: var(--soft); font-size: 12.5px; font-weight: 600; color: var(--ink); }
-.vw-progress { position: absolute; top: -1px; left: 0; right: 0; height: 2px; }
-.vw-progress span { display: block; height: 100%; border-radius: 0 3px 3px 0; background: var(--ink); transition: width .6s var(--ease); }
 
 /* Indietro in evidenza: dal primo passo riporta alla scelta della visita */
 .vw-back.is-strong { background: var(--surface); border: 1.5px solid var(--ink); font-weight: 600; box-shadow: 0 6px 16px -8px rgba(18, 19, 23, .35); }
@@ -1284,6 +1319,15 @@ html[data-look] body .dg-overlay .dg-modal { background: #fff !important; }
 :is(.dg-warn, .an-warn, .st-note.is-warn, .sp-chip.is-wait, [style*="color: var(--warn)"], [class*="text-[color:var(--warn)]"]) { color: var(--ink) !important; border-left: 4px solid var(--warn) !important; padding-left: 8px !important; }
 :is(.hs-icon.is-note, .vd-lab-note, .t-grid thead th em, .ch-qe-note i, .sr-notes-list, .st-note-ico) { color: var(--ink) !important; }
 :is(.m-pill.warn, .wh-state.warn, .lab-pill.warn, .lab-imp-st.aggiornato, .sp-chip.is-wait) { color: var(--ink) !important; }
+/* stati delle scorte: si distinguono dal fondo, non solo dalla parola */
+/* elenchi del Laboratorio: nome e scadenza si leggono per intero, vanno a capo */
+html body .lab-ws.phone .m-row .m-row-t > :is(b, small) { white-space: normal; overflow: visible; }
+/* icone dei risultati di ricerca del Laboratorio: erano bianche su fondo chiaro */
+html body .lab-ws.phone .m-ico { color: var(--ink); background: rgba(23, 24, 27, .06); }
+/* sono etichette, non pulsanti: piatte, senza il vetro dei tasti */
+html[data-look] body span.m-pill:not(.save) { background: rgba(23, 24, 27, .06) !important; box-shadow: none !important; }
+html[data-look] body span.m-pill.warn:not(.save) { background: color-mix(in srgb, var(--warn) 55%, #fff) !important; }
+html[data-look] body span.m-pill.bad:not(.save) { background: color-mix(in srgb, var(--bad) 15%, #fff) !important; color: #A8322A !important; }
 
 /* Prima schermata: saluto nella sfera, una domanda, due scelte */
 .st-home > * { width: 100%; max-width: 620px; }
@@ -1621,3 +1665,19 @@ html body .sp-root .sp-elenco button[aria-pressed='true'] { border-color: var(--
     html body .visit-wizard .stagger .panel .gap-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     html body .visit-wizard .stagger .panel .fld-label { margin-bottom: 2px; }
 }
+
+/* cancellare un paziente: in fondo alla sua scheda, scritta e non pulsante pieno */
+.an-elimina { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; width: 100%; margin-top: 14px; color: var(--bad); font-size: 14px; font-weight: 600; }
+
+/* Laboratorio: con un foglio aperto o la tastiera su, il dock si toglie di mezzo */
+body:has(.ui-back) .m-dock, html[data-kb] .m-dock { display: none; }
+
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
+    /* il «+» non copre l'ultima riga: in fondo all'elenco resta il suo posto */
+    html body .m-shell:has(.ph-fab) .m-scroll { padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
+    /* fogli quasi pieni: il testo dietro non traspare più dentro quello che si legge */
+    html[data-look='vetro'] body :is(.sheet-back .sheet, .ag-sheet) { background: rgba(255, 255, 255, .97) !important; }
+}
+
+/* allenamento sul telefono: la seduta è una scheda col bordo, quindi le righe non ci stanno appoggiate */
+@media (max-width: 639px) { html body .dg-card.t-day-sec { padding: 10px 14px 14px; } }

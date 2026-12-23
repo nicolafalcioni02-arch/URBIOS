@@ -1,4 +1,4 @@
-import { ask } from '../../../ui/ask';
+import { ask, importaDb } from '../../../ui/ask';
 import { useState } from 'react';
 import { defaultFoodDB } from '../data/defaultFoodDB';
 
@@ -55,20 +55,7 @@ if (!ok) return;
     };
 
     // Importa un file JSON per sovrascrivere o ripristinare il database
-    const importJSON = (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-            try {
-                setFoodDB(JSON.parse(ev.target.result));
-                alert('Database importato con successo!');
-            } catch (err) {
-                alert('Errore: Il file non è un JSON valido.');
-            }
-        };
-        reader.readAsText(file);
-    };
+    const importJSON = (e) => importaDb(e, foodDB, setFoodDB, 'gli alimenti');
 
     // Ripristina il database ai 5 alimenti di default iniziali
     const resetDatabase = () => {

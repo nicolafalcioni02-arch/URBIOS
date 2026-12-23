@@ -291,9 +291,9 @@ export const agendaStyles = `
 .agm-wheel { position: relative; margin: 8px 0 2px; height: 78px; }
 .agm-wheel-pick { position: absolute; left: 50%; top: 4px; width: 46px; height: 70px; margin-left: -23px; border-radius: 23px; background: var(--ink); box-shadow: 0 8px 18px -8px rgba(18,19,23,.55), inset 0 1.5px 0 rgba(255,255,255,.18); pointer-events: none; }
 .agm-wheel-strip { position: relative; display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; padding-inline: calc(50% - 26px); -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%, #000 78%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 22%, #000 78%, transparent 100%); }
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%); }
 .agm-wd { --k: 3; flex: none; width: 52px; height: 100%; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--ink);
-    transform: scale(calc(1.06 - var(--k) * .09)); opacity: calc(1 - var(--k) * .16); transition: color .15s; will-change: transform; }
+    transform: scale(calc(1.06 - var(--k) * .09)); opacity: calc(1 - var(--k) * .07); transition: color .15s; will-change: transform; }
 .agm-wd b { font-size: 11px; font-weight: 600; text-transform: capitalize; color: var(--muted); }
 .agm-wd span { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .agm-wd i { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); opacity: .4; } .agm-wd i.none { opacity: 0; }

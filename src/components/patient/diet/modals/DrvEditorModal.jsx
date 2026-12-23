@@ -1,4 +1,4 @@
-import { ask } from '../../../ui/ask';
+import { ask, importaDb } from '../../../ui/ask';
 import React from 'react';
 
 export const DrvEditorModal = ({ drvDB, drvFileInputRef, drvSearch, isDrvEditorOpen, setDrvDB, setDrvSearch, setIsDrvEditorOpen }) => {
@@ -56,17 +56,7 @@ export const DrvEditorModal = ({ drvDB, drvFileInputRef, drvSearch, isDrvEditorO
                                     ref={drvFileInputRef}
                                     accept=".json"
                                     style={{ display: 'none' }}
-                                    onChange={(e) => {
-                                        const file = e.target.files[0];
-                                        if (file) {
-                                            const reader = new FileReader();
-                                            reader.onload = (evt) => {
-                                                setDrvDB(JSON.parse(evt.target.result));
-                                                alert('Database EFSA Caricato con successo!');
-                                            };
-                                            reader.readAsText(file);
-                                        }
-                                    }}
+                                    onChange={(e) => importaDb(e, drvDB, setDrvDB, 'i valori di riferimento')}
                                 />
 
                                 <button
@@ -98,7 +88,7 @@ export const DrvEditorModal = ({ drvDB, drvFileInputRef, drvSearch, isDrvEditorO
 
                         {/* TABELLA DATI IN LINEA */}
                         <div className="flex-1 overflow-auto p-6 bg-[#FAFAFC] custom-scrollbar">
-                            <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm overflow-hidden">
+                            <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm overflow-x-auto">
                                 {filteredDrv.length === 0 ? (
                                     <div className="p-16 text-center flex flex-col items-center justify-center h-full">
                                         <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mb-4 border border-gray-100">
@@ -109,14 +99,14 @@ export const DrvEditorModal = ({ drvDB, drvFileInputRef, drvSearch, isDrvEditorO
                                         </p>
                                     </div>
                                 ) : (
-                                    <table className="w-full text-left text-xs border-collapse">
+                                    <table className="w-full min-w-[640px] text-left text-xs border-collapse">
                                         <thead className="bg-white/80 backdrop-blur-md sticky top-0 z-10 border-b border-gray-100">
                                             <tr>
                                                 <th className="p-4 font-semibold text-gray-400 text-xs">Nutriente</th>
                                                 <th className="p-4 font-semibold text-gray-400 text-xs">Popolazione</th>
                                                 <th className="p-4 font-semibold text-gray-400 text-xs text-center">Età / Genere</th>
                                                 <th className="p-4 font-semibold text-green-500 text-xs">PRI / AR</th>
-                                                <th className="p-4 font-semibold text-blue-500 text-xs">AI</th>
+                                                <th className="p-4 font-semibold text-blue-500 text-xs" title="Assunzione adeguata">Adeguata (AI)</th>
                                                 <th className="p-4 font-semibold text-red-500 text-xs">UL (Max)</th>
                                                 <th className="p-4 font-semibold text-gray-400 text-xs text-center w-16"></th>
                                             </tr>

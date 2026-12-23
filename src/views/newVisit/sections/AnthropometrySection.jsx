@@ -24,14 +24,14 @@ export const AnthropometrySection = ({ activeSection, sectionRefs, setActiveSect
                             <InputGroup label="Fianchi (Max)" unit="cm" name="cm_fianchi_max" value={visitDraft.cm_fianchi_max} onChange={updateDraft} />
                         </div>
                     </Card>
-                    <Card gruppo="Diametri" title="Diametri Ossei (mm)" icon="ph-bone">
+                    <Card gruppo="Diametri" title="Diametri Ossei (cm)" icon="ph-bone">
                         <div className="grid grid-cols-2 gap-3">
-                            <InputGroup label="Omero" unit="mm" name="dm_omero" value={visitDraft.dm_omero} onChange={updateDraft} />
-                            <InputGroup label="Femore" unit="mm" name="dm_femore" value={visitDraft.dm_femore} onChange={updateDraft} />
-                            <InputGroup label="Polso" unit="mm" name="dm_polso" value={visitDraft.dm_polso} onChange={updateDraft} />
-                            <InputGroup label="Biacromiale" unit="mm" name="dm_biacrom" value={visitDraft.dm_biacrom} onChange={updateDraft} />
-                            <InputGroup label="Bi-Iliaco" unit="mm" name="dm_biiliaco" value={visitDraft.dm_biiliaco} onChange={updateDraft} />
-                            <InputGroup label="Trasv. Torace" unit="mm" name="dm_torace_trasv" value={visitDraft.dm_torace_trasv} onChange={updateDraft} />
+                            <InputGroup label="Omero" unit="cm" name="dm_omero" value={visitDraft.dm_omero} onChange={updateDraft} />
+                            <InputGroup label="Femore" unit="cm" name="dm_femore" value={visitDraft.dm_femore} onChange={updateDraft} />
+                            <InputGroup label="Polso" unit="cm" name="dm_polso" value={visitDraft.dm_polso} onChange={updateDraft} />
+                            <InputGroup label="Biacromiale" unit="cm" name="dm_biacrom" value={visitDraft.dm_biacrom} onChange={updateDraft} />
+                            <InputGroup label="Bi-Iliaco" unit="cm" name="dm_biiliaco" value={visitDraft.dm_biiliaco} onChange={updateDraft} />
+                            <InputGroup label="Trasv. Torace" unit="cm" name="dm_torace_trasv" value={visitDraft.dm_torace_trasv} onChange={updateDraft} />
                         </div>
                     </Card>
                     <Card gruppo="Lunghezze" title="Lunghezze Segmentali" icon="ph-ruler">

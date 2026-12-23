@@ -39,7 +39,7 @@ export const tabelleMisure = (l, db, conScarto) => {
         ...griglia('misure', l, [['Peso (kg)', (x) => (x.peso ? it(x.peso, 1) : '')], ...['altezza', 'cm_collo', 'cm_torace', 'cm_vita_min', 'cm_fianchi_max'].map(dalRegistro), calcolata('bmi'), calcolata('grasso'), calcolata('magra')], conScarto),
         ...gruppo('circonferenze', /^circ_/, 'cm'),
         ...gruppo('pliche', /^pl_/, 'mm'),
-        ...gruppo('diametri', /^dm_/), // senza unità: la scheda visita e la finestra misure ne indicano due diverse
+        ...gruppo('diametri', /^dm_/, 'cm'),
         ...gruppo('lunghezze', /^len_/, 'cm'),
         ...griglia('bioimpedenza', l, [['Rz, resistenza (Ω)', dett('biva_rz')], ['Xc, reattanza (Ω)', dett('biva_xc')]], conScarto),
         ...griglia('stato generale', l, ['pa_max', 'pa_min', 'hr', 'spo2', 'ore_sonno', 'stress', 'alvo', 'diuresi'].map(dalRegistro), conScarto),

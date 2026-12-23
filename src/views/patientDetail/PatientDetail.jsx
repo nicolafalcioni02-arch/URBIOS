@@ -1,3 +1,4 @@
+import { ask } from '../../components/ui/ask';
 import { useState, useEffect, useRef } from 'react';
 import { Button } from 'glisse';
 import { WidgetDock } from '../../components/widgets/WidgetDock';
@@ -221,6 +222,8 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
         return goTab(id);
     };
     const goTab = (id, visitId = null) => {
+        // la schermata nuova comincia dall'alto, non a metà dove era rimasta la precedente
+        requestAnimationFrame(() => document.querySelectorAll('.overflow-y-auto, .overflow-auto, .m-scroll').forEach((el) => { el.scrollTop = 0; }));
         setHome(null);
         setSummary(false);
         const plan = id === 'diet' ? 'dieta' : id === 'Allenamento' ? 'training' : null;
@@ -240,6 +243,17 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
         if (id === 'diet') goTab('diet', newDiet(patient, onUpdateDb));
         else { newScheda(patient, onUpdateDb); goTab('Allenamento'); }
         setAiPage(true);
+    };
+
+    // diritto alla cancellazione: via la scheda e i suoi appuntamenti
+    const eliminaPaziente = async () => {
+        const nome = `${patient.nome} ${patient.cognome}`;
+        const visite = (patient.visite || []).length;
+        const fatture = (patient.fatture || []).length;
+        const conserva = fatture ? ` Ci sono ${fatture} fatture, che per legge vanno conservate: stampale prima.` : '';
+        if (!await ask(`Eliminare ${nome} dall’archivio? Se ne vanno anche ${visite === 1 ? '1 visita' : `${visite} visite`}, diete, schede e documenti. Non si può annullare.${conserva}`)) return;
+        onBack();
+        onUpdateDb((prev) => ({ ...prev, pazienti: prev.pazienti.filter((p) => p.id !== patient.id), agenda: (prev.agenda || []).filter((a) => a.pid !== patient.id) }));
     };
 
     const { updateDraft, updateDraftMany, updatePatientInfo, updatePatientMany, handleFinalizeVisit } = usePatientVisitActions({
@@ -335,6 +349,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                 setDietViewMode={setDietViewMode}
                 updateDraft={updateDraft}
                 updatePatientInfo={updatePatientInfo}
+                onElimina={readOnly ? undefined : eliminaPaziente}
                 view={view}
                 visitDraft={visitDraft}
                 widgetsPad={canWidgets && !widgetsHidden}

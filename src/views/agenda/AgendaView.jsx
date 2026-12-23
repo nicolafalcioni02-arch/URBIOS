@@ -10,6 +10,7 @@ import { agendaStyles } from './agendaStyles';
 import { AgendaMobile } from './AgendaMobile';
 import { DayList, WeekBoard } from './DayList';
 import { useCompact } from '../../hooks/useCompact';
+import { ask } from '../../components/ui/ask';
 
 const MONTHS_IT = (d) => d.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
 
@@ -106,7 +107,10 @@ export const AgendaView = ({ db, onUpdateDb, initial, onBack, onOpenPatient, onO
                         setDate(startOf(a));
                         setSheet(null);
                     }}
-                    onDelete={(id) => {
+                    onDelete={async (id) => {
+                        const a = sheet.draft;
+                        const quando = `${startOf(a).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })} alle ${a.start.split('T')[1]}`;
+                        if (!(await ask(`Eliminare l’appuntamento?\n\n${apptTitle(db, a)}, ${quando}.`))) return;
                         remove(id);
                         setSheet(null);
                     }}

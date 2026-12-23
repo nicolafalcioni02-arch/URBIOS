@@ -69,14 +69,14 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
     const [aiAsk, setAiAsk] = useState(false); // avviso sui dati sanitari, da accettare
     const [subSlot, setSubSlot] = useState(null); // Nuovo: sottomenu nella barra laterale
     const compact = useCompact(639); // telefono: cornice da app nativa
-    const [form, setForm] = useState({ nome: '', cognome: '', sesso: 'M' });
+    const [form, setForm] = useState({ nome: '', cognome: '', sesso: '' });
     const { dirty, ephemeral, saveFile, openExitDialog } = useArchive();
 
     const submitPatient = (e) => {
         e.preventDefault();
         const nome = form.nome.trim();
         const cognome = form.cognome.trim();
-        if (!nome || !cognome) return;
+        if (!nome || !cognome || !form.sesso) return;
         const newP = {
             id: Math.random().toString().substr(2, 6),
             nome,
@@ -87,7 +87,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
             visite: [],
         };
         onUpdateDb((prev) => ({ ...prev, pazienti: [...prev.pazienti, newP] }));
-        setForm({ nome: '', cognome: '', sesso: 'M' });
+        setForm({ nome: '', cognome: '', sesso: '' });
         setAdding(false);
         setSelectedPatientId(newP.id); // si apre subito la scheda del nuovo paziente
     };
@@ -223,7 +223,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                         </div>
                     </div>
                     <div className="mb-6">
-                        <span className="fld-label">Sesso biologico</span>
+                        <span className="fld-label">Sesso biologico {!form.sesso && <span className="opacity-60">· da scegliere, serve alle formule</span>}</span>
                         <div className="seg">
                             {['M', 'F'].map((x) => (
                                 <button key={x} type="button" onClick={() => setForm({ ...form, sesso: x })} className={form.sesso === x ? 'on' : ''}>
@@ -232,7 +232,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                             ))}
                         </div>
                     </div>
-                    <button type="submit" disabled={!form.nome.trim() || !form.cognome.trim()} className="vw-next w-full disabled:opacity-40 disabled:pointer-events-none">
+                    <button type="submit" disabled={!form.nome.trim() || !form.cognome.trim() || !form.sesso} className="vw-next w-full disabled:opacity-40 disabled:pointer-events-none">
                         <span>Crea e apri la scheda</span>
                         <i className="ph ph-arrow-right"></i>
                     </button>
@@ -366,7 +366,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
         return (
             <div className="m-shell">
                 {agenda ? <div className="flex-1 min-h-0 overflow-hidden">{agendaView}</div> : (
-                    <HomeMobile banner={<UpdateBanner db={data} onUpdateDb={onUpdateDb} />} patients={data.pazienti} list={list} query={query} setQuery={setQuery} onOpen={setSelectedPatientId} onAdd={() => setAdding(true)} lastVisit={lastVisit} showSave={showSave} onSave={handleSave} />
+                    <HomeMobile banner={<UpdateBanner db={data} onUpdateDb={onUpdateDb} />} patients={data.pazienti} list={list} query={query} setQuery={setQuery} onOpen={(id) => { setQuery(''); setSelectedPatientId(id); }} onAdd={() => setAdding(true)} lastVisit={lastVisit} showSave={showSave} onSave={handleSave} />
                 )}
                 <MobileTabBar items={tabs} active={agenda ? 'agenda' : 'patients'} onSelect={pick} />
                 {!agenda && showSettings && <SettingsModal db={data} onUpdateDb={onUpdateDb} onClose={() => setShowSettings(false)} />}

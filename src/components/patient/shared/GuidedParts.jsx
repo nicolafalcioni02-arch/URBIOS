@@ -180,7 +180,7 @@ export const GuidedBar = ({ steps = [], current, onGo, onMore, groups, extra }) 
                         <i className="ph ph-arrow-left"></i>
                     </button>
                     {next ? (
-                        <button type="button" className="vw-next" style={{ opacity: next.locked ? 0.45 : 1 }} onClick={() => onGo(next.id)}>Avanti: {next.label} <i className="ph ph-arrow-right"></i></button>
+                        <button type="button" className={`vw-next ${next.locked ? 'is-locked' : ''}`} onClick={() => onGo(next.id)}>Avanti: {next.label} <i className="ph ph-arrow-right"></i></button>
                     ) : foot.after ? (
                         <button type="button" className="vw-next" onClick={foot.after.go}>Poi {foot.after.label} <i className="ph ph-arrow-right"></i></button>
                     ) : (

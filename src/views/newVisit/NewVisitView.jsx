@@ -25,6 +25,10 @@ import { SkinfoldsSection } from './sections/SkinfoldsSection';
 import { situazione } from '../../logic/womenStatus';
 import { WomenHealth } from '../../components/patient/info/WomenHealth';
 import { TherapyList } from '../../components/patient/info/TherapyList';
+import { valoriDubbi } from '../../logic/limiti';
+import { measureLabel } from '../../components/patient/measureLabels';
+import { ask } from '../../components/ui/ask';
+import { SexMissing } from '../../components/ui/SexMissing';
 
 export const NewVisitView = ({ patient, visitDraft, updateDraft, handleFinalizeVisit, updatePatientInfo, configA, setConfigA, configB, setConfigB, db, onUpdateDb, onDone, initialMode, initialVisitId, updateDraftMany, onAi }) => {
     const printCenter = usePrintCenter();
@@ -226,6 +230,7 @@ export const NewVisitView = ({ patient, visitDraft, updateDraft, handleFinalizeV
         const common = { activeSection: id, sectionRefs, setActiveSection: noop, updateDraft, visitDraft };
         return (
             <StepContext.Provider value={true}>
+                {['antropometria', 'plicometria', 'ematochimico'].includes(id) && <SexMissing patient={patient} onPick={updatePatientInfo} />}
                 {id === 'femminile' && (
                     <div className="panel [&>div]:!mt-0 [&>div]:!pt-0 [&>div]:!border-0">
                         <WomenHealth patient={patient} updatePatientInfo={updatePatientInfo} />
@@ -331,7 +336,9 @@ export const NewVisitView = ({ patient, visitDraft, updateDraft, handleFinalizeV
                 setStep={setStep}
                 onPreview={() => printCenter && printCenter.open(['visita', 'grafici'])}
                 onAnalysis={() => setShowAnalisi(true)}
-                onSave={() => {
+                onSave={async () => {
+                    const dubbi = valoriDubbi(visitDraft, patient.visite?.find((v) => parseFloat(v.peso))?.peso, measureLabel);
+                    if (dubbi.length && !(await ask(`Controlla prima di salvare:\n\n${dubbi.slice(0, 6).join('\n')}${dubbi.length > 6 ? `\n…e altri ${dubbi.length - 6}` : ''}`, 'Salva comunque'))) return;
                     // senza il peso non si puo' salvare: si torna al passo delle misure, dove va inserito
                     if (!visitDraft.peso) {
                         setStep(Math.max(0, sections.findIndex((s) => s.id === 'antropometria')));

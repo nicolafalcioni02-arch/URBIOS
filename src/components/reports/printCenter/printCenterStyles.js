@@ -362,6 +362,7 @@ const sheetCss = `
 .pc-theme.pc-theme.pc-theme .d-inv-doc .d-table td { border: 0 !important; border-bottom: .2mm solid #E4E2DD !important; background: transparent !important; color: #1F242B !important; }
 .pc-theme.pc-theme.pc-theme .d-inv-doc .d-table, .pc-theme.pc-theme.pc-theme .d-inv-doc .d-table tr { background: transparent !important; box-shadow: none !important; }
 .d-inv-head { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 5mm; margin-bottom: 10mm; border-bottom: .25mm solid #E4E2DD; }
+img.d-inv-logo { width: auto; height: auto; max-height: 14mm; max-width: 40mm; }
 .d-inv-brand { display: flex; align-items: center; gap: 4mm; } .d-inv-brand span { font-size: 9pt; font-weight: 500; letter-spacing: .42em; } .d-inv-logo { width: 11mm; height: 11mm; }
 .d-inv-contact { text-align: right; font-size: 7pt; line-height: 1.5; color: #3A414A; }
 .d-inv-title { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 7mm; } .d-inv-num { font-size: 11pt; font-weight: 500; margin: 0; letter-spacing: 0; line-height: 1.2; }
@@ -655,6 +656,8 @@ const printCss = `
   .pc-pagewrap { margin: 0 !important; break-after: page; page-break-after: always; }
   .pc-pagewrap:last-child { break-after: auto; page-break-after: auto; }
   .pc-sheet { box-shadow: none !important; height: 296.6mm; }
+  /* Safari su iPhone aggiunge i suoi margini: a grandezza piena ogni foglio sborda in una pagina bianca */
+  @supports (-webkit-touch-callout: none) { .pc-pagewrap { zoom: .9; } }
   .pc-sheet.overflow::after { display: none !important; }
   .pc-flow[contenteditable] { box-shadow: none !important; }
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }

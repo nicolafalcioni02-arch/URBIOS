@@ -1,5 +1,6 @@
 // Chef URBIOS — logica pura. Le ricette stanno in `db.diet_meal_library` (kind 'ricetta'), le stesse della Dieta; i menu in `db.chef_menus`.
 import { makeRecipe } from '../components/patient/diet/guided/recipeLogic';
+import { foodValues } from '../ai/foodMatcher';
 
 export const CATEGORIES = ['Antipasti', 'Primi', 'Secondi', 'Contorni', 'Dolci', 'Colazione', 'Snack', 'Bevande'];
 export const COURSES = ['Antipasto', 'Primo', 'Secondo', 'Contorno', 'Dolce'];
@@ -29,7 +30,8 @@ export const formFrom = (r) => ({
     note: r.note || '',
 });
 
-export const foodToIngredient = (f, id) => ({ id, name: f.name, weight: f.portion || 100, kcal: f.energy_kcal || 0, p: f.proteins || 0, c: f.available_carbohydrates || 0, f: f.lipids || 0 });
+// le tabelle alimentari scrivono «tr» (tracce) dove il valore è trascurabile: nelle somme vale zero
+export const foodToIngredient = (f, id) => ({ id, name: f.name, weight: f.portion || 100, ...foodValues(f) });
 
 export const searchFoods = (foods, q) => {
     const s = q.trim().toLowerCase();
@@ -64,10 +66,11 @@ export const dishNutrition = (recipe, dish) => {
     const out = { kcal: 0, p: 0, c: 0, f: 0, grams: 0, items: [], custom: false };
     (recipe?.items || []).forEach((i) => {
         const g = gramsOf(recipe, dish, i);
-        out.kcal += ((i.kcal || 0) * g) / 100;
-        out.p += ((i.p || 0) * g) / 100;
-        out.c += ((i.c || 0) * g) / 100;
-        out.f += ((i.f || 0) * g) / 100;
+        const v = foodValues(i);
+        out.kcal += (v.kcal * g) / 100;
+        out.p += (v.p * g) / 100;
+        out.c += (v.c * g) / 100;
+        out.f += (v.f * g) / 100;
         out.grams += g;
         out.items.push({ name: i.name, grams: g });
     });
