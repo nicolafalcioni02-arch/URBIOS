@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import ReactDOM from 'react-dom';
-import { Button } from 'glisse';
 import { useCompact } from '../../hooks/useCompact';
 import { GROUPS as ALL_GROUPS, sectionById } from './sections';
 import { Icon } from './ui/icons';
@@ -38,25 +37,15 @@ export const SettingsModal = ({ db, onUpdateDb, onClose, scope, initial }) => {
         return ReactDOM.createPortal(
             <div className="fixed inset-0 z-[9999] m-shell m-settings slide-in-right">
                 <header className="m-nav is-solid">
-                    <div className="m-nav-side">
-                        {tab && (
-                            <Button className="m-gbtn" aria-label="Torna alle impostazioni" onClick={() => setTab(null)} icon={<Icon name="chevronLeft" size={22} />} />
-                        )}
-                    </div>
+                    <div className="m-nav-side"></div>
                     <span className="m-nav-title is-on">{current ? current.label : 'Impostazioni'}</span>
-                    <div className="m-nav-side end">
-                        <Button className="m-gbtn-text" onClick={close}>Fine</Button>
-                    </div>
+                    <div className="m-nav-side end"></div>
                 </header>
-                <div className="m-scroll">
+                <div className={`m-scroll ${tab ? '' : 'st-lista'}`}>
                     {tab ? (
                         <div className="m-settings-body rise">{body}</div>
                     ) : (
                         <>
-                            <div className="m-large rise">
-                                <h1>Impostazioni</h1>
-                                <p>Il tuo studio, l'app e l'archivio</p>
-                            </div>
                             {GROUPS.map((g, gi) => (
                                 <div key={g.label} className="rise" style={{ animationDelay: `${0.04 + gi * 0.03}s`, marginTop: 18 }}>
                                     <p className="st-side-label" style={{ padding: '0 32px 6px' }}>
@@ -89,6 +78,13 @@ export const SettingsModal = ({ db, onUpdateDb, onClose, scope, initial }) => {
                         </>
                     )}
                     <div style={{ height: 32 }}></div>
+                </div>
+                {/* indietro e chiudi dove arriva il pollice */}
+                <div className="ph-done">
+                    {tab && (
+                        <button type="button" className="ph-next-b" aria-label="Torna alle impostazioni" onClick={() => setTab(null)}><Icon name="chevronLeft" size={22} /></button>
+                    )}
+                    <button type="button" className="ph-done-b" onClick={close}>Fine</button>
                 </div>
             </div>,
             document.body

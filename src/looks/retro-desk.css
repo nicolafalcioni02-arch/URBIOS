@@ -36,7 +36,7 @@ html[data-look='retro'][data-sfondo='onde'] {
 .rd-layer.is-edit .rd-item { pointer-events: auto; cursor: grab; touch-action: none; }
 .rd-layer.is-edit .rd-item:active { cursor: grabbing; }
 .rd-item.is-sel { outline: 2px dashed #161021; outline-offset: 5px; }
-@media (max-width: 639px) { .rd-layer { --rd-k: .8; } }
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) { .rd-layer { --rd-k: .8; } }
 
 .rd-note { width: 100%; height: 100%; display: flex; flex-direction: column; border: 2px solid #161021; box-shadow: 4px 4px 0 rgba(22, 16, 33, .35); color: #161021; }
 .rd-note-bar { height: 16px; flex: none; border-bottom: 2px solid #161021; background: rgba(22, 16, 33, .1); }
@@ -119,7 +119,7 @@ html[data-look='retro'] body .rd-panel .rd-colors button.on { outline: 3px solid
 .rd-fx input { width: 20px; height: 20px; accent-color: var(--r-blue); }
 
 /* telefono: la scatola sale dal basso, il computerino sta più in alto della barra */
-@media (max-width: 639px) {
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
     .rd-panel { left: 8px; right: 8px; top: auto; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); width: auto; max-height: 46vh; max-height: 46dvh; }
     .rd-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     html[data-look='retro'] body .rd-buddy { width: 40px; height: 42px; top: 66%; transform: translateX(10px); }

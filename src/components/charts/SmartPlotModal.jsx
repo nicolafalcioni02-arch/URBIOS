@@ -1,138 +1,168 @@
-import React, { useRef, useState, useEffect, useMemo } from 'react';
+import React, { useRef, useState, useEffect, useMemo, useCallback } from 'react';
 import ReactDOM from 'react-dom';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, Filler } from 'chart.js';
 import { Line } from 'react-chartjs-2';
+import { measureLabel } from '../patient/measureLabels';
 
 // Registrazione componenti Chart.js (Obbligatorio in React moderno)
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, Filler);
 
+const RISULTATI = { fm_percent: ['Massa grassa', '%'], fm_kg: ['Grasso', 'kg'], ffm_kg: ['Massa magra', 'kg'] };
+const nomeMisura = (k) => (k === 'peso' ? 'Peso' : RISULTATI[k]?.[0] || measureLabel(k));
+const unitaMisura = (k) => RISULTATI[k]?.[1] ?? (k === 'peso' ? 'kg' : k === 'altezza' || /^(cm|circ|dm|len)_/.test(k) ? 'cm' : /^pl_/.test(k) ? 'mm' : '');
+// inchiostro, accento e pochi toni dei token: il colore segue l'ordine di scelta
+const COLORI = ['#17181C', '#4F46C8', '#8A8781', '#3E9A5E', '#B7791F', '#C2453C'];
+const it = (n) => n.toLocaleString('it-IT', { maximumFractionDigits: 1 });
+const GRUPPI = [
+    ['Generali', (k) => k === 'peso' || k === 'altezza'],
+    ['Composizione', (k) => k in RISULTATI],
+    ['Circonferenze', (k) => /^(cm|circ|len)_/.test(k)],
+    ['Diametri', (k) => /^dm_/.test(k)],
+    ['Pliche', (k) => /^pl_/.test(k)],
+];
+const perGruppo = (chiavi) => {
+    const resto = new Set(chiavi);
+    const out = GRUPPI.map(([nome, di]) => [nome, chiavi.filter((k) => di(k) && resto.delete(k))]);
+    return [...out, ['Altro', [...resto]]].filter(([, v]) => v.length);
+};
+const numerico = (v) => typeof v !== 'object' && v !== '' && !isNaN(parseFloat(v));
+
 export const SmartPlotModal = ({ patient, onClose }) => {
     const allMetrics = useMemo(() => {
-        if (!patient.visite || patient.visite.length === 0) return [];
-        const sample = patient.visite[patient.visite.length - 1];
         const keys = new Set(['peso']);
-
-        // Cerca metriche nei dettagli
-        if (sample.dettagli) {
-            Object.keys(sample.dettagli).forEach((k) => {
-                const val = sample.dettagli[k];
-                // Includi solo se è un numero e non è un oggetto
-                if (typeof val !== 'object' && !isNaN(parseFloat(val)) && val !== '') {
-                    keys.add(k);
-                }
-            });
-            // Cerca metriche nei risultati calcolati (Metodo A)
-            if (sample.dettagli.risultati_metodo_A) {
-                Object.keys(sample.dettagli.risultati_metodo_A).forEach((k) => {
-                    const val = sample.dettagli.risultati_metodo_A[k];
-                    if (!isNaN(parseFloat(val))) keys.add(k);
-                });
-            }
-        }
-
-        return Array.from(keys).map((key, index) => ({
-            id: key,
-            label: key.replace(/_/g, ' ').toUpperCase(),
-            color: `hsl(${(index * 137.5) % 360}, 70%, 50%)`,
-        }));
+        (patient.visite || []).forEach((visit) => {
+            const d = visit.dettagli || {};
+            Object.entries(d).forEach(([k, v]) => { if (numerico(v)) keys.add(k); });
+            Object.entries(d.risultati_metodo_A || {}).forEach(([k, v]) => { if (numerico(v)) keys.add(k); });
+        });
+        return Array.from(keys);
     }, [patient]);
 
     const [activeMetrics, setActiveMetrics] = useState(['peso']);
+
+    const [scelta, setScelta] = useState(false);
+
+
+    // girando il telefono Chart.js tiene la vecchia altezza: lo si ridisegna sulla misura del riquadro
+    const grafico = useRef(null);
+    const osserva = useRef(null);
+    const tela = useCallback((el) => {
+        osserva.current?.disconnect();
+        if (!el || !window.ResizeObserver) return;
+        osserva.current = new ResizeObserver(() => grafico.current?.resize(el.clientWidth, el.clientHeight));
+        osserva.current.observe(el);
+    }, []);
 
     const toggleMetric = (id) => {
         setActiveMetrics((prev) => (prev.includes(id) ? prev.filter((m) => m !== id) : [...prev, id]));
     };
 
     const getDeepValue = (visit, id) => {
-        if (id === 'peso') return parseFloat(visit.peso);
-        if (visit.dettagli?.[id] !== undefined) return parseFloat(visit.dettagli[id]);
-        if (visit.dettagli?.risultati_metodo_A?.[id] !== undefined) return parseFloat(visit.dettagli.risultati_metodo_A[id]);
-        return null;
+        const v = parseFloat(id === 'peso' ? visit.peso : (visit.dettagli?.[id] ?? visit.dettagli?.risultati_metodo_A?.[id]));
+        return isNaN(v) ? null : v;
     };
 
     // Preparazione Dati
-    const sortedVisits = [...patient.visite].sort((a, b) => new Date(a.data) - new Date(b.data));
+    const sortedVisits = [...(patient.visite || [])].sort((a, b) => new Date(a.data) - new Date(b.data));
+
+    const serie = activeMetrics.filter((id) => allMetrics.includes(id)).map((id, i) => {
+        const valori = sortedVisits.map((v) => getDeepValue(v, id));
+        const pieni = valori.filter((v) => v !== null);
+        return { id, nome: nomeMisura(id), unita: unitaMisura(id), colore: COLORI[i % COLORI.length], valori, ultimo: pieni.at(-1), delta: pieni.length > 1 ? pieni.at(-1) - pieni[0] : null };
+    });
 
     const chartData = {
-        labels: sortedVisits.map((v) => new Date(v.data).toLocaleDateString('it-IT')),
-        datasets: allMetrics
-            .filter((m) => activeMetrics.includes(m.id))
-            .map((m) => ({
-                label: m.label,
-                data: sortedVisits.map((v) => getDeepValue(v, m.id)),
-                borderColor: m.color,
-                backgroundColor: m.color, // Versione trasparente se volessi il fill
-                borderWidth: 2,
-                tension: 0.3, // Curvatura linea
-                pointRadius: 4,
-                pointBackgroundColor: '#fff',
-                pointBorderWidth: 2,
-            })),
+        labels: sortedVisits.map((v) => new Date(v.data).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: '2-digit' })),
+        datasets: serie.map((m) => ({
+            label: m.unita ? `${m.nome} (${m.unita})` : m.nome,
+            data: m.valori,
+            borderColor: m.colore,
+            backgroundColor: m.colore,
+            borderWidth: 2.5,
+            tension: 0.3,
+            spanGaps: true,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            pointBackgroundColor: '#fff',
+            pointBorderWidth: 2,
+        })),
     };
 
     const options = {
         responsive: true,
         maintainAspectRatio: false,
-        interaction: {
-            mode: 'index',
-            intersect: false,
-        },
+        interaction: { mode: 'index', intersect: false },
+        layout: { padding: { top: 6, right: 6 } },
         plugins: {
-            legend: { position: 'bottom' },
-            tooltip: {
-                backgroundColor: 'rgba(255,255,255,0.9)',
-                titleColor: '#000',
-                bodyColor: '#333',
-                borderColor: '#ddd',
-                borderWidth: 1,
-            },
+            legend: { display: false }, // la legenda è il riepilogo sopra il grafico
+            tooltip: { backgroundColor: '#17181C', padding: 10, cornerRadius: 12, usePointStyle: true },
         },
         scales: {
-            x: { grid: { display: false } },
-            y: { grid: { color: '#f3f4f6' } },
+            x: { grid: { display: false }, border: { display: false }, ticks: { color: '#8A8781', maxRotation: 0, autoSkipPadding: 14 } },
+            y: { grace: '8%', grid: { color: 'rgba(23,24,28,.07)' }, border: { display: false }, ticks: { color: '#8A8781', maxTicksLimit: 6 } },
         },
     };
 
     return ReactDOM.createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-black/70 backdrop-blur-md" onClick={onClose}></div>
-            <div className="bg-white rounded-[2rem] shadow-2xl w-full max-w-7xl h-[92vh] relative z-10 flex flex-col overflow-hidden fade-enter animate-in zoom-in-95 duration-300">
-                {/* Header */}
-                <div className="p-5 sm:p-8 border-b border-gray-100 flex justify-between items-start gap-3 bg-gray-50/50">
-                    <div>
-                        <h2 className="text-xl sm:text-3xl font-bold text-gray-900">Total Analytics Portal</h2>
-                        <p className="text-gray-500 text-sm">
-                            Analisi trend storico: {patient.nome} {patient.cognome}
-                        </p>
+        <div className="sp-root">
+            <div className="sp-velo" onClick={onClose}></div>
+            <div className="sp-foglio fade-enter" role="dialog" aria-label="Smart Plot">
+                <header className="sp-testa">
+                    <div className="min-w-0">
+                        <h2>Smart Plot</h2>
+                        <p>{patient.nome} {patient.cognome} · {sortedVisits.length} {sortedVisits.length === 1 ? 'visita' : 'visite'}</p>
                     </div>
-                    <button
-                        onClick={onClose}
-                        className="sp-close flex-none w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black text-white flex items-center justify-center hover:rotate-90 transition-all hover:bg-gray-800"
-                    >
-                        <i className="ph ph-x text-2xl"></i>
+                    <button onClick={onClose} className="sp-close" aria-label="Chiudi">
+                        <i className="ph ph-x"></i>
                     </button>
+                </header>
+
+                <aside className="sp-lato">
+                    {serie.length > 0 && (
+                        <div className="sp-ultimi">
+                            {serie.map((m) => (
+                                <div key={m.id}>
+                                    <span><i style={{ background: m.colore }}></i>{m.nome}</span>
+                                    <b>{m.ultimo === undefined ? '–' : it(m.ultimo)}<small> {m.unita}</small></b>
+                                    <em>{m.delta === null ? 'una sola misura' : `${m.delta > 0 ? '+' : m.delta < 0 ? '−' : ''}${it(Math.abs(m.delta))} ${m.unita} dalla prima`}</em>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                    <button type="button" className="sp-scegli" onClick={() => setScelta(true)}>
+                        <i className="ph ph-sliders-horizontal"></i> Scegli le misure
+                    </button>
+                </aside>
+
+                <div className="sp-grafico">
+                    {serie.length ? <div className="sp-tela" ref={tela}><Line ref={grafico} data={chartData} options={options} /></div> : <p>Scegli una misura per vedere l'andamento.</p>}
                 </div>
 
-                {/* Selettore Metriche */}
-                <div className="p-4 sm:p-6 bg-white border-b border-gray-100 overflow-y-auto max-h-[25vh]">
-                    <div className="flex flex-wrap gap-2">
-                        {allMetrics.map((m) => (
-                            <button
-                                key={m.id}
-                                onClick={() => toggleMetric(m.id)}
-                                className={`px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all border flex items-center gap-2 ${activeMetrics.includes(m.id) ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-400 border-gray-200 hover:border-gray-400'}`}
-                            >
-                                <div className="w-2 h-2 rounded-full" style={{ backgroundColor: m.color }}></div>
-                                {m.label}
-                            </button>
-                        ))}
+                {scelta && (
+                    <div className="sp-scelta" onClick={(e) => e.target === e.currentTarget && setScelta(false)}>
+                        <div className="sp-pannello" role="dialog" aria-label="Scegli le misure">
+                            <div className="sp-pannello-testa">
+                                <h3>Misure nel grafico</h3>
+                                <button type="button" onClick={() => setScelta(false)}>Fatto</button>
+                            </div>
+                            <div className="sp-elenco">
+                                {perGruppo(allMetrics).map(([gruppo, chiavi]) => (
+                                    <section key={gruppo}>
+                                        <h4>{gruppo}</h4>
+                                        <div>
+                                            {chiavi.map((id) => (
+                                                <button key={id} type="button" onClick={() => toggleMetric(id)} aria-pressed={activeMetrics.includes(id)}>
+                                                    <span>{nomeMisura(id)}</span>
+                                                    <i className="ph-bold ph-check"></i>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </section>
+                                ))}
+                            </div>
+                        </div>
                     </div>
-                </div>
-
-                {/* Area Grafico */}
-                <div className="flex-1 p-4 sm:p-8 bg-white min-h-0 relative">
-                    <Line data={chartData} options={options} />
-                </div>
+                )}
             </div>
         </div>,
         document.body

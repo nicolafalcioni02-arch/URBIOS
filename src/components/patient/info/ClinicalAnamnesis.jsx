@@ -35,15 +35,17 @@ export const ClinicalAnamnesis = ({ patient, updatePatientInfo }) => {
                 </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <TextAreaGroup label="Patologie e interventi" placeholder="Patologie diagnosticate, interventi..." name="patologie" value={patient.patologie} onChange={updatePatientInfo} />
-                <TextAreaGroup label="Note sulle terapie" placeholder="Indicazioni, effetti, aderenza... l'elenco è più sotto" name="farmaci" value={patient.farmaci} onChange={updatePatientInfo} />
-                <TextAreaGroup label="Allergie e intolleranze" placeholder="Nichel, glutine, lattosio..." name="allergie" value={patient.allergie} onChange={updatePatientInfo} />
-                <TextAreaGroup label="Anamnesi familiare" placeholder="Diabete, ipertensione, obesità in famiglia..." name="anamnesi_familiare" value={patient.anamnesi_familiare} onChange={updatePatientInfo} />
+                <div data-gruppo="Salute"><TextAreaGroup label="Patologie e interventi" placeholder="Patologie diagnosticate, interventi..." name="patologie" value={patient.patologie} onChange={updatePatientInfo} /></div>
+                <div data-gruppo="Salute"><TextAreaGroup label="Note sulle terapie" placeholder="Indicazioni, effetti, aderenza... l'elenco è più sotto" name="farmaci" value={patient.farmaci} onChange={updatePatientInfo} /></div>
+                <div data-gruppo="Allergie"><TextAreaGroup label="Allergie e intolleranze" placeholder="Nichel, glutine, lattosio..." name="allergie" value={patient.allergie} onChange={updatePatientInfo} /></div>
+                <div data-gruppo="Allergie"><TextAreaGroup label="Anamnesi familiare" placeholder="Diabete, ipertensione, obesità in famiglia..." name="anamnesi_familiare" value={patient.anamnesi_familiare} onChange={updatePatientInfo} /></div>
             </div>
-            <div className="mt-4">
+            <div className="mt-4" data-gruppo="Obiettivo">
                 <TextAreaGroup label="Obiettivo del paziente" placeholder="Perdita peso, performance, ricomposizione..." rows={2} name="obiettivo" value={patient.obiettivo} onChange={updatePatientInfo} />
             </div>
-            <TherapyList patient={patient} updatePatientInfo={updatePatientInfo} />
+            <div data-gruppo="Terapie">
+                <TherapyList patient={patient} updatePatientInfo={updatePatientInfo} />
+            </div>
         </div>
     );
 };

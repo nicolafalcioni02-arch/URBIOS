@@ -1,12 +1,29 @@
 import React, { useRef, useState } from 'react';
 import { TabBar, Button } from 'glisse';
+import { CORICATO, useMedia } from '../../hooks/useCompact';
 
 // Cornice delle schermate su telefono: barra delle sezioni in basso e foglio di azioni.
 // Stessa logica delle app native: in alto solo dove sei, in basso dove puoi andare.
 
 // items: [{ id, label, icon, badge?, dot? }]
 // Barra delle sezioni in vetro liquido (glisse): la pastiglia segue il dito e si solleva come una lente.
-export const MobileTabBar = ({ items, active, onSelect }) => (
+export const MobileTabBar = (props) => (useMedia(CORICATO) ? <MobileRail {...props} /> : <MobileBar {...props} />);
+
+const MobileRail = ({ items, active, onSelect }) => (
+    <nav className="m-rail" aria-label="Sezioni">
+        {items.map((it) => (
+            <button key={it.id} type="button" className={it.id === active ? 'on' : ''} aria-current={it.id === active ? 'page' : undefined} onClick={() => onSelect(it.id)}>
+                <span className="m-tab-ico">
+                    <i className={`${it.id === active ? 'ph-fill' : 'ph'} ${it.icon}`}></i>
+                    {it.badge ? <span className="m-tab-badge">{it.badge}</span> : it.dot ? <span className="m-tab-dot" style={it.dot === true ? undefined : { background: it.dot }}></span> : null}
+                </span>
+                <span>{it.label}</span>
+            </button>
+        ))}
+    </nav>
+);
+
+const MobileBar = ({ items, active, onSelect }) => (
     <nav className="m-tabbar" aria-label="Sezioni">
         <TabBar
             aria-label="Sezioni"

@@ -21,9 +21,9 @@ export const PersonalDataSection = ({ localUser, updateUser }) => {
                 <InputGroup label="Luogo di nascita" value={localUser.luogo_nascita} name="luogo_nascita" onChange={updateUser} />
                 <InputGroup label="Codice fiscale" value={localUser.codice_fiscale} name="codice_fiscale" onChange={updateUser} />
                 <InputGroup label="Indirizzo residenza" value={localUser.indirizzo_residenza} name="indirizzo_residenza" onChange={updateUser} />
-                <InputGroup label="Telefono" value={localUser.telefono} name="telefono" onChange={updateUser} />
-                <InputGroup label="Email personale" value={localUser.email} name="email" onChange={updateUser} />
-                <InputGroup label="PEC personale" value={localUser.pec_personale} name="pec_personale" onChange={updateUser} />
+                <InputGroup label="Telefono" type="tel" value={localUser.telefono} name="telefono" onChange={updateUser} />
+                <InputGroup label="Email personale" type="email" value={localUser.email} name="email" onChange={updateUser} />
+                <InputGroup label="PEC personale" type="email" value={localUser.pec_personale} name="pec_personale" onChange={updateUser} />
                 <InputGroup
                     label="Firma digitale (testo)"
                     placeholder="Es. Firmato digitalmente da..."

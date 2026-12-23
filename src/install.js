@@ -19,8 +19,12 @@ export const install = async () => {
     return true;
 };
 
+// iPhone e iPad (l'iPad si presenta come un Mac, ma ha il tocco): lì non c'è Dock né menù Start.
+export const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
 export const howTo = () => {
     const ua = navigator.userAgent;
+    if (isIos()) return 'Tocca Condividi nella barra di Safari, poi "Aggiungi alla schermata Home".';
     if (/Edg\//.test(ua)) return 'Apri il menù con i tre puntini in alto a destra, poi App, poi "Installa questo sito come app".';
     if (/Chrome\//.test(ua)) return 'Premi l’icona con lo schermo e la freccia a destra dell’indirizzo. Se non c’è: tre puntini, "Trasmetti, salva e condividi", "Installa pagina come app".';
     if (/Safari\//.test(ua)) return 'Nella barra in alto del Mac apri File, poi "Aggiungi al Dock".';

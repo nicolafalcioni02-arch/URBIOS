@@ -3,6 +3,9 @@ import React, { createContext, useContext, useState } from 'react';
 // Dentro Nuova Visita ogni sezione e' una schermata a se': niente intestazione a fisarmonica, solo il contenuto.
 export const StepContext = createContext(false);
 
+// sul telefono la visita mostra un gruppo di riquadri alla volta: `gruppo` è il nome della linguetta
+export const GruppoContext = createContext(undefined);
+
 // titoli in minuscolo dopo la prima lettera; sigle (NASH, TORCH) e numeri restano com'erano
 export const sentence = (t) =>
     String(t || '')
@@ -27,12 +30,13 @@ const IconTile = ({ icon, tint }) => {
     );
 };
 
-export const Card = ({ children, title, icon, colorTheme = 'gray', className = '' }) => {
+export const Card = ({ children, title, icon, colorTheme = 'gray', className = '', gruppo }) => {
+    const daContesto = useContext(GruppoContext);
     // il colore del tema resta come prop per compatibilita', ma lo stile e' unico: carta bianca, filo sottile
     const tint = { red: '#C2413A', orange: '#FFE600', green: '#1F8A5B', blue: '#2F54EB' }[colorTheme];
 
     return (
-        <div className={`panel ${className}`}>
+        <div className={`panel ${className}`} data-gruppo={gruppo || daContesto}>
             {title && (
                 <div className="flex items-center gap-2.5 mb-4">
                     {icon && <IconTile icon={icon} tint={tint} />}
@@ -46,9 +50,10 @@ export const Card = ({ children, title, icon, colorTheme = 'gray', className = '
 
 export const CardCompattabile = ({ children, title, icon, colorTheme = 'gray', className = '' }) => {
     const [isOpen, setIsOpen] = useState(false);
+    const gruppo = useContext(GruppoContext);
 
     return (
-        <div className={`panel h-fit !p-0 overflow-hidden ${className}`}>
+        <div data-gruppo={gruppo} className={`panel h-fit !p-0 overflow-hidden ${className}`}>
             {title && (
                 <button
                     type="button"

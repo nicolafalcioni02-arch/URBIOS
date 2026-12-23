@@ -1,4 +1,5 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
+import { CORICATO, useMedia } from '../../hooks/useCompact';
 import { NavSlot } from '../../stile/PatientNav';
 import { InputGroup } from '../ui/InputGroup';
 import { DocumentsPanel } from './info/DocumentsPanel';
@@ -38,6 +39,8 @@ const Group = ({ title, children }) => (
 // Scheda paziente: in alto chi è il paziente, poi i documenti da firmare e i dati fissi (l'anamnesi è il primo passo di Nuova visita)
 export const ClinicalFolder = ({ patient, updatePatientInfo, professionalData }) => {
     const nuovo = !!useContext(NavSlot);
+    const coricato = useMedia(CORICATO);
+    const [parte, setParte] = useState('Identità');
     const age = ageOf(patient.dataNascita);
     const visite = [...(patient.visite || [])].sort((a, b) => new Date(b.data) - new Date(a.data));
     const { firmati, totale } = docsSummary(patient);
@@ -122,6 +125,21 @@ export const ClinicalFolder = ({ patient, updatePatientInfo, professionalData })
             <section className="nv-part"><h3>Identità</h3><div className="nv-form">{identity}</div></section>
             <section className="nv-part"><h3>Recapiti</h3><div className="nv-form">{contacts}</div></section>
             <DocumentsPanel patient={patient} professionalData={professionalData} updatePatientInfo={updatePatientInfo} />
+        </div>
+    );
+
+    // telefono coricato: una parte alla volta, così ognuna sta nello schermo senza scorrere
+    if (coricato) return (
+        <div className="an-oriz fade-enter">
+            <div className="seg" role="tablist" aria-label="Parti della scheda">
+                {['Identità', 'Recapiti', 'Documenti', 'Stato'].map((x) => (
+                    <button key={x} type="button" role="tab" aria-selected={parte === x} className={parte === x ? 'on' : ''} onClick={() => setParte(x)}>{x}</button>
+                ))}
+            </div>
+            {parte === 'Identità' && <section className="panel an-data"><div className="an-fields">{identity}</div></section>}
+            {parte === 'Recapiti' && <section className="panel an-data"><div className="an-fields">{contacts}</div></section>}
+            {parte === 'Documenti' && <DocumentsPanel patient={patient} professionalData={professionalData} updatePatientInfo={updatePatientInfo} />}
+            {parte === 'Stato' && statusBox}
         </div>
     );
 

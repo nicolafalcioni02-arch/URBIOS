@@ -2,7 +2,7 @@ import React from 'react';
 
 export const HistoryToolbar = ({ filteredVisits, searchTerm, setIsSearchCalendarOpen, setSearchTerm, setShowSmartPlot, onShow, onImport }) => {
     return (
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div className="hs-barra flex flex-wrap items-center justify-between gap-3 mb-3">
             <div className="flex items-center gap-2 min-w-0">
                 <h3 className="text-[17px] font-semibold tracking-[-0.01em] text-[color:var(--ink)]">Visite</h3>
                 {searchTerm ? (
@@ -34,7 +34,7 @@ export const HistoryToolbar = ({ filteredVisits, searchTerm, setIsSearchCalendar
                     <i className="ph ph-calendar-blank"></i>
                     Filtra per data
                 </button>
-                <button onClick={() => setShowSmartPlot(true)} className="vw-chip text-[13px] font-medium" style={{ background: 'var(--ink)', borderColor: 'var(--ink)', color: '#fff' }}>
+                <button onClick={() => setShowSmartPlot(true)} className="hs-barra-plot vw-chip text-[13px] font-medium" style={{ background: 'var(--ink)', borderColor: 'var(--ink)', color: '#fff' }}>
                     <i className="ph ph-chart-line-up"></i>
                     Smart Plot
                 </button>

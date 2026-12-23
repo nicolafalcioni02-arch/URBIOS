@@ -12,7 +12,7 @@ export const AnthropometrySection = ({ activeSection, sectionRefs, setActiveSect
                 onToggle={() => setActiveSection(activeSection === 'antropometria' ? null : 'antropometria')}
             >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-                    <Card title="Ponderale & Tronco" icon="ph-scales">
+                    <Card gruppo="Tronco" title="Ponderale & Tronco" icon="ph-scales">
                         <div className="grid grid-cols-2 gap-4 mb-4">
                             <InputGroup label="Peso" placeholder="0.0" unit="kg" name="peso" value={visitDraft.peso} onChange={updateDraft} />
                             <InputGroup label="Altezza" placeholder="0" unit="cm" name="altezza" value={visitDraft.altezza} onChange={updateDraft} />
@@ -24,7 +24,7 @@ export const AnthropometrySection = ({ activeSection, sectionRefs, setActiveSect
                             <InputGroup label="Fianchi (Max)" unit="cm" name="cm_fianchi_max" value={visitDraft.cm_fianchi_max} onChange={updateDraft} />
                         </div>
                     </Card>
-                    <Card title="Diametri Ossei (mm)" icon="ph-bone">
+                    <Card gruppo="Diametri" title="Diametri Ossei (mm)" icon="ph-bone">
                         <div className="grid grid-cols-2 gap-3">
                             <InputGroup label="Omero" unit="mm" name="dm_omero" value={visitDraft.dm_omero} onChange={updateDraft} />
                             <InputGroup label="Femore" unit="mm" name="dm_femore" value={visitDraft.dm_femore} onChange={updateDraft} />
@@ -34,7 +34,7 @@ export const AnthropometrySection = ({ activeSection, sectionRefs, setActiveSect
                             <InputGroup label="Trasv. Torace" unit="mm" name="dm_torace_trasv" value={visitDraft.dm_torace_trasv} onChange={updateDraft} />
                         </div>
                     </Card>
-                    <Card title="Lunghezze Segmentali" icon="ph-ruler">
+                    <Card gruppo="Lunghezze" title="Lunghezze Segmentali" icon="ph-ruler">
                         <div className="grid grid-cols-2 gap-3">
                             <InputGroup label="Alt. seduto" unit="cm" name="len_seduto" value={visitDraft.len_seduto} onChange={updateDraft} />
                             <InputGroup label="Arm span" unit="cm" name="len_span" value={visitDraft.len_span} onChange={updateDraft} />
@@ -44,8 +44,14 @@ export const AnthropometrySection = ({ activeSection, sectionRefs, setActiveSect
                             <InputGroup label="Gamba" unit="cm" name="len_gamba" value={visitDraft.len_gamba} onChange={updateDraft} />
                         </div>
                     </Card>
-                    <Card title="Arti Bilaterali (Circonferenze)" icon="ph-arrows-left-right">
+                    <Card gruppo="Arti" title="Arti Bilaterali (Circonferenze)" icon="ph-arrows-left-right">
                         <div className="bil-head" aria-hidden="true">
+                            <span></span>
+                            <span>Sx</span>
+                            <span>Dx</span>
+                        </div>
+                        {/* seconda intestazione: serve solo al telefono coricato, dove le righe vanno su due colonne */}
+                        <div className="bil-head bil-head-2" aria-hidden="true">
                             <span></span>
                             <span>Sx</span>
                             <span>Dx</span>
@@ -59,7 +65,7 @@ export const AnthropometrySection = ({ activeSection, sectionRefs, setActiveSect
                             <BilateralInput label="Caviglia" name="circ_caviglia" values={visitDraft} onChange={updateDraft} />
                         </div>
                     </Card>
-                    <CustomMeasures value={visitDraft.misure_extra} onChange={(v) => updateDraft('misure_extra', v)} />
+                    <CustomMeasures gruppo="Altre" value={visitDraft.misure_extra} onChange={(v) => updateDraft('misure_extra', v)} />
                 </div>
             </CollapsibleSection>
         </div>

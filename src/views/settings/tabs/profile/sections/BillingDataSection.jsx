@@ -7,7 +7,7 @@ export const BillingDataSection = ({ localUser, updateUser }) => {
         <Group title="Dati di fatturazione" icon="receipt">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <InputGroup label="Codice SDI (fatt. elettronica)" value={localUser.codice_sdi} name="codice_sdi" onChange={updateUser} />
-                <InputGroup label="PEC fatturazione" value={localUser.pec_fatturazione} name="pec_fatturazione" onChange={updateUser} />
+                <InputGroup label="PEC fatturazione" type="email" value={localUser.pec_fatturazione} name="pec_fatturazione" onChange={updateUser} />
                 <InputGroup
                     label="Regime fiscale"
                     options={['Ordinario', 'Forfettario', 'Minimi']}

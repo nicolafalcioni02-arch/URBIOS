@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Button } from 'glisse';
 import { UrbiosLogo } from '../../brand/UrbiosLogo';
-import { GlassIconButton } from '../../components/mobile/MobileChrome';
 import { isExample } from '../../storage/example/example';
 
 // Elenco pazienti su telefono: titolo grande che si ritira nella barra scorrendo, ricerca sempre a portata,
@@ -21,9 +20,10 @@ export const HomeMobile = ({ patients, list, query, setQuery, onOpen, onAdd, las
                     {showSave && (
                         <Button className="m-gbtn-text" variant="filled" tint="var(--bad)" onClick={onSave} icon={<i className="ph-bold ph-floppy-disk"></i>}>Salva</Button>
                     )}
-                    <GlassIconButton solid icon="ph-plus" onClick={onAdd} aria-label="Nuovo paziente" />
                 </div>
             </header>
+            {/* l'azione principale sta in basso, a portata di pollice */}
+            <button type="button" className="ph-fab" onClick={onAdd} aria-label="Nuovo paziente"><i className="ph-bold ph-plus"></i></button>
 
             <div className="m-large m-home-head rise">
                 <h1>Pazienti</h1>

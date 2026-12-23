@@ -22,7 +22,7 @@ const chip = {
 };
 
 // Una scheda-esercizio: nome (con suggerimenti), figure, superserie, serie con carico/%/RPE/tempo, riscaldamento, 1RM.
-export const ExerciseCard = ({ ex, label, weekId, dayId, exerciseDB, suggestions, oneRm, ops, compact = false, ssRole = '' }) => {
+export const ExerciseCard = ({ ex, label, weekId, dayId, exerciseDB, suggestions, oneRm, ops, compact = false, ssRole = '', chiuso = false }) => {
     // in superserie il recupero si scrive solo sull'ultimo esercizio del blocco
     const noRec = ssRole === 'first' || ssRole === 'mid';
     const imgs = getExerciseImages(ex.name, exerciseDB);
@@ -33,7 +33,7 @@ export const ExerciseCard = ({ ex, label, weekId, dayId, exerciseDB, suggestions
         : null;
     const est = best ? estimate1RM(numOrNull(best.load), numOrNull(best.reps)) : null;
     // su telefono tempo, recupero, %1RM e nota di serie stanno dietro "Dettagli": aperti da soli se già compilati
-    const [detail, setDetail] = useState(() => ex.sets.some((s) => s.tempo || s.rec || s.note || s.pct));
+    const [detail, setDetail] = useState(() => !chiuso && ex.sets.some((s) => s.tempo || s.rec || s.note || s.pct));
     const set = (setId) => (field, value) => ops.updateSetFieldValue(weekId, dayId, ex.id, setId, field, value);
 
     return (

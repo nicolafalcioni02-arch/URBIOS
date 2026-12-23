@@ -1,3 +1,4 @@
+import { useCompact } from '../../../hooks/useCompact';
 import { NavSlot } from '../../../stile/PatientNav';
 import React, { createContext, useContext, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -102,11 +103,18 @@ export const StepTitle = ({ id, dir, title, hint }) => (
 // La riga unica di Dieta e Allenamento: i passi e "···" (tutto il resto). Se la pagina offre un posto nella sua barra
 // (PlansWorkspace), finisce lì accanto a Indietro, Dieta/Training e Fine.
 export const BarSlot = createContext(null);
+// sul telefono: il posto in fondo alla schermata per «indietro · Avanti · ···», e come si esce dal piano
+export const FootSlot = createContext(null);
 
 export const GuidedBar = ({ steps = [], current, onGo, onMore, groups, extra }) => {
     const slot = useContext(BarSlot);
     const navSlot = useContext(NavSlot); // aspetto Nuovo: i passi stanno anche nel menu a sinistra
-    const next = steps[steps.findIndex((x) => x.id === current) + 1];
+    const at = steps.findIndex((x) => x.id === current);
+    const next = steps[at + 1];
+    const prev = at > 0 ? steps[at - 1] : null;
+    const compact = useCompact(639);
+    const foot = useContext(FootSlot);
+    const inBasso = compact && !!foot?.el;
     const bar = (
         <div className="flex items-center gap-1 w-full no-print">
             {navSlot && createPortal(
@@ -149,15 +157,39 @@ export const GuidedBar = ({ steps = [], current, onGo, onMore, groups, extra }) 
                     );
                 })}
             </nav>
-            {next && (
+            {next && !inBasso && (
                 <button onClick={() => onGo(next.id)} className="vw-next flex-none" style={{ minWidth: 0, height: 40, opacity: next.locked ? 0.45 : 1 }}>
                     <span>Avanti</span> <i className="ph ph-arrow-right"></i>
                 </button>
             )}
-            <button onClick={onMore} className="vw-chip !px-0 w-10 !h-10 justify-center flex-none" aria-label="Altro: Aiuto AI, strumenti, piano" title="Aiuto AI, strumenti, piano">
-                <i className="ph ph-dots-three-outline"></i>
-            </button>
+            {!inBasso && (
+                <button onClick={onMore} className="vw-chip !px-0 w-10 !h-10 justify-center flex-none" aria-label="Altro: Aiuto AI, strumenti, piano" title="Aiuto AI, strumenti, piano">
+                    <i className="ph ph-dots-three-outline"></i>
+                </button>
+            )}
         </div>
     );
-    return slot ? createPortal(bar, slot) : <div className="max-w-3xl mx-auto mb-3">{bar}</div>;
+    const top = slot ? createPortal(bar, slot) : <div className="max-w-3xl mx-auto mb-3">{bar}</div>;
+    if (!inBasso) return top;
+    return (
+        <>
+            {top}
+            {createPortal(
+                <div className="ph-next no-print">
+                    <button type="button" className="ph-next-b" onClick={() => (prev ? onGo(prev.id) : foot.exit())} aria-label={prev ? `Torna a ${prev.label}` : 'Esci dal piano'}>
+                        <i className="ph ph-arrow-left"></i>
+                    </button>
+                    {next ? (
+                        <button type="button" className="vw-next" style={{ opacity: next.locked ? 0.45 : 1 }} onClick={() => onGo(next.id)}>Avanti: {next.label} <i className="ph ph-arrow-right"></i></button>
+                    ) : foot.after ? (
+                        <button type="button" className="vw-next" onClick={foot.after.go}>Poi {foot.after.label} <i className="ph ph-arrow-right"></i></button>
+                    ) : (
+                        <button type="button" className="vw-next" onClick={foot.exit}>Fine <i className="ph ph-check"></i></button>
+                    )}
+                    <button type="button" className="ph-next-b" onClick={onMore} aria-label="Altro: Aiuto AI, strumenti, piano"><i className="ph ph-dots-three-outline"></i></button>
+                </div>,
+                foot.el
+            )}
+        </>
+    );
 };

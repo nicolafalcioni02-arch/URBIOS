@@ -5,7 +5,7 @@ const UNITS = ['cm', 'mm', 'kg', '%', 'kcal', 'bpm', 'ml'];
 const newRow = (unita) => ({ id: `m-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, nome: '', valore: '', unita });
 
 // "Advanced": misure personali che non stanno nei campi fissi (nome, valore, unità). Si salvano nella visita come lista.
-export const CustomMeasures = ({ value, onChange, subtitle = 'Misure personalizzate', defaultUnit = 'cm', placeholder = 'Es. Circonferenza spalle', emptyText = 'Aggiungi una misura che non trovi sopra, per esempio una circonferenza o un valore che usi solo tu.' }) => {
+export const CustomMeasures = ({ gruppo, value, onChange, subtitle = 'Misure personalizzate', defaultUnit = 'cm', placeholder = 'Es. Circonferenza spalle', emptyText = 'Aggiungi una misura che non trovi sopra, per esempio una circonferenza o un valore che usi solo tu.' }) => {
     const saved = Array.isArray(value) ? value : [];
     const [rows, setRows] = useState(saved);
     const [open, setOpen] = useState(saved.length > 0);
@@ -24,7 +24,7 @@ export const CustomMeasures = ({ value, onChange, subtitle = 'Misure personalizz
     };
 
     return (
-        <div className="panel cm-box col-span-full !p-0 overflow-hidden">
+        <div className="panel cm-box col-span-full !p-0 overflow-hidden" data-gruppo={gruppo}>
             <button type="button" className="cm-head" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
                 <span className="ct-ico">
                     <i className="ph ph-sliders-horizontal"></i>

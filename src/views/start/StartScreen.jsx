@@ -3,7 +3,7 @@ import { ShaderCanvas } from '../../components/visuals/ShaderCanvas';
 import { useArchive } from '../../storage/ArchiveProvider';
 import { readFileAsText } from '../../storage/fileIO';
 import { ALLOW_DEMO_ENTRY } from '../../config';
-import { canInstall, install, howTo } from '../../install';
+import { canInstall, install, howTo, isIos } from '../../install';
 
 const errText = (e) =>
     ({
@@ -77,7 +77,7 @@ export const StartScreen = () => {
 
     useEffect(() => {
         // la sfera sta sempre nello schermo, con spazio sotto per le azioni
-        const resize = () => setCanvasSize(Math.round(Math.max(190, Math.min(window.innerWidth * 0.74, window.innerHeight * 0.36, 340))));
+        const resize = () => setCanvasSize(Math.round(Math.max(170, Math.min(window.innerWidth * 0.74, window.innerHeight * (window.innerWidth < 640 ? 0.29 : 0.36), 340))));
         resize();
         window.addEventListener('resize', resize);
         return () => window.removeEventListener('resize', resize);
@@ -230,7 +230,7 @@ export const StartScreen = () => {
                 <div className="st-altro">
                     {canInstall() && (
                         <button type="button" onClick={async () => { if (!(await install())) setHelp(true); }}>
-                            Installa sul computer
+                            {isIos() ? 'Aggiungi alla Home' : 'Installa sul computer'}
                         </button>
                     )}
                     {location.protocol.startsWith('http') && (
@@ -247,7 +247,7 @@ export const StartScreen = () => {
                         </button>
                     )}
                 </div>
-                {!a.folderSupported && window.innerWidth > 700 && (
+                {!a.folderSupported && window.innerWidth > 700 && !isIos() && (
                     <p className="st-aiuto">
                         <a href="https://www.google.com/chrome/" target="_blank" rel="noopener noreferrer" className="underline font-bold">Installa Chrome, è gratis e funziona alla grande!</a> Con Chrome URBIOS salva l’archivio da solo.
                     </p>
@@ -379,6 +379,7 @@ export const StartScreen = () => {
     if (mode === 'home') {
         return (
             <div className="start-wrap st-home">
+                <p className="st-marca">URBIOS</p>
                 <div className="st-testa">
                     <div className="st-sfera">
                         <ShaderCanvas size={canvasSize} className="rounded-full" />
@@ -393,12 +394,12 @@ export const StartScreen = () => {
                         <div className="st-proposta rise" role="dialog" aria-modal="true" aria-labelledby="st-proposta-t">
                             <div className="st-testata">
                                 <img src="./icon-192.png" alt="" width="104" height="104" />
-                                <h2 id="st-proposta-t">Il tuo studio, a un clic.</h2>
+                                <h2 id="st-proposta-t">Il tuo studio, a un {isIos() ? 'tocco' : 'clic'}.</h2>
                             </div>
                             <ul>
-                                <li><i className="ph ph-cursor-click" aria-hidden="true"></i><span>La sua icona nel Dock o nel menù Start</span></li>
+                                <li><i className="ph ph-cursor-click" aria-hidden="true"></i><span>{isIos() ? 'La sua icona nella schermata Home' : 'La sua icona nel Dock o nel menù Start'}</span></li>
                                 <li><i className="ph ph-arrows-out" aria-hidden="true"></i><span>Tutto lo schermo, senza schede in mezzo</span></li>
-                                <li><i className="ph ph-lightning" aria-hidden="true"></i><span>Due clic, niente da scaricare</span></li>
+                                <li><i className="ph ph-lightning" aria-hidden="true"></i><span>{isIos() ? 'Due tocchi, niente da scaricare' : 'Due clic, niente da scaricare'}</span></li>
                             </ul>
                             {help && <p className="st-aiuto">{howTo()}</p>}
                             <button type="button" className="st-si" onClick={async () => { if (help) chiudiProposta(); else if (await install()) chiudiProposta(); else setHelp(true); }}>

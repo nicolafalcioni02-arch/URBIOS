@@ -1,7 +1,7 @@
 // CSS di Chef URBIOS (iniettato via <style>, non globale). Solo token di index.css; i titoli usano il font del software.
 export const chefStyles = `
 .ch-wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 96px; }
-@media (min-width: 640px) { .ch-wrap { padding: 44px 32px 120px; } }
+@media (min-width: 640px) and (min-height: 501px) { .ch-wrap { padding: 44px 32px 120px; } }
 .ch-serif { font-family: inherit; font-style: normal; font-weight: 500; letter-spacing: -.03em; }
 .ch-top { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
 @media (max-width: 560px) { .ch-top { gap: 8px; } .ch-top-lbl { display: none; } }

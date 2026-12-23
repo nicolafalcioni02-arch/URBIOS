@@ -259,7 +259,7 @@ export const NewVisitView = ({ patient, visitDraft, updateDraft, handleFinalizeV
                 {id === 'generale' && <GeneralSection {...common} />}
                 {/* nella prima visita l'elenco sta nell'anamnesi */}
                 {id === 'generale' && !sections.some((s) => s.id === 'anamnesi') && (
-                    <div className="panel [&>div]:!mt-0 [&>div]:!pt-0 [&>div]:!border-0">
+                    <div data-gruppo="Terapie" className="panel [&>div]:!mt-0 [&>div]:!pt-0 [&>div]:!border-0">
                         <TherapyList patient={patient} updatePatientInfo={updatePatientInfo} />
                     </div>
                 )}

@@ -720,6 +720,11 @@ export const PrintCenter = ({ patient: patient0, db, onUpdateDb, readOnly = fals
 
 
             <nav className="pc-bar" aria-label="Azioni">
+                {!embedded && (
+                    <button className="pc-bar-close" onClick={close} aria-label="Chiudi il Centro stampa">
+                        <i className="ph ph-arrow-left"></i>
+                    </button>
+                )}
                 <button className={sideOpen && tab === 'contenuto' ? 'on' : ''} onClick={() => openPanel('contenuto')}>
                     <i className="ph ph-files"></i>
                     <span>Documenti</span>

@@ -11,7 +11,7 @@ export const GeneralSection = ({ activeSection, sectionRefs, setActiveSection, u
                 onToggle={() => setActiveSection(activeSection === 'generale' ? null : 'generale')}
             >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                    <Card title="Benessere & Funzioni" icon="ph-brain">
+                    <Card gruppo="Benessere" title="Benessere & Funzioni" icon="ph-brain">
                         <div className="grid grid-cols-2 gap-4">
                             <InputGroup label="Ore Sonno" type="number" name="ore_sonno" value={visitDraft.ore_sonno} onChange={updateDraft} />
                             <InputGroup
@@ -25,7 +25,7 @@ export const GeneralSection = ({ activeSection, sectionRefs, setActiveSection, u
                             <InputGroup label="Diuresi" name="diuresi" value={visitDraft.diuresi} onChange={updateDraft} />
                         </div>
                     </Card>
-                    <Card title="Metabolismo & Cardio" icon="ph-fire">
+                    <Card gruppo="Cuore" title="Metabolismo & Cardio" icon="ph-fire">
                         <div className="grid grid-cols-2 gap-4">
                             <InputGroup label="PA Max" unit="mmHg" name="pa_max" value={visitDraft.pa_max} onChange={updateDraft} />
                             <InputGroup label="PA Min" unit="mmHg" name="pa_min" value={visitDraft.pa_min} onChange={updateDraft} />
@@ -33,7 +33,7 @@ export const GeneralSection = ({ activeSection, sectionRefs, setActiveSection, u
                             <InputGroup label="SpO2" unit="%" name="spo2" value={visitDraft.spo2} onChange={updateDraft} />
                         </div>
                     </Card>
-                    <Card title="Attività Fisica" icon="ph-person-run" className="col-span-full">
+                    <Card gruppo="Attività" title="Attività Fisica" icon="ph-person-run" className="col-span-full">
                         <TextAreaGroup label="Descrizione Attività" name="Attivita_Fisica" value={visitDraft.Attivita_Fisica} onChange={updateDraft} />
                     </Card>
                 </div>

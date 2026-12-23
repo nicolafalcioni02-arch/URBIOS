@@ -486,7 +486,7 @@ export const trainingCss = `
                 .t-setc-f input { flex: none; width: 100%; min-width: 0; height: 26px; border: 0; background: transparent; outline: none; font-weight: 500; color: var(--ink); padding: 0; }
                 .t-setc-f:focus-within { border-color: var(--ink); }
 
-                @media (max-width: 639px) {
+                @media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
                     /* testata: il piano a tutta larghezza, gli strumenti su una riga, niente sfera (come Nuova visita) */
                     .t-root .dg-head { gap: 8px; margin-bottom: 8px; }
                     .t-root .dg-orb, .t-root .dg-kicker { display: none; }

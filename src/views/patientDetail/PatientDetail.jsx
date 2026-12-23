@@ -341,11 +341,14 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
             />
             </div>
 
-            {compact && view !== 'visit' && (
+            {/* durante una visita o un piano la barra si toglie (orizzontale.css): lì ci sono «indietro» e «Avanti» */}
+            {compact && (
                 <MobileTabBar
                     active={view}
-                    onSelect={goTab}
+                    onSelect={(id) => (id === 'back' ? onBack() : goTab(id))}
                     items={[
+                        // per tornare all'elenco col pollice, senza arrivare in cima
+                        { id: 'back', label: 'Pazienti', icon: 'ph-caret-left' },
                         { id: 'info', label: 'Anagrafica', icon: 'ph-user', dot: !readOnly && !docsSummary(patient).completo },
                         { id: 'visit', label: 'Nuova visita', icon: 'ph-plus', primary: true },
                         { id: 'history', label: 'Storico', icon: 'ph-clock-counter-clockwise' },

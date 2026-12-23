@@ -199,7 +199,7 @@ export const agendaStyles = `
     border: 1px dashed color-mix(in srgb, #FFE600 40%, #D6D3CC); transition: background-color .15s, transform .15s var(--ease); }
 .agm-slot:hover { background: color-mix(in srgb, #FFE600 16%, #fff); } .agm-slot:active { transform: scale(.94); }
 .ag-board { align-items: stretch; }
-@media (min-width: 640px) { .ag-wrap:has(.ag-board) .ag-main { padding-bottom: 12px; } }
+@media (min-width: 640px) and (min-height: 501px) { .ag-wrap:has(.ag-board) .ag-main { padding-bottom: 12px; } }
 
 .agm-cards[style*="--n: 2"] .agm-card, .agm-cards[style*="--n: 3"] .agm-card { padding-right: 12px; } .agm-cards[style*="--n: 2"] .agm-mark, .agm-cards[style*="--n: 3"] .agm-mark { top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 10px; font-size: 11px; }
 .agm-cards[style*="--n: 2"] .agm-who, .agm-cards[style*="--n: 3"] .agm-who { padding-right: 30px; }
@@ -207,7 +207,7 @@ export const agendaStyles = `
 
 .agm-slots.wide { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); margin-left: 58px; }
 /* telefono: senza appuntamenti la griglia occupa tutta la riga, e gli orari sono bersagli da pollice */
-@media (max-width: 639px) {
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
     .agm-list > .agm-slots.wide:only-child { margin-left: 0; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .agm-list > .agm-slots.wide .agm-slot { height: 36px; font-size: 13px; border-radius: 12px; }
 }
@@ -244,7 +244,7 @@ export const agendaStyles = `
 .agm-card .agm-what { flex: none; } .agm-card .agm-where { margin-top: 0; min-width: 0; flex: 0 1 auto; }
 .agm-cards[style*="--n: 2"] .agm-card .agm-where { flex: 1 1 100%; }
 
-@media (max-width: 639px) {
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
     .agm-cards[style*="--n: 2"] .agm-where { display: none; }
     .agm-cards[style*="--n: 2"] .agm-who { font-size: 14.5px; }
     .agm-cards[style*="--n: 2"] .agm-card { padding-left: 12px; }

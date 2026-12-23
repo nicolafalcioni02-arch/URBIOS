@@ -1,15 +1,21 @@
 import { useEffect, useState } from 'react';
 
-// Vero quando lo schermo e' stretto (telefono, tablet in verticale): li' si usano le viste pensate per il pollice.
-export const useCompact = (maxWidth = 900) => {
-    const query = `(max-width: ${maxWidth}px)`;
-    const [compact, setCompact] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
+export const CORICATO = '(orientation: landscape) and (max-height: 500px)';
+export const TELEFONO = `(max-width: 639px), ${CORICATO}`;
+
+export const useMedia = (query) => {
+    const [vale, setVale] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
     useEffect(() => {
         const mq = window.matchMedia(query);
-        const on = (e) => setCompact(e.matches);
+        const on = (e) => setVale(e.matches);
         mq.addEventListener('change', on);
-        setCompact(mq.matches);
+        setVale(mq.matches);
         return () => mq.removeEventListener('change', on);
     }, [query]);
-    return compact;
+    return vale;
 };
+
+// Vero quando lo schermo e' stretto (telefono, tablet in verticale): li' si usano le viste pensate per il pollice.
+export const useCompact = (maxWidth = 900) =>
+    // 639 = «telefono»: vale anche coricato (largo ma basso), così l'app resta la stessa nei due versi
+    useMedia(maxWidth === 639 ? TELEFONO : `(max-width: ${maxWidth}px)`);

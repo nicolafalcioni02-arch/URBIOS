@@ -105,7 +105,7 @@ export const SmartLabCard = ({ label, name, unit, defaultMin, defaultMax, value,
             <div className="flex items-baseline justify-center gap-1 mb-2">
                 <input
                     ref={inputRef}
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.1"
                     placeholder="-"
                     className={`w-full text-center text-3xl bg-transparent outline-none p-0 m-0 ${textClass} placeholder:text-gray-200 transition-colors duration-300`}
@@ -121,7 +121,7 @@ export const SmartLabCard = ({ label, name, unit, defaultMin, defaultMax, value,
             <div className="flex justify-between items-center text-[9px] text-gray-400 border-t border-gray-100/50 pt-2">
                 <div className="flex gap-1 items-center bg-white/60 px-1.5 py-0.5 rounded border border-gray-100">
                     <input
-                        type="number"
+                        type="number" inputMode="decimal"
                         className="w-8 text-center bg-transparent outline-none text-gray-500 focus:text-black"
                         value={range.min}
                         onChange={(e) => setRange({ ...range, min: parseFloat(e.target.value) })}
@@ -129,7 +129,7 @@ export const SmartLabCard = ({ label, name, unit, defaultMin, defaultMax, value,
                     />
                     <span>-</span>
                     <input
-                        type="number"
+                        type="number" inputMode="decimal"
                         className="w-8 text-center bg-transparent outline-none text-gray-500 focus:text-black"
                         value={range.max}
                         onChange={(e) => setRange({ ...range, max: parseFloat(e.target.value) })}

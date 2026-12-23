@@ -1,5 +1,7 @@
 import { ask } from '../../../ui/ask';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { useCompact } from '../../../../hooks/useCompact';
+import { FootSlot } from '../../shared/GuidedParts';
 import { createPortal } from 'react-dom';
 import { ACTIVITY, GOALS, MACRO_PRESETS, MEAL_PRESETS, typeName, computeRmr, computeTdee, distFor, macroGrams, dayLaf, prefillCalc, sumDist, sumPct, typeTargetKcal, datiDaVisita, visiteConMisure, fmtLong, genId } from './guidedLogic';
 import { dietContext } from '../../../../ai/dietSection';
@@ -137,6 +139,10 @@ export const GoalsStep = ({ patient, calcData, setCalcData, setTargets, dietDays
     const visite = visiteConMisure(patient?.visite);
     const agganciata = visite.find((v) => v.id === calcData.dataVisitId);
     const [scegli, setScegli] = useState(false);
+    // sul telefono una sezione alla volta, con le linguette in basso: niente scorrimento e si arriva col pollice
+    const compact = useCompact(639);
+    const foot = useContext(FootSlot);
+    const [parte, setParte] = useState('days');
     // aperto dal riquadro in alto
     useEffect(() => {
         if (!pickVisit) return;
@@ -145,7 +151,18 @@ export const GoalsStep = ({ patient, calcData, setCalcData, setTargets, dietDays
     }, [pickVisit]); // eslint-disable-line react-hooks/exhaustive-deps
 
     return (
-        <div className="max-w-3xl mx-auto dg-in gs-grid">
+        <div className="max-w-3xl mx-auto dg-in gs-grid" data-parte={compact && foot?.el ? parte : undefined}>
+            {compact && foot?.el && createPortal(
+                <div className="ph-parti" role="tablist" aria-label="Sezioni degli obiettivi">
+                    {[['paz', 'Paziente'], ['days', 'Giornate'], ['goal', 'Obiettivo'], ['nut', 'Nutrienti'], ['meals', 'Pasti']].map(([id, label], i) => (
+                        <button key={id} type="button" role="tab" aria-selected={parte === id} className={parte === id ? 'on' : ''} onClick={() => setParte(id)}>
+                            <b>{i + 1}</b>
+                            {label}
+                        </button>
+                    ))}
+                </div>,
+                foot.el
+            )}
             <section className="dg-card gs-paz">
                 <p className="dg-q">Paziente</p>
                 {visite.length > 0 && (

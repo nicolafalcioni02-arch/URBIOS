@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom';
 import Plot from 'react-plotly.js';
 import { POPULATIONS } from '../../logic/db_defaults';
 import { getBivariateZ, getEllipsePoints } from '../../logic/calculations';
+import { TELEFONO } from '../../hooks/useCompact';
 
 export const BivaChart = ({ rz, xc, h }) => {
     const chartRef = useRef(null);
@@ -175,7 +176,9 @@ export const BivaChart = ({ rz, xc, h }) => {
     const maxY = ref.my + 4 * ref.sy;
 
     // Nuovo: 3D e piano affiancati anche nel riquadro, sugli schermi larghi
-    const sideBySide = isExpanded ? winW >= 760 : document.documentElement.dataset.look === 'nuovo' && winW >= 1200;
+    // sul telefono l'altezza è quella del riquadro; coricato i due grafici stanno affiancati
+    const telefono = window.matchMedia(TELEFONO).matches;
+    const sideBySide = isExpanded ? winW >= 760 : telefono ? winW >= 700 : document.documentElement.dataset.look === 'nuovo' && winW >= 1200;
     const gridConfig = sideBySide ? { rows: 1, columns: 2, pattern: 'independent' } : { rows: 2, columns: 1, pattern: 'independent' };
 
     const sceneDomain = sideBySide ? { x: [0, 0.48], y: [0, 1] } : { row: 0, column: 0 };
@@ -190,7 +193,7 @@ export const BivaChart = ({ rz, xc, h }) => {
         margin: isExpanded ? { l: 50, r: 50, b: 50, t: 50 } : { l: 40, r: 10, b: 40, t: 10 },
         grid: gridConfig,
         // espanso: nessuna altezza fissa, il grafico riempie lo spazio e segue il ridimensionamento della finestra
-        height: isExpanded || document.documentElement.dataset.look === 'nuovo' ? undefined : 550, // Nuovo: l'altezza la decide il riquadro
+        height: isExpanded || telefono || document.documentElement.dataset.look === 'nuovo' ? undefined : 550, // Nuovo: l'altezza la decide il riquadro
         autosize: true,
 
         scene1: {

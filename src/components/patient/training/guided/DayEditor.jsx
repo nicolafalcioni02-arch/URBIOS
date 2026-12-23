@@ -1,6 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ExerciseCard } from '../views/dayEditor/ExerciseCard';
 import { analyzeDay, oneRmFor } from '../logic/analysis';
+import { summarizeSets } from '../logic/trainingModel';
 import { ssClean, ssCanon, ssToggle } from './trainingGuidedLogic';
 
 // Editor di un giorno di allenamento, direttamente nella pagina (non più in una finestra).
@@ -25,6 +27,19 @@ export const DayEditor = ({ week, day, exerciseDB, suggestions, massimali, analy
     }, [ssSig]);
     const [more, setMore] = useState(false); // su telefono nome, durata, RPE e note della seduta stanno dietro "Dettagli"
     const A = useMemo(() => analyzeDay(day, analysisCtx), [day, analysisCtx]);
+    // sul telefono la seduta è un elenco (una riga per esercizio); serie e carichi si scrivono nel foglio che si apre toccandolo
+    const [voce, setVoce] = useState(null);
+    const nuovo = useRef(false);
+    useEffect(() => {
+        if (!nuovo.current) return;
+        nuovo.current = false;
+        const ultimo = day.exercises[day.exercises.length - 1];
+        if (ultimo) setVoce(ultimo.id);
+    }, [day.exercises.length]); // eslint-disable-line react-hooks/exhaustive-deps
+    const riga = (e) => {
+        const r = summarizeSets(e.sets);
+        return [r.serie, r.load && `${r.load} kg`, r.rpe && `RPE ${r.rpe}`].filter(Boolean).join(' · ') || 'Da compilare';
+    };
     // sigla delle superserie: A1, A2, B1…
     const labels = {};
     let n = 0;
@@ -109,6 +124,37 @@ export const DayEditor = ({ week, day, exerciseDB, suggestions, massimali, analy
                     const card = (i, role) => (
                         <ExerciseCard key={exs[i].id} ex={exs[i]} label={labels[exs[i].id]} weekId={week.id} dayId={day.id} exerciseDB={exerciseDB} suggestions={suggestions} oneRm={oneRmFor(massimali, exs[i].name)} ops={ops} compact={compact} ssRole={role} />
                     );
+                    if (compact) {
+                        const i = exs.findIndex((e) => e.id === voce);
+                        const blk = blocks.find((b) => b.includes(i));
+                        const role = !blk || blk.length === 1 ? '' : i === blk[0] ? 'first' : i === blk[blk.length - 1] ? 'last' : 'mid';
+                        const unito = blk && i < blk[blk.length - 1];
+                        return (
+                            <>
+                                {exs.map((e) => (
+                                    <button key={e.id} type="button" className={`ph-food ${e.ss ? 'ph-ss' : ''}`} onClick={() => setVoce(e.id)}>
+                                        <span>
+                                            <b>{labels[e.id] ? `${labels[e.id]} · ` : ''}{e.name || 'Esercizio senza nome'}</b>
+                                            <small>{riga(e)}</small>
+                                        </span>
+                                        <i className="ph ph-caret-right"></i>
+                                    </button>
+                                ))}
+                                {i >= 0 && createPortal(
+                                    <div className="sheet-back" onClick={() => setVoce(null)}>
+                                        <div className="sheet t-cellsheet ph-exsheet" role="dialog" aria-label={exs[i].name || 'Esercizio'} onClick={(ev) => ev.stopPropagation()}>
+                                            <div className="ph-exbody">
+                                                {React.cloneElement(card(i, role), { chiuso: true })}
+                                                {exs[i + 1] && linkBtn(i, !!unito)}
+                                            </div>
+                                            <button className="vw-next t-cell-done" onClick={() => setVoce(null)}>Fatto</button>
+                                        </div>
+                                    </div>,
+                                    document.body
+                                )}
+                            </>
+                        );
+                    }
                     return blocks.map((blk) => {
                         const lastIdx = blk[blk.length - 1];
                         const after = exs[lastIdx + 1] ? linkBtn(lastIdx, false) : null;
@@ -136,7 +182,7 @@ export const DayEditor = ({ week, day, exerciseDB, suggestions, massimali, analy
                     });
                 })()}
             </div>
-            <button className="dg-add" onClick={() => ops.addExercise(week.id, day.id)}>
+            <button className="dg-add" onClick={() => { nuovo.current = compact; ops.addExercise(week.id, day.id); }}>
                 <i className="ph ph-plus-circle"></i> Aggiungi esercizio
             </button>
 

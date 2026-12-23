@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useCompact } from '../../../hooks/useCompact';
 import { UrbiosLogo } from '../../../brand/UrbiosLogo';
 import { CIRC_SITES, PLI_SITES } from '../../../views/analisi/sections/measureSites';
 import { getComposition } from '../../../views/analisi/logic/composition';
@@ -53,8 +54,9 @@ const dateLabels = (first, last, x1, x2, y) => (
 // Ogni corsia ha la sua scala: si confronta la forma dell'andamento, i numeri a destra dicono quanto.
 const AllChart = ({ series, pick, onPick }) => {
     const [box, W, H] = useSize();
-    const LEFT = 240;
-    const RIGHT = W - 140;
+    const phone = useCompact(639);
+    const LEFT = phone ? 118 : 240;
+    const RIGHT = W - (phone ? 66 : 140);
     const dates = [...new Set(series.flatMap((m) => m.points.map((p) => p.date)))].sort((a, b) => new Date(a) - new Date(b));
     const lane = (H - 36) / series.length;
     const x = (d) => (dates.length === 1 ? LEFT : LEFT + (dates.indexOf(d) * (RIGHT - LEFT)) / (dates.length - 1));
@@ -75,10 +77,10 @@ const AllChart = ({ series, pick, onPick }) => {
                     return (
                         <g key={m.id} className={`lane ${m.id === pick ? 'sel' : ''}`} onClick={() => onPick(m.id)}>
                             <rect x="-12" y={i * lane} width={W + 24} height={lane} />
-                            <text x="0" y={mid + 6}>{m.label}</text>
+                            <text x="0" y={mid + (phone ? 4 : 6)}>{phone && m.label.length > 15 ? `${m.label.slice(0, 14)}…` : m.label}</text>
                             <polyline points={m.points.map((p, k) => `${x(p.date)},${y(vs[k])}`).join(' ')} />
                             <circle cx={x(m.points.at(-1).date)} cy={y(vs.at(-1))} r="4" />
-                            <text x={W} y={mid + 6} className="val end">{real(m)}</text>
+                            <text x={W} y={mid + (phone ? 4 : 6)} className="val end">{real(m)}</text>
                         </g>
                     );
                 })}
@@ -90,22 +92,27 @@ const AllChart = ({ series, pick, onPick }) => {
 
 const Chart = ({ points, unit }) => {
     const [box, W, H] = useSize();
+    const phone = useCompact(639);
     const values = points.map((p) => p.v);
     const min = Math.min(...values);
     const range = Math.max(...values) - min;
     // ai due lati c'è una colonna per i numeri grandi: la linea non ci passa mai sopra
-    const side = 210;
+    // sul telefono quelle colonne non ci stanno: i due numeri vanno sopra i loro punti
+    const side = phone ? 14 : 210;
     const x = (i) => (points.length === 1 ? W / 2 : side + (i * (W - 2 * side)) / (points.length - 1));
-    const y = (v) => (range ? 40 + (1 - (v - min) / range) * (H - 160) : H / 2);
+    const y = (v) => (range ? (phone ? 44 : 40) + (1 - (v - min) / range) * (H - (phone ? 128 : 160)) : H / 2);
     const first = points[0];
     const last = points.at(-1);
+    // sul telefono il numero sta dalla parte opposta della linea, sopra o sotto il suo punto
+    const firstDy = points[1] && points[1].v > first.v ? 30 : -18;
+    const lastDy = points.length > 1 && points.at(-2).v > last.v ? 30 : -18;
     return (
         <div className="plot" ref={box}>
             <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={points.map((p) => `${day(p.date)}: ${fmt(p.v)} ${unit}`).join('; ')}>
                 <polyline points={points.map((p, i) => `${x(i)},${y(p.v)}`).join(' ')} />
                 {/* i valori intermedi stanno tutti in riga sotto il grafico: la linea non può tagliarli. Con tante visite se ne salta qualcuno */}
                 {points.map((p, i) => {
-                    if (i === 0 || i === points.length - 1 || i % Math.ceil(points.length / 14)) return null;
+                    if (i === 0 || i === points.length - 1 || i % Math.ceil(points.length / (phone ? 6 : 14))) return null;
                     return (
                         <g key={i}>
                             <line x1={x(i)} x2={x(i)} y1={y(p.v)} y2={H - 74} className="guide" />
@@ -116,8 +123,8 @@ const Chart = ({ points, unit }) => {
                 })}
                 {points.length > 1 && <circle cx={x(0)} cy={y(first.v)} r="8" />}
                 <circle cx={x(points.length - 1)} cy={y(last.v)} r="8" className="last" />
-                {points.length > 1 && <text x={x(0) - 24} y={y(first.v) + 30} className="value end">{fmt(first.v)}</text>}
-                <text x={x(points.length - 1) + 24} y={y(last.v) + (points.length > 1 ? 30 : -26)} className="value">{fmt(last.v)}</text>
+                {points.length > 1 && <text x={x(0) + (phone ? -8 : -24)} y={y(first.v) + (phone ? firstDy : 30)} className={phone ? 'value' : 'value end'}>{fmt(first.v)}</text>}
+                <text x={x(points.length - 1) + (phone ? (points.length > 1 ? 8 : -20) : 24)} y={y(last.v) + (phone ? lastDy : points.length > 1 ? 30 : -26)} className={phone && points.length > 1 ? 'value end' : 'value'}>{fmt(last.v)}</text>
                 {dateLabels(first.date, last.date, x(0), x(points.length - 1), H - 8)}
             </svg>
         </div>

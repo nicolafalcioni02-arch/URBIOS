@@ -165,13 +165,28 @@ html[data-look='vetro'] .vw-step.is-done .vw-step-dot { background: rgba(62, 154
 /* ---------- TELEFONO ---------- */
 /* barra in alto: niente fascia né divisorio, solo l'effetto bordo di scorrimento che sfoca il contenuto sotto */
 html[data-look='vetro'] .m-nav {
-    background: linear-gradient(180deg, rgba(244, 241, 234, 0.75) 0%, rgba(244, 241, 234, 0) 100%);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent);
-    mask-image: linear-gradient(180deg, #000 70%, transparent);
-    border-bottom-color: transparent !important;
-    padding: calc(env(safe-area-inset-top) + 10px) 16px 6px;
+    /* l'intestazione ridisegna la sua fetta dello stesso sfondo di vetro della pagina: copre il contenuto che scorre
+       sotto senza diventare una fascia di un altro colore */
+    background: none;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 18px), transparent);
+    mask-image: linear-gradient(180deg, #000 calc(100% - 18px), transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    border-bottom: 0 !important;
+    padding: calc(env(safe-area-inset-top) + 10px) 16px 18px;
+}
+html[data-look='vetro'] .m-nav::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--v-bg);
 }
 html[data-look='vetro'] .m-brand { padding-left: 4px; }
 
@@ -202,7 +217,7 @@ html[data-look='vetro'] body :is(.vw-back, .vw-next, .vw-chip, .home-quiet, .m-i
 /* Riduci trasparenza: il vetro diventa opaco e smette di sfocare */
 @media (prefers-reduced-transparency: reduce) {
     html[data-look='vetro'] body :is(.vw-back, .vw-chip, .m-pill, .m-icon, .m-back, .m-tabbar, .seg, .seg button.on, .home-quiet:hover, .m-nav) {
-        background: rgba(250, 249, 246, 0.98);
+        background: rgba(255, 255, 255, 0.98);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
         -webkit-mask-image: none;
@@ -288,14 +303,14 @@ html[data-look='vetro'] body .t-grid-wrap {
     backdrop-filter: var(--v-blur);
 }
 html[data-look='vetro'] body .t-grid tbody th,
-html[data-look='vetro'] body .t-grid thead th:first-child { background: rgba(251, 249, 244, 0.94); }
-html[data-look='vetro'] body .t-grid tbody th { box-shadow: 8px 0 10px -8px rgba(70, 60, 30, 0.22); }
+html[data-look='vetro'] body .t-grid thead th:first-child { background: rgba(255, 255, 255, 0.94); }
+html[data-look='vetro'] body .t-grid tbody th { box-shadow: 8px 0 10px -8px rgba(0, 0, 0, 0.22); }
 html[data-look='vetro'] body .t-grid tbody tr:last-child > * { border-bottom-color: transparent; }
 html[data-look='vetro'] body .t-grid th,
 html[data-look='vetro'] body .t-grid td { border-bottom-color: rgba(23, 24, 27, 0.06); }
 
 /* telefono: i fogli che salgono dal basso (menù «…», Altro, nuovo paziente) fluttuano staccati dai bordi, come in iOS */
-@media (max-width: 639px) {
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
     html[data-look='vetro'] body .sheet:not(.pc-main *) {
         width: calc(100% - 16px);
         margin-bottom: max(8px, env(safe-area-inset-bottom));
@@ -323,7 +338,7 @@ html[data-look='vetro'] body .pc-bar .pc-bar-print {
     box-shadow: var(--vl-tint-rim), 0 8px 22px -8px rgba(var(--vl-tint), 0.6);
 }
 html[data-look='vetro'] body .pc-tools { background: var(--vl-fill); border-bottom: 0; -webkit-backdrop-filter: var(--vl-filter); backdrop-filter: var(--vl-filter); }
-html[data-look='vetro'] body .pc-menu { background: rgba(251, 249, 244, 0.86); -webkit-backdrop-filter: blur(32px) saturate(1.7); backdrop-filter: blur(32px) saturate(1.7); border: 0; border-radius: 24px; }
+html[data-look='vetro'] body .pc-menu { background: rgba(255, 255, 255, 0.86); -webkit-backdrop-filter: blur(32px) saturate(1.7); backdrop-filter: blur(32px) saturate(1.7); border: 0; border-radius: 24px; }
 html[data-look='vetro'] body :is(.pc-item, .pc-chip:not(.on)) { background: var(--v-material); border-color: var(--v-edge); }
 html[data-look='vetro'] body .pc-item { border-radius: 20px; }
 
@@ -349,13 +364,13 @@ html[data-look='vetro'] body .pc-item { border-radius: 20px; }
         bottom: 8px;
         border-radius: 36px;
         border: 1px solid var(--v-edge);
-        background: rgba(251, 249, 244, 0.82);
+        background: rgba(255, 255, 255, 0.82);
         -webkit-backdrop-filter: blur(32px) saturate(1.7);
         backdrop-filter: blur(32px) saturate(1.7);
         box-shadow: var(--vl-rim), var(--vl-drop-hi);
     }
     html[data-look='vetro'] body .pc-side::before { background: rgba(60, 60, 67, 0.3); }
-    html[data-look='vetro'] body .pc-scrim { background: rgba(40, 36, 28, 0.14); }
+    html[data-look='vetro'] body .pc-scrim { background: rgba(0, 0, 0, 0.14); }
 }
 @media screen and (max-width: 640px) {
     html[data-look='vetro'] body .pc-top { padding: calc(env(safe-area-inset-top) + 14px) 16px 8px; }
@@ -412,7 +427,7 @@ html[data-look='vetro'] body :is(.wd-seg, .wd-dots, .wd-plus) {
 }
 html[data-look='vetro'] body .wd-tray,
 html[data-look='vetro'] body .wd-pick {
-    background: rgba(251, 249, 244, 0.78);
+    background: rgba(255, 255, 255, 0.78);
     -webkit-backdrop-filter: blur(32px) saturate(1.7);
     backdrop-filter: blur(32px) saturate(1.7);
     border: 0;
@@ -557,7 +572,7 @@ html body .gs-grid .dg-oneline > .dg-chip { flex: 1 1 0; min-width: 0; }
 html body .gs-grid .dg-oneline > button.dg-chip.row { flex: 0 0 52px; }
 html body .gs-grid .dg-oneline small > span { flex-direction: column; gap: 0; }
 /* al telefono quattro colonne non ci stanno: due per riga, la matita a lato */
-@media (max-width: 639px) {
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
     html body .gs-grid .dg-oneline { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) 44px; }
     html body .gs-grid .dg-oneline > button.dg-chip.row { grid-column: 3; grid-row: 1 / span 2; }
     html body .gs-grid .dg-oneline > .dg-chip:not(.row) { padding-left: 6px; padding-right: 6px; }

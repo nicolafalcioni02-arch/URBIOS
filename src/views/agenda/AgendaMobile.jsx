@@ -188,9 +188,10 @@ export const AgendaMobile = ({ db, items, settings, date, setDate, onNew, onOpen
                     <span className="m-nav-title is-on">Agenda</span>
                     <div className="m-nav-side end">
                         <GlassIconButton icon="ph-dots-three-circle" onClick={() => setMenu(true)} aria-label="Altre azioni" />
-                        <GlassIconButton solid icon="ph-plus" onClick={() => onNew(date, null)} aria-label="Nuovo appuntamento" />
                     </div>
                 </header>
+
+                <button type="button" className="ph-fab" onClick={() => onNew(date, null)} aria-label="Nuovo appuntamento"><i className="ph-bold ph-plus"></i></button>
 
                 {/* mese: tocca per aprire il calendario intero */}
                 <button className="agm-month" onClick={() => setMonthOpen((v) => !v)} aria-expanded={monthOpen}>

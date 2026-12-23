@@ -87,6 +87,7 @@ const ChefInner = ({ db, onUpdateDb, onBack, initialMenuId }) => {
                         <i className="ph ph-arrow-left"></i>
                     </button>
                     <span className="ch-mark" style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}><UrbiosLogo size={18} />URBIOS</span>
+                    <b className="ch-ph-title">Chef</b>
                 </div>
                 <div className="ch-tabs" role="tablist">
                     <button className={tab === 'ricette' ? 'on' : ''} onClick={() => setTab('ricette')}>Ricette</button>
@@ -99,12 +100,12 @@ const ChefInner = ({ db, onUpdateDb, onBack, initialMenuId }) => {
                     </div>
                     <div className="flex flex-wrap gap-2" style={{ position: 'relative' }}>
                         {tab === 'menu' ? (
-                            <button className="vw-next" style={{ height: 48 }} onClick={newMenuHere}><i className="ph-bold ph-plus"></i><span>Nuovo menù</span></button>
+                            <button className="vw-next" style={{ height: 48 }} aria-label="Nuovo menù" onClick={newMenuHere}><i className="ph-bold ph-plus"></i><span>Nuovo menù</span></button>
                         ) : (
                             <>
                                 <button className="vw-chip" style={{ height: 48 }} onClick={() => setAiAsk(true)}><i className="ph ph-magic-wand"></i>URBIOS AI</button>
                                 {recipes.length > 0 && <button className="vw-chip" style={{ height: 48, width: 48, padding: 0, justifyContent: 'center' }} onClick={() => printCenter.open([{ type: 'ricettario', ids: list.map((r) => r.id) }])} title="Stampa il ricettario" aria-label="Stampa il ricettario"><i className="ph ph-printer"></i></button>}
-                                <button className="vw-next" style={{ height: 48 }} onClick={() => setForm(emptyForm())}><i className="ph-bold ph-plus"></i><span>Nuova ricetta</span></button>
+                                <button className="vw-next" style={{ height: 48 }} aria-label="Nuova ricetta" onClick={() => setForm(emptyForm())}><i className="ph-bold ph-plus"></i><span>Nuova ricetta</span></button>
                             </>
                         )}
                     </div>

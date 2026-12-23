@@ -1,7 +1,7 @@
 // Stili del Laboratorio per iPhone (classi m-*): solo token di index.css, tasti da almeno 44px, zona del pollice in basso.
 export const mobileStyles = `
 .m-swipe{position:relative;height:100%;touch-action:pan-y pinch-zoom}
-.lab-ws.phone{display:block;height:100%;background:radial-gradient(52vmax 44vmax at 92% -8%,rgba(225,234,76,.85),transparent 64%),radial-gradient(46vmax 42vmax at -10% 30%,rgba(226,222,248,.8),transparent 62%),radial-gradient(50vmax 40vmax at 72% 110%,rgba(252,234,222,.9),transparent 62%),radial-gradient(32vmax 28vmax at 16% 100%,rgba(225,234,76,.35),transparent 62%),linear-gradient(160deg,#F7F4EC 0%,#F1EEE8 55%,#F7F2EC 100%) fixed}
+.lab-ws.phone{display:block;height:100%;background:radial-gradient(52vmax 44vmax at 92% -8%,rgba(225,234,76,.85),transparent 64%),radial-gradient(46vmax 42vmax at -10% 30%,rgba(226,222,248,.8),transparent 62%),radial-gradient(50vmax 40vmax at 72% 110%,rgba(226,222,248,.9),transparent 62%),radial-gradient(32vmax 28vmax at 16% 100%,rgba(225,234,76,.35),transparent 62%),linear-gradient(#fff,#fff) fixed}
 .phone .m-screen{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;background:transparent;color:var(--ink)}
 .m-bar,.m-home-head{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:transparent;border-bottom:1px solid var(--line)}
 .m-bar h1,.m-home-head h1{flex:1;min-width:0;margin:0;font-size:20px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -406,7 +406,7 @@ export const mobileStyles = `
 .is-split .ui-sheet{max-width:560px;max-height:86vh;border-radius:24px}
 .is-split .m-dock{left:50%;right:auto;width:min(520px,calc(100% - 28px));transform:translateX(-50%)}
 .is-split .m-row.on,.is-split .qd-page.on{box-shadow:inset 0 0 0 2.5px #121317}
-.phone.embed{height:100%;background:radial-gradient(52vmax 44vmax at 92% -8%,rgba(225,234,76,.85),transparent 64%),radial-gradient(46vmax 42vmax at -10% 30%,rgba(226,222,248,.8),transparent 62%),radial-gradient(50vmax 40vmax at 72% 110%,rgba(252,234,222,.9),transparent 62%),radial-gradient(32vmax 28vmax at 16% 100%,rgba(225,234,76,.35),transparent 62%),linear-gradient(160deg,#F7F4EC 0%,#F1EEE8 55%,#F7F2EC 100%) fixed}
+.phone.embed{height:100%;background:radial-gradient(52vmax 44vmax at 92% -8%,rgba(225,234,76,.85),transparent 64%),radial-gradient(46vmax 42vmax at -10% 30%,rgba(226,222,248,.8),transparent 62%),radial-gradient(50vmax 40vmax at 72% 110%,rgba(226,222,248,.9),transparent 62%),radial-gradient(32vmax 28vmax at 16% 100%,rgba(225,234,76,.35),transparent 62%),linear-gradient(#fff,#fff) fixed}
 .phone.embed .m-scroll,.phone.embed.is-split .m-scroll{padding-bottom:28px!important}
 .is-split .m-pane-l .m-scroll{padding-left:12px;padding-right:12px}
 .is-split .m-pane-r .m-edit .lab-pane-head{left:auto;right:18px}

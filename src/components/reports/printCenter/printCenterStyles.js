@@ -234,7 +234,9 @@ const uiCss = `
   .pc-count, .pc-zoom { display: none; }
   .pc-pages { padding: 24px 8px 100px; }
 }
-@media screen and (max-width: 640px) {
+@media screen and (max-width: 640px), screen and (orientation: landscape) and (max-height: 500px) {
+  .pc-top .pc-ic[aria-label="Chiudi il Centro stampa"] { display: none; }
+  .pc-bar .pc-bar-close { flex: 0 0 52px; }
   .pc-top { padding: calc(8px + env(safe-area-inset-top)) 12px 8px; gap: 8px; }
   .pc-brand h1 { font-size: 19px; } .pc-brand small { display: block; margin-top: 2px; max-width: 52vw; }
   .pc-top .pc-btn, .pc-top .pc-zoom, .pc-top .pc-side-toggle { display: none !important; }

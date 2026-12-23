@@ -156,7 +156,7 @@ html[data-look='retro'] body .mode-select .home-quiet { color: #fff; border: 2px
 html[data-look='retro'] body .mode-select .home-quiet:hover { background: var(--r-pink); color: var(--ink); border-color: var(--ink); }
 
 /* schermo stretto: il sole del disegno largo resta fuori, se ne mette uno in alto */
-@media (max-width: 639px) {
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
     html[data-look='retro'] body .mode-select.h-screen {
         background: url('./retro-sole.svg') center 88px / 112px no-repeat, #1A0838 url('./retro-tramonto.svg') center bottom / cover no-repeat;
     }
@@ -230,7 +230,7 @@ html[data-look='retro'] :is(.home-list, .m-group) > :nth-child(4n) :is(.patient-
 html[data-look='retro'] .patient-row:hover .patient-avatar { color: var(--ink); background: #fff; }
 html[data-look='retro'] .ex-badge { background: var(--r-lime); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 5px; }
 
-@media (min-width: 640px) {
+@media (min-width: 640px) and (min-height: 501px) {
     html[data-look='retro'] .home-list {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -425,7 +425,7 @@ html[data-look='retro'] body :is(.sheet, .vd-sheet, .dg-modal, .t-modal-card, .m
     box-shadow: 8px 8px 0 rgba(22, 16, 33, .85);
 }
 html[data-look='retro'] body .fixed .bg-white.shadow-2xl:not(.pc-overlay *, .st-shell) { border: var(--r-edge); border-top: 14px solid var(--r-pink); box-shadow: 8px 8px 0 rgba(22, 16, 33, .85); }
-@media (max-width: 639px) {
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
     html[data-look='retro'] body .sheet { border-bottom: 0; border-radius: 14px 14px 0 0; box-shadow: none; }
 }
 /* dietro le finestre principali: viola con i coriandoli anni 80 */

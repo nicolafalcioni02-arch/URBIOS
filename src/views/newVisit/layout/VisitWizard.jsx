@@ -1,7 +1,8 @@
-import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NavSlot } from '../../../stile/PatientNav';
 import { countFilled } from '../data/visitSections';
+import { useCompact } from '../../../hooks/useCompact';
 
 // Cornice dei rilievi di Nuova Visita: una sezione per schermata, indicatore di avanzamento in alto
 // e barra Indietro / Avanti sempre ancorata in basso. Il contenuto dei passi arriva da `renderStep`.
@@ -12,6 +13,26 @@ export const VisitWizard = ({ patient, visitDraft, sections: SECTIONS, title, st
     const railRef = useRef(null);
 
     const counts = useMemo(() => SECTIONS.map((s) => countFilled(s, visitDraft, patient)), [SECTIONS, visitDraft, patient]);
+    // sul telefono un gruppo di riquadri alla volta (quelli con data-gruppo), scelto in fondo col pollice
+    const compact = useCompact(639);
+    const corpoRef = useRef(null);
+    const [gruppi, setGruppi] = useState([]);
+    const [scelto, setScelto] = useState({ step: 0, nome: null });
+    const gruppo = scelto.step === step && gruppi.includes(scelto.nome) ? scelto.nome : gruppi[0];
+    useLayoutEffect(() => {
+        const els = compact && corpoRef.current ? [...corpoRef.current.querySelectorAll('[data-gruppo]')] : [];
+        const nomi = [...new Set(els.map((e) => e.dataset.gruppo))];
+        const attivo = scelto.step === step && nomi.includes(scelto.nome) ? scelto.nome : nomi[0];
+        els.forEach((e) => e.toggleAttribute('data-via', nomi.length > 1 && e.dataset.gruppo !== attivo));
+        if (nomi.join() !== gruppi.join()) setGruppi(nomi);
+    });
+    const apriGruppo = (nome) => {
+        setScelto({ step, nome });
+        // i grafici si ridisegnano sulla misura nuova solo quando cambia la finestra
+        requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+        topRef.current?.closest('.overflow-y-auto')?.scrollTo({ top: 0 });
+    };
+
     const current = SECTIONS[step];
     const isLast = step === SECTIONS.length - 1;
 
@@ -93,12 +114,19 @@ export const VisitWizard = ({ patient, visitDraft, sections: SECTIONS, title, st
             </div>
 
             {/* Contenuto */}
-            <div key={current.id} className={`flex-1 ${dir === 'fwd' ? 'step-fwd' : 'step-back'}`}>
+            <div key={current.id} ref={corpoRef} className={`flex-1 ${dir === 'fwd' ? 'step-fwd' : 'step-back'}`}>
                 {renderStep(current.id)}
             </div>
 
             {/* Barra di navigazione: sempre in fondo alla schermata */}
             <div className="visit-bar sticky bottom-0 z-30 -mx-4 md:-mx-8 px-4 md:px-8 pt-3 mt-8" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
+                {compact && gruppi.length > 1 && (
+                    <div className="ph-parti" role="tablist" aria-label="Parti del passo">
+                        {gruppi.map((g) => (
+                            <button key={g} type="button" role="tab" aria-selected={g === gruppo} className={g === gruppo ? 'on' : ''} onClick={() => apriGruppo(g)}>{g}</button>
+                        ))}
+                    </div>
+                )}
                 <div className="vw-progress" aria-hidden="true">
                     <span style={{ width: `${((step + 1) / SECTIONS.length) * 100}%` }}></span>
                 </div>

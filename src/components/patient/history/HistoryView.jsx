@@ -122,6 +122,11 @@ export const HistoryView = ({ patient, events = [], recipes = {}, onOpenChef, on
     // ── Render ────────────────────────────────────────────────────────────────
     return (
         <div className="hs-root fade-enter max-w-5xl mx-auto pb-32 relative">
+            {/* solo sul telefono coricato (orizzontale.css): Smart Plot sotto il riepilogo */}
+            <button type="button" className="hs-plot" onClick={() => setShowSmartPlot(true)}>
+                <i className="ph ph-chart-line-up"></i> Smart Plot
+            </button>
+
             {/* ── KPI CARDS ─────────────────────────────────────────────── */}
             <HistoryStatsCards stats={stats} visits={measured} />
 

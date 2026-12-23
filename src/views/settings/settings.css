@@ -31,7 +31,7 @@
 .st-group-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
 .st-group-head:last-child { margin-bottom: 0; }
 /* telefono: se il titolo ha una spiegazione, il tasto di lato va sotto (altrimenti il testo si stringe a una colonnina) */
-@media (max-width: 639px) {
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
     .st-group-head:has(.st-hint) { flex-wrap: wrap; }
     .st-group-head:has(.st-hint) > .flex-1 { flex-basis: calc(100% - 27px); }
     .st-group-head:has(.st-hint) > .st-btn { margin-left: 27px; }
@@ -101,7 +101,7 @@
 .st-code { margin-top: 8px; padding: 8px 10px; border-radius: 9px; background: var(--paper); border: 1px solid var(--line); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; color: var(--ink); overflow-x: auto; }
 .st-empty { padding: 32px 16px; text-align: center; font-size: 14px; color: var(--muted); border: 1px dashed var(--line); border-radius: 14px; }
 
-@media (max-width: 639px) {
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
     .st-page { padding-bottom: 24px; }
     .st-page-head { margin-bottom: 14px; }
 }

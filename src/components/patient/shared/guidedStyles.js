@@ -113,14 +113,14 @@ export const guidedCss = `
 .dg-action.primary small { color: rgba(255,255,255,.7); }
 .dg-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center; background: rgba(18,19,23,.45); backdrop-filter: blur(6px); }
 .dg-modal { width: 100%; max-width: 48rem; height: 100dvh; display: flex; flex-direction: column; background: var(--paper); overflow: hidden; }
-@media (min-width: 640px) { .dg-overlay { align-items: center; padding: 24px; } .dg-modal { height: 88vh; border-radius: 28px; box-shadow: 0 30px 80px rgba(0,0,0,.3); } }
+@media (min-width: 640px) and (min-height: 501px) { .dg-overlay { align-items: center; padding: 24px; } .dg-modal { height: 88vh; border-radius: 28px; box-shadow: 0 30px 80px rgba(0,0,0,.3); } }
 @media (max-width: 899px) { .dg-body { padding-top: 4px; } }
 @media (max-width: 560px) { .dg-tool { padding: 0 13px; height: 40px; font-size: 13px; } .dg-planbtn { width: 100%; } .dg-tools { width: 100%; } .dg-tools .dg-tool { flex: 1; justify-content: center; } .dg-step { padding: 8px 9px; gap: 7px; } .dg-step b { font-size: 13px; } .dg-step small { font-size: 11px; } .dg-dot { width: 24px; height: 24px; font-size: 12px; } .dg-h { font-size: 24px; }  }
 
 @media (max-width: 560px) { .dg-root { --dg-sticky-top: 72px; } }
 /* titolo del passo (stesso stile di "Nuova visita") */
 .dg-title { font-weight: 600; font-size: 28px; line-height: 1.1; letter-spacing: -.03em; color: var(--ink); margin: 4px 0 0; }
-@media (min-width: 640px) { .dg-title { font-size: 38px; } }
+@media (min-width: 640px) and (min-height: 501px) { .dg-title { font-size: 38px; } }
 .dg-hint2 { font-size: 14px; color: var(--muted); margin: 6px 0 18px; max-width: 36rem; }
 .dg-fwd { animation: dgFwd .5s var(--ease) backwards; }
 .dg-back { animation: dgBack .5s var(--ease) backwards; }
@@ -146,7 +146,7 @@ export const guidedCss = `
 @media (min-width: 768px) { .dg-foot { margin: 28px -32px 0; padding: 12px 32px; } }
 .dg-foot .vw-next { margin-left: auto; }
 /* ---- telefono: prima ciò che serve con una mano, il resto dietro un tocco (Dieta e Training) ---- */
-@media (max-width: 639px) {
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
   .dg-root { padding-top: 6px; }
   .dg-head { flex-wrap: nowrap; align-items: center; gap: 8px; margin-bottom: 8px; }
   .dg-orb, .dg-kicker { display: none; }

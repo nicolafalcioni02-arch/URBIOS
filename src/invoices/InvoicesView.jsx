@@ -81,13 +81,13 @@ export const InvoicesView = ({ db, onUpdateDb, onBack, onOpenPatient }) => {
 
     return (
         <div className="h-full w-full bg-[var(--paper)] overflow-y-auto xl:overflow-hidden font-sans">
+            {compact && <button type="button" className="ph-fab ct-fab" onClick={() => setPicking(true)} disabled={!db.pazienti.length} aria-label="Nuova fattura"><i className="ph-bold ph-plus"></i></button>}
             <div className="w-full max-w-[1320px] mx-auto px-4 sm:px-6 xl:h-full xl:flex xl:flex-col" style={{ paddingTop: compact ? 'calc(12px + env(safe-area-inset-top))' : 28, paddingBottom: compact ? 'calc(28px + env(safe-area-inset-bottom))' : 20 }}>
                 {compact ? (
                     <div className="flex items-center gap-2 mb-3">
                         <button onClick={onBack} className="hs-icon" aria-label="Indietro" style={{ width: 40, height: 40 }}><i className="ph ph-arrow-left"></i></button>
                         <h1 className="display text-[24px] text-[color:var(--ink)] flex-1 min-w-0 truncate">Contabilità</h1>
                         <select className="fld" style={{ flex: '0 0 84px', width: 84, height: 40, paddingLeft: 10, paddingRight: 6 }} value={year} onChange={(e) => setYear(Number(e.target.value))} aria-label="Anno">{years.map((y) => <option key={y}>{y}</option>)}</select>
-                        <button className="vw-next" style={{ flex: '0 0 40px', width: 40, minWidth: 40, height: 40, padding: 0, justifyContent: 'center' }} onClick={() => setPicking(true)} disabled={!db.pazienti.length} aria-label="Nuova fattura"><i className="ph-bold ph-plus"></i></button>
                     </div>
                 ) : (
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-4 shrink-0">
@@ -107,7 +107,7 @@ export const InvoicesView = ({ db, onUpdateDb, onBack, onOpenPatient }) => {
                     <div className="order-1 xl:order-2 min-w-0 flex flex-col xl:min-h-0">
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-3 shrink-0">
                             <SubMenu items={[['panoramica', 'Panoramica'], ['fatture', 'Fatture'], ['spese', 'Spese']]} value={tab} onPick={setTab} />
-                            <div className="seg nv-subsrc" style={compact ? { overflowX: 'auto', maxWidth: '100%', flexWrap: 'nowrap', scrollbarWidth: 'none' } : undefined}>{tabs.map(([id, l]) => <button key={id} className={tab === id ? 'on' : ''} style={compact ? { whiteSpace: 'nowrap', minHeight: 40 } : undefined} onClick={() => setTab(id)}>{l}</button>)}</div>
+                            <div className="seg nv-subsrc ct-tabs" style={compact ? { overflowX: 'auto', maxWidth: '100%', flexWrap: 'nowrap', scrollbarWidth: 'none' } : undefined}>{tabs.map(([id, l]) => <button key={id} className={tab === id ? 'on' : ''} style={compact ? { whiteSpace: 'nowrap', minHeight: 40 } : undefined} onClick={() => setTab(id)}>{l}</button>)}</div>
                             {showExport && !compact && <button className="vw-chip" onClick={exporter}><i className="ph ph-download-simple"></i><span>{exportLabel}</span></button>}
                         </div>
                         <div className="xl:flex-1 xl:min-h-0 xl:overflow-y-auto" style={{ scrollbarWidth: 'thin' }}>

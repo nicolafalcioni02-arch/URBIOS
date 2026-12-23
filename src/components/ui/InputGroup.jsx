@@ -18,9 +18,12 @@ export const InputGroup = ({ label, value: valueProp, placeholder, type = 'text'
         setLocal(valueProp ?? '');
     }, [valueProp]);
 
+    const numerico = type === 'number' || !!unit || placeholder === 'Ohm';
     const commit = (val) => {
-        if (val !== valueProp) {
-            onChange && onChange(name, val);
+        // il tastierino italiano scrive 84,6: i conti leggono il punto
+        const v = numerico && typeof val === 'string' ? val.replace(',', '.') : val;
+        if (v !== valueProp) {
+            onChange && onChange(name, v);
         }
     };
 
@@ -73,7 +76,7 @@ export const InputGroup = ({ label, value: valueProp, placeholder, type = 'text'
                         maxLength={maxLength}
                         className={`fld ${inputClass}`}
                         style={unit ? { paddingRight: 40 } : undefined}
-                        inputMode={type === 'number' ? 'decimal' : undefined}
+                        inputMode={numerico ? 'decimal' : undefined}
                     />
                 )}
                 {unit && <span className="absolute right-3 text-xs text-gray-400 font-medium pointer-events-none">{unit}</span>}
@@ -115,7 +118,7 @@ export const BilateralInput = ({ label, name, values = {}, onChange }) => (
         <span className="bil-label" title={label}>
             {label}
         </span>
-        <input key={`sx-${values[`${name}_sx`] ?? ''}`} defaultValue={values[`${name}_sx`] ?? ''} type="text" inputMode="decimal" placeholder="–" aria-label={`${label} sinistro`} onBlur={(e) => onChange && onChange(`${name}_sx`, e.target.value)} className="fld bil-fld" />
-        <input key={`dx-${values[`${name}_dx`] ?? ''}`} defaultValue={values[`${name}_dx`] ?? ''} type="text" inputMode="decimal" placeholder="–" aria-label={`${label} destro`} onBlur={(e) => onChange && onChange(`${name}_dx`, e.target.value)} className="fld bil-fld" />
+        <input key={`sx-${values[`${name}_sx`] ?? ''}`} defaultValue={values[`${name}_sx`] ?? ''} type="text" inputMode="decimal" placeholder="–" aria-label={`${label} sinistro`} onBlur={(e) => onChange && onChange(`${name}_sx`, e.target.value.replace(',', '.'))} className="fld bil-fld" />
+        <input key={`dx-${values[`${name}_dx`] ?? ''}`} defaultValue={values[`${name}_dx`] ?? ''} type="text" inputMode="decimal" placeholder="–" aria-label={`${label} destro`} onBlur={(e) => onChange && onChange(`${name}_dx`, e.target.value.replace(',', '.'))} className="fld bil-fld" />
     </div>
 );

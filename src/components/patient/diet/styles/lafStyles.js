@@ -65,7 +65,7 @@ export const lafStyles = `
 /* --- Calcolatore LAF (finestra) --- */
 .lafm-back { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: flex-end; justify-content: center; background: rgba(18,19,23,.45); backdrop-filter: blur(6px); }
 .lafm { width: 100%; max-width: 640px; height: 100dvh; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); animation: sheet-up .35s var(--ease) both; }
-@media (min-width: 640px) { .lafm-back { align-items: center; padding: 24px; } .lafm { height: 88vh; border-radius: 28px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.3); } }
+@media (min-width: 640px) and (min-height: 501px) { .lafm-back { align-items: center; padding: 24px; } .lafm { height: 88vh; border-radius: 28px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.3); } }
 .lafm-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(16px, env(safe-area-inset-top)) 18px 10px; }
 .lafm-head h3 { font-size: 22px; font-weight: 700; line-height: 1.15; }
 .lafm-head span { font-size: 13px; color: var(--muted); }
@@ -131,7 +131,7 @@ select.lafm-name { appearance: none; -webkit-appearance: none; background: var(-
 
 .lafm-btns { display: flex; gap: 8px; flex: none; }
 .lafi { position: fixed; inset: 0; z-index: 10001; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); animation: sheet-up .3s var(--ease) both; max-width: 640px; margin: 0 auto; }
-@media (min-width: 640px) { .lafi { inset: 24px auto 24px 50%; width: 640px; margin-left: -320px; height: auto; border-radius: 28px; box-shadow: 0 30px 80px rgba(0,0,0,.35); overflow: hidden; } }
+@media (min-width: 640px) and (min-height: 501px) { .lafi { inset: 24px auto 24px 50%; width: 640px; margin-left: -320px; height: auto; border-radius: 28px; box-shadow: 0 30px 80px rgba(0,0,0,.35); overflow: hidden; } }
 .lafi-how { padding: 12px 14px; border-radius: 16px; background: #fff; border: 1px solid var(--line); font-size: 14px; line-height: 1.45; margin-top: 8px; }
 .lafi-how p { color: var(--muted); margin-top: 2px; }
 .lafi-how p b { color: var(--ink); }

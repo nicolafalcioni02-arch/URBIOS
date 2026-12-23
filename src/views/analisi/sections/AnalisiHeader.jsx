@@ -1,6 +1,9 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
+import { useCompact } from '../../../hooks/useCompact';
 
 export const AnalisiHeader = ({ onClose, patient }) => {
+    const phone = useCompact(639);
     return (
         <div className="px-4 sm:px-8 py-3 sm:py-5 border-b border-gray-200 flex justify-between items-center bg-white z-10 shadow-sm">
             <div className="min-w-0">
@@ -12,12 +15,22 @@ export const AnalisiHeader = ({ onClose, patient }) => {
                     </p>
                 </div>
             </div>
-            <button
-                onClick={onClose}
-                className="w-10 h-10 flex-none rounded-full bg-gray-100 hover:bg-gray-200 border border-gray-300 flex items-center justify-center transition-all active:scale-90"
-            >
-                <i className="ph-bold ph-x text-lg text-gray-700"></i>
-            </button>
+            {phone ? (
+                // sul telefono «Chiudi» sta in basso, dove arriva il pollice
+                createPortal(
+                    <button type="button" className="ph-chiudi" onClick={onClose} aria-label="Chiudi l'analisi">
+                        <i className="ph-bold ph-x"></i>
+                    </button>,
+                    document.body
+                )
+            ) : (
+                <button
+                    onClick={onClose}
+                    className="w-10 h-10 flex-none rounded-full bg-gray-100 hover:bg-gray-200 border border-gray-300 flex items-center justify-center transition-all active:scale-90"
+                >
+                    <i className="ph-bold ph-x text-lg text-gray-700"></i>
+                </button>
+            )}
         </div>
     );
 };

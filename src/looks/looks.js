@@ -13,7 +13,7 @@ export const LOOKS = [
         id: 'vetro',
         name: 'Vetro',
         sub: 'Per i più creativi e vivaci, che amano il colore: vetro, sfumature e un pizzico di follia',
-        swatches: ['#F4F0E4', '#E3EC4F', '#C9C3F2', '#F6CDB4'],
+        swatches: ['#FFFFFF', '#E3EC4F', '#C9C3F2', '#E6E3FA'],
     },
     {
         id: 'nuovo',

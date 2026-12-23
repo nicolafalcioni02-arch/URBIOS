@@ -31,7 +31,7 @@
 /* Scala del testo: su tablet e telefono tutto cio' che e' in rem si riduce in proporzione (meno "zoom") */
 html { font-size: 16px; }
 @media (max-width: 1023px) { html { font-size: 15px; } }
-@media (max-width: 639px) { html { font-size: 14px; } }
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) { html { font-size: 14px; } }
 
 /* Movimento condiviso */
 @keyframes step-fwd  { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
@@ -70,7 +70,7 @@ html { font-size: 16px; }
 .fld:not(:placeholder-shown):not(:focus) { background: #FBFAF8; }
 select.fld { appearance: none; padding-right: 34px; cursor: pointer; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
-@media (max-width: 639px) { .panel { padding: 14px; border-radius: 16px; } }
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) { .panel { padding: 14px; border-radius: 16px; } }
 
 
 body { 
@@ -296,6 +296,14 @@ body:has(.save-orb) .archive-chip { display: none; }
 .vw-chip i { font-size: 17px; }
 
 .vw-steps { background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+/* telefono: i passi di dieta e scheda non ci stanno accanto ai tasti, vanno su una riga loro */
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
+    .vw-steps > div:has(.gb-steps) { flex-wrap: wrap; row-gap: 2px; }
+    .vw-steps div:has(> div > .gb-steps), .vw-steps div:has(> .gb-steps) { display: contents; }
+    .vw-steps .gb-steps { order: 10; flex: 1 0 100%; }
+    .vw-steps .gb-steps ~ .vw-next { margin-left: auto; }
+    html body:has(.vw-steps .gb-steps) .dg-root { --dg-sticky-top: 112px; }
+}
 .vw-step { flex: none; display: inline-flex; align-items: center; height: 38px; padding: 0 4px; border-radius: 999px; background: transparent; color: var(--muted);
     font-size: 13px; font-weight: 600; border: 1px solid transparent; transition: background-color .35s var(--ease), color .35s var(--ease), padding .35s var(--ease), border-color .35s; }
 .vw-step-dot { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; background: var(--soft); transition: background-color .3s, color .3s, transform .35s var(--ease); }
@@ -325,7 +333,7 @@ body:has(.save-orb) .archive-chip { display: none; }
 .stagger .grid > *:nth-child(4) { animation-delay: .18s; }
 @media (prefers-reduced-motion: reduce) { .stagger .grid > * { animation: none !important; } }
 
-@media (max-width: 639px) {
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
     body:has(.visit-bar) .archive-chip { display: none; }
     .vw-back span { display: none; }
     .vw-back { width: 46px; padding: 0; }
@@ -379,7 +387,7 @@ body:has(.save-orb) .archive-chip { display: none; }
 .sheet-back { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: flex-end; justify-content: center; background: rgba(18, 19, 23, .38); animation: fadeIn .25s ease both; }
 .sheet { width: 100%; max-width: 440px; background: var(--paper); border-radius: 26px 26px 0 0; padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); animation: sheet-up .45s var(--ease) both; }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (min-width: 640px) { .sheet-back { align-items: center; } .sheet { border-radius: 26px; padding-bottom: 22px; } }
+@media (min-width: 640px) and (min-height: 501px) { .sheet-back { align-items: center; } .sheet { border-radius: 26px; padding-bottom: 22px; } }
 
 .seg { display: inline-flex; padding: 3px; background: var(--soft); border-radius: 999px; }
 .seg button { padding: 8px 18px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--muted); transition: background-color .25s var(--ease), color .25s; }
@@ -478,7 +486,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--ink); }
    Barra sottile in alto (dove sei), barra delle sezioni in basso (dove puoi andare),
    righe raggruppate su fondo carta, vetro smerigliato sulle barre.
    ========================================= */
-@media (max-width: 639px) {
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
     body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif; }
     /* lo stato del salvataggio vive nella barra e nel foglio "Altro": la pastiglia coprirebbe la barra in basso */
     body:has(.m-tabbar) .archive-chip, body:has(.m-nav) .archive-chip { display: none; }
@@ -565,7 +573,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--ink); }
 .m-sheet-note { font-size: 12px; font-weight: 600; color: var(--muted); }
 
 /* Nuova visita su telefono: nome e azioni sono gia' nella barra in alto, qui resta solo il tipo di visita */
-@media (max-width: 639px) {
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
     .vw-head { margin-bottom: 6px; gap: 8px; }
     .vw-head .vw-orb { display: none; }
     .vw-head .vw-title { display: inline; font-size: 13px; font-weight: 500; color: var(--muted); }
@@ -732,8 +740,9 @@ body .ag-sheet { max-height: calc(100dvh - var(--kb, 0px) - 32px); }
     .hs-chevron { display: none; }
 }
 
-/* da tablet in su restano fermi riepilogo e barra: scorre solo l'elenco delle visite */
-@media (min-width: 768px) {
+/* da tablet in su restano fermi riepilogo e barra: scorre solo l'elenco delle visite.
+   Il telefono coricato è largo ma basso: lì scorre tutta la pagina, se no all'elenco non resta posto */
+@media (min-width: 768px) and (min-height: 501px) {
     .hs-tab { overflow: hidden; display: flex; flex-direction: column; padding-bottom: 0 !important; }
     .hs-root { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; padding-bottom: 0; }
     .hs-root > .hs-hero, .hs-root > div:not(.hs-scroll) { flex: none; }
@@ -1036,7 +1045,7 @@ body .ag-sheet { max-height: calc(100dvh - var(--kb, 0px) - 32px); }
     .an-span2 { grid-column: auto; }
     .an-seg button { font-size: 11.5px; }
 }
-@media (max-width: 639px) { .an-root { gap: 14px; } }
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) { .an-root { gap: 14px; } }
 
 @media (prefers-reduced-motion: reduce) { .an-id::before { animation: none; } }
 
@@ -1189,7 +1198,7 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .cm-cols, .cm-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, .7fr) minmax(0, .6fr) 36px; gap: 8px; align-items: center; }
 .cm-cols span { font-size: 12px; font-weight: 500; color: var(--muted); padding-left: 2px; }
 .cm-val, .cm-unit { text-align: center; }
-@media (max-width: 639px) {
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
     .cm-cols { display: none; }
     .cm-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px; }
     .cm-row > :first-child { grid-column: 1 / -1; }
@@ -1326,11 +1335,12 @@ html[data-look] body .dg-overlay .dg-modal { background: #fff !important; }
 
 /* schermata d'ingresso: lo stesso fondo dell'aspetto Vetro (--v-bg in looks/vetro.css), col verde fluo al posto del giallo */
 html body .start-wrap.start-wrap { background:
+  var(--bordi, linear-gradient(transparent, transparent)),
   radial-gradient(52vmax 44vmax at 92% -8%, rgba(216, 253, 56, .85), transparent 64%),
   radial-gradient(46vmax 42vmax at -10% 30%, rgba(186, 178, 240, .9), transparent 62%),
-  radial-gradient(50vmax 40vmax at 72% 110%, rgba(246, 196, 166, .95), transparent 62%),
+  radial-gradient(50vmax 40vmax at 72% 110%, rgba(186, 178, 240, .6), transparent 62%),
   radial-gradient(32vmax 28vmax at 16% 100%, rgba(216, 253, 56, .45), transparent 62%),
-  linear-gradient(160deg, #F7F4EC 0%, #F1EEE8 55%, #F5EEE7 100%) !important; }
+  linear-gradient(#fff, #fff) !important; }
 
 /* nuovo archivio: due passi affiancati */
 .st-home.st-new > * { max-width: 860px; }
@@ -1369,15 +1379,65 @@ html body .start-wrap.start-wrap { background:
 .st-home .st-entra { margin-top: 0; background: #1D1D1F; }
 @media (max-width: 700px) { .st-carta { flex-direction: row; align-items: center; justify-content: flex-start; gap: 16px; min-height: 0; } }
 
+
+/* app aperta dall'icona con la pagina fino in cima: iOS la accorcia in basso di quanto è alta la barra di stato.
+   Così torna a riempire tutto lo schermo, anche per le finestre e le barre fisse. */
+@media (display-mode: standalone) and (orientation: portrait) {
+    html { min-height: calc(100% + env(safe-area-inset-top)); }
+}
+
+/* telefono: nella scheda paziente il contenuto scorre SOTTO l'intestazione e la Dynamic Island, sfumando (niente taglio netto) */
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
+    .m-sotto { margin-top: calc(-72px - env(safe-area-inset-top)); padding-top: calc(78px + env(safe-area-inset-top)) !important; }
+}
+
+/* «Dove vuoi lavorare» sul telefono: titolo grande e due tessere in basso, l'area che si usa in evidenza */
+@media (max-width: 639px) and (orientation: portrait) {
+    html body .mode-select .flex-1.justify-center { justify-content: flex-end; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+    html body .mode-select h1.display { font-size: 34px; font-weight: 700 !important; letter-spacing: -.035em; line-height: 1.05; margin-bottom: 24px; }
+    html body .mode-select .home-list { gap: 12px; }
+    html body .mode-select .home-list .patient-row { min-height: 104px; border-radius: 30px; padding: 16px 20px; }
+    html body .mode-select .home-list .patient-row:nth-child(2) { order: -1; background: var(--ink); border-color: var(--ink); }
+    html body .mode-select .home-list .patient-row:nth-child(2) :is(span, i) { color: #fff; }
+    html body .mode-select .home-list .patient-row:nth-child(2) .patient-avatar { background: rgba(255, 255, 255, .16); box-shadow: none; }
+}
+
+/* prima schermata sul telefono, come l'avvio di un'app: sfera al centro, tasti raccolti in basso a portata di pollice */
+.st-marca { display: none; }
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
+    html body .st-home:not(.st-new) .st-due { display: flex; flex-direction: column; gap: 10px; }
+    html body .st-home:not(.st-new) .st-carta { flex-direction: row; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 20px; border-radius: 999px; box-shadow: 0 10px 24px -18px rgba(30, 30, 70, .45); text-align: center; }
+    html body .st-home:not(.st-new) .st-carta:active { transform: scale(.97); }
+    html body .st-home:not(.st-new) .st-carta > i { font-size: 21px; color: inherit; }
+    html body .st-home:not(.st-new) .st-carta b { font-size: 17px; font-weight: 600; }
+    html body .st-home:not(.st-new) .st-carta small { display: none; }
+    html body .st-home:not(.st-new) .st-carta:first-child { background: var(--ink); color: #fff; }
+    html body .st-home:not(.st-new) .st-riprendi + .st-due .st-carta:first-child { background: #fff; color: var(--ink); }
+    html body .st-home:not(.st-new) .st-carta:nth-child(3) { min-height: 44px; background: none; box-shadow: none; }
+    html body .st-home:not(.st-new) .st-riprendi { min-height: 56px; margin-bottom: 10px; padding: 10px 22px; font-size: 16px; }
+    html body .st-home:not(.st-new) .st-altro { margin-top: 4px; gap: 0 22px; }
+    html body .st-home:not(.st-new) .st-altro :is(button, a) { padding: 9px 0; font-size: 13px; text-decoration: none; }
+    html body .st-home:not(.st-new) .start-foot { margin: 0; padding: 0; font-size: 12px; }
+}
+@media (max-width: 639px) and (orientation: portrait) {
+    html body .start-wrap.st-home:not(.st-new) { padding: calc(14px + env(safe-area-inset-top)) 20px calc(8px + env(safe-area-inset-bottom)); }
+    html body .st-home:not(.st-new) .st-marca { display: block; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: .42em; text-indent: .42em; color: var(--ink); }
+    html body .st-home:not(.st-new) .st-testa { margin: auto 0 0; padding-top: 12px; }
+    html body .st-home:not(.st-new) .st-testa p { margin: 26px 0 0; font-size: 28px; font-weight: 700; letter-spacing: -.03em; color: var(--ink); }
+    html body .st-home:not(.st-new) > .start-foot { order: 1; margin: 8px 0 auto; padding-bottom: 20px; }
+    html body .st-home:not(.st-new) > div.w-full { order: 2; }
+    html body .st-home:not(.st-new) > .st-fine { flex: none; margin: 0; }
+}
+
 /* saluto d'ingresso: sfera sfocata sotto, nome grande. Classi proprie, così nessun aspetto aggiunge bordi o riquadri */
 .wv { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 0; outline: 0;
   /* sempre lo sfondo Vetro (quello della prima schermata), in ogni aspetto */
   background:
     radial-gradient(52vmax 44vmax at 92% -8%, rgba(216, 253, 56, .85), transparent 64%),
     radial-gradient(46vmax 42vmax at -10% 30%, rgba(186, 178, 240, .9), transparent 62%),
-    radial-gradient(50vmax 40vmax at 72% 110%, rgba(246, 196, 166, .95), transparent 62%),
+    radial-gradient(50vmax 40vmax at 72% 110%, rgba(186, 178, 240, .6), transparent 62%),
     radial-gradient(32vmax 28vmax at 16% 100%, rgba(216, 253, 56, .45), transparent 62%),
-    linear-gradient(160deg, #F7F4EC 0%, #F1EEE8 55%, #F5EEE7 100%); }
+    linear-gradient(#fff, #fff); }
 .wv-sfera { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: .3; filter: blur(40px); transform: scale(1.2); border-radius: 0; }
 .wv-sfera canvas { border-radius: 50%; }
 .wv-testo { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; border: 0; outline: 0; background: none; box-shadow: none; }
@@ -1387,3 +1447,177 @@ html body .start-wrap.start-wrap { background:
 /* il saluto è identico in tutti gli aspetti: "Il solito gestionale" (squadrato, titoli piccoli) non lo tocca */
 html[data-look="nuovo"]:not([data-area="lab"]) .wv-sfera canvas { border-radius: 50% !important; }
 html body .wv .wv-nome, html[data-look="nuovo"]:not([data-area="lab"]) .wv .wv-nome { font-size: clamp(44px, 8vw, 88px) !important; font-weight: 500 !important; letter-spacing: -.04em !important; line-height: 1 !important; }
+
+/* Smart Plot: a sinistra misure scelte, a destra il grafico; sul telefono dritto uno sopra l'altro */
+.sp-root { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.sp-velo { position: absolute; inset: 0; background: rgba(23, 24, 28, .6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.sp-foglio { position: relative; display: grid; grid-template-columns: 270px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); width: 100%; max-width: 1100px; height: 92vh; overflow: hidden; border-radius: 32px; background: var(--paper); color: var(--ink); }
+.sp-testa { grid-column: 1; grid-row: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 24px 16px 12px 24px; }
+html body .sp-root .sp-testa h2 { margin: 0; font-size: 26px; font-weight: 700 !important; letter-spacing: -.03em; line-height: 1.1; }
+.sp-testa p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+html body .sp-root .sp-close { flex: none; width: 40px; height: 40px; min-height: 0; display: grid; place-items: center; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 18px; }
+.sp-lato { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 0 16px 20px 24px; }
+.sp-ultimi { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; }
+.sp-ultimi > div { flex: none; display: flex; flex-direction: column; min-width: 0; padding: 10px 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
+.sp-ultimi span { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.sp-ultimi span i { flex: none; width: 8px; height: 8px; border-radius: 999px; }
+.sp-ultimi b { font-size: 24px; font-weight: 600; letter-spacing: -.03em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.sp-ultimi small { font-size: 13px; font-weight: 500; color: var(--muted); }
+.sp-ultimi em { font-size: 12px; font-style: normal; color: var(--muted); }
+html body .sp-root .sp-scegli { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; min-height: 0; border-radius: 999px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; }
+.sp-grafico { grid-column: 2; grid-row: 1 / span 2; position: relative; min-width: 0; min-height: 0; }
+.sp-tela { position: absolute; inset: 20px 20px 16px 4px; overflow: hidden; }
+.sp-tela canvas { width: 100% !important; height: 100% !important; }
+.sp-grafico p { margin: 40px 16px 0; text-align: center; color: var(--muted); font-size: 14px; }
+
+.sp-scelta { position: absolute; inset: 0; z-index: 5; display: flex; align-items: flex-end; justify-content: center; background: rgba(23, 24, 28, .35); }
+.sp-pannello { display: flex; flex-direction: column; width: 100%; max-height: 82%; border-radius: 28px 28px 0 0; background: #fff; color: var(--ink); box-shadow: 0 -20px 50px -20px rgba(0, 0, 0, .3); }
+.sp-pannello-testa { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px 8px; }
+html body .sp-root .sp-pannello-testa h3 { margin: 0; font-size: 18px; font-weight: 700 !important; }
+html body .sp-root .sp-pannello-testa button { height: 36px; min-height: 0; padding: 0 18px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; }
+.sp-elenco { overflow-y: auto; padding: 0 20px 20px; }
+.sp-elenco h4 { margin: 14px 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.sp-elenco section > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+html body .sp-root .sp-elenco button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; height: 46px; min-height: 0; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 15px; text-align: left; }
+.sp-elenco button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-elenco button i { opacity: 0; }
+html body .sp-root .sp-elenco button[aria-pressed='true'] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 600; }
+.sp-elenco button[aria-pressed='true'] i { opacity: 1; }
+
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
+    .sp-root { padding: 0; }
+    .sp-velo { display: none; }
+    .sp-foglio { max-width: none; height: 100%; border-radius: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+    /* la lista va da lato a lato; il margine per la tacca sta dentro, non attorno */
+    .sp-pannello-testa { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+    .sp-elenco { padding: 0 max(20px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
+}
+@media (max-width: 639px) and (orientation: portrait) {
+    .sp-foglio { display: flex; flex-direction: column; }
+    .sp-testa { flex: none; align-items: center; padding: 10px 20px 12px; }
+    .sp-lato { flex: none; max-height: 40%; padding: 0 20px 6px; }
+    .sp-ultimi { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .sp-grafico { flex: 1; }
+    .sp-tela { inset: 14px 14px calc(8px + env(safe-area-inset-bottom)) 8px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+    .sp-foglio { grid-template-columns: 224px minmax(0, 1fr); }
+    .sp-testa { padding: 14px 8px 10px 14px; }
+    html body .sp-root .sp-testa h2 { font-size: 19px; }
+    .sp-testa p { font-size: 12px; }
+    html body .sp-root .sp-close { width: 34px; height: 34px; }
+    .sp-lato { padding: 0 8px max(12px, env(safe-area-inset-bottom)) 14px; gap: 8px; }
+    .sp-ultimi { flex: 1; }
+    .sp-ultimi > div { padding: 8px 12px; }
+    .sp-ultimi b { font-size: 20px; }
+    html body .sp-root .sp-scegli { height: 40px; font-size: 14px; }
+    .sp-tela { inset: 14px 14px max(10px, env(safe-area-inset-bottom)) 4px; }
+    .sp-scelta { align-items: stretch; }
+    .sp-pannello { max-height: none; border-radius: 0; }
+}
+
+/* tablet e finestre strette: nome, schede e stampa su una riga, non su tre */
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 501px) {
+    html body .ph-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 10px 16px; }
+    html body .ph-head-id { width: auto; }
+    html body .ph-head h2 { font-size: 18px; }
+    html body .ph-head p { white-space: nowrap; overflow: hidden; font-size: 12px; }
+    html body .ph-head-tabs button { flex: none; padding-left: 14px; padding-right: 14px; }
+}
+
+/* anagrafica sul telefono in verticale: campi a due a due, testata e riquadri bassi */
+@media (max-width: 639px) {
+    html body .an-root { gap: 8px; }
+    html body .an-hero { gap: 8px; }
+    html body .an-id { padding: 5px; border-radius: 18px; }
+    html body .an-glass { gap: 10px; padding: 10px 12px; border-radius: 14px; }
+    html body .an-avatar { width: 36px; height: 36px; font-size: 14px; }
+    html body .an-name { font-size: 18px; }
+    html body .an-facts { margin-top: 4px; gap: 2px 10px; }
+    html body .an-facts li:first-child { flex-basis: 100%; }
+    html body .an-tiles { gap: 8px; }
+    html body .an-tiles .vd-tile { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; padding: 8px 12px; border-radius: 14px; }
+    html body .an-tiles .vd-tile-fig { margin: 0; font-size: 19px; }
+    html body .an-tiles :is(.an-tile-note, .an-bars) { display: none; }
+    html body .an-data { gap: 10px; padding: 12px; }
+    html body .an-data > .vd-h { display: none; }
+    html body .an-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    html body .an-span2 { grid-column: 1 / -1; }
+    html body .an-data .fld { height: 44px; }
+    html body .an-data textarea.fld { height: auto; min-height: 44px; }
+    html body .an-data .fld.uppercase:not([maxlength]) { font-size: 12px !important; padding: 0 8px !important; letter-spacing: -.02em !important; }
+    /* documenti e stato: titolo e tasto sulla stessa riga, nome e data insieme */
+    html body .an-left { gap: 8px; }
+    html body .an-docs, html body .an-status { gap: 8px; padding: 12px; }
+    html body .an-docs-head { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    html body .an-docs .vd-btn.is-sm { min-height: 40px; }
+    html body .an-doc { gap: 6px; padding: 8px 0; }
+    html body .an-doc:last-child { padding-bottom: 0; }
+    html body .an-doc-date { min-height: 32px; margin-left: auto; }
+    html body .an-doc-title { flex: 1; min-width: 0; font-size: 14px; }
+    html body .an-st-hint { display: none; }
+}
+
+/* storico sul telefono in verticale: riepilogo basso, strumenti su una riga, visite compatte */
+@media (max-width: 639px) and (orientation: portrait) {
+    html body .hs-root > .hs-hero { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 8px; }
+    html body .hs-hero .hs-main { padding: 5px; border-radius: 18px; }
+    html body .hs-hero .hs-glass { padding: 9px 14px 7px; gap: 6px; border-radius: 14px; }
+    html body .hs-hero .hs-main-figure { margin-top: 0; font-size: 32px; }
+    html body .hs-hero .hs-curve-plot { height: 38px; }
+    html body .hs-hero .hs-curve-axis { margin-top: 3px; }
+    html body .hs-hero .hs-side { grid-template-columns: 1fr 1fr; grid-template-rows: none; gap: 8px; }
+    html body .hs-hero .hs-tile { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; padding: 8px 12px; border-radius: 14px; }
+    html body .hs-hero .hs-tile-figure { margin: 0; font-size: 19px; }
+    html body .hs-hero .hs-tile-note { display: none; }
+    html body .hs-root > .hs-barra { flex-wrap: nowrap; gap: 6px; margin-bottom: 8px; }
+    html body .hs-barra > div { flex-wrap: nowrap; gap: 6px; }
+    html body .hs-barra .vw-chip:not(.hs-barra-plot) { width: 44px; height: 44px; flex: none; justify-content: center; gap: 0; padding: 0; font-size: 0; }
+    html body .hs-barra .vw-chip:not(.hs-barra-plot) i { font-size: 19px; }
+    html body .hs-barra .hs-barra-plot { height: 44px; flex: none; padding: 0 14px; white-space: nowrap; }
+    html body .hs-scroll .hs-list { gap: 8px; }
+    html body .hs-scroll .hs-step { grid-template-columns: 42px minmax(0, 1fr); gap: 8px; }
+    html body .hs-scroll .hs-step::before { left: 20.5px; }
+    html body .hs-scroll .hs-tile-date { width: 42px; padding: 5px 0; border-radius: 12px; }
+    html body .hs-scroll .hs-card { gap: 0 4px; padding: 7px 4px 7px 12px; border-radius: 16px; }
+    html body .hs-scroll .hs-status-cell { margin-top: 5px; padding-top: 5px; }
+    html body .hs-scroll .hs-status-cell .hs-diet { display: flex; align-items: center; }
+    html body .hs-scroll .hs-status-cell :is(.hs-diet-ico, .hs-l3) { display: none; }
+    html body .hs-scroll .hs-status-cell .min-w-0 { display: flex; align-items: baseline; gap: 6px; }
+    html body .hs-scroll .hs-status-cell :is(.hs-l1, .hs-l2) { margin: 0; height: auto; line-height: 20px; font-size: 13px; }
+    html body .hs-scroll .hs-actions .hs-icon { width: 40px; height: 40px; }
+}
+
+/* «Che visita è?» sul telefono in verticale: tutte le scelte in una schermata */
+@media (max-width: 639px) and (orientation: portrait) {
+    html body .st-head { margin: 0 0 8px; }
+    html body .st-head h2 { margin: 0; font-size: 22px; }
+    html body .st-paths { gap: 8px; }
+    html body .st-paths .st-path .st-in { padding: 12px 14px; }
+    html body .st-paths .st-chips { display: none; }
+    html body .st-paths .st-title { margin-top: 8px; font-size: 18px; }
+    html body .st-paths { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    html body .st-paths .st-path .st-in { height: 100%; padding: 12px; }
+    html body .st-paths .st-note { font-size: 11px; padding: 0 8px; }
+    html body .st-paths .st-title { line-height: 1.15; }
+    html body .st-paths .st-desc { font-size: 12.5px; }
+    html body .st-plan { margin-top: 8px; padding-top: 10px; padding-bottom: 10px; }
+    html body .st-plan small { font-size: 12px; line-height: 1.3; }
+}
+
+/* visita sul telefono in verticale: la barra dei passi ha già il suo «indietro», titoli e riquadri stretti */
+@media (max-width: 639px) and (orientation: portrait) {
+    html body:has(.vw-steps) .m-nav[data-vista="visit"] { display: none; }
+    html body .visit-wizard > .vw-steps { padding-top: calc(env(safe-area-inset-top) + 8px); margin-bottom: 8px; }
+    html body .visit-wizard { padding-top: 0; }
+    html body .visit-wizard > [class^="step-"] > h2 { margin-top: 0; font-size: 21px; }
+    html body .visit-wizard > [class^="step-"] > h2 + p { margin: 2px 0 8px; font-size: 0; }
+    html body .visit-wizard > [class^="step-"] > h2 + p .vw-filled { margin: 0; font-size: 12px; }
+    html body .visit-wizard .vw-chip.mb-4 { margin-bottom: 8px; }
+    html body .visit-wizard .stagger > .grid { gap: 8px; margin-bottom: 8px; }
+    html body .visit-wizard .stagger .panel { padding: 12px; }
+    html body .visit-wizard .stagger .panel > :first-child { margin-bottom: 8px; }
+    html body .visit-wizard .stagger .panel .gap-4 { gap: 8px; margin-bottom: 8px; }
+    html body .visit-wizard .stagger .panel .gap-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    html body .visit-wizard .stagger .panel .fld-label { margin-bottom: 2px; }
+}
