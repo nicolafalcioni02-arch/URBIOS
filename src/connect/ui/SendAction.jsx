@@ -7,7 +7,9 @@ import { buildFoodMap, normName } from '../../components/patient/diet/analysis/d
 import { archivioAlimenti } from '../../rotta/logic/dieta';
 import { trainingToDocument } from '../documents/trainingDoc';
 import { buildParti, buildWithdraw, forbiddenTermsOf } from '../documents/outgoing';
-import { summarizeSets } from '../../components/patient/training/logic/trainingModel';
+import { summarizeSets, getMassimali } from '../../components/patient/training/logic/trainingModel';
+import { oneRmFor, isCardio } from '../../components/patient/training/logic/analysis';
+import { loadFromPct } from '../../components/patient/training/logic/science/oneRm';
 import { dayTarget } from '../../components/patient/diet/guided/guidedLogic';
 
 // Passo «Invio» della finestra «Invia all'app paziente»: invia il piano aperto, mostra lo STATO di ciò che il paziente
@@ -53,7 +55,9 @@ export const SendAction = ({ db, patient, kind, source, status, onUpdateDb }) =>
     const foodOf = (() => { let mappa; return (nome) => (mappa ||= buildFoodMap(archivioAlimenti(db))).get(normName(nome)); })();
     const toDoc = () => (kind === 'diet'
         ? dietToDocument({ foodOf, days: source.visit.dettagli.diet_plan_data || [], targets: source.visit.dettagli.diet_targets, targetOf: (d) => dayTarget(d, source.visit.dettagli.diet_targets), notes: source.visit.dettagli.diet_notes, supplements: source.visit.dettagli.diet_supplements })
-        : trainingToDocument({ scheda: source.scheda, summarizeSets }));
+        : trainingToDocument({ scheda: source.scheda, summarizeSets, minuti: (nome) => !!nome && !!isCardio({ name: nome }),
+            // lo stesso numero che si vede in grigio nella riga della serie
+            caricoDi: (nome, pct) => loadFromPct(oneRmFor(getMassimali(patient), nome), parseFloat(String(pct).replace(',', '.')), 0.5) }));
 
     const send = async (anyway = false) => {
         setBusy(true); setMsg(null); setNames(false);

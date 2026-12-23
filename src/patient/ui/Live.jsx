@@ -6,7 +6,7 @@ import { Clamp } from './Clamp.jsx';
 import { useRetro } from '../aspetto.js';
 import { Cifre } from './retro/Cifre.jsx';
 import { TastoFigura, useFigure } from './Figura.jsx';
-import { arr, mmss, parseSets, parseRest, repsOfSet, sessionKey, suggestLoad, fmtDay, fmtKg, ymd, workoutSummary, sessionDate, HYPE_END, parseDrop, gruppo, daFare, frontiera, avanti, tempoOfSet } from './logic.js';
+import { arr, mmss, parseSets, parseRest, repsOfSet, sessionKey, suggestLoad, fmtDay, fmtKg, ymd, workoutSummary, sessionDate, HYPE_END, parseDrop, testoExtra, gruppo, daFare, frontiera, avanti, tempoOfSet } from './logic.js';
 
 // Allenamento guidato, un esercizio alla volta. Ogni serie fatta (carico, RPE, nota) si salva SUBITO sul telefono, anche senza rete.
 // Non c'è video né calorie consumate: non fanno parte di ciò che il professionista invia. Il diario resta qui.
@@ -28,7 +28,7 @@ export const Live = ({ rt, id, w, d, onExit }) => {
     const doc = rt.docs.get(id), wk = arr(doc && doc.body && doc.body.settimane)[w], day = arr(wk && wk.giorni)[d];
     const list = useMemo(() => arr(day && day.esercizi).map((e) => {
         const s = parseSets(e.serie);
-        return { name: e.nome, n: s.n, reps: s.reps, rest: parseRest(e.rec), kg0: parseFloat(String(e.carico).replace(',', '.')) || 0, note: e.note, rpe: e.rpe, tempo: e.tempo, pct: e.pct, ss: e.ss, drops: parseDrop(e.drop), scala: String(e.carico || '').includes('/') ? e.carico : null };
+        return { name: e.nome, n: s.n, reps: s.reps, rest: parseRest(e.rec), kg0: parseFloat(String(e.carico).replace(',', '.')) || 0, note: e.note, rpe: e.rpe, tempo: e.tempo, pct: e.pct, ss: e.ss, drops: parseDrop(e.drop), risc: testoExtra(e.risc), defat: testoExtra(e.defat), scala: String(e.carico || '').includes('/') ? e.carico : null };
     }), [day]);
     const sDate = useRef(sessionDate(rt.log.get(), id, w, d, day)).current;   // fissata all'apertura: la chiave non salta a metà seduta
     const key = sessionKey(id, w, d, sDate);
@@ -270,7 +270,7 @@ export const Live = ({ rt, id, w, d, onExit }) => {
     const rif = isRest && lastSet.current ? { e: list[lastSet.current.exI], i: Math.max(0, doneOf(lastSet.current.exI).length - 1) } : { e: cur, i: setNo };
     const consigliato = retro || !rif.e || !rif.e.rpe ? '' : String(repsOfSet(rif.e.rpe, rif.i) || '');
     const rpeRow = <><span className="pt-fl">RPE{consigliato ? <b className="pt-rpe-c">consigliato {consigliato}</b> : null}</span><div className="pt-rpe">{RPES.map((r) => <button key={r} type="button" className={shownRpe === r ? 'is-on' : +consigliato.replace(',', '.') === r ? 'is-sug' : ''} aria-pressed={shownRpe === r} onClick={() => (isRest || edit ? pickRpe(r) : setPreRpe(preRpe === r ? null : r))}>{r}</button>)}</div></>;
-    const stepKg = <Step value={kg} onChange={setKg} step={2.5} min={0} max={1000} fmt={fmtKg} unit="kg" text={cur.kg0 === 0 && kg === 0 ? <span className="pt-libero">Corpo libero</span> : undefined} label="Carico" onTap={retro ? undefined : () => setPad({ kg: true, v: '' })} />;
+    const stepKg = <Step value={kg} onChange={setKg} step={2.5} min={0} max={1000} fmt={fmtKg} unit="kg" label="Carico" onTap={retro ? undefined : () => setPad({ kg: true, v: '' })} />;
     return (
         <div className={'pt-live pt-lv2' + (paused ? ' is-paused' : '') + (isRest ? ' is-rest' : '') + (edit ? ' is-fatta' : '')}>
             {hype && <div className="pt-hype" role="status" onClick={() => setHype(null)}>{hype}</div>}
@@ -296,6 +296,8 @@ export const Live = ({ rt, id, w, d, onExit }) => {
                     ) : <Clamp as="b" lines={3} title="Esercizio" text={(cur.ss ? cur.ss + ' · ' : '') + cur.name} className={'pt-live-ex' + (cur.name && cur.name.length > 44 ? ' is-xl' : cur.name && cur.name.length > 26 ? ' is-long' : '')} />}
                     {tempo ? <TempoBar key={ex + '-' + setNo} tempo={tempo} dark run />
                         : !retro && <p className="pt-senza-tempo">{testoTempo ? 'Ritmo: ' + testoTempo : 'Ritmo libero: nessun tempo indicato'}</p>}
+                    {cur.risc && setNo === 0 && !edit ? <p className="pt-extra"><b>Prima riscaldati:</b> {cur.risc}</p> : null}
+                    {cur.defat && setNo === cur.n - 1 && !edit ? <p className="pt-extra"><b>Dopo questa, defaticamento:</b> {cur.defat}</p> : null}
                     <div className="pt-live-row">{dots}</div>
                 </>}
             </div>
@@ -362,8 +364,8 @@ export const Live = ({ rt, id, w, d, onExit }) => {
                                 <ol className="pt-serie">
                                     {arr(h.sets).map((x, i) => { const r = x.reps || repsOfSet(repsDel(h.date), i); return (
                                         <React.Fragment key={i}>
-                                            <li><span>{i + 1}ª serie</span><b>{x.kg > 0 ? fmtKg(x.kg) + ' kg' : 'Corpo libero'}{r ? <> × {r} <small>rip.</small></> : null}</b>{x.rpe ? <em>RPE {x.rpe}</em> : null}</li>
-                                            {arr(x.drop).map((y, k) => <li key={k} className="is-drop"><span>drop</span><b>{y.kg > 0 ? fmtKg(y.kg) + ' kg' : 'Corpo libero'}{y.reps ? <> × {y.reps} <small>rip.</small></> : null}</b></li>)}
+                                            <li><span>{i + 1}ª serie</span><b>{x.kg > 0 ? fmtKg(x.kg) + ' kg' : '0 kg'}{r ? <> × {r} <small>rip.</small></> : null}</b>{x.rpe ? <em>RPE {x.rpe}</em> : null}</li>
+                                            {arr(x.drop).map((y, k) => <li key={k} className="is-drop"><span>drop</span><b>{y.kg > 0 ? fmtKg(y.kg) + ' kg' : '0 kg'}{y.reps ? <> × {y.reps} <small>rip.</small></> : null}</b></li>)}
                                         </React.Fragment>
                                     ); })}
                                 </ol>

@@ -34,13 +34,15 @@ export const secondaria = (d) => (d?.body?.parte?.i || 0) > 0;
 
 // Lato telefono: `capo` = documento corrente, `tutti` = i documenti correnti. Si attaccano solo parti che combaciano,
 // in ordine e senza buchi (le settimane hanno il diario legato alla posizione): quelle non ancora arrivate compaiono dopo.
+// Stessa revisione, sempre: durante un aggiornamento non si mescolano settimane (e carichi) della versione vecchia con la nuova.
 export const unisci = (capo, tutti) => {
     const p = capo?.body?.parte, campo = CAMPO[capo?.kind];
     if (!p) return capo;
     if (p.i > 0) return null;
     let voci = capo.body[campo];
+    if (!Array.isArray(voci)) return capo;
     for (let i = 1; i < p.n; i++) {
-        const x = tutti.find((d) => d.body?.parte?.di === capo.docId && d.body.parte.i === i && d.body.parte.da === voci.length);
+        const x = tutti.find((d) => d.rev === capo.rev && d.kind === capo.kind && Array.isArray(d.body?.[campo]) && d.body.parte?.di === capo.docId && d.body.parte.i === i && d.body.parte.da === voci.length);
         if (!x) break;
         voci = voci.concat(x.body[campo]);
     }

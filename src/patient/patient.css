@@ -2077,3 +2077,9 @@ html:not([data-look='retro']) body:has(.pt-main) .pt-shop-r button.pt-shop-bc.pt
 html:not([data-look='retro']) body .pt-food-come { display: block; text-align: center; font-size: 15px; padding: 10px 24px 0; }
 .pg-cosa { display: none; }
 html:not([data-look='retro']) body .pg-big .pg-cosa { display: inline; font-size: 15px; font-weight: 700; color: #4C4E58; }
+
+/* riscaldamento prima della prima serie, defaticamento all'ultima */
+.pt-lv2 .pt-extra { margin: 10px 0 0; padding: 9px 14px; border-radius: 16px; background: rgba(255,255,255,.1); color: #fff; font-size: 15px; line-height: 1.35; font-weight: 600; text-align: left; }
+
+/* «42,5 kg» sta su una riga sola */
+.pt-lv2 .pt-step-v b { white-space: nowrap; }

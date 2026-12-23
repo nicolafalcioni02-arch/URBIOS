@@ -105,3 +105,30 @@ test('scheda lunga: divisa in parti che passano tutte, ricomposta intera e nello
     assert.equal(corta.msgs.length, 1);
     assert.equal(corta.msgs[0].body.parte, undefined);
 });
+
+test('carico calcolato da percentuale e massimale: parte il numero, non il massimale; quello scritto resta', () => {
+    const sets = (s) => ({ serie: `${s.length} serie`, load: s.map((x) => x.load || '').join('/'), rec: '' });
+    const scheda = { titolo: 'S', weeks: [{ days: [{ exercises: [{ name: 'Panca', sets: [{ pct: '75' }, { pct: '80', load: '70' }, {}] }] }] }] };
+    const d = trainingToDocument({ scheda, summarizeSets: sets, caricoDi: (nome, pct) => (nome === 'Panca' ? Number(pct) : null) });
+    assert.equal(d.body.settimane[0].giorni[0].esercizi[0].carico, '75/70/');
+    assert.equal(scheda.weeks[0].days[0].exercises[0].sets[0].load, undefined);   // la scheda del professionista non cambia
+});
+
+test('riscaldamento e defaticamento partono con ripetizioni, carico ed esercizio', () => {
+    const sets = () => ({ serie: '1 serie', load: '', rec: '' });
+    const scheda = { titolo: 'S', weeks: [{ days: [{ exercises: [{ name: 'Squat', sets: [{ tipo: 'riscaldamento', reps: '10', load: '20' }, { tipo: 'riscaldamento', reps: '8', ex: 'Cyclette' }, { reps: '10' }, { tipo: 'defaticamento', reps: '5', ex: 'Camminata' }] }] }] }] };
+    const e = trainingToDocument({ scheda, summarizeSets: sets, minuti: (n) => n === 'Camminata' }).body.settimane[0].giorni[0].esercizi[0];
+    assert.equal(e.risc, '10|20|;8||Cyclette');
+    assert.equal(e.defat, '5 min||Camminata');
+});
+
+test('scheda divisa: una parte di un\'altra versione non si mescola con quella corrente', () => {
+    const esercizi = Array.from({ length: 10 }, (_, i) => ({ nome: 'Distensioni su panca inclinata ' + i, serie: '4 × 8-10', note: 'Controlla la discesa e tieni le scapole addotte' }));
+    const fai = (carico) => Array.from({ length: 16 }, () => ({ giorni: Array.from({ length: 6 }, () => ({ titolo: 'G', esercizi: esercizi.map((e) => ({ ...e, carico })) })) }));
+    const uno = buildParti({ doc: { kind: 'training', title: 'S', body: { settimane: fai('50') } }, maxBytes: 80 * 1024, now: 1e12 });
+    const due = buildParti({ doc: { kind: 'training', title: 'S', body: { settimane: fai('30') } }, link: uno.link, maxBytes: 80 * 1024, now: 2e12 });
+    for (const [capo, altre] of [[due.msgs[0], uno.msgs.slice(1)], [uno.msgs[0], due.msgs.slice(1)]]) {
+        const visto = unisci(capo, [capo, ...altre]).body.settimane;
+        assert.deepEqual(visto, capo.body.settimane);                       // solo la sua prima parte, niente dell'altra
+    }
+});

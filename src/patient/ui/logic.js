@@ -15,6 +15,11 @@ export const parseSets = (s) => {
 export const repsOfSet = (reps, i) => { const p = String(reps || '').split('/').map((x) => x.trim()), v = p[Math.min(i, p.length - 1)]; return v === '–' ? '' : v; };
 // Drop set ricevuti dal professionista (vedi connect/documents/trainingDoc.js)
 export const parseDrop = (s) => String(s || '').split(';').map((x) => x.split('|')).filter((v) => v.length === 3).map(([dopo, reps, carico]) => ({ dopo: +dopo || 0, reps: reps.trim(), carico: carico.trim() }));
+// Riscaldamento e defaticamento ricevuti: «10 × 20 kg» oppure «Cyclette, 10 min», una voce per serie
+export const testoExtra = (s) => String(s || '').split(';').map((x) => x.split('|')).filter((v) => v.length === 3).map(([reps, carico, ex]) => {
+    const kg = carico && (/^\d+([.,]\d+)?$/.test(carico) ? carico + ' kg' : carico);
+    return [ex, [kg, reps].filter(Boolean).join(' × ')].filter(Boolean).join(', ');
+}).filter(Boolean).join(', poi ');
 // Superserie: esercizi di fila con la stessa sigla, si alternano una serie a testa. `list` = [{ n, ss }], `fatte(j)` = serie già fatte
 export const gruppo = (list, i) => {
     const s = list[i] && list[i].ss; let a = i, b = i;
