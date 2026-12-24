@@ -33,13 +33,38 @@ const useIdleLock = (active, onLock) => {
     }, [active]);
 };
 
+// L'app aperta dall'icona (o una scheda lasciata aperta) resta in memoria per giorni senza ricaricarsi: restava la versione
+// vecchia. Si guarda se il sito ne ha una nuova solo dove ricaricare non costa nulla: benvenuto e schermata di blocco,
+// e mai con un allenamento da riprendere (il puntatore sta solo in memoria).
+const useVersioneNuova = (attivo, occupato) => {
+    useEffect(() => {
+        if (!attivo || !import.meta.env.PROD) return undefined;
+        const controlla = async () => {
+            if (document.visibilityState !== 'visible' || !navigator.onLine || occupato.current) return;
+            const mio = document.querySelector('script[type="module"][src]')?.getAttribute('src');
+            if (!mio) return;
+            try {
+                const pagina = await (await fetch(window.location.pathname, { cache: 'no-cache' })).text();
+                // una volta sola per versione: se qualcosa va storto non si ricarica all'infinito
+                const nuovo = pagina.match(/src="([^"]*assets\/main-[^"]+\.js)"/)?.[1];
+                if (!nuovo || nuovo === mio || sessionStorage.getItem('urbios_pt_nuova') === nuovo) return;
+                sessionStorage.setItem('urbios_pt_nuova', nuovo);
+                window.location.reload();
+            } catch { /* senza rete si tiene quella che c'è */ }
+        };
+        controlla();
+        document.addEventListener('visibilitychange', controlla);
+        return () => document.removeEventListener('visibilitychange', controlla);
+    }, [attivo]);
+};
+
 export default function App() {
     const [stage, setStage] = useState('boot'); // boot | consent | setup | unlock | main | forgotten
     const [view, setView] = useState({ name: 'home' });
     const [rt, setRt] = useState(null);
     const [consent, setConsent] = useState(null);
     const [, bump] = useReducer((x) => x + 1, 0);
-    useKeyboardInset();   // con la tastiera aperta i fogli si restringono a quello che si vede (app.css)
+    useKeyboardInset({ fermo: true });   // con la tastiera aperta le schermate si restringono a quello che si vede (app.css)
     const rtRef = useRef(null), resume = useRef(null);   // dove eri (solo in memoria, mai salvato): serve a rientrare in Live dopo il blocco
 
     useEffect(() => { if (PROVA) { setRt(createDemoRuntime({ onChange: bump })); setView({ name: 'home' }); setStage('demo'); return; } hasVault(kv).then((v) => setStage(v ? 'unlock' : 'welcome')).catch(() => setStage('errore')); }, []);
@@ -58,6 +83,7 @@ export default function App() {
     };
     const lock = () => { if (stage === 'demo') { setRt(null); setStage('welcome'); return; } rtRef.current = null; setRt(null); setStage('unlock'); };
     useIdleLock(stage === 'main', lock);
+    useVersioneNuova(stage === 'welcome' || stage === 'unlock', resume);
 
     if (stage === 'boot') return <div className="pt-app pt-boot" />;
     const inMano = (stage === 'main' || stage === 'demo') && !!rt;

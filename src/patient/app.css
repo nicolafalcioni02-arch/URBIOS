@@ -42,10 +42,16 @@
 .pb .pb-f .pt-cta { width: 100%; max-width: none; margin: 0; }
 .pb button.pb-dopo { height: 42px; margin-top: 4px; }
 .pb button.pb-dopo.is-via { visibility: hidden; }
+/* con la tastiera tutto si stringe insieme: niente che sparisce di colpo e fa scendere il resto prima di salire */
+.pb h1.pb-t { transition: margin var(--kb-t), font-size var(--kb-t); }
+.pb-s { max-height: 80px; overflow: hidden; transition: max-height var(--kb-t), opacity .2s; }
+.pb-h, .pb-f { transition: height var(--kb-t), padding var(--kb-t); }
+.pb button.pb-dopo { flex: none; overflow: hidden; transition: height var(--kb-t), margin var(--kb-t), opacity .2s; }
+.pb input.pb-in { transition: margin var(--kb-t), height var(--kb-t), border-color .2s; }
 html[data-kb] .pb h1.pb-t { margin-top: 8px; font-size: 30px; }
-html[data-kb] .pb-s { display: none; }
+html[data-kb] .pb-s { max-height: 0; opacity: 0; }
 html[data-kb] .pb-h { height: 24px; } html[data-kb] .pb-f { padding-top: 8px; }
-html[data-kb] .pb button.pb-dopo { display: none; }
+html[data-kb] .pb button.pb-dopo { height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; opacity: 0; pointer-events: none; }
 html[data-kb] .pb input.pb-in { margin-top: 12px; height: 54px; }
 .pb-ciao { justify-content: center; align-items: center; }
 .pb-ciao .pb-arte { flex: 0 1 min(360px, 50dvh); }
@@ -141,9 +147,27 @@ html[data-look='retro'] body .pt-main button.pa-io { border: 2px solid #000; bor
 body .pt-app .pt-dsheet, body > .pt-ov .pt-dsheet { padding-top: 0; }
 body .pt-dsheet > header { position: sticky; top: 0; z-index: 6; background: inherit; margin: 0 -4px 10px; padding: 22px 4px 6px; }
 .pt-dsheet.is-full { height: 92dvh; max-height: 92dvh; }
-html[data-kb] .pt-ov { bottom: auto; height: var(--vvh); }
+/* la tastiera sale e la schermata scivola con lei, in un movimento solo */
+:root { --kb-t: .38s cubic-bezier(.3, .5, .2, 1); }
+.pt-ov { transition: bottom var(--kb-t); }
+.pt-dsheet { transition: height var(--kb-t), max-height var(--kb-t), padding var(--kb-t); }
+.pb { transition: height var(--kb-t); }
+.mo.ms { transition: height var(--kb-t), padding var(--kb-t); }
+html[data-kb] .pt-ov { bottom: var(--kb); }
 html[data-kb] body .pt-dsheet { max-height: calc(var(--vvh) - max(10px, env(safe-area-inset-top))); padding-bottom: 14px; }
 html[data-kb] body .pt-dsheet.is-full { height: calc(var(--vvh) - max(10px, env(safe-area-inset-top))); }
+
+/* passphrase: la schermata è alta quanto ciò che si vede e il contenuto ci sta in mezzo; salendo la tastiera si
+   stringe e tutto scivola su. Centrata sulla pagina intera, il campo finiva sotto la tastiera */
+.pt-app:has(.pt-auth:not(.is-fit)) { position: fixed; top: 0; left: 0; right: 0; height: 100%; min-height: 0; box-sizing: border-box; justify-content: flex-start; overflow-y: auto; overscroll-behavior: contain; transition: height var(--kb-t), padding var(--kb-t); }
+.pt-auth:not(.is-fit) { flex: none; margin-block: auto; transition: padding var(--kb-t); }
+.pt-auth .pt-auth-arte { transition: height var(--kb-t), margin var(--kb-t); }
+.pt-auth .pt-auth-t { transition: font-size var(--kb-t), margin var(--kb-t); }
+.pt-auth :is(.pt-auth-s, .pt-steps, .pt-auth-word) { max-height: 90px; overflow: hidden; transition: max-height var(--kb-t), margin var(--kb-t), opacity .2s; }
+html[data-kb] .pt-app:has(.pt-auth) { height: var(--vvh); padding-bottom: 12px; }
+html[data-kb] body .pt-auth { padding-top: 0; padding-bottom: 0; }
+html[data-kb] body .pt-auth :is(.pt-auth-s, .pt-steps, .pt-auth-word) { max-height: 0; margin-top: 0; margin-bottom: 0; opacity: 0; }
+html[data-kb] body .pt-auth .pt-auth-t { margin: 4px 0 10px; font-size: 22px; }
 
 @media (prefers-reduced-motion: reduce) { .dz *, .pb *, .pa-home *, .pa-kcal, .pa-pasto, .pa-giorno { animation: none !important; transition: none !important; } .pb-ok path { stroke-dashoffset: 0; } }
 

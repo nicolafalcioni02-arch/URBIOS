@@ -50,7 +50,8 @@ In modalità prova: `?recupero`, `?cambio` (poi incolla `URBIOS1:AAAA#`), `?nost
 - CSP via `<meta>` (`script-src 'self'`, niente inline); `connect-src https: wss:` perché l'indirizzo del relay (https o broker MQTT, D-17) arriva dal QR; in `dev` la CSP è tolta, quindi va provata sulla build. **`frame-ancestors` non è applicabile da `<meta>`** (GitHub Pages non permette header): clickjacking non mitigato dalla CSP.
 - Nessun `innerHTML` nel codice dell'app (solo nodi React). Nessun font/script esterno (i caratteri dell'aspetto retrò stanno in `fonts/`).
 - **Service worker (`sw.js`, scritto dalla build con versione ed elenco file):** in cache solo i file statici della build (HTML, `assets/`, manifest, icone), messi all'installazione. Senza rete l'app si apre e funziona; la rete serve solo a ricevere i piani.
-  Una versione nuova subentra solo alla chiusura e riapertura dell'app (niente `skipWaiting`/`claim`); pagine prima dalla rete, il resto prima dalla cache.
+  Il service worker nuovo subentra solo alla chiusura e riapertura dell'app (niente `skipWaiting`/`claim`); pagine prima dalla rete, il resto prima dalla cache.
+  L'app tenuta in memoria da iOS non si ricarica da sé: su benvenuto e schermata di blocco `App.jsx` (`useVersioneNuova`) confronta lo script della pagina pubblicata col proprio e, se è cambiato, ricarica.
   La cache si legge con `ignoreVary` (un server con «Vary: Origin» lasciava la pagina bianca senza rete). Mai in cache: risposte del relay, altre origini, dati clinici (restano in IndexedDB cifrato). Non esiste in sviluppo (solo `import.meta.env.PROD`).
 - **Testo dell'informativa e consensi da far revisionare** a un consulente privacy/DPO (SEC-97: DPIA, titolare/responsabile, conservazione).
 - Passphrase persa = dati persi (il medico può rinviare). Nessun recupero per scelta.

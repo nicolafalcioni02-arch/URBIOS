@@ -9,7 +9,8 @@ const IOS = /iP(hone|ad|od)/.test(navigator.userAgent);
 // Su iPhone la tastiera si apre sopra la pagina senza ridimensionarla: Safari allora spinge in su tutta la schermata
 // e i fogli in basso restano nascosti. Calcoliamo lo spazio coperto (--kb) e quello che resta (--vvh): l'app si
 // restringe a quello che si vede (orizzontale.css) e il campo che si sta scrivendo si porta in vista.
-export const useKeyboardInset = () => {
+// fermo: la pagina non la spinge più iOS, la muove solo l'app (serve che le schermate si restringano da sé)
+export const useKeyboardInset = ({ fermo = false } = {}) => {
     useEffect(() => {
         const vv = window.visualViewport;
         if (!vv) return undefined;
@@ -17,23 +18,37 @@ export const useKeyboardInset = () => {
         let timer;
         const alti = {}; // altezza piena della pagina, una per orientamento
         let toccato = null; // la tastiera sale solo se il campo è stato toccato: il fuoco dato dall'app non la apre
+        const rimetti = () => window.scrollTo({ top: 0, behavior: fermo ? 'smooth' : 'auto' }); // anche il ritorno si vede scivolare
         // si muove solo il riquadro che scorre, e solo se il campo è coperto: scrollIntoView spostava anche le cornici dell'app
         const reveal = () => {
             const t = document.activeElement;
             if (!root.hasAttribute('data-kb') && !(t && CAMPO.test(t.tagName))) return;
-            if (root.hasAttribute('data-kb')) window.scrollTo(0, 0); // Safari ha spinto in su la pagina: si rimette giù
+            const aperta = root.hasAttribute('data-kb');
+            const visibile = aperta ? parseFloat(root.style.getPropertyValue('--vvh')) : vv.height;
             let box = t.parentElement;
-            while (box && !(/(auto|scroll)/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) box = box.parentElement;
-            if (!box) return;
+            while (box && box !== document.body && box !== root && !(/(auto|scroll)/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) box = box.parentElement;
+            if (box === document.body || box === root) box = null;
+            // nessun riquadro che scorre: è la pagina intera. Rimetterla in cima a occhi chiusi lasciava il campo
+            // sotto la tastiera, senza poterci scrivere: si sposta lei, di quanto serve, facendo posto in fondo
+            if (!box) {
+                if (!aperta) return;
+                const q = t.getBoundingClientRect(), giu = q.top + window.scrollY;
+                if (giu + q.height <= visibile - 8) { rimetti(); return; }
+                document.body.style.paddingBottom = Math.max(0, window.innerHeight - visibile) + 'px';
+                window.scrollTo({ top: giu - Math.max(8, (visibile - q.height) / 2), behavior: 'smooth' });
+                return;
+            }
+            if (aperta) rimetti(); // Safari ha spinto in su la pagina: si rimette giù
             const r = t.getBoundingClientRect();
-            const visibile = root.hasAttribute('data-kb') ? parseFloat(root.style.getPropertyValue('--vvh')) : vv.height;
             const top = Math.max(box.getBoundingClientRect().top, 0) + 8;
             const bottom = Math.min(box.getBoundingClientRect().bottom, visibile) - 8;
-            if (r.bottom > bottom || r.top < top) box.scrollBy({ top: r.top - (top + Math.max(top, bottom - r.height)) / 2, behavior: 'smooth' });
+            const at = box.querySelector('.at')?.getBoundingClientRect(); // i tasti subito sotto il campo restano in vista con lui
+            const fondo = at && at.top >= r.bottom - 12 && at.top - r.bottom < 48 ? at.bottom : r.bottom;
+            if (fondo > bottom || r.top < top) box.scrollBy({ top: fermo ? Math.min(r.top - top, fondo - bottom) : r.top - (top + Math.max(top, bottom - (fondo - r.top))) / 2, behavior: 'smooth' }); // nell'app paziente, solo quanto serve
         };
         const update = () => {
             const t = document.activeElement;
-            const scrive = !!t && t.matches?.(SCRITTI);
+            const scrive = !!t && t.matches?.(SCRITTI) && !t.readOnly; // un campo di sola lettura non apre la tastiera
             // innerHeight si accorcia insieme alla tastiera: il confronto è con l'altezza più alta vista senza
             const full = (alti[window.innerWidth] = Math.max(alti[window.innerWidth] || 0, window.innerHeight, root.clientHeight));
             let kb = Math.max(0, full - vv.height);
@@ -50,11 +65,12 @@ export const useKeyboardInset = () => {
             root.style.setProperty('--kb', (open ? Math.max(0, Math.round(kb - barra)) : 0) + 'px');
             root.style.setProperty('--vvh', Math.round(full - (open ? kb : 0)) + 'px');
             root.toggleAttribute('data-kb', open);
+            if (!open) document.body.style.paddingBottom = '';
         };
         const later = () => {
             update();
             clearTimeout(timer);
-            timer = setTimeout(() => { update(); reveal(); }, 350);
+            timer = setTimeout(() => { update(); reveal(); }, fermo ? 480 : 350); // si misura a movimento finito
         };
         const onTap = (e) => {
             const t = e.target.closest?.(SCRITTI);
@@ -67,8 +83,41 @@ export const useKeyboardInset = () => {
             if (CAMPO.test(document.activeElement?.tagName || '')) return;
             toccato = null;
             update();
-            window.scrollTo(0, 0);
+            rimetti();
         }, 80);
+        // Al tocco di un campo iOS spinge su di colpo tutta la pagina: è lo scatto. Il campo prende il fuoco mentre
+        // per iOS sta in cima allo schermo, così non spinge niente; poi torna dov'era e a scivolare è la schermata
+        const inAlto = new WeakSet();
+        const alza = (t) => {
+            if (inAlto.has(t)) return;
+            inAlto.add(t);
+            const { transform, transition } = t.style;
+            t.style.transition = 'none';
+            t.style.transform = 'translateY(-2000px)';
+            requestAnimationFrame(() => {
+                t.style.transform = transform;
+                requestAnimationFrame(() => { t.style.transition = transition; inAlto.delete(t); });
+            });
+        };
+        const scrivibile = (t) => t?.matches?.(SCRITTI) && !t.readOnly && !t.disabled;
+        let dito = null;
+        const onStart = (e) => { const p = e.touches[0]; dito = { x: p.clientX, y: p.clientY, at: e.timeStamp }; };
+        const onEnd = (e) => {
+            const t = e.target.closest?.(SCRITTI), p = e.changedTouches[0];
+            if (!scrivibile(t) || t === document.activeElement || !dito) return;
+            if (Math.hypot(p.clientX - dito.x, p.clientY - dito.y) > 10 || e.timeStamp - dito.at > 500) return; // stava scorrendo, o tenendo premuto
+            e.preventDefault();
+            toccato = t;
+            alza(t);
+            t.focus({ preventScroll: true });
+        };
+        const onFocus = (e) => { if (scrivibile(e.target)) alza(e.target); }; // campo aperto dall'app, o frecce della tastiera
+        const soloIos = fermo && IOS && window.matchMedia(TELEFONO).matches;
+        if (soloIos) {
+            document.addEventListener('touchstart', onStart, { capture: true, passive: true });
+            document.addEventListener('touchend', onEnd, { capture: true, passive: false });
+            document.addEventListener('focus', onFocus, true);
+        }
         vv.addEventListener('resize', later);
         document.addEventListener('pointerup', onTap, true);
         document.addEventListener('focusin', later);
@@ -76,10 +125,13 @@ export const useKeyboardInset = () => {
         update();
         return () => {
             clearTimeout(timer);
+            document.removeEventListener('touchstart', onStart, true);
+            document.removeEventListener('touchend', onEnd, true);
+            document.removeEventListener('focus', onFocus, true);
             vv.removeEventListener('resize', later);
             document.removeEventListener('pointerup', onTap, true);
             document.removeEventListener('focusin', later);
             document.removeEventListener('focusout', onBlur);
         };
-    }, []);
+    }, [fermo]);
 };

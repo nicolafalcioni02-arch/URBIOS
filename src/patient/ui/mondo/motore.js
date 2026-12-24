@@ -71,7 +71,7 @@ export const motore = (canvas, { calmo = false } = {}) => {
         // la forma sta dentro il palco, comunque sia lo schermo (e anche con la tastiera aperta)
         const r = box.getBoundingClientRect(), [mw, mh, mc] = forma.mezzo;
         const rT = Math.max(20, Math.min(r.width / 2 / mw, r.height / 2 / mh)), cxT = r.left + r.width / 2, cyT = r.top + r.height / 2 + mc * rT;
-        const k = cx === null || calmo ? 1 : 1 - Math.pow(.9, dt);
+        const k = cx === null || calmo ? 1 : 1 - Math.pow(document.documentElement.hasAttribute('data-kb') ? .72 : .9, dt); // con la tastiera la forma sta al passo col resto
         cx = cx === null ? cxT : cx + (cxT - cx) * k; cy = cy + (cyT - cy) * k; R = R + (rT - R) * k;
         // la forma dondola di fronte, o gira piano se può; il dito non la ruota
         if (forma.fermo || calmo) stato.yaw += (Math.round(stato.yaw / (Math.PI * 2)) * Math.PI * 2 + (calmo ? 0 : Math.sin(t * .6) * .38) - stato.yaw) * .025 * dt;

@@ -46,7 +46,6 @@ body .ag textarea.pt-input.ag-codice { height: 108px; font-size: 16px; word-brea
 .ag-si input { flex: none; width: 28px; height: 28px; margin: 0; accent-color: #17181B; }
 /* con la tastiera aperta resta il necessario: chiudi, aereo, campo e tasto */
 html[data-kb] .mo.ag { height: var(--vvh); padding-bottom: 10px; }
-html[data-kb] .ag :is(.pf-firma, .mo-h, .ag-sicuro) { display: none; }
 html[data-kb] .ag-sotto { gap: 8px; }
 @media (max-height: 700px) { .ag-riga { min-height: 46px; margin-bottom: 0; } .ag-sotto { gap: 8px; } .mo .ag-cta { min-height: 60px; font-size: 18px; } .ag-passo { font-size: 15px; } .ag-passo.is-fine { font-size: 19px; } body .ag textarea.pt-input.ag-nota { height: 68px; } body .ag textarea.pt-input.ag-codice { height: 90px; } }
 @media (prefers-reduced-motion: reduce) { .rc { animation: none; } .ag-sotto, .ag-conti, .mo .ag-cta { transition: none; } .ag-scrivi, .ag-passo { animation: none !important; } }
@@ -100,7 +99,10 @@ html:not([data-look='retro']) body .pt-auth .pt-link.rp-via { font-size: 14px; }
 body .ms .ms-pw .pt-input { width: 100%; box-sizing: border-box; height: 54px; margin: 0; padding: 0 56px 0 20px; border: 0; border-radius: 999px; background: rgba(255,255,255,.92); box-shadow: 0 14px 28px -18px rgba(40,30,90,.55), inset 0 1px 0 #fff; color: #17181B; font-size: 17px; -webkit-user-select: text; user-select: text; }
 body .ms .pt-pw-e { color: #17181B; top: 5px; }
 body .ms textarea.pt-input.ms-codice { height: 84px; font-size: 16px; word-break: break-all; }
-html[data-kb] .ms :is(.ms-lati, .ms-come) { display: none; }
+/* con la tastiera si richiude ciò che non serve a scrivere, senza sparire di colpo */
+.ms :is(.mo-firma, .mo-h, .ag-sicuro, .ms-lati, .ms-come, .ag-conti, .ms-righe) { max-height: 170px; transition: max-height var(--kb-t), margin var(--kb-t), padding var(--kb-t), opacity .2s; }
+html[data-kb] .ms :is(.mo-firma, .mo-h, .ag-sicuro, .ms-lati, .ms-come, .ag-conti, .ms-righe) { max-height: 0; min-height: 0; margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; opacity: 0; overflow: hidden; pointer-events: none; }
+html[data-kb] .ms .ag-sotto > :is(.ag-sicuro, .ag-conti, .ms-righe) { margin-bottom: -8px; }
 @media (max-height: 700px) { .ms .ag-sotto { gap: 7px; } .ms-come { font-size: 14px; } .ms-lati { margin-top: 6px; } .mo .ms-lati button { min-height: 40px; } .mo.ms .ag-cta { min-height: 54px; } .ms .mo-h p { display: none; } }
 
 /* ---------- sotto ogni riquadro di testo: incolla, seleziona tutto, cancella tutto ---------- */

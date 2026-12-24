@@ -124,7 +124,7 @@ html:not([data-look='retro']) .pt-auth.is-mo { position: relative; z-index: 1; }
 .pt-auth-arte { flex: none; align-self: stretch; display: flex; height: clamp(110px, 20dvh, 190px); margin-bottom: 6px; }
 .pt-auth.is-big .pt-auth-arte { height: clamp(190px, 36dvh, 320px); }
 .pt-auth.is-fit .pt-auth-arte { height: clamp(78px, 12dvh, 120px); margin-bottom: 0; }
-html[data-kb] .pt-auth .pt-auth-arte { height: 84px; }
+html[data-kb] .pt-auth .pt-auth-arte { height: 56px; margin-bottom: 0; }
 html:not([data-look='retro']) body .pt-auth.is-mo .pt-card.pt-waiver { background: none; border: 0; border-top: 1px solid rgba(23,24,27,.1); border-bottom: 1px solid rgba(23,24,27,.1); border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding-left: 2px; padding-right: 2px; }
 html:not([data-look='retro']) body .pt-auth.is-mo .pt-check { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding-left: 2px; padding-right: 2px; }
 
