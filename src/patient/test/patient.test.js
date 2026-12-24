@@ -1,213 +1,164 @@
-// App paziente (logica) contro il vero runtime del medico, via relay in memoria.
+// App paziente (logica): cassaforte, piani dal QR o dal messaggio, scambio col professionista, ripristino.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPatientVault, unlockPatientVault, startPatient, hasVault } from '../runtime.js';
-import { startRuntime } from '../../connect/runtime.js';
+import { createPatientVault, unlockPatientVault, startPatient, hasVault, CONSENT_VERSION } from '../runtime.js';
 import { memoryKv } from '../../connect/persist/kv.js';
-import { createMemoryRelay } from '../../connect/transport/memoryRelay.js';
-import { newOpaqueId } from '../../connect/identity/opaqueId.js';
-import { randomBytes } from '../../connect/crypto/random.js';
-import { b64u } from '../../connect/crypto/bytes.js';
-import { impacchetta } from '../../connect/offline/formato.js';
+import { impacchetta, apri } from '../../connect/offline/formato.js';
+import { nuovaChiave } from '../../connect/scambio/chiavi.js';
+import { vociScambio } from '../../connect/scambio/perPiano.js';
+import { trovaRapporti, apriRapporto } from '../../connect/scambio/rapporto.js';
+import { unisciRapporto } from '../../connect/scambio/unisci.js';
+import { pulisci } from '../../connect/scambio/validare.js';
 
-const consent = { health: true, terms: true, sync: true };
-const docMaster = randomBytes(32), deriveKey = async () => docMaster.slice();
-const settings = { relayUrl: 'https://relay.example.org' };
-const put = (docId, rev, title, body) => ({ v: 1, t: 'doc.put', ref: b64u.enc(randomBytes(16)), docId, kind: 'diet', rev, parentRev: rev > 1 ? rev - 1 : null, title, body, at: 1 });
-const PASS = 'una frase lunga e solida 2026';
+const PASS = 'passphrase di prova lunga';
+const consenso = { terms: true, sync: true };
+const telefono = async (pass = PASS) => {
+    const kv = memoryKv(), v = await createPatientVault(kv, pass, consenso);
+    const apriApp = async () => startPatient({ master: await unlockPatientVault(kv, pass), kv, iterazioni: 1000 });
+    return { kv, rt: await startPatient({ master: v.master, kv, consent: v.consent, iterazioni: 1000 }), apriApp };
+};
+const doc = (rev, titolo, kcal = 100) => ({ v: 1, t: 'doc.put', ref: 'r'.repeat(22), docId: 'c1.' + 'd'.repeat(22), kind: 'diet', rev, parentRev: null, title: titolo, at: rev,
+    body: { giorni: [{ titolo: 'Lunedì', pasti: [{ nome: 'Pranzo', voci: [{ n: 'Riso', g: 80, kcal }] }] }] } });
+const studioDb = () => ({ scambio: { chiavi: [nuovaChiave()] }, pazienti: [{ id: 'p1' }], appPaziente: { telefono: '3331234567', nome: 'Studio Rossi' }, utente: {} });
+const pacco = async (db, patient, docs = [doc(1, 'Dieta')], conDati = false) => impacchetta([...docs, ...(await vociScambio({ db, patient, conDati }))]);
 
 test('cassaforte: passphrase corta, consenso mancante, sbagliata, giusta', async () => {
     const kv = memoryKv();
+    await assert.rejects(createPatientVault(kv, 'corta', consenso), /TROPPO_CORTA/);
+    await assert.rejects(createPatientVault(kv, PASS, { terms: true }), /CONSENSO/);
     assert.equal(await hasVault(kv), false);
-    await assert.rejects(createPatientVault(kv, 'corta', consent), /PASSPHRASE/);
-    await assert.rejects(createPatientVault(kv, PASS, { health: true }), /CONSENSO/);
-    const { consent: c } = await createPatientVault(kv, PASS, consent);
-    assert.equal(c.version, '2026-12-v2');
-    assert.equal(await hasVault(kv), true);
+    const v = await createPatientVault(kv, PASS, consenso);
+    assert.equal(v.consent.version, CONSENT_VERSION);
     await assert.rejects(unlockPatientVault(kv, 'sbagliata sbagliata'), /WRONG_SECRET/);
-    assert.equal((await unlockPatientVault(kv, PASS)).length, 32);
+    assert.ok(await unlockPatientVault(kv, PASS));
 });
 
-test('flusso reale: QR del medico → collegamento → dieta → ack → riavvio paziente', async () => {
-    const relayMem = createMemoryRelay(), docKv = memoryKv(), patKv = memoryKv();
-    const doctor = await startRuntime({ settings, deriveKey, kv: docKv, fetchImpl: relayMem.fetch, pumpEveryMs: 0 });
-    const { master, consent: c } = await createPatientVault(patKv, PASS, consent);
-    const p = await startPatient({ master, kv: patKv, consent: c, fetchImpl: relayMem.fetch, pumpEveryMs: 0 });
-    assert.equal(p.status().linked, false);
-
-    const d = await doctor.pairing.start();
-    const pc = await p.beginPairing(new TextDecoder().decode(d.qr));          // il paziente "inquadra" il QR
-    await pc.poll(); await d.poll();
-    assert.equal(d.sas, pc.sas);
-    await d.confirmSas(true); await pc.confirmSas(true);
-    await d.poll(); await pc.poll();
-    assert.equal(pc.state, 'done'); assert.equal(p.status().linked, true);
-    assert.equal(p.status().relayUrl, settings.relayUrl);                     // il relay arriva dal QR
-
-    const docId = newOpaqueId('c');
-    await doctor.peers.sendDocument(d.patientId, put(docId, 1, 'Piano 1', { kcal: 1800, pasti: ['colazione'] }));
-    await doctor.pumpAll();
-    await p.sync();                                                            // riceve e mette in coda l'ack
-    await p.sync();                                                            // invia l'ack
-    await doctor.pumpAll();
-    assert.equal(p.docs.list().length, 1);
-    assert.equal(p.docs.get(docId).body.kcal, 1800);
-    assert.equal(doctor.peers.list()[0].queued, 0);
-
-    // il paziente chiude e riapre l'app: passphrase, stesso collegamento, nuovo documento
-    p.stop();
-    const master2 = await unlockPatientVault(patKv, PASS);
-    const p2 = await startPatient({ master: master2, kv: patKv, fetchImpl: relayMem.fetch, pumpEveryMs: 0 });
-    assert.equal(p2.persistStatus, 'ok'); assert.equal(p2.status().linked, true);
-    assert.equal(p2.status().consent.version, '2026-12-v2');
-    assert.equal(p2.docs.list().length, 1);
-    await doctor.peers.sendDocument(d.patientId, put(docId, 2, 'Piano 1', { kcal: 1700 }));
-    await doctor.pumpAll(); await p2.sync();
-    assert.equal(p2.docs.get(docId).rev, 2);
-    // nessun nome: l'app non conosce altro che codici anonimi
-    assert.match(p2.deviceId, /^d1\./);
-    await p2.forgetAll();
-    assert.equal(patKv._m.size, 0);
-    await doctor.stop();
+test('piano dal QR: entra, non raddoppia, l’aggiornamento sostituisce, resta dopo la riapertura', async () => {
+    const { rt, apriApp } = await telefono();
+    const uno = await impacchetta([doc(10, 'Prima')]);
+    assert.deepEqual((await rt.importa(uno)).kinds, ['diet']);
+    assert.equal((await rt.importa(uno)).nuovi, 0);
+    await rt.importa(await impacchetta([doc(20, 'Seconda')]));
+    assert.equal((await rt.importa(uno)).vecchi, 1);
+    await rt.stop();
+    const dopo = await apriApp();
+    assert.equal(dopo.docs.list().length, 1);
+    assert.equal(dopo.docs.list()[0].title, 'Seconda');
 });
 
-test('QR non valido / relay http / scaduto ⇒ errore; documento da sconosciuto ignorato', async () => {
-    const relayMem = createMemoryRelay(), kv = memoryKv();
-    const { master } = await createPatientVault(kv, PASS, consent);
-    const p = await startPatient({ master, kv, fetchImpl: relayMem.fetch, pumpEveryMs: 0 });
-    await assert.rejects(p.beginPairing('non è un qr'));
-    await assert.rejects(p.beginPairing('{"v":1}'));
-    p.stop();
+test('giro completo: piano → diario → messaggio → archivio → telefono nuovo → diario ritrovato', async () => {
+    const db = studioDb(), paziente = db.pazienti[0];
+    const uno = await telefono();
+    await uno.rt.importa(await pacco(db, paziente));
+    await uno.rt.scambio.impostaRipristino(PASS);
+    assert.equal(uno.rt.scambio.stato().studio.tel, '393331234567');
+    const oggi = new Date().toISOString().slice(0, 10), id = 'c1.' + 'd'.repeat(22);
+    await uno.rt.log.update((l) => {
+        l.meals[`${id}|0|0|${oggi}`] = { items: [90], list: [{ n: 'Farro', g: 90, b: 80, kcal: 100, was: 'Riso' }], kcal: 113, at: Date.now() };
+        l.weights.push({ date: oggi, kg: 70.4, at: Date.now() });
+        l.sessions[`t|0|0|${oggi}`] = { sets: { 0: [{ kg: 40, reps: 8, rpe: 7, note: 'spalla' }] }, secs: 600 };
+        l.tools.notes.push({ t: 'Venerdì fuori casa', at: Date.now() });
+        l.tools.notePiano.push({ id: 'n1', il: Date.now(), tipo: 'pasto', su: 'Pranzo', testo: 'troppo abbondante' });
+        l.tools.prods = { 800: { n: 'Yogurt' } };
+    });
+    const msg = await uno.rt.scambio.rapporto({ messaggio: 'Tutto ok' });
+    assert.deepEqual(msg.conteggi, { allenamenti: 1, pasti: 1, pesi: 1, note: 2 });
+    assert.ok(!msg.testo.includes('Farro'));
+    await uno.rt.scambio.inviato(msg);
+    const r = await apriRapporto(db, trovaRapporti(msg.testo)[0]);
+    const { dallApp } = unisciRapporto(null, r.dati);
+    assert.equal(dallApp.messaggi[0].testo, 'Tutto ok');
+    assert.equal(Object.values(dallApp.pasti)[0].pasto, 'Pranzo');
+    assert.equal(Object.values(dallApp.pasti)[0].voci[0].was, 'Riso');
+    assert.ok(dallApp.rp);
+    await uno.rt.stop();
+    const riaperto = await uno.apriApp();
+    assert.deepEqual(riaperto.log.get().tools.prods, { 800: { n: 'Yogurt' } });
+
+    // telefono nuovo: il professionista ridà piano e diario in un messaggio
+    const due = await telefono('un’altra passphrase nuova');
+    const paz = { ...paziente, dallApp };
+    const esito = await due.rt.importa(await pacco(db, paz, [doc(1, 'Dieta')], true));
+    assert.ok(esito.ripristino);
+    await assert.rejects(due.rt.scambio.ripristina('un’altra passphrase nuova'), /PASSPHRASE/);
+    assert.ok(await due.rt.scambio.ripristina(PASS) >= 5);
+    const log = due.rt.log.get();
+    assert.equal(log.weights[0].kg, 70.4);
+    assert.equal(log.meals[`${id}|0|0|${oggi}`].kcal, 113);
+    assert.equal(log.sessions[`t|0|0|${oggi}`].sets[0][0].note, 'spalla');
+    assert.equal(log.tools.notePiano[0].testo, 'troppo abbondante');
+    assert.equal(due.rt.scambio.stato().ripristinoInAttesa, false);
 });
 
-const linkUp = async () => {
-    const relayMem = createMemoryRelay(), patKv = memoryKv();
-    const doctor = await startRuntime({ settings, deriveKey, kv: memoryKv(), fetchImpl: relayMem.fetch, pumpEveryMs: 0 });
-    const { master, consent: c } = await createPatientVault(patKv, PASS, consent);
-    const p = await startPatient({ master, kv: patKv, consent: c, fetchImpl: relayMem.fetch, pumpEveryMs: 0 });
-    const d = await doctor.pairing.start(), pc = await p.beginPairing(new TextDecoder().decode(d.qr));
-    await pc.poll(); await d.poll(); await d.confirmSas(true); await pc.confirmSas(true); await d.poll(); await pc.poll();
-    return { relayMem, patKv, doctor, p, d, master };
-};
-
-test('ritiro: il documento ritirato sparisce dalla lista del paziente; una nuova revisione lo riporta', async () => {
-    const { doctor, p, d } = await linkUp();
-    const docId = newOpaqueId('c');
-    await doctor.peers.sendDocument(d.patientId, put(docId, 1, 'Piano', { a: 1 }));
-    await doctor.pumpAll(); await p.sync();
-    assert.equal(p.docs.list().length, 1);
-    await doctor.peers.sendDocument(d.patientId, { v: 1, t: 'doc.withdraw', ref: b64u.enc(randomBytes(16)), docId, rev: 1 });
-    await doctor.pumpAll(); await p.sync();
-    assert.equal(p.docs.list().length, 0); assert.equal(p.docs.get(docId), null);
-    await doctor.peers.sendDocument(d.patientId, put(docId, 2, 'Piano', { a: 2 }));
-    await doctor.pumpAll(); await p.sync();
-    assert.equal(p.docs.get(docId).rev, 2);
-    await doctor.stop(); p.stop();
+test('un altro professionista non diventa destinatario senza conferma', async () => {
+    const a = studioDb(), b = studioDb(), t = await telefono();
+    await t.rt.importa(await pacco(a, a.pazienti[0]));
+    const pk = t.rt.scambio.stato().studio.pk;
+    const falso = await pacco(b, b.pazienti[0], [doc(99, 'Altro')]);
+    const esito = await t.rt.importa(falso);
+    assert.ok(esito.cambio);
+    assert.equal(t.rt.docs.list()[0].title, 'Dieta');
+    await t.rt.importa(falso, { destinatario: 'lascia' });
+    assert.equal(t.rt.scambio.stato().studio.pk, pk);
+    assert.equal(t.rt.docs.list()[0].title, 'Altro');
+    await t.rt.importa(falso, { destinatario: 'nuovo' });
+    assert.notEqual(t.rt.scambio.stato().studio.pk, pk);
 });
 
-test('scollega: il paziente viene avvisato, perde il collegamento ma tiene i piani; si può ricollegare', async () => {
-    const { relayMem, patKv, doctor, p, d, master } = await linkUp();
-    const docId = newOpaqueId('c');
-    await doctor.peers.sendDocument(d.patientId, put(docId, 1, 'Piano', { a: 1 }));
-    await doctor.pumpAll(); await p.sync();
-    const r = await doctor.peers.unlink(d.patientId);
-    assert.equal(r.notified, true);
-    assert.equal(doctor.peers.list().length, 0);
-    await p.sync();
-    assert.equal(p.status().linked, false); assert.ok(p.status().unlinkedAt);
-    assert.equal(p.docs.list().length, 1);                       // i piani già ricevuti restano
-    p.stop();
-    const p2 = await startPatient({ master, kv: patKv, fetchImpl: relayMem.fetch, pumpEveryMs: 0 });   // anche dopo il riavvio
-    assert.equal(p2.status().linked, false); assert.equal(p2.docs.list().length, 1);
-    // un documento di un ex collegamento non viene accettato
-    await assert.rejects(doctor.peers.sendDocument(d.patientId, put(docId, 2, 'x', {})));
-    const d2 = await doctor.pairing.start(), pc = await p2.beginPairing(new TextDecoder().decode(d2.qr));
-    await pc.poll(); await d2.poll(); await d2.confirmSas(true); await pc.confirmSas(true); await d2.poll(); await pc.poll();
-    assert.equal(p2.status().linked, true); assert.equal(p2.status().unlinkedAt, null);
-    await doctor.stop(); p2.stop();
+test('stesso studio, scheda di un’altra persona: il destinatario non cambia da solo', async () => {
+    const db = { ...studioDb(), pazienti: [{ id: 'p1' }, { id: 'p2' }] }, t = await telefono();
+    await t.rt.importa(await pacco(db, db.pazienti[0]));
+    const pid = t.rt.scambio.stato().studio.pid;
+    const altro = await pacco(db, db.pazienti[1], [doc(5, 'Suo')]);
+    assert.equal((await t.rt.importa(altro)).cambio.tipo, 'persona');
+    await t.rt.importa(altro, { destinatario: 'lascia' });
+    assert.equal(t.rt.scambio.stato().studio.pid, pid);
 });
 
-test('scollega con relay giù: nessun avviso consegnato (notified=false), il medico chiude comunque', async () => {
-    const relayMem = createMemoryRelay(); let down = false;
-    const fetchImpl = (...a) => (down ? Promise.reject(new Error('rete assente')) : relayMem.fetch(...a));
-    const patKv = memoryKv();
-    const doctor = await startRuntime({ settings, deriveKey, kv: memoryKv(), fetchImpl, pumpEveryMs: 0 });
-    const { master, consent: c } = await createPatientVault(patKv, PASS, consent);
-    const p = await startPatient({ master, kv: patKv, consent: c, fetchImpl: relayMem.fetch, pumpEveryMs: 0 });
-    const d = await doctor.pairing.start(), pc = await p.beginPairing(new TextDecoder().decode(d.qr));
-    await pc.poll(); await d.poll(); await d.confirmSas(true); await pc.confirmSas(true); await d.poll(); await pc.poll();
-    down = true;
-    const r = await doctor.peers.unlink(d.patientId);
-    assert.equal(r.notified, false);
-    assert.equal(doctor.peers.list().length, 0);
-    await p.sync(); assert.equal(p.status().linked, true);        // il paziente non sa nulla finché non lo scollega lui
-    await doctor.stop(); p.stop();
+test('un piano importato mentre si prepara il recupero non si perde', async () => {
+    const db = studioDb(), t = await telefono();
+    const chiave = t.rt.scambio.impostaRipristino(PASS);
+    await t.rt.importa(await pacco(db, db.pazienti[0]));
+    await chiave;
+    assert.ok(t.rt.scambio.stato().studio);
 });
 
-test('flusso completo su BROKER MQTT (wss): collegamento, dieta, ack, scollega', async () => {
-    const { createFakeBroker } = await import('../../connect/transport/mqtt/test/fakeBroker.js');
-    const broker = createFakeBroker({ chunk: 7 });
-    const wss = { relayUrl: 'wss://broker.example.org:8884/mqtt' };
-    const patKv = memoryKv();
-    const doctor = await startRuntime({ settings: wss, deriveKey, kv: memoryKv(), WebSocketImpl: broker.WebSocket, pumpEveryMs: 0 });
-    const { master, consent: c } = await createPatientVault(patKv, PASS, consent);
-    const p = await startPatient({ master, kv: patKv, consent: c, WebSocketImpl: broker.WebSocket, pumpEveryMs: 0 });
-    const d = await doctor.pairing.start();
-    assert.match(new TextDecoder().decode(d.qr), /wss:\/\/broker/);
-    const pc = await p.beginPairing(new TextDecoder().decode(d.qr));
-    await pc.poll(); await d.poll();
-    assert.equal(d.sas, pc.sas);
-    await d.confirmSas(true); await pc.confirmSas(true); await d.poll(); await pc.poll();
-    assert.equal(p.status().linked, true);
-    const docId = newOpaqueId('c');
-    await doctor.peers.sendDocument(d.patientId, put(docId, 1, 'Piano', { kcal: 1800 }));
-    await doctor.pumpAll(); await p.sync(); await p.sync(); await doctor.pumpAll();
-    assert.equal(p.docs.get(docId).body.kcal, 1800);
-    assert.equal(doctor.peers.list()[0].queued, 0);
-    // il broker non conserva niente di leggibile e alla fine non conserva niente
-    const all = [...broker.retained.values()].map((v) => new TextDecoder('latin1').decode(v)).join('');
-    assert.ok(!all.includes('kcal') && !all.includes('Piano'));
-    assert.equal((await doctor.peers.unlink(d.patientId)).notified, true);
-    await p.sync(); assert.equal(p.status().linked, false);
-    assert.equal(broker.retained.size, 0);
-    await doctor.stop(); p.stop();
+test('consenso vecchio: si chiede di riaccettarlo, poi resta', async () => {
+    const kv = memoryKv(), v = await createPatientVault(kv, PASS, consenso);
+    const rt = await startPatient({ master: v.master, kv, consent: { ...v.consent, version: '2026-12-v2' } });
+    assert.ok(rt.consensoDaRinnovare());
+    await rt.rinnovaConsenso();
+    await rt.stop();
+    assert.equal((await startPatient({ master: await unlockPatientVault(kv, PASS), kv })).consensoDaRinnovare(), false);
 });
 
-test('dati persi dal broker: il medico rimanda e il paziente riceve', async () => {
-    const { createFakeBroker } = await import('../../connect/transport/mqtt/test/fakeBroker.js');
-    const broker = createFakeBroker();
-    const wss = { relayUrl: 'wss://broker.example.org:8884/mqtt' };
-    const patKv = memoryKv();
-    const doctor = await startRuntime({ settings: wss, deriveKey, kv: memoryKv(), WebSocketImpl: broker.WebSocket, pumpEveryMs: 0 });
-    const { master, consent: c } = await createPatientVault(patKv, PASS, consent);
-    const p = await startPatient({ master, kv: patKv, consent: c, WebSocketImpl: broker.WebSocket, pumpEveryMs: 0 });
-    const d = await doctor.pairing.start(), pc = await p.beginPairing(new TextDecoder().decode(d.qr));
-    await pc.poll(); await d.poll(); await d.confirmSas(true); await pc.confirmSas(true); await d.poll(); await pc.poll();
-    const docId = newOpaqueId('c');
-    await doctor.peers.sendDocument(d.patientId, put(docId, 1, 'Piano', { a: 1 }));
-    await doctor.pumpAll(); await new Promise((r) => setTimeout(r, 150));   // sendDocument avvia anche un giro in sottofondo
-    broker.retained.clear();                                       // il broker "dimentica" tutto
-    await p.sync(); assert.equal(p.docs.list().length, 0);
-    assert.equal(doctor.peers.list()[0].queued, 1);                // senza ack resta in coda
-    await doctor.stop(); p.stop();
+test('pasto recuperato: macro, aggiunte e voci del piano restano com’erano', async () => {
+    const { raccogli, applica } = await import('../diario.js');
+    const vuoto = () => ({ sessions: {}, meals: {}, extras: {}, weights: [], hist: {}, last: {}, tools: {} });
+    const log = vuoto();
+    log.meals['d|0|0|2026-12-20'] = { items: [80, 30], kcal: 200, list: [{ n: 'Riso', g: 90, b: 80, kcal: 100, p: 80, mm: { p: 7, c: 80, f: 1 }, piano: true }, { n: 'Noci', g: 30, b: 30, kcal: 90, p: null, mm: { p: 15, c: 7, f: 65 } }] };
+    log.extras['2026-12-20'] = [{ n: 'Gelato', g: 100, kcal: 200, when: 'sera', at: 5, mm: { p: 4, c: 25, f: 10 } }];
+    const d = pulisci(raccogli({ log, documento: () => null, cosa: { pasti: true } }));
+    const nuovo = vuoto();
+    applica(nuovo, d);
+    assert.deepEqual(nuovo.meals['d|0|0|2026-12-20'].list, log.meals['d|0|0|2026-12-20'].list);
+    assert.deepEqual(nuovo.extras['2026-12-20'][0].mm, { p: 4, c: 25, f: 10 });
 });
 
-test('stato dell\'invio: in attesa finché il paziente non conferma, poi ricevuto; stesso per il ritiro', async () => {
-    const { buildPut, buildWithdraw } = await import('../../connect/documents/outgoing.js');
-    const { doctor, p, d } = await linkUp();
-    const doc = { kind: 'diet', title: 'Piano', body: { giorni: [] } };
-    const { msg, link } = buildPut({ doc, link: null, maxBytes: doctor.cfg.maxPayloadBytes });
-    await doctor.peers.sendDocument(d.patientId, msg);
-    const info = () => doctor.peers.list().find((x) => x.pid === d.patientId);
-    assert.ok(info().pendingRefs.includes(link.ref));              // in attesa
-    await doctor.pumpAll(); await p.sync(); await p.sync(); await doctor.pumpAll();
-    assert.ok(!info().pendingRefs.includes(link.ref));              // confermata dal paziente
-    const w = buildWithdraw({ link, maxBytes: doctor.cfg.maxPayloadBytes });
-    await doctor.peers.sendDocument(d.patientId, w);
-    assert.ok(info().pendingRefs.includes(w.ref));
-    await doctor.pumpAll(); await p.sync(); await p.sync(); await doctor.pumpAll();
-    assert.ok(!info().pendingRefs.includes(w.ref)); assert.equal(p.docs.list().length, 0);
-    await doctor.stop(); p.stop();
+test('promemoria: solo quando è ora e c’è qualcosa di nuovo', async () => {
+    const db = studioDb(), t = await telefono();
+    await t.rt.importa(await pacco(db, db.pazienti[0]));
+    const tra = (g) => Date.now() + g * 86400000;
+    assert.equal(t.rt.scambio.daAggiornare(tra(8)), null);
+    await t.rt.log.update((l) => { l.weights.push({ date: new Date().toISOString().slice(0, 10), kg: 70, at: Date.now() }); });
+    assert.equal(t.rt.scambio.daAggiornare(), null);
+    assert.equal(t.rt.scambio.daAggiornare(tra(8)).nome, 'Studio Rossi');
+});
+
+test('voci non ammesse o rotte ⇒ piano rifiutato per intero', async () => {
+    await assert.rejects(apri(await impacchetta([{ v: 1, t: 'doc.withdraw', ref: 'r'.repeat(22), docId: 'c1.' + 'd'.repeat(22), rev: 1 }])));
+    await assert.rejects(apri(await impacchetta([doc(1, 'x'), { t: 'studio', v: 1, pk: 'corta' }])));
+    await assert.rejects(apri(await impacchetta([{ t: 'ripristino', v: 1, box: '<script>' }])));
 });
 
 test('superserie: si alterna una serie a testa e si riposa solo a fine giro; drop set letti dalla scheda', async () => {
@@ -237,20 +188,48 @@ test('tempo di esecuzione: uno per serie se diversi, intero se scritto con le ba
     assert.equal(tempoOfSet(undefined, 0), '');
 });
 
-test('piano senza server: entra dal QR, non raddoppia, l’aggiornamento sostituisce', async () => {
-    const kv = memoryKv();
-    const v = await createPatientVault(kv, PASS, consent);
-    const rt = await startPatient({ master: v.master, kv, consent: v.consent, pumpEveryMs: 0 });
-    const msg = (rev, nome) => ({ v: 1, t: 'doc.put', ref: 'r'.repeat(22), docId: 'c1.' + 'q'.repeat(22), kind: 'diet', rev, parentRev: null, title: 'Piano alimentare', at: rev,
-        body: { giorni: [{ titolo: 'Lunedì', pasti: [{ nome, voci: [{ n: 'Farro perlato, crudo', g: 80, kcal: 282 }] }] }] } });
-    const primo = await impacchetta([msg(10, 'Pranzo')]);
-    assert.deepEqual(await rt.importa(primo), { nuovi: 1, vecchi: 0, kinds: ['diet'] });
-    assert.equal((await rt.importa(primo)).nuovi, 0);
-    await rt.importa(await impacchetta([msg(11, 'Cena')]));
-    assert.equal((await rt.importa(primo)).vecchi, 1);
-    assert.equal(rt.docs.list().length, 1);
-    const doc = rt.docs.get('c1.' + 'q'.repeat(22));
-    assert.equal(doc.body.giorni[0].pasti[0].nome, 'Cena');
-    assert.ok(doc.body.micro.some((x) => x.n === 'Farro perlato, crudo'));
+
+const scheda = (rev, nomi) => ({ v: 1, t: 'doc.put', ref: 'r'.repeat(22), docId: 'c1.' + 's'.repeat(22), kind: 'training', rev, parentRev: null, title: 'Forza', at: rev,
+    body: { settimane: [{ giorni: [{ titolo: 'Giorno A', esercizi: nomi.map((nome) => ({ nome, serie: '3' })) }] }] } });
+
+test('scheda cambiata: il diario già fatto tiene i nomi di allora', async () => {
+    const { rt } = await telefono(), db = studioDb(), id = 'c1.' + 's'.repeat(22), oggi = `${id}|0|0|2026-12-20`;
+    await rt.importa(await pacco(db, db.pazienti[0], [scheda(1, ['Squat', 'Panca'])]));
+    await rt.log.update((l) => { l.sessions[oggi] = { sets: { 0: [{ kg: 100 }], 1: [{ kg: 60 }] } }; });
+    await rt.importa(await pacco(db, db.pazienti[0], [scheda(2, ['Panca', 'Squat'])]));
+    const [bytes] = trovaRapporti((await rt.scambio.rapporto({ now: Date.parse('2026-12-21') })).testo);
+    const { dati } = await apriRapporto(db, bytes);
+    assert.deepEqual(dati.allenamenti[0].esercizi.map((e) => [e.n, e.serie[0].kg]), [['Squat', 100], ['Panca', 60]]);
+});
+
+test('chiusura con un salvataggio in coda: il diario resta leggibile con la stessa passphrase', async () => {
+    const { rt, apriApp } = await telefono();
+    const scritto = rt.log.update((l) => { l.tools.notes.push({ t: 'ultima', at: 1 }); });
+    await Promise.all([scritto, rt.stop()]);
+    await rt.log.update((l) => { l.tools.notes.push({ t: 'dopo la chiusura', at: 2 }); });
+    const di = await apriApp();
+    assert.deepEqual(di.log.get().tools.notes.map((n) => n.t), ['ultima']);
+});
+
+test('l’accesso esistente non si sovrascrive', async () => {
+    const { kv } = await telefono();
+    await assert.rejects(createPatientVault(kv, 'un’altra frase lunga', consenso), /GIA_PRESENTE/);
+});
+
+test('nuovo professionista: le note di prima non gli arrivano', async () => {
+    const { rt } = await telefono(), prima = studioDb(), dopo = studioDb();
+    await rt.importa(await pacco(prima, prima.pazienti[0]));
+    await rt.log.update((l) => { l.tools.notes.push({ t: 'solo per il primo', at: 1000 }); });
+    await rt.importa(await pacco(dopo, dopo.pazienti[0], [doc(2, 'Dieta nuova')]), { destinatario: 'nuovo' });
+    await rt.log.update((l) => { l.tools.notes.push({ t: 'per il nuovo', at: Date.now() }); });
+    const [bytes] = trovaRapporti((await rt.scambio.rapporto()).testo);
+    assert.deepEqual((await apriRapporto(dopo, bytes)).dati.note.map((n) => n.testo), ['per il nuovo']);
+});
+
+test('resti di un accesso cancellato non bloccano quello nuovo', async () => {
+    const { kv, rt } = await telefono();
     await rt.stop();
+    await kv.delete('vault');
+    const v = await createPatientVault(kv, 'un’altra frase lunga', consenso);
+    assert.equal((await startPatient({ master: v.master, kv, consent: v.consent, iterazioni: 1000 })).persistStatus, 'empty');
 });

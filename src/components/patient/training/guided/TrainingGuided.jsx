@@ -16,6 +16,7 @@ import { HelpModal } from './HelpModal';
 import { useCompact } from '../../../../hooks/useCompact';
 import { ActionSheet } from '../../../mobile/MobileChrome';
 import { goalShort, levelShort, schedaLabel } from './trainingGuidedLogic';
+import { DalPazienteCtx, Lato, Richiamo, useStatoDalPaziente } from '../../shared/DalPaziente';
 
 // Training — un'unica schermata guidata, uguale alla Dieta. Gerarchia (dall'alto):
 //  1. testata: la scheda (nome · data · stato) + Libro schede e Aiuto AI
@@ -66,6 +67,7 @@ export const TrainingGuided = ({
     const ai = useContext(AiPage); // Nuovo: il riquadro si apre dalla barra
     const compact = useCompact(639);
     const [menuOpen, setMenuOpen] = useState(false);
+    const dalPaziente = useStatoDalPaziente({ patient, tipo: 'allenamento', nomi: weeks.flatMap((w) => w.days.flatMap((d) => d.exercises.map((e) => e.name))), weeks, setWeeks });
 
     // Nuovo: le schede del paziente nel menu a sinistra, e la freccia in alto torna al passo prima
     const nuovo = !!useContext(NavSlot);
@@ -118,12 +120,14 @@ export const TrainingGuided = ({
     };
 
     return (
+        <DalPazienteCtx.Provider value={dalPaziente}>
         <div className="dg-root">
             <style>{guidedCss}</style>
 
             <GuidedBar current={step} onGo={setStep} steps={STEPS} groups={schede?.some((g) => g.on) ? schede : undefined} onMore={() => setMenuOpen(true)} />
 
             <div className="dg-body" data-step={step}>
+                {step !== 'deliver' && <Richiamo />}
                 <div key={step} className={dir}>
                 {step === 'setup' && <SetupStep header={header} setHeader={setHeader} weeks={weeks} setWeeks={setWeeks} onDone={() => setStep('program')} />}
                 {step === 'program' && (
@@ -149,6 +153,7 @@ export const TrainingGuided = ({
                     <DeliverStep db={db} patient={patient} schedaId={schedaId} onUpdateDb={onUpdateDb} weeks={weeks} header={header} setHeader={setHeader} massimali={massimali} profile={profile} onPrint={onPrint} onAnalysis={onAnalysis} onProgression={onProgression} onTools={onTools} onProgram={() => setStep('program')} />
                 )}
                 </div>
+                {step !== 'deliver' && <Lato />}
             </div>
 
             {menuOpen && (
@@ -166,6 +171,7 @@ export const TrainingGuided = ({
                             { label: 'Analisi della scheda', icon: 'ph-chart-bar', onClick: onAnalysis },
                         ],
                         [
+                            ...(dalPaziente && step !== 'deliver' ? [{ label: 'Dal paziente', icon: 'ph-device-mobile', note: 'carichi e note', onClick: () => dalPaziente.apri() }] : []),
                             { label: 'Libro schede', icon: 'ph-books', note: 'da riusare', onClick: () => setBookOpen(true) },
                             { label: 'Misure del paziente', icon: 'ph-ruler', onClick: () => setMeasuresOpen(true) },
                         ],
@@ -180,5 +186,6 @@ export const TrainingGuided = ({
             {helpOpen && <HelpModal patient={patient} db={db} header={header} weeks={weeks} massimali={massimali} profile={profile} exerciseDB={exerciseDB} onApply={applyAi} onClose={() => setHelpOpen(false)} />}
             {ai?.[0] && <HelpModal page patient={patient} db={db} header={header} weeks={weeks} massimali={massimali} profile={profile} exerciseDB={exerciseDB} onApply={applyAi} onClose={() => ai[1](false)} />}
         </div>
+        </DalPazienteCtx.Provider>
     );
 };

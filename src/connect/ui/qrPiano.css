@@ -1,12 +1,15 @@
 /* Pagina dei QR nel Centro stampa (foglio A4 a grandezza vera: le misure sono in millimetri) */
 .qp h1 { font-size: 7mm; margin: 0 0 4mm; }
-.qp ol { margin: 0 0 6mm; padding-left: 5mm; font-size: 3.8mm; line-height: 1.55; list-style: decimal; }
+.qp ol { margin: 0 0 2mm; padding-left: 5mm; font-size: 4mm; line-height: 1.6; list-style: decimal; }
+.qp li small { display: block; font-size: 3.2mm; }
+.qp .qp-ic { display: inline-block; width: 4.6mm; height: 4.6mm; margin: 0 0.6mm; vertical-align: -0.9mm; }
+.qp-alt { margin: 0 0 6mm; font-size: 3.2mm; }
 .qp figure { margin: 0; text-align: center; font-size: 3.2mm; font-weight: 600; }
 .qp svg { display: block; margin: 0 auto; width: 100%; height: auto; }
 .qp-griglia { display: grid; justify-content: center; gap: 9mm 15mm; }
 .qp-griglia.n1 { grid-template-columns: 75mm; }
 .qp-griglia.n2 { grid-template-columns: repeat(2, 70mm); }
-.qp-griglia.n3 { grid-template-columns: repeat(3, 50mm); }
+.qp-griglia.n3 { grid-template-columns: repeat(3, 50mm); gap: 5mm 12mm; }
 .qp-errore { font-size: 4mm; font-weight: 600; }
 .qp-app { display: flex; gap: 5mm; align-items: center; margin-top: 9mm; font-size: 3.2mm; }
 .qp-app svg { width: 24mm; flex: none; margin: 0; }

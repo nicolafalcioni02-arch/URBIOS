@@ -7,15 +7,16 @@ import { RetroHome } from './retro/RetroHome.jsx';
 import { Titolo, Lato, Tasto, Comandi } from './mondo/pezzi.jsx';
 import { Palco } from './mondo/Mondo.jsx';
 import { sfera, liquido } from './mondo/forme.js';
+import { Richiamo } from './Richiamo.jsx';
 import { UrbiosLogo } from '../../brand/UrbiosLogo.jsx';
 import { arr, lastWeight, fmtKg, nextMeal, toolsOf, dietDayToday, mealKey, ymd, setsDone, prossimoAllenamento, obiettivoKcal, kcalDelGiorno, pienezza } from './logic.js';
 
 const dayTag = (() => { const d = new Date(); return d.toLocaleDateString('it-IT', { weekday: 'short' }).replace('.', '').toUpperCase() + ' ' + d.getDate(); });
 
 // Home «Oggi». Con l'aspetto retrò resta quella retrò (RetroHome).
-export const Home = ({ rt, onNav, onAct, onReconnect }) => {
+export const Home = ({ rt, onNav, onAct }) => {
     const retro = useRetro();
-    const st = rt.status(), docs = rt.docs.list(), conflicts = rt.docs.conflicts().length, log = rt.log.get();
+    const docs = rt.docs.list(), conflicts = rt.docs.conflicts().length, log = rt.log.get();
     const hero = (() => { const h = prossimoAllenamento(docs, rt.docs.get, log); return h && { ...h, done: h.st.done, tot: h.st.tot }; })();
     const w = lastWeight(log), tools = toolsOf(log), dv = daysTo(tools.visit), notes = arr(tools.notes).length;
     const meal = nextMeal(docs, rt.docs.get, log), hasDiet = docs.some((d) => d.kind === 'diet');
@@ -31,11 +32,9 @@ export const Home = ({ rt, onNav, onAct, onReconnect }) => {
         ...(hasDiet ? [{ k: 'shop', ic: 'cart', q: 'Spesa', v: shopLeft ? String(shopLeft) : '', ok: shopAll.length > 0 && !shopLeft }] : []),
         { k: 'notes', ic: 'note', q: 'Appunti', v: notes ? String(notes) : '' },
     ];
-    const alerts = ((!st.linked && st.unlinkedAt) || conflicts > 0) && <div className="hm2-alerts">
-        {!st.linked && st.unlinkedAt && <Note tone="warn">Il professionista ha chiuso il collegamento: i piani già ricevuti restano qui, ma non arriveranno aggiornamenti.
-            <div className="pt-btns"><button type="button" className="pt-btn" onClick={onReconnect}>Collega di nuovo</button></div></Note>}
-        {conflicts > 0 && <Note tone="warn">Due versioni dello stesso piano non coincidono. Mostro quella ricevuta per prima: chiedi conferma al professionista.</Note>}
-        </div>;
+    const alerts = conflicts > 0 && <div className="hm2-alerts">
+        <Note tone="warn">Due versioni dello stesso piano non coincidono. Mostro quella ricevuta per prima: chiedi conferma al professionista.</Note>
+    </div>;
     if (retro) return <RetroHome hero={hero} meal={meal} mealName={mealName} hasDiet={hasDiet} empty={docs.length === 0} tiles={tiles} alerts={alerts} date={dayTag()} onNav={onNav} onAct={onAct} />;
     // Oggi: la sfera si riempie con la giornata, il tasto grande porta alla prossima cosa da fare
     const nome = primoNome(), oggi = ymd();
@@ -49,12 +48,21 @@ export const Home = ({ rt, onNav, onAct, onReconnect }) => {
     const spesa = hasDiet ? <Lato key="s" icona="cart" nome="Spesa" segno={segno('shop')} onClick={() => onAct('shop')} /> : null;
     const appunti = <Lato key="n" icona="note" nome="Appunti" segno={segno('notes')} onClick={() => onAct('notes')} />;
     const profilo = <Lato key="me" icona="user" nome="Profilo" onClick={() => onAct('me')} />;
+    // il diario da riavere viene prima di tutto; poi il «come va?» del professionista, rimandabile a domani
+    const scambio = rt.scambio?.stato(), chiede = rt.scambio?.daAggiornare();
+    const richiamo = scambio?.ripristinoInAttesa
+        ? <Richiamo chi="Il tuo diario" testo="C’è il diario che avevi mandato: recuperalo." si="Recupera" onSi={() => onAct('recupera')} />
+        : chiede && tools.promemoria !== oggi
+            ? <Richiamo chi={chiede.nome ? chiede.nome + ' ti chiede' : 'Il professionista ti chiede'} testo={chiede.testo || 'Come va?'} si="Rispondi" onSi={() => onAct('aggiorna')}
+                no="Più tardi" onNo={() => rt.log.update((l) => { toolsOf(l).promemoria = oggi; })} />
+            : null;
     // niente da fare adesso (piani non ancora arrivati, o giornata finita): senza tasto grande i tasti stanno in fila, al centro
     return (
-        <div className="mo mo-oggi">
+        <div className={'mo mo-oggi' + (richiamo ? ' has-rc' : '')}>
             <div className="pf-firma mo-firma"><UrbiosLogo size={26} /><b>URBIOS</b></div>
             <Titolo t={nome ? 'Ciao, ' + nome : saluto()} sotto={sotto} piccolo={target ? kcalDelGiorno(log, oggi) + ' di ' + target + ' kcal' : null} />
             {alerts}
+            {richiamo}
             <Palco chiave="sfera" crea={sfera} etichetta={'La tua giornata è piena al ' + Math.round(livello * 100) + '%'} />
             <Livello v={livello} />
             <div className="mo-basso">

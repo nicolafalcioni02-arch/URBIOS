@@ -1,46 +1,54 @@
-// Piano senza server: gli stessi `doc.put` dell'invio online, compressi, dentro uno o più QR stampati oppure in un
-// messaggio da copiare. PURO (nessuna chiave, nessuna rete). Non è cifrato: sul foglio il piano è già scritto in chiaro.
+// Piano senza server: documenti `doc.put` compressi, dentro uno o più QR stampati oppure in un messaggio da copiare.
+// Insieme possono viaggiare la voce `studio` (per rispondere al professionista) e `ripristino` (il diario, cifrato).
+// I piani non sono cifrati: sul foglio sono già scritti in chiaro.
 import { utf8 } from '../crypto/bytes.js';
 import { decodeMessage } from '../sync/message.js';
+import { leggiStudio } from '../scambio/studio.js';
+import { comprimi, espandi } from './comprimi.js';
 
 const TESTA = 'URB1';                   // inizio di ogni QR
 const SEGNO = 'URBIOS1:';               // inizio del piano dentro un messaggio
-export const PEZZO = 900;               // byte di piano per QR: resta leggibile stampato a 55 mm
-const MAX_COMPRESSO = 120 * 1024, MAX_APERTO = 2 * 1024 * 1024, MAX_MESSAGGI = 40, MAX_MESSAGGIO = 64 * 1024;
-
-const passa = async (bytes, flusso, max = Infinity) => {
-    const lettore = new Blob([bytes]).stream().pipeThrough(flusso).getReader();
-    const pezzi = [];
-    let n = 0;
-    for (;;) {
-        const { done, value } = await lettore.read();
-        if (done) break;
-        if ((n += value.length) > max) { await lettore.cancel(); throw new Error('PIANO_TROPPO_GRANDE'); }
-        pezzi.push(value);
-    }
-    const out = new Uint8Array(n);
-    pezzi.reduce((i, p) => (out.set(p, i), i + p.length), 0);
-    return out;
-};
+export const PEZZO = 900;               // byte di piano per QR: resta leggibile anche stampato a 50 mm
+const MAX_COMPRESSO = 160 * 1024, MAX_APERTO = 2 * 1024 * 1024, MAX_MESSAGGI = 44, MAX_MESSAGGIO = 64 * 1024, MAX_BOX = 130 * 1024;
 
 export const impacchetta = async (msgs) => {
-    const b = await passa(utf8(JSON.stringify(msgs)), new CompressionStream('deflate-raw'));
+    const b = await comprimi(utf8(JSON.stringify(msgs)));
     if (b.length > MAX_COMPRESSO) throw new Error('PIANO_TROPPO_GRANDE');
     return b;
 };
 
-// Byte compressi → messaggi già controllati (stesse regole di quelli che arrivano in rete).
+// La forma che l'app si aspetta: un piano scritto male bloccherebbe le schermate a ogni apertura.
+const oggetto = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+const elenco = (x, ok = () => true) => Array.isArray(x) && x.every((y) => oggetto(y) && ok(y));
+const seCe = (x, ok) => x === undefined || ok(x);
+const nome = (x) => seCe(x, (v) => typeof v === 'string');
+const voce = (v) => nome(v.n);
+const FORMA = {
+    diet: (b) => elenco(b.giorni, (g) => nome(g.titolo) && elenco(g.pasti, (p) => nome(p.nome) && elenco(p.voci, voce) && seCe(p.alternative, (a) => elenco(a, voce))))
+        && seCe(b.micro, elenco) && seCe(b.integratori, elenco) && seCe(b.indicazioni, (v) => Array.isArray(v) && v.every((y) => typeof y === 'string')) && seCe(b.obiettivo, oggetto),
+    training: (b) => elenco(b.settimane, (w) => elenco(w.giorni, (g) => nome(g.titolo) && elenco(g.esercizi, (e) => nome(e.nome)))),
+};
+
+const controlla = (m) => {
+    if (m?.t === 'studio') return { t: 'studio', ...leggiStudio(m) };
+    if (m?.t === 'ripristino') {
+        if (m.v !== 1 || typeof m.box !== 'string' || m.box.length > MAX_BOX || !/^[A-Za-z0-9_-]+$/.test(m.box)) throw new Error('PIANO_NON_VALIDO');
+        return { t: 'ripristino', box: m.box };
+    }
+    const ok = decodeMessage(utf8(JSON.stringify(m)), MAX_MESSAGGIO);
+    if (ok.t !== 'doc.put') throw new Error('PIANO_NON_VALIDO');   // da qui si aggiungono piani, mai ritiri o scollegamenti
+    if (FORMA[ok.kind] && !(oggetto(ok.body) && FORMA[ok.kind](ok.body))) throw new Error('PIANO_NON_VALIDO');
+    return ok;
+};
+
+// Byte compressi → voci già controllate.
 export const apri = async (bytes) => {
     if (!bytes?.length || bytes.length > MAX_COMPRESSO) throw new Error('PIANO_NON_VALIDO');
     let lista;
-    try { lista = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(await passa(bytes, new DecompressionStream('deflate-raw'), MAX_APERTO))); }
+    try { lista = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(await espandi(bytes, MAX_APERTO))); }
     catch { throw new Error('PIANO_NON_VALIDO'); }
     if (!Array.isArray(lista) || !lista.length || lista.length > MAX_MESSAGGI) throw new Error('PIANO_NON_VALIDO');
-    return lista.map((m) => {
-        const ok = decodeMessage(utf8(JSON.stringify(m)), MAX_MESSAGGIO);
-        if (ok.t !== 'doc.put') throw new Error('PIANO_NON_VALIDO');   // da qui si aggiungono piani, mai ritiri o scollegamenti
-        return ok;
-    });
+    return lista.map(controlla);
 };
 
 // ---- QR ----
@@ -81,7 +89,7 @@ export const creaRaccolta = () => {
 };
 
 // ---- messaggio ----
-export const inTesto = (bytes) => { let t = ''; for (const x of bytes) t += String.fromCharCode(x); return SEGNO + btoa(t); };
+export const inTesto = (bytes) => { let t = ''; for (const x of bytes) t += String.fromCharCode(x); return SEGNO + btoa(t) + '#'; };
 
 // Il paziente incolla tutto il messaggio (saluti compresi): si cerca il blocco del piano. Nullo se non c'è.
 export const daTesto = (testo) => {

@@ -10,7 +10,7 @@ import { FormulasTab } from './tabs/formulas/FormulasTab';
 import { DataExchangeTab } from './tabs/dataExchange/DataExchangeTab';
 import { SecurityTab } from './tabs/security/SecurityTab';
 import { SaveTab } from './tabs/security/SaveTab';
-import { ConnectTab } from './tabs/connect/ConnectTab';
+import { AppPazienteTab } from './tabs/appPaziente/AppPazienteTab';
 import { CiteTab } from './tabs/about/CiteTab';
 import { InfoTab } from './tabs/about/InfoTab';
 
@@ -37,7 +37,7 @@ export const GROUPS = [
             { id: 'dati', label: 'Importa ed esporta', sub: 'CSV, documenti, anonimo', icon: 'exchange', Component: DataExchangeTab },
             { id: 'salvataggio', label: 'Salvataggio automatico', sub: 'Salva da solo ogni tanto', icon: 'save', Component: SaveTab },
             { id: 'sicurezza', label: 'Sicurezza e archivio', sub: 'Salvataggio e cifratura', icon: 'shield', Component: SecurityTab },
-            { id: 'connettivita', label: 'Connettività', sub: 'App paziente e dispositivi', icon: 'link', Component: ConnectTab },
+            { id: 'app', label: 'App paziente', sub: 'WhatsApp e aggiornamenti', icon: 'phone', Component: AppPazienteTab },
         ],
     },
     {

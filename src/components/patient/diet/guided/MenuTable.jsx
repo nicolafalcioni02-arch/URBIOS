@@ -3,6 +3,7 @@ import { NavSlot } from '../../../../stile/PatientNav';
 import React, { useContext, useState } from 'react';
 import { mealKcal, dayTotals, removeItem, setGrams, removeSub, swapSub } from './guidedLogic';
 import { ask } from '../../../ui/ask';
+import { SegnoPasto } from '../../shared/Segni';
 
 // Menù a tabella: tutti i pasti insieme, una riga per alimento, con i totali per pasto e del giorno.
 
@@ -46,7 +47,7 @@ export const MenuTable = ({ day, update, budgetFor, onMealMenu, onRecipe, onSear
                     return (
                         <tbody key={meal.id}>
                             <tr className="nv-meal">
-                                <th scope="rowgroup" colSpan={2}>{meal.title}</th>
+                                <th scope="rowgroup" colSpan={2}>{meal.title}<SegnoPasto nome={meal.title} /></th>
                                 <td>{num(sub.p)}</td><td>{num(sub.c)}</td><td>{num(sub.f)}</td>
                                 <td style={budget > 0 && kcal > budget * 1.15 ? { color: 'var(--bad)' } : undefined}>{num(kcal)}{budget > 0 && <small> / {budget}</small>}</td>
                                 <td>
@@ -121,6 +122,7 @@ export const MenuTable = ({ day, update, budgetFor, onMealMenu, onRecipe, onSear
                         <th scope="rowgroup" rowSpan={rows} className="mt-side">
                             <b>{meal.title}</b>
                             {budget > 0 && <small style={kcal > budget * 1.15 ? { color: 'var(--bad)' } : undefined}>{Math.round(kcal)} di {budget} kcal</small>}
+                            <SegnoPasto nome={meal.title} />
                             <span>
                                 <button className="mt-btn" onClick={() => onSearch(meal.id)} aria-label={`Aggiungi un alimento a ${meal.title}`} title="Aggiungi alimento">
                                     <i className="ph ph-plus"></i>

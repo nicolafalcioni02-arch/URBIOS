@@ -7,8 +7,9 @@ import { Scan } from './Tools.jsx';
 import { useRetro } from '../aspetto.js';
 import { lookupEan } from '../foodlookup.js';
 import { findFoods, loadFoods, GENERIC, prodFoods } from './foods.js';
+import { NotaPiano } from './NotaPiano.jsx';
 
-// Registra un pasto: grammatura corretta, alimento sostituito o aggiunto. Salvato solo sul telefono.
+// Registra un pasto: grammatura corretta, alimento sostituito o aggiunto. Si salva sul telefono; parte solo con «Aggiorna».
 const kc = (e) => (e.b ? Math.round(e.kcal * e.g / e.b) : 0);
 // Scelta dell'alimento: cerca nel prontuario. Con `instant` toccare un risultato lo sceglie subito (i grammi si correggono nella riga);
 // senza, dopo la scelta resta il passo grammi e «Salva». Le kcal le calcola l'app.
@@ -89,6 +90,7 @@ export const MealSheet = ({ rt, docId, d, m, date, onSalvato, onClose }) => {
                 ))}
                 <button type="button" className="pt-add" aria-label="Aggiungi un alimento" onClick={() => setForm('add')}><Icon name="plus" size={20} />{!retro && 'Aggiungi un alimento'}</button>
                 {retro && (() => { const m = macrosOf(list); return m.n > 0 && <div className="pt-mm" aria-label="Macro dei prodotti"><span><b>{Math.round(m.p)}</b> g proteine</span><span><b>{Math.round(m.c)}</b> g carboidrati</span><span><b>{Math.round(m.f)}</b> g grassi</span></div>; })()}
+                <NotaPiano key={meal.nome} rt={rt} tipo="pasto" su={meal.nome} />
                 <button type="button" className="pt-cta" onClick={() => save(list)}>{retro ? 'Salva' : <><Icon name="check" size={20} />Conferma</>}</button>
             </div>}
         </Sheet>

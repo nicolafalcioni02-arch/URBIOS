@@ -18,6 +18,7 @@ import { createPortal } from 'react-dom';
 import { useCompact } from '../../../../hooks/useCompact';
 import { ActionSheet } from '../../../mobile/MobileChrome';
 import { ask } from '../../../ui/ask';
+import { DalPazienteCtx, Lato, Richiamo, useStatoDalPaziente } from '../../shared/DalPaziente';
 
 // Dieta — un'unica schermata guidata. Gerarchia (dall'alto):
 //  1. testata: il piano (nome, data, stato) + gli strumenti globali (Libro diete, Aiuto AI)
@@ -117,6 +118,7 @@ export const DietGuided = ({
     const [menuOpen, setMenuOpen] = useState(false);
     const [newDate, setNewDate] = useState(todayIso());
     const [newNoDate, setNewNoDate] = useState(false);
+    const dalPaziente = useStatoDalPaziente({ patient, tipo: 'dieta', nomi: dietDays.flatMap((d) => d.meals.map((m) => m.title)) });
 
     // cambiando piano si riparte dal passo giusto (obiettivi se il piano non è ancora impostato, altrimenti menù)
     useEffect(() => {
@@ -238,6 +240,7 @@ export const DietGuided = ({
     };
 
     return (
+        <DalPazienteCtx.Provider value={dalPaziente}>
         <div className="dg-root">
             <style>{guidedCss}</style>
 
@@ -253,7 +256,7 @@ export const DietGuided = ({
 
             {/* 3 · Il passo */}
             <div className="dg-body" data-step={step}>
-
+                {step !== 'deliver' && <Richiamo />}
                 {!visitaAttiva ? (
                     <div className="max-w-xl mx-auto text-center dg-in py-10">
                         <div className="mx-auto w-16 h-16 rounded-full grid place-items-center text-3xl" style={{ background: 'var(--soft)' }}>
@@ -327,6 +330,7 @@ export const DietGuided = ({
                         )}
                     </div>
                 )}
+                {step !== 'deliver' && <Lato />}
             </div>
 
             {menuOpen && createPortal(
@@ -344,6 +348,7 @@ export const DietGuided = ({
                             { label: 'Analisi nutrienti', icon: 'ph-stethoscope', onClick: onAnalysis },
                         ],
                         [
+                            ...(dalPaziente && step !== 'deliver' ? [{ label: 'Dal paziente', icon: 'ph-device-mobile', note: 'pasti e note', onClick: () => dalPaziente.apri() }] : []),
                             { label: 'Libro diete', icon: 'ph-books', note: 'da riusare', onClick: () => setBookOpen(true) },
                             { label: 'Misure del paziente', icon: 'ph-ruler', onClick: () => setMeasuresOpen(true) },
                         ],
@@ -396,5 +401,6 @@ export const DietGuided = ({
             {helpOpen && <DietHelpModal patient={patient} calcData={calcData} targets={targets} dietDays={dietDays} foodDB={foodDB} db={db} onClose={() => setHelpOpen(false)} onApply={applyAiPlan} />}
             {ai?.[0] && <DietHelpModal page onGoals={aiGoals} onPlan={aiPlanPatch} onData={(patch) => setCalcData((c) => ({ ...c, ...patch }))} patient={patient} calcData={calcData} targets={targets} dietDays={dietDays} foodDB={foodDB} db={db} onClose={() => ai[1](false)} onApply={applyAiPlan} />}
         </div>
+        </DalPazienteCtx.Provider>
     );
 };

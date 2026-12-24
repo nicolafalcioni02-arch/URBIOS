@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { genId, isWorkSet as isWork } from '../logic/trainingModel';
 import { Info } from '../tools/ui';
 import { TempoHint } from '../views/dayEditor/SetRow';
+import { SegnoEsercizio } from '../../shared/Segni';
 
 // Aspetto Nuovo: un esercizio in due passi. 1) si compila la prima settimana; 2) si sceglie come si compilano le altre.
 const FIELDS = [['reps', 'Ripetizioni'], ['load', 'Kg'], ['rpe', 'Sforzo (RPE)'], ['rec', 'Recupero']];
@@ -148,6 +149,7 @@ export const CellNuovo = ({ weeks, setWeeks, dayIndex, exKey, massimali, onClose
                         />
                         <datalist id="nv-ex-list">{exerciseDB.map((e) => <option key={e.name} value={e.name} />)}</datalist>
                         <p>{day?.title || 'Seduta'}{oneRm ? `, massimale ${txt(oneRm)} kg` : ''}</p>
+                        <SegnoEsercizio nome={name} serie={firstSets} onUsa={firstWork.length ? (kg) => write((sets) => sets.map((s) => (isWork(s) && s.tipo !== 'drop' ? { ...s, load: txt(kg) } : s))) : undefined} inline />
                     </div>
                     <button type="button" className="t-icon-btn" onClick={onClose} aria-label="Chiudi">
                         <i className="ph-bold ph-x"></i>

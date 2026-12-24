@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Button } from 'glisse';
 import { UrbiosLogo } from '../../brand/UrbiosLogo';
 import { isExample } from '../../storage/example/example';
+import { daLeggere } from '../../connect/scambio/smista';
 
 // Elenco pazienti su telefono: titolo grande che si ritira nella barra scorrendo, ricerca sempre a portata,
 // righe raggruppate. Le azioni secondarie stanno nella barra in basso (vedi ProfessionalSuite).
@@ -55,6 +56,7 @@ export const HomeMobile = ({ patients, list, query, setQuery, onOpen, onAdd, las
                                         <span className="m-row-title">
                                             {p.nome} {p.cognome}
                                             {isExample(p) && <span className="ex-badge" title="Paziente di esempio: le modifiche non si salvano">Esempio</span>}
+                                            {daLeggere(p) && <span className="agg-nuovo" role="img" aria-label="Novità dall’app"></span>}
                                         </span>
                                         <span className="m-row-sub">{lastVisit(p)}</span>
                                     </span>

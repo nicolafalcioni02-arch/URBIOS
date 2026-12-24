@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { UrbiosLogo } from '../brand/UrbiosLogo';
 import { AppNav, SubSlot } from '../stile/AppNav';
 import { AiWarning } from '../ai/AiWarning';
@@ -21,6 +21,8 @@ import { Research } from '../research/Research';
 import { Chef } from '../chef/Chef';
 import { InvoiceIcon } from '../invoices/InvoiceIcon';
 import { InvoicesView } from '../invoices/InvoicesView';
+import { AggiornamentiView } from './aggiornamenti/AggiornamentiView';
+import { conNovita, daLeggere } from '../connect/scambio/smista';
 
 // Voce della barra alta (desktop): solo icona; al passaggio si ingrandisce come sotto una lente e mostra il nome (stile .hq in index.css)
 const BarBtn = ({ icon, label, note, badge, onClick, className = '' }) => (
@@ -53,6 +55,9 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
     const [researchSoon, setResearchSoon] = useState(false); // Ricerca: in arrivo (la pagina resta in src/research/)
     const [widgetsEditing, setWidgetsEditing] = useState(false);
     const [agenda, setAgenda] = useState(null); // null = chiusa, altrimenti { date, open?, newAppt? }
+    const [updates, setUpdates] = useState(false); // «Aggiornamenti»: i messaggi mandati dai pazienti
+    const [inApp, setInApp] = useState(null); // paziente da aprire sulla sua sezione «Dall'app»
+    const smistati = useRef(null); // l'ultimo smistamento resta se si esce e si torna
     const [query, setQuery] = useState('');
     const [moreOpen, setMoreOpen] = useState(false);
     const [chefMenu, setChefMenu] = useState(null); // menù da aprire entrando in Chef (dallo storico di un paziente)
@@ -102,6 +107,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
 
     const selectedPatient = useMemo(() => data.pazienti.find((p) => p.id === selectedPatientId), [data.pazienti, selectedPatientId]);
 
+    const novita = conNovita(data).length;
     const lastVisit = (p) => (p.visite.length ? new Date(p.visite[0].data).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Nessuna visita');
 
     const sheets = (
@@ -248,7 +254,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
     }
     // --- Nuovo: la barra laterale resta in tutte le sezioni ---
     const go = (open) => () => {
-        setSelectedPatientId(null); setAgenda(null); setInvoices(false); setResearch(false); setChef(false); setChefMenu(null);
+        setSelectedPatientId(null); setInApp(null); setUpdates(false); setAgenda(null); setInvoices(false); setResearch(false); setChef(false); setChefMenu(null);
         if (open) open();
     };
     const appNav = (active) => {
@@ -259,6 +265,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                 setSlot={setSubSlot}
                 entries={[
                     ['pazienti', 'Pazienti', go()],
+                    ['aggiornamenti', 'Aggiornamenti', go(() => setUpdates(true)), novita ? `${novita} ${novita === 1 ? 'nuovo' : 'nuovi'}` : null],
                     ['agenda', 'Agenda', go(() => setAgenda({ date: dateKey(new Date()) })), oggi ? `${oggi} oggi` : null],
                     ['conti', 'Contabilità', go(() => setInvoices(true))],
                     ['chef', 'Chef', go(() => setChef(true))],
@@ -326,6 +333,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                     onBack={compact && !selectedPatient ? null : () => setAgenda(null)} // su telefono l'Agenda e' una sezione della barra in basso
                     onOpenPatient={(id) => {
                         setAgenda(null);
+                        setInApp(null);
                         setSelectedPatientId(id);
                     }}
                     onOpenSettings={() => setShowSettings('agenda')}
@@ -338,12 +346,32 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
         // la scheda resta montata sotto l'agenda: la visita in corso non si perde
         return (
             <>
-                <PatientDetail key={selectedPatient.id} patient={selectedPatient} onBack={() => setSelectedPatientId(null)} onUpdateDb={onUpdateDb} db={data} onOpenAgenda={(o) => setAgenda({ date: dateKey(new Date()), ...o })} onOpenChef={(id) => { setChefMenu(id); setChef(true); }} />
+                <PatientDetail key={selectedPatient.id} patient={selectedPatient} initialView={inApp === selectedPatient.id ? 'app' : undefined} onBack={() => { setInApp(null); setSelectedPatientId(null); }} onOpenUpdates={() => { setInApp(null); setSelectedPatientId(null); setAgenda(null); setUpdates(true); }} onUpdateDb={onUpdateDb} db={data} onOpenAgenda={(o) => setAgenda({ date: dateKey(new Date()), ...o })} onOpenChef={(id) => { setChefMenu(id); setChef(true); }} />
                 {agendaView}
             </>
         );
     }
     if (agenda && !compact) return shell('agenda', agendaView);
+
+    const aggiornamenti = updates && (
+        <AggiornamentiView
+            db={data}
+            onUpdateDb={onUpdateDb}
+            compact={compact}
+            ricordo={smistati}
+            onBack={() => setUpdates(false)}
+            onOpenPatient={(id) => { setUpdates(false); setInApp(id); setSelectedPatientId(id); }}
+            onOpenSettings={() => setShowSettings('app')}
+        />
+    );
+    if (updates && !compact) {
+        return shell('aggiornamenti', (
+            <>
+                {data.aspetto !== 'nuovo' && showSettings && <SettingsModal initial={typeof showSettings === 'string' ? showSettings : undefined} db={data} onUpdateDb={onUpdateDb} onClose={() => setShowSettings(false)} />}
+                {aggiornamenti}
+            </>
+        ));
+    }
 
     // --- SCHERMATA PRINCIPALE ---
     const q = query.trim().toLowerCase();
@@ -355,20 +383,22 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
         const showSave = !ephemeral && dirty && !phoneSync; // su iPhone c'è il tasto in basso
         const tabs = [
             { id: 'patients', label: 'Pazienti', icon: 'ph-users-three' },
+            { id: 'updates', label: 'Aggiornamenti', icon: 'ph-tray-arrow-down', badge: novita || null },
             { id: 'agenda', label: 'Agenda', icon: 'ph-calendar-dots', badge: todayAppts || null },
             { id: 'more', label: 'Altro', icon: 'ph-dots-three-circle', dot: !ephemeral && dirty ? 'var(--bad)' : null },
         ];
         const pick = (id) => {
-            if (id === 'patients') setAgenda(null);
-            else if (id === 'agenda') setAgenda((a) => a || { date: dateKey(new Date()) });
+            if (id === 'patients') { setAgenda(null); setUpdates(false); }
+            else if (id === 'updates') { setAgenda(null); setUpdates(true); }
+            else if (id === 'agenda') { setUpdates(false); setAgenda((a) => a || { date: dateKey(new Date()) }); }
             else setMoreOpen(true);
         };
         return (
-            <div className="m-shell">
-                {agenda ? <div className="flex-1 min-h-0 overflow-hidden">{agendaView}</div> : (
+            <div className="m-shell agg-barra">
+                {agenda ? <div className="flex-1 min-h-0 overflow-hidden">{agendaView}</div> : updates ? aggiornamenti : (
                     <HomeMobile banner={<UpdateBanner db={data} onUpdateDb={onUpdateDb} />} patients={data.pazienti} list={list} query={query} setQuery={setQuery} onOpen={(id) => { setQuery(''); setSelectedPatientId(id); }} onAdd={() => setAdding(true)} lastVisit={lastVisit} showSave={showSave} onSave={handleSave} />
                 )}
-                <MobileTabBar items={tabs} active={agenda ? 'agenda' : 'patients'} onSelect={pick} />
+                <MobileTabBar items={tabs} active={agenda ? 'agenda' : updates ? 'updates' : 'patients'} onSelect={pick} />
                 {!agenda && showSettings && <SettingsModal initial={typeof showSettings === 'string' ? showSettings : undefined} db={data} onUpdateDb={onUpdateDb} onClose={() => setShowSettings(false)} />}
                 {moreOpen && (
                     <ActionSheet
@@ -417,6 +447,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                         <BarBtn icon="ph-chart-line" label="Ricerca" note="presto" onClick={() => setResearchSoon(true)} />
                         <BarBtn icon="ph-chef-hat" label="Chef" onClick={() => setChef(true)} />
                         <BarBtn icon={<InvoiceIcon size="22px" />} label="Contabilità" onClick={() => setInvoices(true)} />
+                        <BarBtn icon="ph-tray-arrow-down" label="Aggiornamenti" note={novita ? `${novita} con novità` : undefined} badge={novita || null} onClick={() => setUpdates(true)} className="max-[719px]:!hidden" />
                         <BarBtn icon="ph-calendar-dots" label="Agenda" badge={todayAppts || null} onClick={() => setAgenda({ date: dateKey(new Date()) })} />
                         <BarBtn icon={widgetsEditing ? 'ph-check' : 'ph-squares-four'} label={widgetsEditing ? 'Fine' : 'Widget'} onClick={() => setWidgetsEditing((v) => !v)} className="max-[1359px]:!hidden" />
                         <BarBtn icon="ph-gear" label="Impostazioni" onClick={() => setShowSettings(true)} />
@@ -452,6 +483,17 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
 
                 <UpdateBanner db={data} onUpdateDb={onUpdateDb} />
 
+                {data.pazienti.length > 0 && (data.aspetto !== 'nuovo' || novita > 0) && (
+                    <button type="button" className="panel agg-invito rise" style={{ animationDelay: '.08s' }} onClick={() => setUpdates(true)}>
+                        <span className="agg-ico"><i className="ph ph-tray-arrow-down"></i></span>
+                        <span>
+                            <b>Aggiornamenti dei pazienti</b>
+                            <small>Incolla qui i messaggi che ti mandano su WhatsApp</small>
+                        </span>
+                        {novita > 0 ? <span className="agg-conta">{novita} con novità</span> : <i className="ph ph-arrow-right text-[color:var(--muted)]"></i>}
+                    </button>
+                )}
+
                 {data.pazienti.length > 3 && (
                     <div className="relative mb-4 rise" style={{ animationDelay: '.1s' }}>
                         <i className="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-lg pointer-events-none"></i>
@@ -472,6 +514,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                                 <span className="block font-semibold text-[16px] text-[color:var(--ink)] truncate">
                                     {p.nome} {p.cognome}
                                     {isExample(p) && <span className="ex-badge" title="Paziente di esempio: le modifiche non si salvano">Esempio</span>}
+                                    {daLeggere(p) && <span className="agg-nuovo" role="img" aria-label="Novità dall’app" title="Novità dall’app"></span>}
                                 </span>
                                 <span className="block text-[13px] text-[color:var(--muted)] truncate">{lastVisit(p)}</span>
                             </span>

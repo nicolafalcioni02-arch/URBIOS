@@ -82,7 +82,7 @@ const Nutrienti = ({ cibo, onClose }) => {
     );
 };
 
-// Dieta del giorno. Il diario dei pasti resta sul telefono: il professionista non lo riceve.
+// Dieta del giorno. Il diario dei pasti si salva sul telefono: il professionista lo riceve solo con «Aggiorna».
 export const Nutrition = ({ rt, id, onMeal, onExtra, onBack }) => {
     const docs = rt.docs.list().filter((d) => d.kind === 'diet');
     const [cur, setCur] = useState(id || (docs[0] && docs[0].docId)), [di0, setDi] = useState(null), [info, setInfo] = useState(false), [hist, setHist] = useState(false), [hd, setHd] = useState(null), [hdi, setHdi] = useState(0), [cm, setCm] = useState(0);

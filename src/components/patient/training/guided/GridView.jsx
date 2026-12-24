@@ -6,6 +6,7 @@ import { MusclePanel } from './MusclePanel';
 import { ExercisePicker } from './ExercisePicker';
 import { WeekView } from './WeekView';
 import { Info } from '../tools/ui';
+import { SegnoEsercizio } from '../../shared/Segni';
 
 // Vista a griglia: gli esercizi di una seduta (A, B, C…) in righe, le settimane in colonne.
 // Serve a leggere la progressione (serie, carico, RPE) a colpo d'occhio; un tocco su una cella apre quella settimana per modificarla.
@@ -175,6 +176,7 @@ export const GridView = ({ weeks, di, onDay, onOpen, onAddWeek, onAddExercise, o
                                     }} className={ssMode ? 'pickable' : 't-grid-name'} title={ssMode ? undefined : 'Apri e modifica l’esercizio'}>
                                         {ssMode && <i className={`t-grid-check ${sel.includes(r.k) ? 'on' : ''}`}>{sel.includes(r.k) && <i className="ph-bold ph-check"></i>}</i>}
                                         {sigs[k] && <b className="t-grid-sig">{sigs[k]}</b>}{r.name}
+                                        <SegnoEsercizio nome={r.name} serie={weeks.flatMap((w) => w.days[d]?.exercises.find((e) => norm(e.name) === r.k)?.sets || [])} />
                                     </th>
                                     {weeks.map((w, wi) => {
                                         const ex = w.days[d] && w.days[d].exercises.find((e) => norm(e.name) === r.k);

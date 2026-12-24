@@ -1,4 +1,4 @@
-// MODALITÀ PROVA (solo in sviluppo, `import.meta.env.DEV`): salta accesso e collegamento e usa dati finti, in memoria.
+// MODALITÀ PROVA (solo in sviluppo, `import.meta.env.DEV`): salta l'accesso e usa dati finti, in memoria.
 // Non tocca cassaforte, chiavi né IndexedDB; non viene inclusa nella versione pubblicata.
 const SQ = 'Squat bulgaro con bilanciere olimpico, presa larga e pausa al fondo';
 const ex = (nome, serie, carico, rec, extra = {}) => ({ nome, ss: '', serie, carico, pct: '', rpe: '', tempo: '', rec, note: '', ...extra });
@@ -51,11 +51,35 @@ export const createDemoRuntime = ({ onChange }) => {
     }
     if (/[?&]vuoto/.test(location.search)) { log.sessions = {}; log.meals = {}; log.extras = {}; log.hist = {}; log.weights = []; log.last = {}; log.tools = {}; }
     if (typeof window !== 'undefined') { window.__demoLog = log; window.__demoChange = onChange; }
+    // Scambio finto: nessuna crittografia, testo di esempio. ?lungo dà anche un messaggio lungo (si incolla a mano).
+    // ?recupero = c'è un diario da riavere (vale una passphrase di 12 caratteri) · ?cambio = il piano incollato arriva da un altro
+    // ?nostudio = piano senza professionista. Per provare «Aggiungi»: incolla «URBIOS1:AAAA#».
+    const q = (typeof location !== 'undefined' && location.search) || '';
+    let studio = /[?&]nostudio/.test(q) ? null : { nome: 'Studio Rossi', tel: '', testo: 'Ehi, come va? Aggiornami su come sta andando!', ogni: 7, cosa: { allenamenti: true, pasti: true, pesi: true, note: true } };
+    let ultimoInvio = 0, seq = 0, inAttesa = /[?&]recupero/.test(q);
+    const scambio = {
+        stato: () => ({ studio, ultimoInvio, pronto: !!studio, ripristinoInAttesa: inAttesa }),
+        impostaRipristino: async () => {},
+        ripristina: async (p) => { if (p.length < 12) throw new Error('PASSPHRASE'); inAttesa = false; onChange(); return 24; },
+        scartaRipristino: async () => { inAttesa = false; onChange(); },
+        rapporto: async () => ({
+            testo: 'URBIOSR:' + 'RXNlbXBpb0RpUHJvdmFVUkJJT1M'.repeat(/[?&]lungo/.test(q) ? 1600 : 12) + '#', il: Date.now(), seq: seq + 1,
+            conteggi: { allenamenti: 3, pasti: 12, pesi: 2, note: (log.tools.notes || []).length + (log.tools.notePiano || []).length },
+        }),
+        inviato: async (r) => { if (r.seq !== seq + 1) return; seq = r.seq; ultimoInvio = r.il; onChange(); },
+        daAggiornare: () => (studio && !ultimoInvio ? { testo: studio.testo, nome: studio.nome } : null),
+    };
     return {
-        demo: true, deviceId: 'prova00000000',
-        status: () => ({ linked: true, consent: null, lastSync: Date.now(), lastError: null }),
+        demo: true,
+        status: () => ({ consent: null }),
+        scambio,
+        importa: async (bytes, { destinatario } = {}) => {
+            if (/[?&]cambio/.test(q) && !destinatario) return { nuovi: 0, vecchi: 0, kinds: [], cambio: { nome: 'Studio Bianchi', tel: '390000000000', prima: studio } };
+            if (destinatario === 'nuovo') studio = { ...studio, nome: 'Studio Bianchi' };
+            return { nuovi: 1, vecchi: 0, kinds: ['diet'], ripristino: inAttesa };
+        },
         docs: { list: () => Object.values(DOCS).filter((d) => !/[?&]solo=/.test(location.search) || (location.search.includes('solo=dieta') ? d.kind === 'diet' : location.search.includes('solo=scheda') && d.kind === 'training')).map((d) => ({ ...d, body: undefined })), get: (id) => DOCS[id], conflicts: () => [] },
         log: { get: () => log, update: async (fn) => { fn(log); onChange(); } },
-        sync: async () => {}, stop() {}, forgetAll: async () => {},
+        stop() {}, forgetAll: async () => {},
     };
 };

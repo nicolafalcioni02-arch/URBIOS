@@ -5,6 +5,7 @@ import { isCardio } from '../../logic/analysis';
 import { estimate1RM } from '../../logic/science/oneRm';
 import { MET_ACTIVITIES } from '../../logic/science/energy';
 import { numOrNull } from '../../logic/science/parse';
+import { SegnoEsercizio } from '../../../shared/Segni';
 
 const SS = ['', 'A', 'B', 'C', 'D', 'E', 'F'];
 const chip = {
@@ -95,6 +96,8 @@ export const ExerciseCard = ({ ex, label, weekId, dayId, exerciseDB, suggestions
                     </button>
                 </div>
             </div>
+
+            <SegnoEsercizio nome={ex.name} serie={ex.sets} bersaglio={{ weekId, exId: ex.id }} inline />
 
             {ssRole && (
                 <p className="t-hint" style={{ margin: '-6px 2px 12px' }}>

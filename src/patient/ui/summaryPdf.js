@@ -179,7 +179,8 @@ export const buildSummaryPdf = (rt) => {
     if (s.docs.length) para('Piani ricevuti: ' + s.docs.map((d) => d.title).join(', '), { size: 9, color: MUTED });
 
     // Appunti
-    const notes = arr(s.tools.notes);
+    // appunti generali e note scritte accanto a un pasto o a un esercizio
+    const notes = [...arr(s.tools.notes), ...arr(s.tools.notePiano).map((n) => ({ at: n.il, t: n.su + ': ' + n.testo }))].sort((a, b) => a.at - b.at);
     if (notes.length) { kicker('Da dire al professionista'); notes.forEach((n) => row([{ t: n.at ? fullDate(new Date(n.at).toISOString().slice(0, 10)) : '', w: 72, color: MUTED }, { t: n.t, w: CW - 72 }])); }
 
     // Peso

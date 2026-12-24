@@ -25,6 +25,7 @@ training/
 │       ├── energy.js         MET (Compendium 2011), kcal, equazioni ACSM tapis/bici
 │       ├── guidelines.js     parametri per obiettivo/livello, fasce di serie settimanali
 │       └── parse.js          lettura di "8-12", "45''", "1'30", "3-1-1-0"...
+├── guided/                   la schermata guidata. «Dal paziente» (pannello, segni, «Usa … kg») in ../shared/DalPaziente*, Segni, Dettagli; la scrittura dei carichi in guided/caricoDalPaziente.js
 ├── views/                    sidebar, area centrale, dayEditor/ (DayEditorModal, ExerciseCard, SetRow)
 ├── modals/                   database esercizi, schede salvate, foto dell'esercizio
 ├── tools/                    calcolatori (massimali, cardio, energia, recupero, linee guida)

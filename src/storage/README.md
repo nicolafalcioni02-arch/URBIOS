@@ -26,6 +26,7 @@ prende l'archivio scegliendolo. **L'unione non fa mai domande.** Attivo su Mac/i
 | File | Ruolo |
 |---|---|
 | `sync/merge.js` | unione a tre vie, pura: regole e riga di resoconto |
+| `sync/dallApp.js` | ciò che il paziente ha mandato dall'app si accumula, non si sceglie |
 | `sync/lineage.js` | da quali versioni discende un file (chiave `sync` nel file, mai nel db) |
 | `sync/history.js` | cartella `Storico`: versioni, copia giornaliera, copie prima di unire, file importati |
 | `sync/engine.js` | Mac: raccoglie ciò che è cambiato, unisce, scrive; salvataggio con lo Storico |

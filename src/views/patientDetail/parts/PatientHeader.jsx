@@ -3,11 +3,14 @@ import { Button } from 'glisse';
 import { ArchiveStatusChip } from '../../../components/archive/ArchiveStatusChip';
 import { docsSummary } from '../../../components/patient/info/documentsLogic';
 import { isExample } from '../../../storage/example/example';
+import { haDati } from '../../../connect/scambio/letture';
+import { daLeggere } from '../../../connect/scambio/smista';
 
 const TABS = [
     { id: 'info', label: 'Anagrafica', icon: 'ph-user' },
     { id: 'history', label: 'Storico', icon: 'ph-clock-counter-clockwise' },
     { id: 'visit', label: 'Nuova visita', icon: 'ph-plus-circle' },
+    { id: 'app', label: 'Dall’app', icon: 'ph-device-mobile' },
 ];
 
 // Telefono: barra sottile con indietro, nome e due azioni; le schede vanno nella barra in basso (PatientDetail).
@@ -112,7 +115,7 @@ const PatientHeaderFull = ({ onBack, patient, setView, status, view, readOnly = 
                         transition: 'left .45s var(--ease), width .45s var(--ease), opacity .2s',
                     }}
                 />
-                {TABS.map((tab) => (
+                {TABS.filter((tab) => tab.id !== 'app' || !readOnly || haDati(patient.dallApp)).map((tab) => (
                     <button
                         key={tab.id}
                         data-tab={tab.id}
@@ -122,6 +125,7 @@ const PatientHeaderFull = ({ onBack, patient, setView, status, view, readOnly = 
                         <i className={`ph ${tab.icon} text-[17px]`}></i>
                         {tab.label}
                         {tab.id === 'info' && docsPending && <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--warn)' }} title="Documenti da firmare"></span>}
+                        {tab.id === 'app' && !readOnly && daLeggere(patient) && <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--accent)' }} title="Novità dall’app"></span>}
                     </button>
                 ))}
             </div>

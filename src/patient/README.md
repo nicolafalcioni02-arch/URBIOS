@@ -1,7 +1,7 @@
 # App paziente (src/patient/)
 
 App **separata** dal programma del medico: `patient.html` + `vite.patient.config.js` → `dist-patient/` (file multipli, da pubblicare su GitHub Pages).
-Il professionista consegna diete e schede col QR stampato sul piano o con un messaggio da incollare (D-22, `connect/offline/`), oppure le invia cifrate da un proprio servizio di scambio; il paziente le legge. **Al professionista arrivano solo codici anonimi**: il nome che il paziente può scrivere resta sul telefono (vedi «Nome»).
+Il professionista consegna diete e schede col QR stampato sul piano o con un messaggio da incollare (D-22, `connect/offline/`); il paziente risponde con un messaggio cifrato su WhatsApp. Negli aggiornamenti il paziente è indicato solo da un codice: il nome che scrive resta sul telefono (vedi «Nome»).
 
 ## Comandi (li lancia l'utente; non eseguiti in sessione)
 ```bash
@@ -21,9 +21,24 @@ npm run test:connect    # include i test di src/patient/test
 | `ui/Shell.jsx` | dopo il collegamento: 4 tab (Home, Dieta, Schede, Profilo) con dock a capsula; in «Schede» (`Schede.jsx`) si vede subito la scheda, analisi e archivio delle vecchie schede sono schermate a parte; `Home.jsx` (saluto, allenamento con i muscoli, pasto successivo, quattro tasti), `TrainDetail.jsx` (esercizi), `Live.jsx` (allenamento guidato: tempi calcolati dall'orologio, schermo acceso con wake lock, bip/vibrazione; un solo cronometro sul foglio, tempo come `TempoBar` con cursore, «Fatta»/riposo con livello viola che scende e ±15 s, RPE scelto prima di «Fatta» (si corregge modificando la serie, o a fine seduta per l'ultima; niente selettore in riposo), «ultima volta» apre il foglio «Storico», note in un foglio, «Suggerito» solo se diverso dal carico, «Corpo libero» se il carico è 0, pausa con «Esci»), `Nutrition.jsx` + `MealSheet.jsx` (dieta e registro pasto; il foglio peso usa `Ruler.jsx`, righello a passo 0,1), `Tools.jsx` (fogli controllo, spesa con riordino ritardato, appunti), `logic.js` (lettura «4x10», «90s», chiavi del diario) |
 | `ui/Consent.jsx` `Passphrase.jsx` `Pair.jsx` `Home.jsx` `DocView.jsx` `Settings.jsx` `bits.jsx` | schermate (classi `pt-*` in `patient.css`) |
 | `scan.js` | lettura QR con fotocamera (jsQR, tutto sul dispositivo) |
-| `barcode.js` `foodlookup.js` | codice a barre dei prodotti (BarcodeDetector o ZXing) e ricerca su Open Food Facts: **l'unica chiamata verso un servizio esterno**, solo il codice a barre, usata nella Spesa; prezzo e negozio li scrive il cliente (`tools.buys` nel diario, con il registro degli acquisti) e la Spesa ne ricava la stima Prodotti salvati in `tools.prods` (per 100 g, con macro) e collegati a una voce della dieta in `tools.links`: entrano nella ricerca alimenti (`ui/foods.js` `prodFoods`), i pasti partono dal prodotto collegato (`MealSheet`), le voci portano `mm` (macro per 100 g) e `dayMacros` li somma (`Nutrition`). |
+| `barcode.js` `foodlookup.js` | codice a barre dei prodotti (BarcodeDetector o ZXing) e ricerca su Open Food Facts: **l'unica chiamata di rete verso un servizio esterno**, solo il codice a barre, usata nella Spesa; prezzo e negozio li scrive il cliente (`tools.buys` nel diario, con il registro degli acquisti) e la Spesa ne ricava la stima Prodotti salvati in `tools.prods` (per 100 g, con macro) e collegati a una voce della dieta in `tools.links`: entrano nella ricerca alimenti (`ui/foods.js` `prodFoods`), i pasti partono dal prodotto collegato (`MealSheet`), le voci portano `mm` (macro per 100 g) e `dayMacros` li somma (`Nutrition`). |
 
 Riusa `src/connect/` (stessi moduli del medico, `role: 'patient'`) e `storage/cryptoVault.js` (PBKDF2 600k + AES-GCM).
+
+## Scambio col professionista (ritorno su WhatsApp)
+La logica sta in `scambio.js` + `diario.js` (+ `src/connect/scambio/`), senza UI. L'interfaccia:
+
+| File | Ruolo |
+|---|---|
+| `ui/Aggiorna.jsx` | schermata intera «Aggiorna» (al posto di quella sotto, da `Shell`): aeroplanino di bollicine che vola all'invio (`mondo/aeroplano.js`), una riga con cosa parte, messaggio facoltativo dietro «Scrivi due righe», un tasto solo «Manda su WhatsApp». Il testo si prepara PRIMA del tocco (copia e `wa.me` devono stare nello stesso gesto) |
+| `ui/Riparo.jsx` | se una schermata va in errore: riprova, o togli i piani tenendo il diario |
+| `ui/Richiamo.jsx` | nuvoletta su «Oggi»: «come va?» (rimandabile a domani, `tools.promemoria`) e diario da recuperare |
+| `ui/Recupero.jsx` | diario ridato dal professionista: passphrase di allora; si ripropone finché non è recuperato o scartato |
+| `ui/NotaPiano.jsx` | note accanto a pasti ed esercizi (`tools.notePiano`), partono con l'aggiornamento |
+| `ui/Pair.jsx` | anche la scelta quando il piano arriva da un professionista diverso |
+
+`ui/scambio.css` tiene gli stili; `App.jsx` ricava la chiave di recupero a creazione/sblocco e fa aspettare `importa`.
+In modalità prova: `?recupero`, `?cambio` (poi incolla `URBIOS1:AAAA#`), `?nostudio`; `?lungo` mostra il caso del messaggio lungo.
 
 ## Come funziona
 1. **Primo avvio:** informativa + 3 consensi distinti (dati salute, condizioni, scambio) → passphrase ≥ 12 caratteri → cassaforte. Il consenso (versione, data) si salva cifrato.
@@ -54,7 +69,7 @@ Riusa `src/connect/` (stessi moduli del medico, `role: 'patient'`) e `storage/cr
 - **Testi lunghi:** `ui/Clamp.jsx` taglia su N righe e mostra «Leggi tutto» solo se il testo è davvero tagliato; il riquadro si apre sul `body` con sfondo sfocato.
 - **Installabile:** `public/` (manifest, icone) e tag per iPhone in `patient.html`; il service worker (`sw.js`) tiene in cache la shell.
 - **Pubblicazione:** il sito sta nel ramo `gh-pages` (`paziente/` = build di `dist-patient`), il codice su `main`.
-- **Diario locale** (`rt.log`: serie fatte, carichi, pasti, fuori piano): salvato cifrato sul telefono PRIMA di tutto, anche senza rete. **Non viene mai inviato** al professionista (il canale è a senso unico: scrive solo il medico).
+- **Diario locale** (`rt.log`: serie fatte, carichi, pasti, fuori piano): salvato cifrato sul telefono PRIMA di tutto, anche senza rete. Esce solo quando il paziente tocca invia/copia in «Aggiorna».
 - **Non presenti perché i dati non esistono** nei documenti inviati: foto/nome del paziente (anonimato), video e foto degli esercizi scattate dal professionista (le figure del catalogo invece ci sono: `ui/Figura.jsx`, abbinate per nome, tasto nel riepilogo della scheda e nell'allenamento), calorie bruciate, orari dei pasti, notifiche. Il tracker mostra serie fatte e tempo; lo sfondo è un gradiente.
 - Non provata su telefono vero (vibrazione e audio dipendono dal dispositivo; iOS richiede un tocco per attivare l'audio).
 
@@ -68,6 +83,7 @@ Vale per le 4 tab (Oggi, Pasti, Palestra, Peso) e le schermate interne; il parag
 | `mondo/motore.js` `Mondo.jsx` `forme.js` | una sola tela WebGL di sferette che cambia forma; ogni schermata mette un `<Palco>` (toccando, le sferette schizzano) |
 | `mondo/pezzi.jsx` `mondo.css` | titolo, tasto «tieni premuto», tastini, `Scena` (schermate interne: titolo, forma, contenuto che scorre) |
 | `mondo/strada3d.js` | la strada della Palestra in three.js, caricata solo aprendo quella tab: un'isola per settimana, strada asfaltata (mezzeria lime sul tratto fatto), ponti, tappe, sfera che rotola, traguardo. L'ingresso è un volo di camera sul mondo già completo: niente pezzi che cadono o compaiono. Le scritte sono pulsanti HTML messi a ogni fotogramma, ritagliate dove la sfera passa davanti. A fine allenamento (`finito`, da Shell `sub.name === 'fine'`) il numero della tappa si appiattisce, il disco diventa lime e la sfera passa alla successiva. Senza WebGL resta un elenco |
+| `mondo/aeroplano.js` | le forme dell'invio: aeroplanino di carta con la scia (vola via) e spunta di «Fatto!» |
 | `mondo/Ghiera.jsx` | peso: ghiera a tacche da girare, − e + ai capi. Il peso si segna solo qui (Andamento è di sola lettura) |
 
 - **Pasti:** un pasto per volta. Tenendo premuto si apre il pasto a tutto schermo (grammi, sostituisci, aggiungi, «Conferma»). «Dieta» apre il piano con ogni pasto scritto per intero.

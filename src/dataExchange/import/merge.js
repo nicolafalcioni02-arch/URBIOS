@@ -1,6 +1,7 @@
 // Unione di dati in arrivo (da un altro archivio o da un CSV) nell'archivio corrente. Funzione PURA: restituisce il nuovo db + un rapporto.
 // Così l'anteprima ("cosa succederebbe?") e l'importazione vera usano lo stesso codice.
 import { clone } from '../util';
+import { unisciDallApp } from '../../storage/sync/dallApp.js';
 
 export const defaultMergeOptions = () => ({
     conflict: 'merge', // merge = tieni il paziente esistente e aggiungi le visite mancanti | skip | replace | duplicate
@@ -133,9 +134,16 @@ export const mergeIncoming = (current, incoming, options = {}) => {
             });
             visits.sort((a, b) => String(b.data).localeCompare(String(a.data)));
             filled.visite = visits;
+            if (match.dallApp && p.dallApp) filled.dallApp = unisciDallApp(match.dallApp, p.dallApp);
             db.pazienti[db.pazienti.indexOf(match)] = filled;
             r.patientsMerged++;
         });
+    }
+
+    // con i pazienti di un altro archivio arrivano le chiavi per leggere i loro messaggi
+    if (o.patients && inc.scambio?.chiavi?.length) {
+        const chiavi = mergeList(db.scambio?.chiavi, inc.scambio.chiavi, (x) => String(x.id)).list;
+        db.scambio = { ...(db.scambio || {}), chiavi };
     }
 
     const L = o.libraries;
@@ -175,5 +183,6 @@ export const mergeIncoming = (current, incoming, options = {}) => {
         db.rangeEmato = cur;
     }
     if (o.studio && inc.utente && Object.keys(inc.utente).length) db.utente = { ...db.utente, ...inc.utente };
+    if (o.studio && inc.appPaziente) db.appPaziente = { ...db.appPaziente, ...inc.appPaziente };
     return { db, report: r };
 };

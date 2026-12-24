@@ -1,0 +1,84 @@
+/* ===== Lo scambio col professionista: la nuvoletta di Oggi, la schermata «Aggiorna», le note accanto al piano, il cambio. ===== */
+
+/* ---------- la nuvoletta ---------- */
+.rc { position: relative; z-index: 1; flex: none; align-self: stretch; margin: 10px 6px 12px; padding: 14px 18px 12px; border-radius: 30px; background: rgba(255,255,255,.88); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); box-shadow: 0 18px 34px -20px rgba(40,30,90,.55), inset 0 1px 0 #fff; text-align: center; animation: dz-pop .7s var(--dz-molla) backwards, rc-ondeggia 4.5s .7s ease-in-out infinite; }
+/* due bollicine di coda, verso la sfera */
+.rc::before, .rc::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,.9); box-shadow: 0 8px 14px -8px rgba(40,30,90,.5); }
+.rc::before { width: 17px; height: 17px; left: 62%; bottom: -12px; }
+.rc::after { width: 9px; height: 9px; left: calc(62% + 22px); bottom: -22px; }
+.rc small { display: block; font-size: 13px; font-weight: 700; color: #5E6068; overflow-wrap: anywhere; }
+.rc p { margin: 3px 0 10px; font-size: 18px; line-height: 1.28; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.rc > div { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.mo .rc button { min-height: 46px; border: 0; border-radius: 999px; font-size: 16px; font-weight: 800; }
+.mo .rc .rc-si { flex: 1; max-width: 220px; background: #D9FD38; color: #17181B; box-shadow: 0 10px 18px -12px rgba(110,140,0,.8); }
+.mo .rc .rc-no { padding: 0 14px; background: none; color: #5E6068; font-size: 15px; font-weight: 700; }
+@keyframes rc-ondeggia { 50% { translate: 0 -4px; } }
+@media (max-height: 700px) { .rc { margin: 6px 0 8px; padding: 10px 14px 8px; } .rc p { font-size: 16px; -webkit-line-clamp: 3; margin-bottom: 6px; } .mo .rc button { min-height: 40px; } .mo-oggi.has-rc .mo-h small { display: none; } }
+
+/* ---------- «Aggiorna»: una schermata a bollicine, l'aeroplanino di carta al centro e un tasto solo ---------- */
+.mo.ag { padding: 0 14px calc(14px + env(safe-area-inset-bottom)); }
+.ag-riga { flex: none; position: relative; align-self: stretch; display: flex; align-items: center; justify-content: center; min-height: 52px; margin: calc(var(--sat) + 8px) -14px 4px; }
+.ag-riga .pf-firma { margin: 0; }
+.ag-sotto { flex: none; align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 4px 8px 0; transition: opacity .3s, translate .4s; }
+.ag.is-volo .ag-sotto { opacity: 0; translate: 0 14px; pointer-events: none; }
+/* cosa parte: una riga sola di numeri, senza tondi né riquadri */
+.ag-conti { transition: opacity .25s; }
+.ag-conti.is-attesa { opacity: .45; }
+.ag-conti small { display: block; margin-bottom: 1px; font-size: 13px; font-weight: 700; color: #5E6068; }
+.ag-conti p { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: .42em; font-size: clamp(13.5px, 3.85vw, 16px); font-weight: 700; color: #4C4E58; }
+.ag-conti span { white-space: nowrap; }
+.ag-conti span:not(:last-child)::after { content: "·"; margin-left: .42em; font-weight: 800; color: #8BAD00; }
+.ag-conti b { font-size: 1.5em; font-weight: 800; letter-spacing: -.03em; color: #17181B; font-variant-numeric: tabular-nums; }
+.mo button.ag-scrivi { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: rgba(255,255,255,.8); box-shadow: 0 12px 24px -14px rgba(40,30,90,.5), inset 0 1px 0 #fff; font-size: 15px; font-weight: 700; color: #17181B; animation: dz-su .55s .15s var(--dz-molla) backwards; }
+body .ag textarea.pt-input.ag-nota { flex: none; width: 100%; box-sizing: border-box; height: 84px; margin: 0; padding: 12px 18px; border: 0; border-radius: 24px; background: rgba(255,255,255,.92); box-shadow: 0 14px 28px -18px rgba(40,30,90,.55), inset 0 1px 0 #fff; color: #17181B; font-size: 17px; line-height: 1.35; resize: none; text-align: left; -webkit-user-select: text; user-select: text; }
+.ag-sicuro { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 0; font-size: 13px; font-weight: 700; color: #4C4E58; }
+.ag-sicuro svg { flex: none; }
+.ag-passo { margin: 0; max-width: 340px; font-size: 16px; line-height: 1.4; }
+.ag-passo.is-fine { font-size: 21px; line-height: 1.32; font-weight: 600; text-wrap: balance; animation: dz-su .5s .1s var(--dz-molla) backwards; }
+.ag-passo.is-prima { font-size: 14px; }
+.mo .ag-cta { flex: none; align-self: stretch; display: flex; align-items: center; justify-content: center; gap: 11px; box-sizing: border-box; min-height: 66px; padding: 0 18px; border: 0; border-radius: 999px; background: #17181B; color: #D9FD38; font-family: inherit; font-size: 19px; font-weight: 800; text-decoration: none; cursor: pointer; box-shadow: 0 18px 30px -14px rgba(23,24,27,.7), inset 0 2px 0 rgba(255,255,255,.16); touch-action: manipulation; transition: scale .2s var(--dz-molla), background .25s; }
+.mo .ag-cta:active:not(:disabled) { scale: .97; }
+.mo a.ag-cta[aria-disabled="true"], .mo button.ag-cta:disabled { background: #E7E8EC; color: #5E6068; box-shadow: none; }
+.ag-altri { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 26px; margin: -6px 0; }
+.ag-altri button, .ag-altri a { min-height: 42px; display: inline-flex; align-items: center; padding: 0 8px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 700; color: #4C4E58; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(23,24,27,.25); cursor: pointer; }
+body .ag textarea.pt-input.ag-codice { height: 108px; font-size: 16px; word-break: break-all; }
+.ag-si { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 17px; font-weight: 700; cursor: pointer; }
+.ag-si input { flex: none; width: 28px; height: 28px; margin: 0; accent-color: #17181B; }
+/* con la tastiera aperta resta il necessario: chiudi, aereo, campo e tasto */
+html[data-kb] .mo.ag { height: var(--vvh); padding-bottom: 10px; }
+html[data-kb] .ag :is(.pf-firma, .mo-h, .ag-sicuro) { display: none; }
+html[data-kb] .ag-sotto { gap: 8px; }
+@media (max-height: 700px) { .ag-riga { min-height: 46px; margin-bottom: 0; } .ag-sotto { gap: 8px; } .mo .ag-cta { min-height: 60px; font-size: 18px; } .ag-passo { font-size: 15px; } .ag-passo.is-fine { font-size: 19px; } body .ag textarea.pt-input.ag-nota { height: 68px; } body .ag textarea.pt-input.ag-codice { height: 90px; } }
+@media (prefers-reduced-motion: reduce) { .rc { animation: none; } .ag-sotto, .ag-conti, .mo .ag-cta { transition: none; } .ag-scrivi, .ag-passo { animation: none !important; } }
+
+/* ---------- le note accanto al piano ---------- */
+.np { margin: 14px 0 4px; text-align: left; }
+.np-n { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid rgba(23,24,27,.09); }
+.np-n p, .sch-foglio .np-n p { flex: 1; min-width: 0; margin: 0; font-size: 16px; line-height: 1.35; font-weight: 700; overflow-wrap: anywhere; }
+.np-n small { display: block; font-size: 13px; font-weight: 600; color: #5E6068; }
+.np button { font: inherit; cursor: pointer; }
+html:not([data-look='retro']) body .np button.np-x { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: #F1F2F4; color: #17181B; }
+html:not([data-look='retro']) body .np button.np-nuova { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 52px; padding: 6px 16px; border: 1.5px dashed rgba(23,24,27,.25); border-radius: 999px; background: none; color: #17181B; font-size: 16px; font-weight: 800; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.np-nuova svg { flex: none; }
+body .pt-dsheet .np textarea.pt-input { width: 100%; box-sizing: border-box; height: 96px; margin: 0; padding: 12px 16px; border: 0; border-radius: 22px; background: #F1F2F4; box-shadow: none; resize: none; line-height: 1.35; }
+.np-f > div { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+html:not([data-look='retro']) body .np button.np-si { flex: 1; min-height: 48px; padding: 0 16px; border: 0; border-radius: 999px; background: #17181B; color: #fff; font-size: 16px; font-weight: 800; }
+html:not([data-look='retro']) body .np button.np-si:disabled { background: #ECEDF0; color: #6B6D76; }
+html:not([data-look='retro']) body .np button.np-no { flex: none; min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: #F1F2F4; color: #17181B; font-size: 15px; font-weight: 700; }
+.np-n.is-via p { font-weight: 800; }
+html:not([data-look='retro']) body .np .np-n button.np-si { flex: none; }
+.pt-ns-a { margin: 0 0 6px; text-align: center; font-size: 14px; font-weight: 700; color: #5E6068; }
+.sch-nome svg + svg { color: #17181B; }
+
+/* ---------- professionista diverso ---------- */
+html:not([data-look='retro']) body .pt-auth button.cb, .cb { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 14px 18px; border: 0; border-radius: 30px; background: #fff; box-shadow: 0 16px 30px -18px rgba(40,30,90,.5), inset 0 0 0 1.5px rgba(23,24,27,.1); color: #17181B; font: inherit; text-align: center; cursor: pointer; }
+.cb b { font-size: 19px; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.cb small { font-size: 14px; font-weight: 700; color: #4C4E58; font-variant-numeric: tabular-nums; }
+.cb span { font-size: 14px; font-weight: 600; color: #5E6068; }
+.cb-nota { margin: 4px 0 0; font-size: 14px; font-weight: 700; color: #5E6068; }
+html:not([data-look='retro']) body .pt-auth .pt-link.rp-via { font-size: 14px; }
+
+/* schermata di riparo, se qualcosa non si apre */
+.pt-riparo { display: grid; gap: 14px; align-content: center; min-height: 80dvh; padding: 24px; text-align: center; }
+.pt-riparo h1 { margin: 0; font-size: 24px; }
+.pt-riparo p { margin: 0 0 8px; color: var(--muted); font-size: 17px; line-height: 1.45; }

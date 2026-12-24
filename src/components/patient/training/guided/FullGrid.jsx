@@ -1,6 +1,7 @@
 import React from 'react';
 import { ask } from '../../../ui/ask';
 import { TempoHint } from '../views/dayEditor/SetRow';
+import { SegnoEsercizio } from '../../shared/Segni';
 
 // Aspetto Nuovo: la scheda tutta in una tabella. Righe = serie di ogni esercizio, colonne = per ogni settimana i valori della serie.
 const FIELDS = [['reps', 'Rip.'], ['load', 'Kg'], ['pct', '%1RM'], ['rpe', 'RPE'], ['tempo', 'Tempo'], ['rec', 'Rec.']];
@@ -62,6 +63,7 @@ export const FullGrid = ({ weeks, d, rows, sigs, setWeeks, onWeek, onAddWeek, on
                                                 {sigs[k] && <b>{sigs[k]} </b>}
                                                 {r.name}
                                             </button>
+                                            <SegnoEsercizio nome={r.name} serie={weeks.flatMap((w) => exOf(w, r.k)?.sets || [])} />
                                             <span className="count">
                                                 <button type="button" onClick={() => addSet(r.k)}>+ serie</button>
                                                 <button type="button" aria-label={`Modifica ${r.name}`} title="Modifica l’esercizio" onClick={() => onName(r.k)}>

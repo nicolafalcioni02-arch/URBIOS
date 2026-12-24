@@ -5,6 +5,7 @@ import { b64u, utf8 } from '../crypto/bytes.js';
 import { documentoDaPiano } from '../documents/daPiano.js';
 import { buildParti } from '../documents/outgoing.js';
 import { impacchetta } from './formato.js';
+import { vociScambio } from '../scambio/perPiano.js';
 import tabella from '../../patient/data/micro.js';
 
 const DI_SERIE = new Map(tabella);
@@ -24,4 +25,4 @@ export const messaggiDi = ({ db, patient, piani, now = Date.now() }) => piani.fl
     return buildParti({ doc, link, maxBytes: MAX_PARTE, now }).msgs;
 });
 
-export const preparaPiani = async (dati) => impacchetta(messaggiDi(dati));
+export const preparaPiani = async (dati) => impacchetta([...messaggiDi(dati), ...(await vociScambio(dati))]);

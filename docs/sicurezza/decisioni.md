@@ -88,3 +88,18 @@ Tasto «Ho bisogno di aiuto»: genera un prompt + diario anonimo delle azioni, c
 - **Rischio accettato:** QR e messaggio **non sono cifrati né firmati**. Sul foglio il piano è già in chiaro; il messaggio viaggia sul canale che il professionista usa già con il cliente. Chi lo ha può leggerlo; un QR fabbricato può far comparire un piano finto a chi lo inquadra. Dall'esterno si può solo aggiungere (ritiri e scollegamenti rifiutati), con limiti di dimensione prima di aprire i dati.
 - **Si perde:** conferma di ricezione e ritiro di un piano dal telefono (si consegna la versione nuova, che sostituisce la vecchia).
 
+## D-23 — Solo QR e messaggi: il resto è una prova messa da parte (2026-12-24)
+- **Scelta del proprietario:** tolto del tutto il collegamento tra programma e app fatto con servizi di scambio (pairing, ratchet, buste, trasporto, audit, impostazioni). Il codice è conservato come «prova per un eventuale collegamento app paziente» in `docs/archivio/`. **Sostituisce** l'ultima riga di D-22 («la modalità Online resta»).
+- Le decisioni D-01…D-22 su quel collegamento restano come storia; i requisiti corrispondenti sono sospesi.
+
+## D-24 — Il ritorno: aggiornamenti cifrati dal paziente e recupero del diario (2026-12-24)
+- **Richiesta del proprietario:** il paziente risponde con un messaggio (WhatsApp) che il professionista incolla e URBIOS smista; serve anche a non perdere il diario se il telefono si svuota.
+- **Scelta** (`connect/scambio/`): col piano viaggiano chiave pubblica del programma (X-Wing, ricavata da un seme che sta solo in archivio), id opaco del paziente e un segreto in più per paziente. L'aggiornamento si cifra con X-Wing + segreto → HKDF → AES-256-GCM, con padding; l'intestazione (versione, id) è autenticata. Il diario di ritorno si cifra verso una chiave che il telefono ricava dalla passphrase (PBKDF2 600k): il professionista conserva solo la parte pubblica.
+- **Rischi accettati:**
+  1. **Nessuna firma.** Chi ha il foglio o il messaggio del piano ha id e segreto di quel paziente e può fabbricare un aggiornamento falso per lui (non può leggere quelli veri). L'unione non cancella mai: un falso aggiunge voci, non ne toglie.
+  2. Il piano resta non cifrato e non firmato (D-22). Un piano finto potrebbe indicare un altro destinatario: il telefono lo blocca e chiede conferma se cambia professionista, ma **la prima volta si fida**.
+  3. WhatsApp vede mittente, destinatario, orari e il testo cifrato (il link `wa.me` passa dai suoi server).
+  4. Perso l'archivio (senza backup), i messaggi già mandati non si aprono più. Passphrase dimenticata ⇒ niente recupero.
+  5. Chi ha l'archivio del professionista legge tutti gli aggiornamenti: vale la protezione dell'archivio (passphrase).
+- **GDPR:** il professionista ora conserva dati di diario e allenamento del paziente in `paziente.dallApp`: informativa del paziente `2026-12-v4`; l'informativa dello studio e il registro dei trattamenti vanno aggiornati dal titolare (non è codice).
+

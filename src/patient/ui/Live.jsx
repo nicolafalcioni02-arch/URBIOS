@@ -9,7 +9,7 @@ import { TastoFigura, useFigure } from './Figura.jsx';
 import { arr, mmss, parseSets, parseRest, repsOfSet, sessionKey, suggestLoad, fmtDay, fmtKg, ymd, workoutSummary, sessionDate, HYPE_END, parseDrop, testoExtra, gruppo, daFare, frontiera, avanti, tempoOfSet } from './logic.js';
 
 // Allenamento guidato, un esercizio alla volta. Ogni serie fatta (carico, RPE, nota) si salva SUBITO sul telefono, anche senza rete.
-// Non c'è video né calorie consumate: non fanno parte di ciò che il professionista invia. Il diario resta qui.
+// Non c'è video né calorie consumate: non fanno parte di ciò che il professionista invia. Il diario parte solo con «Aggiorna».
 const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch { /* non disponibile */ } };
 const RPES = [6, 7, 8, 9, 10];
 // serie consecutive con stesso carico e stesso RPE → una voce sola («3 × 50 kg · RPE 8»)
@@ -294,7 +294,7 @@ export const Live = ({ rt, id, w, d, onExit }) => {
                             {list.slice(ga, gb + 1).map((e, k) => <span key={ga + k} className={ga + k === ex ? 'is-on' : ''} aria-current={ga + k === ex || undefined}><i>{e.ss}{k + 1}</i><b>{e.name}</b></span>)}
                         </div>
                     ) : <Clamp as="b" lines={3} title="Esercizio" text={(cur.ss ? cur.ss + ' · ' : '') + cur.name} className={'pt-live-ex' + (cur.name && cur.name.length > 44 ? ' is-xl' : cur.name && cur.name.length > 26 ? ' is-long' : '')} />}
-                    {tempo ? <TempoBar key={ex + '-' + setNo} tempo={tempo} dark run />
+                    {tempo ? <TempoBar key={ex + '-' + setNo} tempo={tempo} dark run paused={paused} />
                         : !retro && <p className="pt-senza-tempo">{testoTempo ? 'Ritmo: ' + testoTempo : 'Ritmo libero: nessun tempo indicato'}</p>}
                     {cur.risc && setNo === 0 && !edit ? <p className="pt-extra"><b>Prima riscaldati:</b> {cur.risc}</p> : null}
                     {cur.defat && setNo === cur.n - 1 && !edit ? <p className="pt-extra"><b>Dopo questa, defaticamento:</b> {cur.defat}</p> : null}

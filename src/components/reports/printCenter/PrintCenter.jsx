@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom';
 import { ChartsPage } from '../../../views/analisi/ChartsReport';
 import { QrPiano } from '../../../connect/ui/QrPiano';
 import { copiaPiano } from '../../../connect/ui/copiaPiano';
+import { assicuraChiave } from '../../../connect/scambio/chiavi';
 import { buildBodyModel } from '../../../views/analisi/logic/bodyModel';
 import { computeSomatotype } from '../../../views/analisi/logic/somatotype';
 import { DOCS, docOf, oggi } from '../../patient/info/documentsLogic';
@@ -86,6 +87,11 @@ export const PrintCenter = ({ patient: patient0, db, onUpdateDb, readOnly = fals
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [db, initialKey]);
     const regen = (old) => fromTypes(initial || []).map((it, i) => (old[i] ? { ...it, id: old[i].id } : it));
+    // la pagina dei QR porta anche la chiave con cui il paziente risponde: si crea la prima volta che serve
+    const haQr = items.some((it) => it.on && it.type === 'qr');
+    useEffect(() => {
+        if (haQr && canSave) assicuraChiave(db, onUpdateDb);
+    }, [haQr, canSave, db]); // eslint-disable-line react-hooks/exhaustive-deps
     const rootRef = useRef(null);
     const itemsRef = useRef(items);
     itemsRef.current = items;
@@ -443,7 +449,7 @@ export const PrintCenter = ({ patient: patient0, db, onUpdateDb, readOnly = fals
     const copiaPerApp = async () => {
         setMenu(false);
         try {
-            const r = await copiaPiano({ db, patient, piani: pianiDaStampare(items, ctx) });
+            const r = await copiaPiano({ db, patient, piani: pianiDaStampare(items, ctx), onUpdateDb: canSave ? onUpdateDb : undefined });
             flash(r.copiato ? 'Piano copiato: incollalo nella chat del paziente' : 'Copia non riuscita: usa il tasto nel passo Consegna del piano', r.copiato ? undefined : 'ph-warning');
         } catch (e) {
             flash(e?.message || 'Copia non riuscita', 'ph-warning');

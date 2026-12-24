@@ -27,3 +27,6 @@ dataExchange/
 - **Tabella di corrispondenza** (codice anonimo ↔ paziente): si scarica a parte e non finisce MAI nello ZIP.
 - Gli ID delle visite sono timestamp: nell'export anonimo vengono sempre rinumerati (V01, V02...), perché rivelerebbero data e ora.
 - L'allenamento si esporta da `paziente.allenamento.weeks` (oggi le schede non vengono salvate: vedi `BUGS.md`).
+
+L'anonimizzazione toglie sempre ciò che arriva dall'app del paziente (`patient.dallApp`), le chiavi dello scambio (`db.scambio`)
+e `db.appPaziente` (numero WhatsApp). Le chiavi non escono nemmeno con un'esportazione di pazienti scelti.

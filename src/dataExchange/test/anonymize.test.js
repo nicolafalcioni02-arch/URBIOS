@@ -84,3 +84,21 @@ test('l’originale resta invariato e l’esportazione non anonima conserva rott
     const { data } = JSON.parse(buildExport(db, {}).files.find((f) => f.path === 'dati_completi.json').content);
     assert.deepEqual(data.pazienti[0].rotta, prima.pazienti[0].rotta);
 });
+
+test('ciò che arriva dall’app del paziente, le chiavi dello scambio e il numero WhatsApp non escono', () => {
+    const db = {
+        scambio: { chiavi: [{ id: 'CHIAVE-SEGRETA', seme: 'SEME-SEGRETO', il: 1 }] },
+        appPaziente: { telefono: '333 999 8877', nome: 'Studio Gualtiero' },
+        utente: {},
+        pazienti: [{ ...paziente(), dallApp: { ultimo: 1, note: { n1: { id: 'n1', testo: 'mal di pancia dopo le noci' } }, messaggi: [{ il: 1, testo: 'ci sentiamo, Ermenegilda' }], arrivi: [] } }],
+    };
+    const segreti = ['CHIAVE-SEGRETA', 'SEME-SEGRETO', '999 8877', 'dopo le noci', 'ci sentiamo'];
+    OPZIONI.forEach((o) => {
+        const { files } = buildExport(db, { anonymize: o, documents: 'txt', include: { studio: true } });
+        files.forEach((f) => segreti.forEach((s) => assert.ok(!f.content.includes(s), `${s} in ${f.path}`)));
+    });
+    // un'esportazione di pochi pazienti non porta le chiavi di tutti; quella completa sì
+    const tutto = (o) => JSON.parse(buildExport(db, o).files.find((f) => f.path === 'dati_completi.json').content).data;
+    assert.equal(tutto({ scope: { mode: 'selected', ids: ['p1'] } }).scambio, undefined);
+    assert.equal(tutto({}).scambio.chiavi.length, 1);
+});

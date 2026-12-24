@@ -16,6 +16,7 @@ diet/
 │   ├── useLafCalculator.js   calcolatore LAF 24h
 │   ├── useDietPlanData.js    dati del piano (paziente/visita, calcData, targets, giorni, report, DB) + autosave
 │   ├── useDietAnalysis.js    target EFSA del paziente, report salvati, analisi bioprofilo/DRV
+├── guided/                   la schermata guidata; ciò che il paziente ha mandato («Dal paziente»: pannello e segni sui pasti) sta in ../shared/DalPaziente*, Segni, Dettagli, datiPaziente
 ├── views/                    DietMenuView, DietSidebar, FloatingActions, dietMain/ (dashboard centrale + parts/)
 ├── smartReport/              Report grafico: metrics (catalogo), reportModel (dati → serie, dato mancante ≠ zero), figure (Plotly), ReportChart, SmartReportModal
 ├── modals/                   MealEditor, MealLibrary, SaveMealToLibrary, SaveStatus, ChangeVisit,

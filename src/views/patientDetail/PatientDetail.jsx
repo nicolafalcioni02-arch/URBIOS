@@ -18,10 +18,12 @@ import { docsSummary } from '../../components/patient/info/documentsLogic';
 import { PatientNav, PatientSummary, NavSlot, PlanHome } from '../../stile/PatientNav';
 import { DietHome, TrainingHome, newDiet, newScheda } from '../../stile/PlanHome';
 import { lookOf } from '../../looks/looks';
+import { haDati } from '../../connect/scambio/letture';
+import { daLeggere } from '../../connect/scambio/smista';
 
-export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = false, onOpenAgenda, onOpenChef }) => {
+export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = false, onOpenAgenda, onOpenChef, onOpenUpdates, initialView }) => {
     // un paziente senza visite parte dall'anagrafica, gli altri dallo storico
-    const [view, setView] = useState(patient?.visite?.length ? 'history' : 'info');
+    const [view, setView] = useState(initialView || (patient?.visite?.length ? 'history' : 'info'));
     // lo stato è un dato del paziente (si cambia dall'Anagrafica)
     const status = patient?.status || 'Attivo';
     const [dietViewMode, setDietViewMode] = useState('menu');
@@ -47,7 +49,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
     const headRef = useRef(null);
     // aspetto "Nuovo": menu a sinistra con Riepilogo, al posto delle schede in alto
     const nuovo = lookOf(db) === 'nuovo' && !compact && !readOnly;
-    const [summary, setSummary] = useState(() => !!patient?.visite?.length);
+    const [summary, setSummary] = useState(() => !initialView && !!patient?.visite?.length);
     const [navSlot, setNavSlot] = useState(null);
     // sulle voci senza sottovoci non c'è il posto nel menu: serve comunque un valore, per sapere che l'aspetto è Nuovo
     const [noSlot] = useState(() => document.createElement('div'));
@@ -240,6 +242,17 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
         }
     };
 
+    // dal peso mandato dall'app: lo si porta nella nuova visita solo se il professionista lo chiede
+    const usaPeso = async (kg) => {
+        const gia = String(visitDraft.peso || '').trim();
+        if (gia && gia !== String(kg) && !await ask(`Nella visita in corso c’è già il peso ${gia} kg. Sostituirlo con ${kg} kg?`)) return;
+        updateDraft('peso', String(kg));
+        setVisitStart(null);
+        setVisitStartId(null);
+        setVisitKey((k) => k + 1);
+        goTab('visit');
+    };
+
     // da URBIOS AI: dieta o scheda nuova, col riquadro già aperto
     const aiNew = (id) => {
         if (id === 'diet') goTab('diet', newDiet(patient, onUpdateDb));
@@ -325,6 +338,9 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                 configA={configA}
                 configB={configB}
                 db={db}
+                readOnly={readOnly}
+                onUsaPeso={readOnly ? undefined : usaPeso}
+                onOpenUpdates={readOnly ? undefined : onOpenUpdates}
                 dietViewMode={dietViewMode}
                 onAi={readOnly ? null : () => setAiOpen(true)}
                 onImport={readOnly ? null : openImport}
@@ -370,6 +386,7 @@ export const PatientDetail = ({ patient, onBack, onUpdateDb, db, readOnly = fals
                         { id: 'info', label: 'Anagrafica', icon: 'ph-user', dot: !readOnly && !docsSummary(patient).completo },
                         { id: 'visit', label: 'Nuova visita', icon: 'ph-plus', primary: true },
                         { id: 'history', label: 'Storico', icon: 'ph-clock-counter-clockwise' },
+                        ...(!readOnly || haDati(patient.dallApp) ? [{ id: 'app', label: 'Dall’app', icon: 'ph-device-mobile', dot: !readOnly && daLeggere(patient) ? 'var(--accent)' : false }] : []),
                     ]}
                 />
             )}

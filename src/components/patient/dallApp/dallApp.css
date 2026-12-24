@@ -1,0 +1,72 @@
+/* Scheda paziente, sezione «Dall'app». Solo token di index.css. */
+.da { width: 100%; max-width: 760px; margin: 0 auto; padding-bottom: 24px; color: var(--ink); }
+.da-testa { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-size: 14px; color: var(--muted); }
+.da-testa b { color: var(--ink); font-weight: 600; }
+.da-seg { display: flex; width: 100%; margin-bottom: 14px; }
+.da-seg button { flex: 1; min-width: 0; padding: 8px 4px; font-size: 13.5px; white-space: nowrap; }
+.da-corpo { display: flex; flex-direction: column; gap: 10px; animation: rise .35s var(--ease) backwards; }
+.da-vuoto { padding: 34px 16px; text-align: center; font-size: 14px; color: var(--muted); border: 1px dashed var(--line); border-radius: 18px; }
+.da-altri { align-self: center; }
+
+.da-peso-testa { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.da-cifra { font-size: 40px; font-weight: 600; letter-spacing: -.035em; line-height: 1; font-variant-numeric: tabular-nums; }
+.da-cifra small { font-size: 16px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.da-sotto { margin-top: 6px; font-size: 13px; color: var(--muted); }
+.da-grafico { margin: 16px 0 0; }
+.da-grafico-riga { display: flex; align-items: stretch; gap: 8px; }
+.da-grafico svg { flex: 1; min-width: 0; width: 100%; height: auto; overflow: visible; }
+.da-scala { display: flex; flex-direction: column; justify-content: space-between; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.da-grafico figcaption { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11.5px; color: var(--muted); }
+.da-linea { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.da-area { fill: var(--accent); opacity: .07; }
+.da-punto { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+.da-ultimo { fill: var(--accent); stroke: var(--surface); stroke-width: 3; }
+
+.da-righe li, .da-pasto li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.da-righe li:first-child { border-top: 0; padding-top: 0; }
+.da-righe li:last-child { padding-bottom: 0; }
+.da-prima::first-letter, .da-sotto::first-letter, .da-voce summary b::first-letter, .da-voce summary small::first-letter { text-transform: uppercase; }
+.da-righe b, .da-pasto b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.da-voce summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; min-height: 40px; }
+.da-voce summary::-webkit-details-marker { display: none; }
+.da-voce summary > span { flex: 1; min-width: 0; }
+.da-voce summary b { display: block; font-size: 15px; font-weight: 600; }
+.da-voce summary small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+.da-voce summary em { font-style: normal; font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.da-voce summary > i { color: var(--muted); transition: transform .25s var(--ease); }
+.da-voce[open] summary > i { transform: rotate(180deg); }
+.da-esercizio, .da-pasto { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.da-esercizio > p, .da-pasto > p { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.da-pasto > p small { font-weight: 500; color: var(--muted); }
+.da-esercizio ol { counter-reset: serie; }
+.da-esercizio li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 3px 0; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.da-esercizio li::before { counter-increment: serie; content: counter(serie); flex: none; width: 18px; color: var(--muted); font-size: 12px; }
+.da-esercizio q { flex: 1 1 100%; margin-left: 28px; color: var(--muted); font-size: 13px; }
+.da-pasto li { border-top: 0; padding: 3px 0; font-size: 13.5px; }
+.da-pasto li > span { min-width: 0; }
+.da-pasto li small { display: block; font-size: 12px; color: var(--muted); }
+
+.da-note li { padding: 11px 0; border-top: 1px solid var(--line); }
+.da-note li:first-child { border-top: 0; padding-top: 0; }
+.da-note li:last-child { padding-bottom: 0; }
+.da-note small { display: block; font-size: 12px; color: var(--muted); }
+.da-note p { margin-top: 3px; font-size: 14.5px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.da-azioni { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.da-azioni > * { flex: 1 1 auto; text-decoration: none; }
+.da-azioni .vw-back { flex: 0 1 auto; }
+.da-azioni i { font-size: 18px; }
+.da-nota { margin-top: 8px; font-size: 12.5px; line-height: 1.45; color: var(--muted); text-align: center; }
+.da-avviso { display: flex; gap: 9px; align-items: flex-start; margin: 10px 0; padding: 11px 13px; border-radius: 12px; background: var(--soft); border-left: 3px solid var(--warn); font-size: 13.5px; line-height: 1.45; }
+.da-avviso i { font-size: 17px; flex: none; margin-top: 1px; }
+.da-testo { height: 6rem; margin-top: 8px; font: 12px/1.4 ui-monospace, monospace; }
+
+.da-niente { text-align: center; padding: 30px 22px; }
+.da-segno { width: 56px; height: 56px; margin: 0 auto 14px; display: grid; place-items: center; border-radius: 999px; background: var(--soft); font-size: 27px; }
+.da-niente h3 { font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+.da-niente ol { max-width: 400px; margin: 18px auto 22px; text-align: left; counter-reset: passo; }
+.da-niente li { display: flex; gap: 12px; padding: 9px 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.da-niente li::before { counter-increment: passo; content: counter(passo); flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; }
+.da-niente li b { color: var(--ink); font-weight: 600; }
+.da-niente .vw-next { margin: 0 auto; }

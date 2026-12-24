@@ -5,6 +5,7 @@ import { oneRmFor } from '../logic/analysis';
 import { blankExercise, genId } from '../logic/trainingModel';
 import { isNuovo } from '../tools/ui';
 import { CellNuovo } from './CellNuovo';
+import { SegnoEsercizio } from '../../shared/Segni';
 
 // Pannello della griglia: UN esercizio, una settimana alla volta.
 // In alto il nome dell'esercizio, poi le settimane (si passa dall'una all'altra senza chiudere), sotto le sue serie.
@@ -51,6 +52,7 @@ export const CellPanel = ({ weeks, setWeeks, dayIndex, exKey, startWeekId, massi
                 <div className="t-root dg-page t-cell-body">
                     {ex ? (
                         <>
+                            <SegnoEsercizio nome={name} serie={ex.sets} bersaglio={{ weekId: week.id, exId: ex.id }} inline />
                             <div className="t-setc-list">
                                 <div className="t-setc-row t-setc-head" aria-hidden="true">
                                     <span>#</span>

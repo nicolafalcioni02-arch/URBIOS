@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { InstallaIphone } from '../../views/InstallaIphone.jsx';
 
-// Proposta di installazione sul telefono, alla prima apertura: va fatta PRIMA di collegarsi,
+// Proposta di installazione sul telefono, alla prima apertura: va fatta PRIMA di aggiungere il piano,
 // perché su iPhone l'app installata ha un archivio separato da quello di Safari.
 let prompt = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; });

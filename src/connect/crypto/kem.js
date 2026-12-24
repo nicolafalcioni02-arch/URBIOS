@@ -4,7 +4,8 @@ import { ml_kem768_x25519 as xwing } from '@noble/post-quantum/hybrid.js';
 
 export const LENGTHS = xwing.lengths;
 
-export const generateKeys = () => xwing.keygen();
+// Senza seme: coppia nuova. Con un seme di 32 byte: sempre la stessa coppia (chiave ricavata, mai salvata intera).
+export const generateKeys = (seed) => xwing.keygen(seed);
 
 // Mittente: ottiene (cipherText da inviare, sharedSecret da usare con HKDF).
 export const encapsulate = (publicKey) => xwing.encapsulate(publicKey);

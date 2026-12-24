@@ -4,6 +4,7 @@
 // I dati si generano con: node archivio_demo/genera.mjs
 // Nota di biologia: come in ogni buona pinocitosi, l'esempio entra in una vescicola (la vista) e non attraversa mai la membrana del file.
 import data from './esempio.json';
+import { dallAppEsempio } from './dallApp.js';
 
 export const EXAMPLE_ID = data.paziente.id;
 export const isExample = (p) => !!p && (p.esempio === true || p.id === EXAMPLE_ID);
@@ -11,7 +12,11 @@ const isExampleRecipe = (r) => !!r && r.esempio === true;
 const isExampleMenu = (m) => !!m && m.esempio === true;
 
 // stato iniziale dell'esempio (copia nuova a ogni apertura dell'archivio)
-export const freshExample = () => JSON.parse(JSON.stringify({ patient: data.paziente, recipes: data.ricette, menus: data.menus || [] }));
+export const freshExample = () => {
+    const ex = JSON.parse(JSON.stringify({ patient: data.paziente, recipes: data.ricette, menus: data.menus || [] }));
+    ex.patient.dallApp = dallAppEsempio(ex.patient);
+    return ex;
+};
 
 // database vero + esempio → quello che vede l'app
 export const withExample = (db, ex) => {

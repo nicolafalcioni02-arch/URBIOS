@@ -6,6 +6,7 @@ import './patient.css';
 import './retro.css'; // aspetto "Retrò": attivo solo con <html data-look="retro">
 import './app.css'; // benvenuto, dieta e scheda nel dettaglio, tastiera
 import './ui/mondo/mondo.css'; // le schermate a bollicine
+import './ui/scambio.css'; // scambio col professionista: richiamo, invio, note, cambio
 import { applySavedLook } from './aspetto.js';
 
 // Da computer (mouse e finestra larga) l'app sta dentro un iPhone: un iframe di sé stessa, largo come il telefono,

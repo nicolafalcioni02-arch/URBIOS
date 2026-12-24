@@ -11,6 +11,7 @@ import { useRetro } from '../aspetto.js';
 import { RetroScheda } from './retro/RetroScheda.jsx';
 import { TempoBar, parseTempo } from './Tempo.jsx';
 import { TastoFigura, useFigure } from './Figura.jsx';
+import { NotaPiano, noteSu } from './NotaPiano.jsx';
 import { arr, estMinutes, parseSets, parseRest, sessionKey, daySets, suggestLoad, fmtKg, fmtDay, ymd, dayStatus, sessionDate, parseDrop, gruppo, testoDrop, tempoOfSet, testoExtra } from './logic.js';
 
 
@@ -45,7 +46,7 @@ const Mossa = ({ e, figure }) => {
 // una riga sola sotto il nome: che cosa c'è oltre alle serie normali
 const Extra = ({ voci }) => { const t = voci.filter(Boolean).join(', '); return t ? <em>Con {t.charAt(0).toLowerCase() + t.slice(1)}</em> : null; };
 
-const Esercizio = ({ e, i, fatte, log, compagni, lega, segue }) => {
+const Esercizio = ({ rt, e, i, fatte, log, compagni, lega, segue }) => {
     const [aperto, setAperto] = useState(false), figure = useFigure(e.nome);
     const { n, reps } = parseSets(e.serie), finito = fatte >= n;
     const quante = reps.includes('/') ? reps.split('/').map((x) => x.trim()).filter(Boolean).join('-') : reps;
@@ -71,7 +72,7 @@ const Esercizio = ({ e, i, fatte, log, compagni, lega, segue }) => {
                     <i aria-label={finito ? 'Fatto' : 'Esercizio ' + (i + 1)}>{finito ? <Icon name="check" size={14} /> : i + 1}</i>
                 </span>
                 <span className="sch-testo">
-                    <span className="sch-nome"><b>{e.nome}</b><Icon name="info" size={19} /></span>
+                    <span className="sch-nome"><b>{e.nome}</b><Icon name="info" size={19} />{noteSu(log, 'esercizio', e.nome).length > 0 && <Icon name="note" size={17} />}</span>
                     {fatte > 0 && !finito ? <em>Fatte {fatte} di {n}</em> : <Extra voci={[risc && 'Riscaldamento', drop && 'drop set', defat && 'defaticamento']} />}
                 </span>
                 {/* serie × ripetizioni; il carico, che spesso il professionista non indica, sta dietro la «i» */}
@@ -90,6 +91,7 @@ const Esercizio = ({ e, i, fatte, log, compagni, lega, segue }) => {
                         {drop ? <p>{drop}</p> : null}
                         {defat ? <p><b>Alla fine, defaticamento:</b> {defat}</p> : null}
                         {ultimo ? <p className="sch-ultima">L'ultima volta <b>{fmtKg(ultimo)} kg</b>{sug && sug.kg !== ultimo ? <>, oggi prova <b>{fmtKg(sug.kg)} kg</b></> : null}</p> : null}
+                        <NotaPiano rt={rt} tipo="esercizio" su={e.nome} />
                         <button type="button" className="sch-chiudi" onClick={() => setAperto(false)}>Ho capito</button>
                     </div>
                 </Sheet>, document.body)}
@@ -134,7 +136,7 @@ export const TrainDetail = ({ rt, id, w0 = 0, d0 = 0, onBack, onStart, azioni })
             <div className="sc-corpo">
                 <ol className="sch-es">
                     {exs.map((e, i) => { const [a, b] = gruppo(exs, i); return (
-                        <Esercizio key={w + '-' + d + '-' + i} e={e} i={i} fatte={arr(sess[i]).length} log={log}
+                        <Esercizio key={w + '-' + d + '-' + i} rt={rt} e={e} i={i} fatte={arr(sess[i]).length} log={log}
                             compagni={exs.slice(a, b + 1).filter((x) => x !== e).map((x) => x.nome)} lega={i < b} segue={i > a} />
                     ); })}
                 </ol>

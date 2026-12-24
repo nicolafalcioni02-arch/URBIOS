@@ -343,3 +343,28 @@ test('cartella senza archivio, o con un file dell’iPhone ancora a metà: non s
     await assert.rejects(readFolder(dir), { code: 'VUOTA' });
     assert.ok(!dir.files.has(MAIN));
 });
+
+test('aggiornamenti dall’app letti su due dispositivi: si tengono tutti', () => {
+    const rec = (il, seq, extra) => ({ v: 1, seq, ultimo: il, allenamenti: {}, pasti: {}, extra: {}, pesi: {}, note: {}, messaggi: [{ il, testo: `messaggio ${seq}` }], arrivi: [{ il, seq, su: il, n: {} }], ...extra });
+    const primo = rec(100, 1, { pesi: { '2026-12-01': { data: '2026-12-01', kg: 70 } } });
+    const base = start();
+    P(base, '1').dallApp = primo;
+    base.appPaziente = { testo: 'Ehi, come va? Aggiornami su tutto quanto!' };
+    const mio = copy(base), suo = copy(base);
+    const su = (db, r) => { const d = P(db, '1').dallApp; Object.assign(d, { seq: r.seq, ultimo: r.ultimo, pesi: { ...d.pesi, ...r.pesi }, messaggi: [...d.messaggi, ...r.messaggi], arrivi: [...d.arrivi, ...r.arrivi] }); };
+    su(mio, rec(200, 2, { pesi: { '2026-12-08': { data: '2026-12-08', kg: 69 } } }));
+    su(suo, rec(300, 3, { pesi: { '2026-12-15': { data: '2026-12-15', kg: 68 } } }));
+    P(suo, '1').dallApp.letto = 300;
+    mio.appPaziente.testo = 'Allora, come procede questa settimana di lavoro?';
+    suo.appPaziente.testo = 'Com’è andata? Scrivimi due righe quando puoi.';
+
+    for (const b of [base, undefined]) {
+        const { data } = merge3(b, mio, suo);
+        const d = P(data, '1').dallApp;
+        assert.deepEqual(Object.keys(d.pesi).sort(), ['2026-12-01', '2026-12-08', '2026-12-15']);
+        assert.deepEqual(d.arrivi.map((a) => a.seq), [1, 2, 3]);
+        assert.equal(d.messaggi.length, 3);
+        assert.deepEqual([d.seq, d.ultimo, d.letto], [3, 300, 300]);
+        assert.equal(data.appPaziente.testo, mio.appPaziente.testo);
+    }
+});

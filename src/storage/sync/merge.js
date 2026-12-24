@@ -5,6 +5,8 @@
 // Stesso dato cambiato da entrambi: testi lunghi ed elenchi semplici si tengono tutti e due, altrimenti vale `mine`
 // (l'altro resta nello Storico). Senza `base` non si cancella mai nulla.
 
+import { unisciDallApp } from './dallApp.js';
+
 const DEVICE_KEYS = new Set(['connect']); // impostazioni di QUESTO dispositivo: non viaggiano
 const STAMPS = new Set(['updatedAt', 'savedAt', 'lastSavedAt']); // vale la più recente
 const NAMES = { pazienti: 'Paziente', visite: 'Visita', schede: 'Scheda', fatture: 'Fattura', agenda: 'Appuntamento', spese: 'Spesa', diet_food_db: 'Alimento', diet_meal_library: 'Ricetta', chef_menus: 'Menù', training_exercise_db: 'Esercizio', formule: 'Formula' };
@@ -84,6 +86,7 @@ export const merge3 = (base, mine, theirs, prefix = '', deleted = new Map()) => 
             recovered.push(ctx.label); // cancellato di là ma modificato qui: resta
             return m;
         }
+        if (ctx.key === 'dallApp' && isObj(m) && isObj(t)) return unisciDallApp(m, t); // si accumula: non si sceglie
         if (isObj(m) && isObj(t)) {
             const out = {};
             new Set([...Object.keys(m), ...Object.keys(t)]).forEach((k) => {
@@ -100,7 +103,8 @@ export const merge3 = (base, mine, theirs, prefix = '', deleted = new Map()) => 
         if (STAMPS.has(key)) return String(t) > String(m) ? t : m;
         if (key === 'schemaVersion') return Math.max(m, t);
         conflicts.push({ id: ctx.id, label: ctx.label, mine: describe(m), theirs: describe(t) });
-        return canBoth(m, t) ? both(m, t) : m;
+        // le impostazioni dell'app paziente non si incollano una sotto l'altra: il messaggio resta uno
+        return canBoth(m, t) && ctx.path[0] !== 'appPaziente' ? both(m, t) : m;
     };
 
     // il nome di un elenco (pazienti, visite...) non si ripete: lo dice già la voce che contiene

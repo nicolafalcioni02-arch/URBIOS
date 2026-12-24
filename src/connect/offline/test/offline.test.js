@@ -9,7 +9,7 @@ import tabella from '../../../patient/data/micro.js';
 const msg = (extra = {}) => ({ v: 1, t: 'doc.put', ref: 'r'.repeat(22), docId: 'c1.' + 'd'.repeat(22), kind: 'diet', rev: 5, parentRev: null, title: 'Piano alimentare', body: { giorni: [{ titolo: 'Lunedì', pasti: [] }] }, at: 5, ...extra });
 
 test('andata e ritorno: QR in qualsiasi ordine e messaggio incollato', async () => {
-    const lista = [msg({ body: { note: Array.from({ length: 300 }, () => randomBytes(24).toString('base64')) } })];
+    const lista = [msg({ body: { giorni: [], note: Array.from({ length: 300 }, () => randomBytes(24).toString('base64')) } })];
     const bytes = await impacchetta(lista);
     const pezzi = pezziQr(bytes);
     assert.ok(pezzi.length > 3 && pezzi.every((p) => ePezzo(p) && p.length <= PEZZO + 8));
@@ -23,7 +23,7 @@ test('andata e ritorno: QR in qualsiasi ordine e messaggio incollato', async () 
 });
 
 test('un altro foglio ricomincia la raccolta, senza mescolare', () => {
-    const a = pezziQr(randomBytes(2000)), b = pezziQr(randomBytes(2000));
+    const a = pezziQr(randomBytes(2 * PEZZO + 200)), b = pezziQr(randomBytes(2 * PEZZO + 200));
     const r = creaRaccolta();
     r.aggiungi(a[0]); r.aggiungi(a[1]);
     assert.equal(r.aggiungi(b[2]).presi, 1);
@@ -38,4 +38,10 @@ test('entra solo un piano: ritiri, scollegamenti e dati rovinati sono rifiutati'
 test('la tabella delle vitamine del telefono è quella del database di serie', () => {
     const db = JSON.parse(readFileSync(new URL('../../../components/patient/diet/data/foodDB.json', import.meta.url)));
     assert.deepEqual(tabella, db.map((f) => [f.name, microTesto(f)]).filter((x) => x[1]));
+});
+
+test('un piano scritto male non entra', async () => {
+    for (const body of [null, { giorni: 5 }, { giorni: [null] }, { giorni: [{ pasti: [{ voci: [{ n: {} }] }] }] }, { giorni: [{ pasti: {} }] }])
+        await assert.rejects(async () => apri(await impacchetta([msg({ body })])));
+    await assert.rejects(async () => apri(await impacchetta([msg({ kind: 'training', body: { settimane: [null] } })])));
 });

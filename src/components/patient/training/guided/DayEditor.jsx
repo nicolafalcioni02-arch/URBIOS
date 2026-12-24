@@ -4,6 +4,7 @@ import { ExerciseCard } from '../views/dayEditor/ExerciseCard';
 import { analyzeDay, oneRmFor } from '../logic/analysis';
 import { summarizeSets } from '../logic/trainingModel';
 import { ssClean, ssCanon, ssToggle } from './trainingGuidedLogic';
+import { TestoEsercizio } from '../../shared/Segni';
 
 // Editor di un giorno di allenamento, direttamente nella pagina (non più in una finestra).
 // Riusa la scheda-esercizio con tutte le funzioni: serie, carico, %1RM, RPE, tempo, superserie, riscaldamento, foto.
@@ -136,6 +137,7 @@ export const DayEditor = ({ week, day, exerciseDB, suggestions, massimali, analy
                                         <span>
                                             <b>{labels[e.id] ? `${labels[e.id]} · ` : ''}{e.name || 'Esercizio senza nome'}</b>
                                             <small>{riga(e)}</small>
+                                            <TestoEsercizio nome={e.name} serie={e.sets} />
                                         </span>
                                         <i className="ph ph-caret-right"></i>
                                     </button>

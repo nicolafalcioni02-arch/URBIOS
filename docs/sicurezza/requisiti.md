@@ -1,6 +1,8 @@
 # Requisiti SEC-xx (spec integrale spezzata)
 Stato: ☐ da fare · ◐ in corso · ☑ fatto+testato. Sezioni = numeri della specifica originale.
 
+> **D-23 (2026-12-24):** il collegamento online è stato messo da parte. I requisiti di `identity`, `pairing`, `ratchet`, `envelope`, `transport`, `audit`, `consent`, `config` (SEC-02, 03, 15, 16, 20..46, 51..55, 60..62, 71, 75, 76, 80..96, 120, 121, 130) sono **sospesi**: il loro codice è nell'archivio della prova. Valgono oggi per `crypto`, `offline`, `scambio`, `documents`, `persist` (D-22, D-24).
+
 | ID | Requisito (sintesi) | Sez. | Modulo | Stato |
 |---|---|---|---|---|
 | SEC-01 | Local-first, offline-first, nessun server che veda chiaro | 1 | tutti | ☐ |

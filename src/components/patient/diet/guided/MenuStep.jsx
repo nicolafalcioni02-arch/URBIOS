@@ -9,6 +9,7 @@ import { createPortal } from 'react-dom';
 import { useCompact } from '../../../../hooks/useCompact';
 import { ActionSheet } from '../../../mobile/MobileChrome';
 import { MenuTable } from './MenuTable';
+import { PuntoPasto, SegnoPasto } from '../../shared/Segni';
 import { FoodPicker } from './FoodPicker';
 import { PortionAmount } from './PortionAmount';
 import { SubsModal } from './SubsModal';
@@ -276,7 +277,7 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
                         const on = m.id === (day.meals.find((x) => x.id === pasto) || day.meals[0]).id;
                         return (
                             <button key={m.id} type="button" role="tab" aria-selected={on} className={`${on ? 'on' : ''} ${m.items.length ? 'pieno' : ''}`} onClick={() => setPasto(m.id)}>
-                                <b>{m.title || 'Pasto'}</b>
+                                <b>{m.title || 'Pasto'} <PuntoPasto nome={m.title} /></b>
                                 <small>{Math.round(mealKcal(m))}{budgetFor(m) ? ` / ${budgetFor(m)}` : ''} kcal</small>
                             </button>
                         );
@@ -298,6 +299,7 @@ export const MenuStep = ({ calcData, targets, dietDays, setDietDays, foodDB, mea
                                 <i className="ph-bold ph-dots-three"></i>
                             </button>
                         </div>
+                        <SegnoPasto nome={meal.title} inline={compact} />
                         {budget > 0 && (
                             <div className="dg-bar mt-2">
                                 <i style={{ width: `${Math.min(100, (mk / budget) * 100)}%`, background: mk > budget * 1.15 ? '#C2413A' : '#121317' }}></i>

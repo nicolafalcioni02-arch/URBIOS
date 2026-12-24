@@ -139,7 +139,7 @@ export const DeliverStep = ({ db, patient, targets, dietDays, visitaAttiva, onUp
 
             <div className="grid sm:grid-cols-2 gap-3 mt-5">
                 <Action primary icon="ph-printer" title="Anteprima e stampa" sub="Il piano pronto da consegnare" onClick={onPrint} />
-                <SendToPatient db={db} patient={patient} kind="diet" source={{ visit: visitaAttiva }} status={statusOf(visitaAttiva).id} onUpdateDb={onUpdateDb} />
+                <SendToPatient db={db} patient={patient} kind="diet" source={{ visit: visitaAttiva }} onUpdateDb={onUpdateDb} />
                 <Action icon="ph-chart-line-up" title="Grafici" sub="Macro, kcal e andamento (si aggiungono alla stampa)" onClick={onChart} />
                 <Action icon="ph-stethoscope" title="Analisi nutrienti" sub="Vitamine, minerali e valori di riferimento" onClick={onAnalysis} />
             </div>

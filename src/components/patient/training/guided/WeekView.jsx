@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { ExercisePicker } from './ExercisePicker';
 import { genId, isWorkSet as isWork } from '../logic/trainingModel';
 import { Info } from '../tools/ui';
+import { SegnoEsercizio } from '../../shared/Segni';
 
 // Aspetto Nuovo: la scheda una settimana alla volta. Ogni riga è un esercizio; si può cambiare anche in una sola settimana.
 const FIELDS = [['reps', 'Ripetizioni'], ['load', 'Kg'], ['rpe', 'Sforzo (RPE)'], ['rec', 'Recupero']];
@@ -137,6 +138,7 @@ export const WeekView = ({ weeks, setWeeks, d, week, onWeekId, onAddWeek, onDeta
                                         <button type="button" onClick={() => setSwap(e.name)} title="Cambia esercizio">
                                             {sigs[norm(e.name)] && <b>{sigs[norm(e.name)]} </b>}{e.name}
                                         </button>
+                                        <SegnoEsercizio nome={e.name} serie={e.sets} bersaglio={{ weekId: week.id, dayIndex: d, nome: e.name }} />
                                         <span className="adds">
                                             {EXTRA.map(([t, l]) => <button key={t} type="button" onClick={() => addExtra(e.name, t)}>+ serie di {l.toLowerCase()}</button>)}
                                         </span>

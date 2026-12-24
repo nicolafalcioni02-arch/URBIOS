@@ -112,7 +112,7 @@ export const DeliverStep = ({ db, patient, schedaId, onUpdateDb, weeks, header, 
 
             <div className="grid sm:grid-cols-2 gap-3 mt-5">
                 <Action primary icon="ph-printer" title="Anteprima e stampa" sub="La scheda pronta da consegnare" onClick={onPrint} />
-                <SendToPatient db={db} patient={patient} kind="training" source={{ id: schedaId, scheda: { ...header, weeks } }} status={header.stato} onUpdateDb={onUpdateDb} />
+                <SendToPatient db={db} patient={patient} kind="training" source={{ id: schedaId, scheda: { ...header, weeks } }} onUpdateDb={onUpdateDb} />
                 {/* in Nuovo questi tre stanno nella Scheda, sotto la tabella */}
                 {!nuovo && (
                     <>

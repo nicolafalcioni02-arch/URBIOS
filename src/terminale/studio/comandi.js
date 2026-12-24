@@ -3,18 +3,18 @@ import { r } from '../testo';
 import { elencoPazienti } from '../anagrafica';
 import { cercaPazienti, righeAlimenti, righeEsercizi, righeRicette } from './ricerca';
 
-const VISTE = [['agenda', /^(agenda|calendario)$/], ['fatture', /^(fatture|fattura|contabilita|contabilità)$/], ['ricette', /^(ricette|chef|cucina|menu|menù)$/]];
+const VISTE = [['aggiornamenti', /^(aggiornamenti|messaggi)$/], ['agenda', /^(agenda|calendario)$/], ['fatture', /^(fatture|fattura|contabilita|contabilità)$/], ['ricette', /^(ricette|chef|cucina|menu|menù)$/]];
 const SEZIONI = [
-    ['profilo', /profilo/], ['fatturazione', /fatturazione/], ['documenti', /documenti|privacy/], ['agenda', /orari|agenda|visite/], ['aspetto', /aspetto|grafica/],
-    ['formule', /formule/], ['dati', /dati|importa|esporta/], ['salvataggio', /salvataggio|backup/], ['sicurezza', /sicurezza|password|cifra/], ['connettivita', /connett|collegament/],
+    ['app', /\bapp\b|whatsapp/], ['profilo', /profilo/], ['fatturazione', /fatturazione/], ['documenti', /documenti|privacy/], ['agenda', /orari|agenda|visite/], ['aspetto', /aspetto|grafica/],
+    ['formule', /formule/], ['dati', /dati|importa|esporta/], ['salvataggio', /salvataggio|backup/], ['sicurezza', /sicurezza|password|cifra/],
 ];
 
 export const COMANDI_STUDIO = [
     {
-        id: 'vai', alias: [], gruppo: 'Muoversi', uso: 'vai <agenda | fatture | ricette>', fa: 'aprire agenda, contabilità o Chef',
+        id: 'vai', alias: [], gruppo: 'Muoversi', uso: 'vai <agenda | fatture | ricette | aggiornamenti>', fa: 'aprire agenda, contabilità, Chef o gli aggiornamenti dei pazienti',
         esegui: ({ arg }) => {
             const v = VISTE.find(([, re]) => re.test(arg.toLowerCase()));
-            return v ? { righe: [], azione: 'vista', vista: v[0], dice: `apre ${v[0]}` } : { righe: [r('Dove? Scrivi vai agenda, vai fatture o vai ricette.')] };
+            return v ? { righe: [], azione: 'vista', vista: v[0], dice: `apre ${v[0]}` } : { righe: [r('Dove? Scrivi vai agenda, vai fatture, vai ricette o vai aggiornamenti.')] };
         },
     },
     {

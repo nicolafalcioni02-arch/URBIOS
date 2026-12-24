@@ -114,6 +114,10 @@ export const anonymizeDb = (srcDb, opts = defaultAnonOptions()) => {
     const isTextKey = (k) => opts.removeFreeText && (textKeys.has(k) || FREE_TEXT_KEY_RE.test(k));
 
     if (!opts.includeProfessional) db.utente = {};
+    // chiavi dello scambio col paziente e impostazioni dell'app (col numero di telefono): non escono mai
+    delete db.scambio;
+    delete db.appPaziente;
+    delete db.connect;
     const usedCodes = new Set();
 
     db.pazienti = (db.pazienti || []).map((p0) => {
@@ -142,6 +146,13 @@ export const anonymizeDb = (srcDb, opts = defaultAnonOptions()) => {
             delete p.rotta;
             bump('Dati di Rotta (diario, appunti, obiettivi, professionisti esterni)');
         }
+        // ---- ciò che il paziente ha mandato dall'app (diario, allenamenti, pesi, messaggi): si toglie sempre ----
+        if (p.dallApp !== undefined) {
+            delete p.dallApp;
+            bump('Dati mandati dall’app del paziente');
+        }
+        delete p.connessione;
+
         const birth = p0.dataNascita;
         if (birth) {
             const refDate = firstStr || new Date().toISOString().slice(0, 10);

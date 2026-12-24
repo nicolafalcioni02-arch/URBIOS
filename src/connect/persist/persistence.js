@@ -19,6 +19,7 @@ export const createPersistence = ({ kv, parts, getDek }) => {
         const obj = {};
         for (const [n, p] of Object.entries(parts)) obj[n] = p.snapshot();
         const dek = getDek();
+        if (!dek.some(Boolean)) throw new Error('chiave azzerata');   // non si scrive mai con una chiave già cancellata
         await kv.put(STATE, await sealState(dek, STATE, next, obj));
         await kv.put(ANCHOR, await sealState(dek, ANCHOR, next, { gen: next }));
         gen = next;

@@ -5,13 +5,14 @@ import { statusById } from '../components/patient/shared/planCommon';
 import { planDateInfo, planSummaryOf, statusOf } from '../components/patient/diet/guided/guidedLogic';
 import { useNavArrows } from './useNavArrows';
 import { getSchede } from '../components/patient/training/logic/trainingModel';
+import { daLeggere } from '../connect/scambio/smista';
 
 // Nuova visita mette qui le sue fasi (null = non siamo nell'aspetto Nuovo)
 export const NavSlot = createContext(null);
 
 const ITEMS = [
     ['summary', 'Riepilogo'], ['info', 'Anagrafica'], ['history', 'Storico'],
-    ['visit', 'Visita'], ['diet', 'Dieta'], ['Allenamento', 'Allenamento'],
+    ['visit', 'Visita'], ['diet', 'Dieta'], ['Allenamento', 'Allenamento'], ['app', 'Dall’app'],
 ];
 
 // Nuovo: la freccia di un piano aperto da "Dieta"/"Allenamento" torna alla loro pagina iniziale
@@ -28,7 +29,7 @@ export const PatientNav = ({ patient, active, onBack, onPick, setSlot, bare, onA
         <div className="pn-who">{patient.nome} {patient.cognome}</div>
         {ITEMS.map(([id, label]) => (
             <React.Fragment key={id}>
-                <button className={`pn-item ${active === id && !aiOn ? 'on' : ''}`} onClick={() => onPick(id)}>{label}</button>
+                <button className={`pn-item ${active === id && !aiOn ? 'on' : ''}`} onClick={() => onPick(id)}>{label}{id === 'app' && daLeggere(patient) && <span className="agg-nuovo" role="img" aria-label="Novità"></span>}</button>
                 {/* fasi, diete o passi della voce aperta */}
                 {active === id && !bare && ['visit', 'diet', 'Allenamento'].includes(id) && <div ref={setSlot} />}
             </React.Fragment>

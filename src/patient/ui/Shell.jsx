@@ -12,6 +12,7 @@ import { Peso } from './Peso.jsx';
 import { MealSheet, ExtraSheet, WeightSheet } from './MealSheet.jsx';
 import { VisitSheet, NotesSheet, ShopSheet } from './Tools.jsx';
 import { Settings } from './Settings.jsx';
+import { Aggiorna } from './Aggiorna.jsx';
 import { nextMeal } from './logic.js';
 import { useRetro } from '../aspetto.js';
 
@@ -33,7 +34,7 @@ const Dock = ({ tab, tabs, go }) => {
 
 // Struttura dell'app paziente: 4 tab con dock a capsula, dettaglio scheda, allenamento guidato, dieta e registro pasto.
 // Senza aspetto retrò le 4 schermate principali sono le forme di bollicine (ui/mondo); il dettaglio si apre solo su richiesta.
-export const Shell = ({ rt, onRefresh, onReconnect, onLock, onForget, initial, onWhere }) => {
+export const Shell = ({ rt, onAggiungi, onRecupera, onLock, onForget, initial, onWhere }) => {
     // dopo il blocco si rientra nell'allenamento (se lasciato da meno di 30 minuti e il piano esiste ancora)
     const [tab, setTab] = useState('home'), [sub, setSub] = useState(() => (initial && initial.name === 'live' && Date.now() - initial.at < 30 * 60000 && rt.docs.get(initial.id) ? initial : null)), [sheet, setSheet] = useState(null);
     // «Inizia»: schermata viola a tutto schermo con il saluto, poi parte l'allenamento
@@ -58,7 +59,8 @@ export const Shell = ({ rt, onRefresh, onReconnect, onLock, onForget, initial, o
         if (k === 'me') go('me');
         else if (k === 'weight') setSheet({ kind: 'weight' });
         else if (k === 'extra') setSheet({ kind: 'extra' });
-        else if (k === 'visit' || k === 'notes' || k === 'shop') setSheet({ kind: k });
+        else if (k === 'recupera') onRecupera();
+        else if (k === 'visit' || k === 'notes' || k === 'shop' || k === 'aggiorna') setSheet({ kind: k });
         else if (k === 'eat') { const m = nextMeal(docs, rt.docs.get, rt.log.get()); setTab('diet'); setSub(m ? { name: 'diet', id: m.docId } : null); if (m) setSheet({ kind: 'meal', ...m }); }
     };
     // con le bollicine tutto sta a tutta altezza; il retrò tiene le sue schermate
@@ -69,7 +71,7 @@ export const Shell = ({ rt, onRefresh, onReconnect, onLock, onForget, initial, o
     // la scheda di un giorno si apre dalla strada: indietro torna lì
     const indietro = () => setSub(sub.da === 'percorso' ? { name: 'percorso', id: sub.id } : sub.da === 'archivio' ? { name: 'archivio' } : null);
     if (sub && sub.name === 'train') body = <TrainDetail rt={rt} id={sub.id} w0={sub.w} d0={sub.d} onBack={indietro} onStart={avvia} />;
-    else if (tab === 'home') body = <Home rt={rt} onNav={nav} onAct={act} onReconnect={onReconnect} />;
+    else if (tab === 'home') body = <Home rt={rt} onNav={nav} onAct={act} />;
     else if (tab === 'train' && retro) body = schede(sub && sub.name === 'archivio' ? 'archivio' : 'scheda');
     else if (tab === 'train') body = sub && (sub.name === 'archivio' || sub.name === 'analisi') ? schede(sub.name)
         : sub && sub.name === 'percorso' ? <Palestra rt={rt} id={sub.id} finito={sub.fine} onBack={() => setSub({ name: 'archivio' })} onScheda={(s) => setSub({ name: 'train', ...s, da: 'percorso' })} />
@@ -78,11 +80,13 @@ export const Shell = ({ rt, onRefresh, onReconnect, onLock, onForget, initial, o
     else if (tab === 'diet') body = sub && sub.name === 'tutta' ? <Nutrition rt={rt} onMeal={meal} onExtra={extra} onBack={() => setSub(null)} />
         : <Pasti rt={rt} onMeal={meal} onExtra={extra} onTutta={() => setSub({ name: 'tutta' })} />;
     else if (tab === 'weight') body = <Peso rt={rt} onFatto={() => go('home')} onAndamento={() => setSheet({ kind: 'weight', leggi: true })} />;
-    else body = <Settings rt={rt} onAct={act} onBack={() => go('home')} onLock={onLock} onForget={onForget} onRefresh={onRefresh} onReconnect={onReconnect} />;
+    else body = <Settings rt={rt} onAct={act} onBack={() => go('home')} onLock={onLock} onForget={onForget} onAggiungi={onAggiungi} />;
     return (
         <>
-            <div key={tab + '|' + (sub ? sub.name : '')} className={'pt-main pt-enter' + (piena ? ' is-pa' : tab === 'home' && !sub ? ' is-fit' : '')}>{body}</div>
-            {!(sub && sub.name === 'train') && (
+            {/* «Aggiorna» è una schermata intera: prende il posto di quella sotto, così ha le sue bollicine */}
+            {sheet && sheet.kind === 'aggiorna' ? <div key="aggiorna" className="pt-main pt-enter is-pa"><Aggiorna rt={rt} onClose={() => setSheet(null)} /></div>
+                : <div key={tab + '|' + (sub ? sub.name : '')} className={'pt-main pt-enter' + (piena ? ' is-pa' : tab === 'home' && !sub ? ' is-fit' : '')}>{body}</div>}
+            {!(sub && sub.name === 'train') && !(sheet && sheet.kind === 'aggiorna') && (
                 <Dock tab={tab} tabs={tabs} go={go} />
             )}
             {sheet && sheet.kind === 'meal' && <MealSheet rt={rt} docId={sheet.docId} d={sheet.d} m={sheet.m} date={sheet.date} onSalvato={sheet.conferma ? () => go('home') : undefined} onClose={() => setSheet(null)} />}

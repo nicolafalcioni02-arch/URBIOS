@@ -27,6 +27,7 @@ import { aggiornaDettagli, nomePiano, nuovaVersione, nuovoPiano, percentualiDa, 
 import { esercizioDa, archivioEsercizi, aggiornaScheda, nomeScheda, nuovaScheda, salvaMassimale, schedaScelta, schedeDi, togliScheda, versioneScheda } from './logic/scheda';
 import { nomePaziente } from './logic/comando';
 import { etaAl, GIORNO, giornoBreve, isoDi, ms, num, plurale, uid } from './logic/base';
+import { AggiornamentiView } from '../views/aggiornamenti/AggiornamentiView';
 import { isExample } from '../storage/example/example';
 import { applyLook, lookOf } from '../looks/looks';
 import { useCompact } from '../hooks/useCompact';
@@ -216,6 +217,7 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
         ] : []),
         { id: 'calcoli', nome: 'Calcoli', altri: ['fabbisogno', 'mifflin', 'macro', 'massimale', 'laf', 'imc', 'idratazione', 'equivalenze', 'zone'], fai: () => apri('calcoli') },
         { id: 'nuovo', nome: 'Nuovo paziente', altri: ['aggiungi paziente'], fai: () => apri('nuovo') },
+        { id: 'aggiornamenti', nome: 'Aggiornamenti', altri: ['messaggi', 'whatsapp', 'app paziente'], fai: () => setFuori('aggiornamenti') },
         { id: 'agenda', nome: 'Agenda', altri: ['appuntamenti', 'calendario'], fai: () => setFuori('agenda') },
         { id: 'chef', nome: 'Chef', altri: ['cucina', 'ricette'], fai: () => setFuori('chef') },
         { id: 'fatture', nome: 'Fatture', altri: ['contabilità', 'conti', 'spese'], fai: () => setFuori('fatture') },
@@ -279,7 +281,7 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
         const qui = { db, onUpdateDb, onBack: () => setFuori(null), onOpenPatient: (id) => { setFuori(null); apriPaziente(id); } };
         return (
             <div className="rt-tutto">
-                {fuori === 'agenda' ? <AgendaView {...qui} initial={{ date: dateKey(new Date()) }} onOpenSettings={() => apri('impostazioni')} /> : fuori === 'chef' ? <Chef {...qui} /> : <InvoicesView {...qui} />}
+                {fuori === 'aggiornamenti' ? <AggiornamentiView db={db} onUpdateDb={onUpdateDb} onBack={qui.onBack} /> : fuori === 'agenda' ? <AgendaView {...qui} initial={{ date: dateKey(new Date()) }} onOpenSettings={() => apri('impostazioni')} /> : fuori === 'chef' ? <Chef {...qui} /> : <InvoicesView {...qui} />}
                 {fuori === 'agenda' && stretta && <button className="rt-torna" onClick={qui.onBack}><Indietro size={16} />Rotta</button>}
                 {pannello?.tipo === 'impostazioni' && <SettingsModal db={db} onUpdateDb={onUpdateDb} onClose={chiudi} />}
             </div>
@@ -315,7 +317,7 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
                     <div className="oltre">
                         {p ? casella : <button className="rt-b" onClick={() => apri('nuovo')}>Nuovo paziente</button>}
                         <ArchiveStatusChip orb />
-                        <Menu destra classe="rt-ic" titolo="Studio e impostazioni" voci={menu([p && 'stampa', p && 'paziente', 'calcoli', 'nuovo', 'agenda', 'chef', 'fatture', 'ai', 'tasti', 'imp', 'area', 'esci'])}><Altro /></Menu>
+                        <Menu destra classe="rt-ic" titolo="Studio e impostazioni" voci={menu([p && 'stampa', p && 'paziente', 'calcoli', 'nuovo', 'aggiornamenti', 'agenda', 'chef', 'fatture', 'ai', 'tasti', 'imp', 'area', 'esci'])}><Altro /></Menu>
                     </div>
                 </header>
 
