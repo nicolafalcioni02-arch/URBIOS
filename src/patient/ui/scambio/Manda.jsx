@@ -1,14 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Icon, Note } from './bits.jsx';
-import { nomeDi, aChi } from './studio.js';
-import { useRetro } from '../aspetto.js';
-import { Titolo } from './mondo/pezzi.jsx';
-import { Palco } from './mondo/Mondo.jsx';
-import { aeroplano, spunta, volo } from './mondo/aeroplano.js';
-import { UrbiosLogo } from '../../brand/UrbiosLogo.jsx';
+import { Icon, Note, Attrezzi } from '../bits.jsx';
+import { nomeDi } from '../studio.js';
+import { arr, toolsOf } from '../logic.js';
+import { useRetro } from '../../aspetto.js';
+import { Palco } from '../mondo/Mondo.jsx';
+import { aeroplano, spunta, volo } from '../mondo/aeroplano.js';
 
-// «Aggiorna il professionista»: il diario diventa un messaggio cifrato da mandare con WhatsApp. Un tasto solo.
+// «Manda», dentro Messaggi: il diario diventa un messaggio cifrato. Un tasto solo: con la spunta apre WhatsApp,
+// senza copia e basta, per mandarlo da dove si vuole.
 // Su iPhone copiare e aprire WhatsApp valgono solo dentro il tocco: il messaggio si prepara PRIMA, e il tasto
 // si accende solo quando corrisponde a ciò che c'è scritto sullo schermo.
 const INVITO = 'Ecco il mio aggiornamento: tieni premuto qui e scegli Incolla.\n';
@@ -18,6 +18,7 @@ const componi = (codice, tel) => {
     const lungo = encodeURIComponent(APERTURA + codice).length > MAX_LINK;
     return { lungo, href: `https://wa.me/${tel || ''}?text=${encodeURIComponent(lungo ? INVITO : APERTURA + codice)}` };
 };
+const SCELTA_WZ = 'urbios_pt_wz';   // '0' = il paziente ha tolto la spunta
 const copiaTesto = (t) => { try { return navigator.clipboard.writeText(t); } catch (e) { return Promise.reject(e); } };
 const VOCI = [['allenamenti', 'allenamento', 'allenamenti'], ['pasti', 'pasto', 'pasti'], ['pesi', 'peso', 'pesi'], ['note', 'nota', 'note']];
 
@@ -39,30 +40,49 @@ const useVolo = (parte) => {
     return andato;
 };
 
-export const Aggiorna = ({ rt, onClose }) => {
+export const Manda = ({ rt, nota, setNota, onChiudi, onRicevi, onAppunti }) => {
     const { studio } = rt.scambio.stato();
-    const [nota, setNota] = useState(''), [scrivi, setScrivi] = useState(false);
+    const [scrivi, setScrivi] = useState(() => !!nota);
     const [pronto, setPronto] = useState(null), [errore, setErrore] = useState('');
     const [fatto, setFatto] = useState(null), [manuale, setManuale] = useState(null);
     const [daAccettare, setDaAccettare] = useState(() => !!rt.consensoDaRinnovare?.()), [letto, setLetto] = useState(false);
-    const giro = useRef(0), subito = useRef(true), campo = useRef(null);
+    const giro = useRef(0), subito = useRef(true), campo = useRef(null), codice = useRef(null);
     const andato = useVolo(!!fatto), retro = useRetro();
+    const [wz, setWz] = useState(() => { try { return localStorage.getItem(SCELTA_WZ) !== '0'; } catch { return true; } });
+    const scegli = (si) => { setWz(si); try { localStorage.setItem(SCELTA_WZ, si ? '1' : '0'); } catch { /* la scelta vale per ora */ } };
+    const appunti = arr(toolsOf(rt.log.get()).notes);
+    // il messaggio va rifatto se cambia ciò che c'è scritto o un appunto
+    const versione = nota + '|' + appunti.map((a) => a.at).join();
+    const tastoAppunti = <button type="button" className="ag-scrivi" onClick={onAppunti}><Icon name="note" size={18} />{appunti.length ? `Appunti (${appunti.length})` : 'Appunti'}</button>;
     useEffect(() => {
+        if (!studio) return undefined;
         const g = ++giro.current;
         setErrore('');
         const t = setTimeout(async () => {
             try {
                 const r = await rt.scambio.rapporto({ messaggio: nota.trim() });
-                if (g === giro.current) setPronto({ ...r, ...componi(r.testo, studio.tel), chiave: nota });
+                if (g === giro.current) setPronto({ ...r, ...componi(r.testo, studio.tel), chiave: versione });
             } catch (e) {
                 if (g === giro.current) setErrore(e.message === 'TROPPO_GRANDE' ? 'Il diario è troppo grande per un solo messaggio.' : 'Non riesco a preparare il messaggio. Chiudi e riprova.');
             }
         }, subito.current ? 0 : 500);
         subito.current = false;
         return () => clearTimeout(t);
-    }, [nota]); // eslint-disable-line react-hooks/exhaustive-deps
-    if (!studio) return null;
-    const ok = !!pronto && pronto.chiave === nota;
+    }, [versione]); // eslint-disable-line react-hooks/exhaustive-deps
+    const scena = (arrivato) => (retro ? <div className="mo-palco" />
+        : <Palco chiave={arrivato ? 'spunta' : 'aereo'} crea={arrivato ? spunta : aeroplano} vortice={.6} etichetta={arrivato ? 'Spunta: fatto' : 'Un aeroplanino di carta pronto a partire'} />);
+    // senza un professionista non c'è a chi mandare
+    if (!studio) return (
+        <>
+            {scena(false)}
+            <div className="ag-sotto">
+                <p className="ag-passo">Prima ricevi il piano dal tuo professionista: poi potrai mandargli il diario.</p>
+                {tastoAppunti}
+                <button type="button" className="ag-cta" onClick={onRicevi}>Ricevi il piano</button>
+            </div>
+        </>
+    );
+    const ok = !!pronto && pronto.chiave === versione;
     const finisci = (r) => { setManuale(null); setFatto(r); rt.scambio.inviato(r).catch(() => {}); };
     // dentro il tocco: prima la copia, poi il collegamento apre WhatsApp da sé
     const manda = (e) => {
@@ -73,14 +93,19 @@ export const Aggiorna = ({ rt, onClose }) => {
         const poi = (riuscita) => setTimeout(() => (riuscita || !r.lungo ? finisci(r) : setManuale(r)), 0);
         copiaTesto(r.testo).then(() => poi(true), () => poi(false));
     };
+    // senza WhatsApp: si copia tutto, con la riga che lo fa riconoscere, e lo manda il paziente da dove vuole
+    const copia = () => {
+        if (!ok) return;
+        const r = { ...pronto, soloCopia: true };
+        copiaTesto(APERTURA + r.testo).then(() => finisci(r), () => setManuale(r));
+    };
     const nome = nomeDi(studio);
     const link = (r, classe, figli, onClick) => <a className={classe} href={r ? r.href : undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!r} onClick={onClick}>{figli}</a>;
     // il campo si apre solo se serve, e la tastiera sale nello stesso tocco
     const apri = () => { flushSync(() => setScrivi(true)); campo.current?.focus(); };
 
-    let titolo = 'Il tuo diario', sotto = 'per ' + nome, corpo;
+    let corpo;
     if (daAccettare) {
-        titolo = 'Prima di mandare'; sotto = null;
         corpo = (
             <div className="ag-sotto">
                 <p className="ag-passo">L’informativa è cambiata. Quando tocchi <b>Manda</b>, il tuo diario (allenamenti, pasti, peso, note) parte <b>cifrato</b> verso {nome}.</p>
@@ -91,23 +116,23 @@ export const Aggiorna = ({ rt, onClose }) => {
             </div>
         );
     } else if (manuale) {
-        titolo = 'Copia a mano'; sotto = null;
         corpo = (
             <div className="ag-sotto">
                 <p className="ag-passo">La copia automatica non è riuscita. Tieni premuto sul codice, scegli <b>Seleziona tutto</b> e poi <b>Copia</b>. Incollalo nella chat con {nome}.</p>
-                <textarea className="pt-input ag-nota ag-codice" readOnly rows={5} aria-label="Messaggio da copiare" value={manuale.testo} onFocus={(e) => e.target.setSelectionRange(0, e.target.value.length)} />
+                <textarea ref={codice} className="pt-input ag-nota ag-codice" readOnly rows={5} aria-label="Messaggio da copiare" value={manuale.testo} onFocus={(e) => e.target.setSelectionRange(0, e.target.value.length)} />
+                <Attrezzi campo={codice} valore={manuale.testo} />
                 <button type="button" className="ag-cta" onClick={() => finisci(manuale)}>L’ho copiato</button>
-                <div className="ag-altri">{link(manuale, '', 'Apri WhatsApp')}<button type="button" onClick={() => setManuale(null)}>Indietro</button></div>
+                <div className="ag-altri">{!manuale.soloCopia && link(manuale, '', 'Apri WhatsApp')}<button type="button" onClick={() => setManuale(null)}>Indietro</button></div>
             </div>
         );
     } else if (fatto && andato) {
-        titolo = 'Fatto!'; sotto = null;
         corpo = (
             <div className="ag-sotto" role="status">
-                <p className="ag-passo is-fine">{fatto.lungo ? <>In WhatsApp tieni premuto nel riquadro del messaggio, scegli <b>Incolla</b>, poi premi <b>invia</b>.</>
-                    : <>Ora premi <b>invia</b> in WhatsApp.</>}</p>
-                <button type="button" className="ag-cta" onClick={onClose}>Chiudi</button>
-                <div className="ag-altri">{link(fatto, '', 'Non si è aperto? Riprova', () => { copiaTesto(fatto.testo).catch(() => {}); })}</div>
+                <p className="ag-passo is-fine">{fatto.soloCopia ? <>Copiato! Incollalo dove preferisci e invialo a <b>{nome}</b>.</> : <>Fatto! {fatto.lungo ? <>In WhatsApp tieni premuto nel riquadro del messaggio, scegli <b>Incolla</b>, poi premi <b>invia</b>.</>
+                    : <>Ora premi <b>invia</b> in WhatsApp.</>}</>}</p>
+                <button type="button" className="ag-cta" onClick={onChiudi}>Chiudi</button>
+                <div className="ag-altri">{fatto.soloCopia ? <button type="button" onClick={() => { copiaTesto(APERTURA + fatto.testo).catch(() => setManuale(fatto)); }}>Copia di nuovo</button>
+                    : link(fatto, '', 'Non si è aperto? Riprova', () => { copiaTesto(fatto.testo).catch(() => {}); })}</div>
             </div>
         );
     } else {
@@ -117,27 +142,29 @@ export const Aggiorna = ({ rt, onClose }) => {
                 <div className={'ag-conti' + (ok ? '' : ' is-attesa')} aria-live="polite">
                     {!c ? <p>Preparo…</p> : piene.length ? <><small>Parte questo</small><p>{piene.map(([k, uno, tanti]) => <span key={k}><b>{c[k]}</b> {c[k] === 1 ? uno : tanti}</span>)}</p></> : <p>Niente di nuovo nel diario: puoi comunque scrivergli.</p>}
                 </div>
-                {scrivi ? <textarea ref={campo} className="pt-input ag-nota" rows={3} maxLength={600} aria-label={'Due righe per ' + nome} placeholder="Scrivi qui" value={nota} onChange={(e) => setNota(e.target.value)} onBlur={() => { if (!nota.trim()) setScrivi(false); }} />
-                    : <button type="button" className="ag-scrivi" onClick={apri}><Icon name="note" size={18} />Scrivi due righe</button>}
+                {scrivi ? <>
+                    <textarea ref={campo} className="pt-input ag-nota" rows={3} maxLength={600} aria-label={'Due righe per ' + nome} placeholder="Scrivi qui" value={nota} onChange={(e) => setNota(e.target.value)} onBlur={() => { if (!nota.trim()) setScrivi(false); }} />
+                    <Attrezzi campo={campo} valore={nota} onValore={setNota} max={600} />
+                </>
+                    : null}
+                <div className="ms-righe">
+                    {!scrivi && <button type="button" className="ag-scrivi" onClick={apri}><Icon name="send" size={18} />Scrivi due righe</button>}
+                    {tastoAppunti}
+                </div>
                 {errore && <Note tone="bad">{errore}</Note>}
                 {ok && pronto.tagliato && <p className="ag-passo is-prima">Non ci sta tutto: parte il diario <b>dal {new Date(pronto.tagliato + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}</b>.</p>}
                 <p className="ag-sicuro"><Icon name="lock" size={16} />Cifrato: lo legge solo {nome}</p>
-                {ok && pronto.lungo && <p className="ag-passo is-prima">È lungo: in WhatsApp <b>tieni premuto nel riquadro, scegli Incolla</b>, poi invia.</p>}
-                {link(ok ? pronto : null, 'ag-cta', ok ? <><Icon name="plane" size={24} />Manda su WhatsApp</> : 'Preparo…', manda)}
+                {wz && ok && pronto.lungo && <p className="ag-passo is-prima">È lungo: in WhatsApp <b>tieni premuto nel riquadro, scegli Incolla</b>, poi invia.</p>}
+                <label className="ms-wz"><input type="checkbox" checked={wz} onChange={(e) => scegli(e.target.checked)} /><span>Apri WhatsApp</span></label>
+                {wz ? link(ok ? pronto : null, 'ag-cta', ok ? <><Icon name="plane" size={24} />Manda su WhatsApp</> : 'Preparo…', manda)
+                    : <button type="button" className="ag-cta" disabled={!ok} onClick={copia}>{ok ? <><Icon name="copy" size={24} />Copia il messaggio</> : 'Preparo…'}</button>}
             </div>
         );
     }
-    const arrivato = !!fatto && andato;
     return (
-        <div className={'mo ag' + (fatto && !andato ? ' is-volo' : '')} role="region" aria-label={'Manda l’aggiornamento ' + aChi(studio)}>
-            <div className="ag-riga">
-                <button type="button" className="sc-indietro" aria-label="Chiudi" onClick={onClose}><Icon name="back" /></button>
-                <div className="pf-firma mo-firma"><UrbiosLogo size={26} /><b>URBIOS</b></div>
-            </div>
-            <Titolo t={titolo} sotto={sotto} />
-            {retro ? <div className="mo-palco" />
-                : <Palco chiave={arrivato ? 'spunta' : 'aereo'} crea={arrivato ? spunta : aeroplano} vortice={.6} etichetta={arrivato ? 'Spunta: fatto' : 'Un aeroplanino di carta pronto a partire'} />}
+        <>
+            {scena(!!fatto && andato)}
             {corpo}
-        </div>
+        </>
     );
 };

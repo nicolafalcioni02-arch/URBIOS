@@ -43,6 +43,7 @@ const PATHS = {
     send: <path d="M12 19V5M6 11l6-6 6 6" />,
     chat: <path d="M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 3.5V17H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8.5 11h.01M12 11h.01M15.5 11h.01" />,
     paste: <path d="M9 5H7a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M9 4h6v3H9zM12 11v5M9.8 13.8 12 16l2.2-2.2" />,
+    copy: <><rect x="8" y="8" width="11" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1" /></>,
     plane: <path d="M21 3 3 10.5l7 3.5 3.5 7zM10 14l11-11" />,
     share: <path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6" />,
     link: <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />,
@@ -173,6 +174,30 @@ export const Lst = ({ title, label, onClose, xLabel = 'Chiudi', xIcon = 'close',
                 <div className="pt-lst-h" {...grab}><i className="pt-grab" /><b>{title}</b><button type="button" className="pt-lst-x" aria-label={xLabel} onClick={onX || onClose}><Icon name={xIcon} size={18} /></button></div>
                 <div className="pt-lst-b">{children}</div>
             </div>
+        </div>
+    );
+};
+
+// Sotto ogni riquadro di testo: incolla, seleziona tutto, cancella tutto. `campo` = ref del textarea.
+// Senza `onValore` (testo solo da copiare) resta «Seleziona tutto».
+export const Attrezzi = ({ campo, valore, onValore, max }) => {
+    const [no, setNo] = React.useState(false);
+    const tieni = (e) => e.preventDefault();   // il campo non perde il fuoco: la tastiera resta su
+    const tutto = () => { const el = campo.current; if (!el) return; el.focus(); el.setSelectionRange(0, el.value.length); };
+    const incolla = () => {
+        const el = campo.current;
+        if (!el) return;
+        const dentro = document.activeElement === el, da = dentro ? el.selectionStart : valore.length, a = dentro ? el.selectionEnd : valore.length;
+        let letto;   // gli appunti si leggono solo dentro il tocco
+        try { letto = navigator.clipboard.readText(); } catch { letto = Promise.reject(); }
+        letto.then((t) => { setNo(false); if (t) onValore((valore.slice(0, da) + t + valore.slice(a)).slice(0, max)); }, () => { el.focus(); setNo(true); });
+    };
+    return (
+        <div className="at">
+            {onValore && <button type="button" onPointerDown={tieni} onClick={incolla}>Incolla</button>}
+            <button type="button" disabled={!valore} onPointerDown={tieni} onClick={tutto}>Seleziona tutto</button>
+            {onValore && <button type="button" disabled={!valore} onPointerDown={tieni} onClick={() => { onValore(''); campo.current?.focus(); }}>Cancella tutto</button>}
+            {no && <p role="status">Tieni premuto nel riquadro e scegli «Incolla».</p>}
         </div>
     );
 };

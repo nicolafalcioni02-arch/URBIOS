@@ -78,7 +78,7 @@ export const DallApp = ({ db, patient, onUpdateDb, readOnly = false, onUsaPeso, 
             <p className="da-nota">Ha cambiato telefono o perso i dati? Mandagli questo messaggio: con la sua passphrase riavrà piano e diario.</p>
             {esito?.ripristino?.parziale && <p className="da-avviso"><i className="ph ph-info"></i><span>Nel messaggio ci sono gli allenamenti degli ultimi {esito.ripristino.giorni} giorni e i pasti degli ultimi {esito.ripristino.giorniPasti}. Il resto resta qui.</span></p>}
             {esito?.errore && <p className="da-avviso" role="alert"><i className="ph ph-warning"></i><span>{esito.errore}</span></p>}
-            {esito?.testo && <textarea className="fld da-testo" readOnly value={esito.testo} aria-label="Messaggio da copiare" onFocus={(e) => e.target.select()} />}
+            {esito?.testo && <><textarea className="fld da-testo" readOnly value={esito.testo} aria-label="Messaggio da copiare" onFocus={(e) => e.target.select()} /><button type="button" className="vw-chip" onClick={(e) => { const t = e.currentTarget.previousElementSibling; t.focus(); t.select(); }}>Seleziona tutto</button></>}
         </div>
     );
 };

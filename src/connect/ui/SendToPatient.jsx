@@ -19,7 +19,7 @@ export const SendToPatient = ({ db, patient, kind, source, onUpdateDb }) => {
                 <i className="ph ph-caret-right opacity-60"></i>
             </button>
             {esito?.errore && <p className="sp-errore" role="alert">{esito.errore}</p>}
-            {esito?.testo && <textarea className="sp-testo" readOnly value={esito.testo} aria-label="Messaggio da copiare" onFocus={(e) => e.target.select()} />}
+            {esito?.testo && <><textarea className="sp-testo" readOnly value={esito.testo} aria-label="Messaggio da copiare" onFocus={(e) => e.target.select()} /><button type="button" className="vw-chip" onClick={(e) => { const t = e.currentTarget.previousElementSibling; t.focus(); t.select(); }}>Seleziona tutto</button></>}
         </>
     );
 };

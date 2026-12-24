@@ -1,22 +1,18 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Icon } from './bits.jsx';
-import { aChi } from './studio.js';
-import { useRetro } from '../aspetto.js';
 import { Titolo } from './mondo/pezzi.jsx';
-import { Palco } from './mondo/Mondo.jsx';
-import { fumetti } from './mondo/fumetti.js';
 import { UrbiosLogo } from '../../brand/UrbiosLogo.jsx';
+import { Ricevi } from './scambio/Ricevi.jsx';
+import { Manda } from './scambio/Manda.jsx';
 
-// «Messaggi»: l'unico posto per scambiare col professionista. Ricevere (incolla il suo messaggio, o il QR del foglio)
-// e mandare (il diario). L'app non legge WhatsApp: entra solo ciò che il paziente ha copiato lui.
-export const Messaggi = ({ rt, onClose, onIncolla, onQr, onManda }) => {
-    const studio = rt.scambio?.stato().studio, retro = useRetro();
-    // gli appunti si leggono solo dentro il tocco: l'iPhone chiede «Incolla» e poi arriva il testo
-    const incolla = () => {
-        let letto;
-        try { letto = navigator.clipboard.readText(); } catch { letto = Promise.reject(); }
-        letto.then((t) => onIncolla(t || ''), () => onIncolla(''));
-    };
+// «Messaggi»: l'UNICO posto dove si scambia col professionista. Due lati, «Ricevi» e «Manda», e tutto succede qui:
+// incolla, fotocamera, passphrase, domande e invio. Ci si arriva dalla Home (e dai richiami, già sul lato giusto).
+export const Messaggi = ({ rt, apri, onClose, onGuarda, onAppunti }) => {
+    const [lato, setLato] = useState(apri === 'manda' ? 'manda' : 'ricevi');
+    const [recupero, setRecupero] = useState(apri === 'recupero'), [nota, setNota] = useState(''), [volta, setVolta] = useState(0);
+    const studio = rt.scambio.stato().studio;
+    // ritoccare il lato già aperto lo riporta all'inizio
+    const vai = (l) => { setRecupero(false); if (l === lato) setVolta((n) => n + 1); setLato(l); };
     return (
         <div className="mo ag ms" role="region" aria-label="Messaggi">
             <div className="ag-riga">
@@ -24,13 +20,11 @@ export const Messaggi = ({ rt, onClose, onIncolla, onQr, onManda }) => {
                 <div className="pf-firma mo-firma"><UrbiosLogo size={26} /><b>URBIOS</b></div>
             </div>
             <Titolo t="Messaggi" sotto={studio?.nome ? 'con ' + studio.nome : 'col tuo professionista'} />
-            {retro ? <div className="mo-palco" /> : <Palco chiave="fumetti" crea={fumetti} vortice={.6} etichetta="Due fumetti: un messaggio che arriva e uno che parte" />}
-            <div className="ag-sotto">
-                <p className="ms-come">Per ricevere: in WhatsApp <b>copia</b> il messaggio del piano, poi tocca qui.</p>
-                <button type="button" className="ag-cta" onClick={incolla}><Icon name="paste" size={24} />Incolla il messaggio</button>
-                {studio && <button type="button" className="ag-cta is-lime" onClick={onManda} aria-label={'Manda il diario ' + aChi(studio)}><Icon name="plane" size={24} />Manda il mio diario</button>}
-                <button type="button" className="ag-scrivi" onClick={onQr}><Icon name="qr" size={18} />Inquadra un QR</button>
+            <div className="ms-lati" role="group" aria-label="Cosa vuoi fare">
+                {[['ricevi', 'paste', 'Ricevi'], ['manda', 'plane', 'Manda']].map(([k, ic, t]) => <button key={k} type="button" aria-pressed={lato === k} onClick={() => vai(k)}><Icon name={ic} size={19} />{t}</button>)}
             </div>
+            {lato === 'ricevi' ? <Ricevi key={volta} rt={rt} daRecuperare={recupero} onGuarda={onGuarda} />
+                : <Manda key={volta} rt={rt} nota={nota} setNota={setNota} onChiudi={onClose} onRicevi={() => vai('ricevi')} onAppunti={onAppunti} />}
         </div>
     );
 };

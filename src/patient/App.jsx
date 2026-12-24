@@ -4,8 +4,6 @@ import { hasVault, createPatientVault, unlockPatientVault, startPatient } from '
 import { Benvenuto } from './ui/Benvenuto.jsx';
 import { Consent } from './ui/Consent.jsx';
 import { Passphrase } from './ui/Passphrase.jsx';
-import { Pair } from './ui/Pair.jsx';
-import { Recupero } from './ui/Recupero.jsx';
 import { Shell } from './ui/Shell.jsx';
 import { Riparo } from './ui/Riparo.jsx';
 import { Mondo } from './ui/mondo/Mondo.jsx';
@@ -47,7 +45,6 @@ export default function App() {
     useEffect(() => { if (PROVA) { setRt(createDemoRuntime({ onChange: bump })); setView({ name: 'home' }); setStage('demo'); return; } hasVault(kv).then((v) => setStage(v ? 'unlock' : 'welcome')).catch(() => setStage('errore')); }, []);
     // si chiude DOPO che le schermate si sono smontate: le bozze aperte (una nota) fanno in tempo a salvarsi
     useEffect(() => (rt?.stop ? () => { Promise.resolve(rt.stop()).catch(() => {}); } : undefined), [rt]);
-    const casa = () => { setView({ name: 'home' }); bump(); };
     const open = async (master, c, passphrase) => {
         const r = await startPatient({ master, kv, consent: c, onChange: bump });
         // la chiave per riavere il diario si ricava ora, con la passphrase sotto mano (non si salva mai): non si aspetta,
@@ -63,12 +60,10 @@ export default function App() {
     useIdleLock(stage === 'main', lock);
 
     if (stage === 'boot') return <div className="pt-app pt-boot" />;
-    // l'arrivo del piano è una schermata di accesso anche quando la cassaforte è già aperta: sfondo chiaro come le altre
     const inMano = (stage === 'main' || stage === 'demo') && !!rt;
-    const pairing = inMano && (view.name === 'pair' || view.name === 'recupero');
     return (
         <main className="pt-app">
-            <Backdrop light={pairing || (stage !== 'main' && stage !== 'demo')} />
+            <Backdrop light={stage !== 'main' && stage !== 'demo'} />
             <Mondo>
             {stage === 'errore' && <Note tone="warn">Non riesco a leggere i dati di questa app. Chiudila del tutto e riaprila.
                 <div className="pt-btns"><button type="button" className="pt-btn" onClick={() => window.location.reload()}>Riprova</button></div></Note>}
@@ -81,10 +76,10 @@ export default function App() {
                 <Note tone="warn">Senza la passphrase i dati non si possono recuperare. Puoi cancellare questa app e riprendere il piano dal foglio con i QR o dal messaggio del professionista.
                     <div className="pt-btns"><button type="button" className="pt-btn danger" onClick={async () => { resume.current = null; for (const k of ['vault', 'identity', 'state', 'anchor']) await kv.delete(k); setNome(''); setView({ name: 'home' }); setStage('welcome'); }}>Cancella e ricomincia</button></div></Note>
             )}
-            {inMano && <Riparo key={view.name} onTogli={rt.togliPiani ? async () => { await rt.togliPiani(); resume.current = null; setView({ name: 'pair' }); bump(); } : null}>{view.name === 'recupero' ? <Recupero rt={rt} onDone={casa} />
-                : view.name === 'pair' ? <Pair rt={rt} subito={view.subito} testo={view.testo} onDone={casa} onCancel={casa} />
-                    : <Shell rt={rt} initial={resume.current} onWhere={(x) => { resume.current = x; }} onAggiungi={(o) => setView({ name: 'pair', subito: o?.testo === undefined, testo: o?.testo })} onRecupera={() => setView({ name: 'recupero' })} onLock={lock}
-                        onForget={stage === 'demo' ? lock : async () => { resume.current = null; await rt.forgetAll(); setNome(''); rtRef.current = null; setRt(null); setStage('welcome'); }} />}</Riparo>}
+            {inMano && <Riparo key={view.name} onTogli={rt.togliPiani ? async () => { await rt.togliPiani(); resume.current = null; setView({ name: 'home' }); bump(); } : null}>
+                <Shell rt={rt} initial={resume.current} onWhere={(x) => { resume.current = x; }} onLock={lock}
+                    onForget={stage === 'demo' ? lock : async () => { resume.current = null; await rt.forgetAll(); setNome(''); rtRef.current = null; setRt(null); setStage('welcome'); }} />
+            </Riparo>}
             </Mondo>
         </main>
     );

@@ -6,7 +6,8 @@ import { DallApp } from '../../components/patient/dallApp/DallApp';
 import { quando, quandoOra } from '../../components/patient/dallApp/formati';
 import './aggiornamenti.css';
 
-// «Aggiornamenti»: il professionista incolla le risposte dell'app (solo quelle col codice URBIOSR:), URBIOS le smista sui pazienti.
+// «Aggiornamenti»: un tasto solo legge la risposta copiata (codice URBIOSR:) e la smista sul paziente.
+// Il riquadro di testo compare solo di ripiego, se il browser non lascia leggere gli appunti.
 // Senza `onOpenPatient` (Rotta) la scheda «Dall'app» del paziente si apre qui dentro.
 // `ricordo` (un ref di chi ospita) tiene l'ultimo smistamento anche se si esce e si torna.
 const iniziali = (nome) => String(nome).split(/\s+/).slice(0, 2).map((w) => w.charAt(0)).join('');
@@ -21,6 +22,7 @@ export const AggiornamentiView = ({ db, onUpdateDb, onBack, onOpenPatient, onOpe
     const [leggo, setLeggo] = useState(false);
     const [aiuto, setAiuto] = useState(null);
     const [aperto, setAperto] = useState(null); // paziente aperto qui dentro
+    const [aMano, setAMano] = useState(false); // ripiego: il riquadro dove incollare
     const [scrolled, setScrolled] = useState(false);
     const campo = useRef(null), cima = useRef(null);
     const vivo = useRef(db);
@@ -48,6 +50,7 @@ export const AggiornamentiView = ({ db, onUpdateDb, onBack, onOpenPatient, onOpe
             if (ricordo) ricordo.current = nuovo;
             setEsito(nuovo);
             setTesto('');
+            setAMano(false);
             campo.current?.blur();
             cima.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         } catch {
@@ -58,16 +61,23 @@ export const AggiornamentiView = ({ db, onUpdateDb, onBack, onOpenPatient, onOpe
     };
 
     const incolla = async () => {
+        setAiuto(null);
+        setEsito(null);
         try {
             const t = await navigator.clipboard.readText();
             if (t.trim()) return smista(t);
-            setAiuto('Negli appunti non c’è niente: copia prima il messaggio da WhatsApp.');
+            setAiuto('Non hai ancora copiato niente: copia il messaggio del paziente, poi torna qui.');
         } catch {
-            setAiuto(compact ? 'Tieni premuto nel riquadro e scegli «Incolla».' : 'Clicca nel riquadro e premi Ctrl+V (⌘V sul Mac).');
-            campo.current?.focus();
+            setAiuto(compact ? 'Il telefono non me lo lascia leggere: tieni premuto nel riquadro e scegli «Incolla».' : 'Il browser non me lo lascia leggere: premi ⌘V (Ctrl+V su Windows).');
+            setAMano(true);
         }
         return undefined;
     };
+    useEffect(() => { if (aMano) campo.current?.focus(); }, [aMano]);
+    // i tasti sotto il riquadro non gli tolgono il cursore
+    const tieni = (e) => e.preventDefault();
+    const tutto = () => { campo.current?.focus(); campo.current?.select(); };
+    const svuota = () => { setTesto(''); setAiuto(null); setEsito(null); campo.current?.focus(); };
 
     // ⌘V / Ctrl+V ovunque nella schermata
     const smistaRef = useRef(smista);
@@ -87,8 +97,12 @@ export const AggiornamentiView = ({ db, onUpdateDb, onBack, onOpenPatient, onOpe
     const paziente = aperto && db.pazienti.find((p) => p.id === aperto);
 
     const tastoIncolla = !readOnly && (
-        <button type="button" className="vw-next agg-tasto" onClick={incolla} disabled={leggo}>
-            <i className="ph ph-clipboard-text"></i>{leggo ? 'Leggo…' : 'Incolla il messaggio copiato'}
+        <button type="button" className="vw-next agg-grande" onClick={incolla} disabled={leggo}>
+            <i className="ph ph-clipboard-text"></i>
+            <span>
+                <b>{leggo ? 'Leggo…' : 'Incolla e leggi il messaggio'}</b>
+                <small>Un {compact ? 'tocco' : 'clic'}: fa tutto da solo</small>
+            </span>
         </button>
     );
 
@@ -103,38 +117,34 @@ export const AggiornamentiView = ({ db, onUpdateDb, onBack, onOpenPatient, onOpe
     ) : (
         <>
             {!readOnly && (
-                <div className="agg-buca panel">
-                    <h2 className="agg-titolo">Incolla la risposta dell’app</h2>
-                    <p className="agg-spiega">Solo il messaggio che il paziente ti manda <b>dall’app</b>, quello col codice. Le chat normali non servono: URBIOS non legge il tuo WhatsApp.</p>
-                    <figure className="agg-esempio">
-                        <figcaption>Si riconosce così</figcaption>
-                        <p>Ecco il mio aggiornamento per URBIOS (non modificare il codice):<br /><code>URBIOSR:AZk3Qm9fX2Vz…#</code></p>
-                    </figure>
-                    <textarea
-                        ref={campo} className="agg-campo" value={testo} aria-label="Incolla qui il messaggio con il codice" autoComplete="off" spellCheck={false}
-                        placeholder="Incolla qui quel messaggio. Anche più di uno insieme."
-                        onPaste={(e) => { const t = e.clipboardData?.getData('text'); if (t) { e.preventDefault(); smista(t); } }}
-                        onChange={(e) => {
-                            const t = e.target.value;
-                            setTesto(t);
-                            if (esito?.vuoto) setEsito(null);
-                            if (t.includes('URBIOSR:')) smista(t);
-                        }}
-                    />
-                    {!compact && (
-                        <div className="agg-buca-piede">
-                            <span>Resta sul tuo computer: non passa da nessun server di URBIOS.</span>
-                            {tastoIncolla}
-                        </div>
+                <div className="agg-via">
+                    {!compact && <p className="agg-come">Copia il messaggio del paziente, poi clicca qui.</p>}
+                    {!compact && tastoIncolla}
+                    <p className="agg-quale">
+                        <span>Vale solo il messaggio col codice <b>URBIOSR:</b>, non le chat.</span>
+                        {!aMano && <button type="button" onClick={() => setAMano(true)}>Incolla a mano</button>}
+                    </p>
+                    {aMano && (
+                        <>
+                            <textarea
+                                ref={campo} className="agg-campo" value={testo} aria-label="Incolla qui il messaggio con il codice" autoComplete="off" spellCheck={false}
+                                placeholder="Incolla qui il messaggio: lo leggo appena arriva."
+                                onPaste={(e) => { const t = e.clipboardData?.getData('text'); if (t) { e.preventDefault(); smista(t); } }}
+                                onChange={(e) => {
+                                    const t = e.target.value;
+                                    setTesto(t);
+                                    if (esito?.vuoto) setEsito(null);
+                                    if (t.includes('URBIOSR:')) smista(t);
+                                }}
+                            />
+                            <div className="agg-tre">
+                                <button type="button" className="vw-chip" onPointerDown={tieni} onClick={incolla} disabled={leggo}>Incolla</button>
+                                <button type="button" className="vw-chip" onPointerDown={tieni} onClick={tutto}>Seleziona tutto</button>
+                                <button type="button" className="vw-chip" onPointerDown={tieni} onClick={svuota}>Cancella tutto</button>
+                            </div>
+                        </>
                     )}
                 </div>
-            )}
-            {!readOnly && (
-                <ol className="agg-passi" aria-label="Chi fa cosa">
-                    <li><em>Fai tu</em><span>In WhatsApp tieni premuto quel messaggio e scegli <b>Copia</b>.</span></li>
-                    <li><em>Fai tu</em><span>Qui premi <b>Incolla il messaggio copiato</b>.</span></li>
-                    <li className="is-solo"><em>Fa da solo</em><span>Riconosce il paziente e mette diario, pesi e note nella sua scheda.</span></li>
-                </ol>
             )}
             {aiuto && <p className="agg-avviso" role="status"><i className="ph ph-info"></i><span>{aiuto}</span></p>}
 
@@ -205,7 +215,7 @@ export const AggiornamentiView = ({ db, onUpdateDb, onBack, onOpenPatient, onOpe
                     </header>
                     <div className="m-large">
                         <h1>Aggiornamenti</h1>
-                        <p>Le risposte dall’app dei pazienti.</p>
+                        <p>{readOnly ? 'Le risposte dall’app dei pazienti.' : 'Copia il messaggio del paziente, poi tocca il tasto in basso.'}</p>
                     </div>
                     <div className="agg agg-tel">{corpo}</div>
                 </div>
@@ -221,7 +231,7 @@ export const AggiornamentiView = ({ db, onUpdateDb, onBack, onOpenPatient, onOpe
                     {onBack && <button type="button" className="nav-back vw-chip !px-0 w-10 !h-10 justify-center flex-none" onClick={onBack} aria-label="Torna ai pazienti"><i className="ph ph-caret-left"></i></button>}
                     <div>
                         <h1 className="display">Aggiornamenti</h1>
-                        <p>Le risposte che i pazienti mandano dall’app, smistate da sole.</p>
+                        <p>Le risposte che i pazienti mandano dall’app.</p>
                     </div>
                 </header>
                 {corpo}

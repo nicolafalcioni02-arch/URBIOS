@@ -12,7 +12,6 @@ import { Peso } from './Peso.jsx';
 import { MealSheet, ExtraSheet, WeightSheet } from './MealSheet.jsx';
 import { VisitSheet, NotesSheet, ShopSheet } from './Tools.jsx';
 import { Settings } from './Settings.jsx';
-import { Aggiorna } from './Aggiorna.jsx';
 import { Messaggi } from './Messaggi.jsx';
 import { nextMeal } from './logic.js';
 import { useRetro } from '../aspetto.js';
@@ -35,7 +34,7 @@ const Dock = ({ tab, tabs, go }) => {
 
 // Struttura dell'app paziente: 4 tab con dock a capsula, dettaglio scheda, allenamento guidato, dieta e registro pasto.
 // Senza aspetto retrò le 4 schermate principali sono le forme di bollicine (ui/mondo); il dettaglio si apre solo su richiesta.
-export const Shell = ({ rt, onAggiungi, onRecupera, onLock, onForget, initial, onWhere }) => {
+export const Shell = ({ rt, onLock, onForget, initial, onWhere }) => {
     // dopo il blocco si rientra nell'allenamento (se lasciato da meno di 30 minuti e il piano esiste ancora)
     const [tab, setTab] = useState('home'), [sub, setSub] = useState(() => (initial && initial.name === 'live' && Date.now() - initial.at < 30 * 60000 && rt.docs.get(initial.id) ? initial : null)), [sheet, setSheet] = useState(null);
     // «Inizia»: schermata viola a tutto schermo con il saluto, poi parte l'allenamento
@@ -60,17 +59,19 @@ export const Shell = ({ rt, onAggiungi, onRecupera, onLock, onForget, initial, o
         if (k === 'me') go('me');
         else if (k === 'weight') setSheet({ kind: 'weight' });
         else if (k === 'extra') setSheet({ kind: 'extra' });
-        else if (k === 'recupera') onRecupera();
-        else if (k === 'qr') onAggiungi();
-        else if (k === 'visit' || k === 'notes' || k === 'shop' || k === 'aggiorna' || k === 'messaggi') setSheet({ kind: k });
+        // tutto lo scambio col professionista sta in «Messaggi»: i richiami lo aprono già sul lato giusto
+        else if (k === 'messaggi' || k === 'aggiorna' || k === 'recupera') setSheet({ kind: 'messaggi', apri: k === 'aggiorna' ? 'manda' : k === 'recupera' ? 'recupero' : 'ricevi' });
+        else if (k === 'visit' || k === 'notes' || k === 'shop') setSheet({ kind: k });
         else if (k === 'eat') { const m = nextMeal(docs, rt.docs.get, rt.log.get()); setTab('diet'); setSub(m ? { name: 'diet', id: m.docId } : null); if (m) setSheet({ kind: 'meal', ...m }); }
     };
     // con le bollicine tutto sta a tutta altezza; il retrò tiene le sue schermate
     const piena = !retro;
     const meal = (s) => setSheet({ kind: 'meal', ...s }), extra = (s) => setSheet({ kind: 'extra', ...s }), avvia = (s) => { setHi(true); setSub({ name: 'live', ...s, da: sub && sub.da }); };
     const schede = (vista0) => <Schede rt={rt} docs={docs} onOpen={nav} vista0={vista0} onBack={retro ? undefined : () => setSub(null)} onStart={avvia} />;
-    // «Messaggi» e «Aggiorna» sono schermate intere: prendono il posto di quella sotto, senza barra
-    const intera = sheet && (sheet.kind === 'aggiorna' || sheet.kind === 'messaggi') ? sheet.kind : null;
+    // «Messaggi» è una schermata intera: prende il posto di quella sotto, senza barra
+    const intera = sheet?.kind === 'messaggi';
+    // gli appunti si aprono anche sopra «Messaggi», che resta lì sotto
+    const chiudiAppunti = () => setSheet((s) => (s?.kind === 'messaggi' ? { ...s, appunti: false } : null));
     let body;
     // la scheda di un giorno si apre dalla strada: indietro torna lì
     const indietro = () => setSub(sub.da === 'percorso' ? { name: 'percorso', id: sub.id } : sub.da === 'archivio' ? { name: 'archivio' } : null);
@@ -84,11 +85,10 @@ export const Shell = ({ rt, onAggiungi, onRecupera, onLock, onForget, initial, o
     else if (tab === 'diet') body = sub && sub.name === 'tutta' ? <Nutrition rt={rt} onMeal={meal} onExtra={extra} onBack={() => setSub(null)} />
         : <Pasti rt={rt} onMeal={meal} onExtra={extra} onTutta={() => setSub({ name: 'tutta' })} />;
     else if (tab === 'weight') body = <Peso rt={rt} onFatto={() => go('home')} onAndamento={() => setSheet({ kind: 'weight', leggi: true })} />;
-    else body = <Settings rt={rt} onAct={act} onBack={() => go('home')} onLock={onLock} onForget={onForget} onAggiungi={onAggiungi} />;
+    else body = <Settings rt={rt} onAct={act} onBack={() => go('home')} onLock={onLock} onForget={onForget} />;
     return (
         <>
-            {intera ? <div key={intera} className="pt-main pt-enter is-pa">{intera === 'aggiorna' ? <Aggiorna rt={rt} onClose={() => setSheet(null)} />
-                : <Messaggi rt={rt} onClose={() => setSheet(null)} onManda={() => setSheet({ kind: 'aggiorna' })} onQr={() => onAggiungi()} onIncolla={(testo) => onAggiungi({ testo })} />}</div>
+            {intera ? <div key="messaggi" className="pt-main pt-enter is-pa"><Messaggi rt={rt} apri={sheet.apri} onClose={() => setSheet(null)} onGuarda={() => { setSheet(null); go('home'); }} onAppunti={() => setSheet((s) => ({ ...s, appunti: true }))} /></div>
                 : <div key={tab + '|' + (sub ? sub.name : '')} className={'pt-main pt-enter' + (piena ? ' is-pa' : tab === 'home' && !sub ? ' is-fit' : '')}>{body}</div>}
             {!(sub && sub.name === 'train') && !intera && (
                 <Dock tab={tab} tabs={tabs} go={go} />
@@ -96,7 +96,7 @@ export const Shell = ({ rt, onAggiungi, onRecupera, onLock, onForget, initial, o
             {sheet && sheet.kind === 'meal' && <MealSheet rt={rt} docId={sheet.docId} d={sheet.d} m={sheet.m} date={sheet.date} onSalvato={sheet.conferma ? () => go('home') : undefined} onClose={() => setSheet(null)} />}
             {sheet && sheet.kind === 'weight' && <WeightSheet rt={rt} leggi={sheet.leggi} onClose={() => setSheet(null)} />}
             {sheet && sheet.kind === 'visit' && <VisitSheet rt={rt} onClose={() => setSheet(null)} />}
-            {sheet && sheet.kind === 'notes' && <NotesSheet rt={rt} onClose={() => setSheet(null)} />}
+            {sheet && (sheet.kind === 'notes' || sheet.appunti) && <NotesSheet rt={rt} onClose={chiudiAppunti} />}
             {sheet && sheet.kind === 'shop' && <ShopSheet rt={rt} docs={docs} onClose={() => setSheet(null)} />}
             {sheet && sheet.kind === 'extra' && <ExtraSheet rt={rt} names={sheet.names} date={sheet.date} onClose={() => setSheet(null)} />}
         </>

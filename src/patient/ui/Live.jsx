@@ -1,6 +1,6 @@
 import { UrbiosLogo } from '../../brand/UrbiosLogo.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Icon, Step, Lst } from './bits.jsx';
+import { Icon, Step, Lst, Attrezzi } from './bits.jsx';
 import { TempoBar, parseTempo } from './Tempo.jsx';
 import { Clamp } from './Clamp.jsx';
 import { useRetro } from '../aspetto.js';
@@ -47,6 +47,7 @@ export const Live = ({ rt, id, w, d, onExit }) => {
     const [ex, setEx] = useState(start.ex), [setNo, setSetNo] = useState(start.set), [phase, setPhase] = useState('work');
     const [rest, setRest] = useState(0), [setSecs, setSetSecs] = useState(0), [elapsed, setElapsed] = useState(start.secs || 0);
     const [paused, setPaused] = useState(false), [listOpen, setListOpen] = useState(false), [fin, setFin] = useState(false), [kg, setKg] = useState(() => kgOf(start.ex, start.set));
+    const campoNota = useRef(null);
     const [note, setNote] = useState(''), [panel, setPanel] = useState(null), [hit, setHit] = useState(0);
     // ripetizioni davvero fatte, se diverse da quelle della scheda; `pad` = tastierino aperto: cosa si scrive (kg o ripetizioni) e le cifre battute
     const [reps, setReps] = useState(null), [pad, setPad] = useState(null);
@@ -377,7 +378,8 @@ export const Live = ({ rt, id, w, d, onExit }) => {
             {panel === 'note' && (
                 <Lst title="Note" onClose={() => setPanel(null)}>
                     {pro.map(([, t], i) => <div className="pt-pn" key={i}>{t}</div>)}
-                    <label className="pt-nw"><span className="pt-nw-i"><Icon name="note" size={18} /></span><textarea rows="2" value={note} maxLength={200} placeholder="Scrivi una nota" onChange={(e) => setNote(e.target.value)} /></label>
+                    <label className="pt-nw"><span className="pt-nw-i"><Icon name="note" size={18} /></span><textarea ref={campoNota} rows="2" value={note} maxLength={200} placeholder="Scrivi una nota" onChange={(e) => setNote(e.target.value)} /></label>
+                    <Attrezzi campo={campoNota} valore={note} onValore={setNote} max={200} />
                     {mine.map((n, i) => <div className="pt-past" key={'m' + i}><b className="pt-past-d">{String(n.date).split('-').reverse().join('/')}</b><span>{n.text}</span></div>)}
                 </Lst>
             )}

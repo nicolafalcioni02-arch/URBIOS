@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Icon, Sheet, Step } from './bits.jsx';
+import { Icon, Sheet, Step, Attrezzi } from './bits.jsx';
 import { useRetro } from '../aspetto.js';
 import { arr, ymd, toolsOf } from './logic.js';
 import { startBarcode, validEan } from '../barcode.js';
@@ -34,7 +34,7 @@ export const VisitSheet = ({ rt, onClose }) => {
 
 // Cose da dire al professionista al prossimo appuntamento
 export const NotesSheet = ({ rt, onClose }) => {
-    const notes = toolsOf(rt.log.get()).notes, [t, setT] = useState(''), [sure, setSure] = useState(null), retro = useRetro();
+    const notes = toolsOf(rt.log.get()).notes, [t, setT] = useState(''), [sure, setSure] = useState(null), retro = useRetro(), campo = useRef(null);
     const studio = rt.scambio?.stato().studio;
     const add = async () => { const x = t.trim().slice(0, 300); if (!x) return; await rt.log.update((l) => { toolsOf(l).notes.push({ t: x, at: Date.now() }); }); setT(''); };
     const del = async (i) => { setSure(null); await rt.log.update((l) => { toolsOf(l).notes.splice(i, 1); }); };
@@ -45,9 +45,10 @@ export const NotesSheet = ({ rt, onClose }) => {
                 ? <div className="pt-todo is-sure" key={n.at + '-' + i} role="alertdialog" aria-label="Elimina appunto"><span>Eliminare l'appunto? Non si può annullare.</span><div className="pt-todo-c"><button type="button" className="pt-todo-y" onClick={() => del(i)}>Elimina</button><button type="button" className="pt-todo-n" onClick={() => setSure(null)}>Annulla</button></div></div>
                 : <div className="pt-todo" key={n.at + '-' + i}><span>{n.t}</span><button type="button" className="pt-todo-x" aria-label="Togli" onClick={() => setSure(i)}><Icon name={retro ? 'close' : 'trash'} size={retro ? 16 : 18} /></button></div>)}
             <div className="pt-ns">
-                <textarea className="pt-input pt-todo-in" rows={2} maxLength={300} placeholder="Per la prossima visita…" aria-label="Appunto" value={t} onChange={(e) => setT(e.target.value)} />
+                <textarea ref={campo} className="pt-input pt-todo-in" rows={2} maxLength={300} placeholder="Per la prossima visita…" aria-label="Appunto" value={t} onChange={(e) => setT(e.target.value)} />
                 <button type="button" className="pt-note-send" aria-label="Aggiungi" disabled={!t.trim()} onClick={add}><Icon name="send" size={20} /></button>
             </div>
+            <Attrezzi campo={campo} valore={t} onValore={setT} max={300} />
         </Shell>
     );
 };

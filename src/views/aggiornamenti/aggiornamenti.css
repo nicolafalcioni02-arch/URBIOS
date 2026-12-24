@@ -5,17 +5,28 @@
 .agg-testa h1 { font-size: 38px; }
 .agg-testa p { margin-top: 4px; font-size: 14px; color: var(--muted); }
 
-.agg-buca { padding: 10px; }
-.agg-campo { display: block; width: 100%; height: 150px; resize: none; padding: 16px; border-radius: 12px; border: 1.5px dashed var(--line); background: transparent; color: var(--ink); font-size: 15px; line-height: 1.5; transition: border-color .2s, background-color .2s; }
-.agg-campo:focus { border-style: solid; border-color: var(--ink); }
+/* il tasto che fa tutto: è la cosa più grande della schermata */
+.agg-come { margin-bottom: 10px; font-size: 17px; font-weight: 600; text-align: center; }
+.vw-next.agg-grande { width: 100%; height: auto; min-height: 112px; justify-content: center; gap: 18px; padding: 20px 28px; border-radius: 26px; text-align: left; white-space: normal; }
+.agg-grande > i { flex: none; font-size: 40px; }
+.agg-grande span { min-width: 0; }
+.agg-grande b { display: block; font-size: 21px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
+.agg-grande small { display: block; margin-top: 3px; font-size: 14px; font-weight: 500; opacity: .78; }
+.agg-grande:disabled small { display: none; }
+.agg-quale { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 14px; margin-top: 8px; font-size: 13px; line-height: 1.45; color: var(--muted); text-align: center; }
+.agg-quale b { color: var(--ink); font-weight: 600; }
+.agg-quale button { min-height: 36px; font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.agg-quale button:hover { color: var(--ink); }
+.agg-campo { display: block; width: 100%; height: 112px; margin-top: 8px; resize: none; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 16px; line-height: 1.5; transition: border-color .2s; }
+.agg-campo:focus { border-color: var(--ink); }
 .agg-campo::placeholder { color: var(--muted); }
-.agg-tel .agg-campo { height: 112px; }
-.agg-buca-piede { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 2px 0 8px; }
-.agg-buca-piede > span { font-size: 12.5px; color: var(--muted); }
-.agg-tasto { flex: none; }
-.agg-tasto i { font-size: 19px; }
+.agg-tre { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.agg-tre button { justify-content: center; min-height: 40px; padding-left: 6px; padding-right: 6px; white-space: nowrap; }
 .agg-piede { flex: none; padding: 8px 16px 6px; }
-.agg-piede .agg-tasto { width: 100%; height: 52px; }
+.agg-piede .vw-next.agg-grande { min-height: 72px; gap: 14px; padding: 12px 20px; border-radius: 22px; }
+.agg-piede .agg-grande > i { font-size: 30px; }
+.agg-piede .agg-grande b { font-size: 17px; }
+.agg-piede .agg-grande small { font-size: 13px; }
 
 .agg-blocco { margin-top: 24px; }
 .agg-blocco > h3 { margin: 0 0 10px 2px; font-size: 11.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
@@ -44,22 +55,6 @@
 .agg-punto.on { background: var(--accent); }
 .agg-data { flex: none; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
 
-.agg-titolo { margin: 8px 8px 0; font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
-.agg-spiega { margin: 5px 8px 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
-.agg-spiega b { color: var(--ink); font-weight: 600; }
-.agg-esempio { margin: 12px 8px; }
-.agg-esempio figcaption { margin-bottom: 4px; font-size: 11.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.agg-esempio p { display: inline-block; max-width: 100%; padding: 9px 13px; border-radius: 4px 14px 14px 14px; background: var(--soft); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
-.agg-esempio code { font-size: 12.5px; font-weight: 600; }
-
-.agg-passi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
-.agg-passi li { padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; font-size: 13px; line-height: 1.45; }
-.agg-passi em { display: block; margin-bottom: 4px; font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.agg-passi b { font-weight: 600; }
-.agg-passi li.is-solo { border-color: var(--ink); background: var(--ink); color: #fff; }
-.agg-passi li.is-solo em { color: inherit; opacity: .65; }
-@media (max-width: 639px) { .agg-passi { grid-template-columns: 1fr; gap: 8px; } }
-
 .agg-imposta { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin-top: 16px; padding: 10px 14px; border-radius: 14px; font-size: 13.5px; font-weight: 500; color: var(--muted); text-align: left; transition: background-color .2s, color .2s; }
 .agg-imposta:hover { background: var(--soft); color: var(--ink); }
 .agg-imposta span { flex: 1; }
@@ -81,4 +76,3 @@
 
 /* quattro voci nella barra in basso: la capsula può essere un po' più larga delle altre */
 html body .agg-barra .m-tabbar .lg-tab-bar { --lg-tab-width: min(80px, calc((100vw - 46px) / var(--voci, 4))) !important; }
-@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) { .agg-buca-piede { flex-wrap: wrap; } }
