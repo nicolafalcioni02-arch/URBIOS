@@ -31,8 +31,8 @@ export const Home = ({ rt, onNav, onAct, onReconnect }) => {
         ...(hasDiet ? [{ k: 'shop', ic: 'cart', q: 'Spesa', v: shopLeft ? String(shopLeft) : '', ok: shopAll.length > 0 && !shopLeft }] : []),
         { k: 'notes', ic: 'note', q: 'Appunti', v: notes ? String(notes) : '' },
     ];
-    const alerts = (!st.linked || conflicts > 0) && <div className="hm2-alerts">
-        {!st.linked && <Note tone="warn">Il professionista ha chiuso il collegamento: i piani già ricevuti restano qui, ma non arriveranno aggiornamenti.
+    const alerts = ((!st.linked && st.unlinkedAt) || conflicts > 0) && <div className="hm2-alerts">
+        {!st.linked && st.unlinkedAt && <Note tone="warn">Il professionista ha chiuso il collegamento: i piani già ricevuti restano qui, ma non arriveranno aggiornamenti.
             <div className="pt-btns"><button type="button" className="pt-btn" onClick={onReconnect}>Collega di nuovo</button></div></Note>}
         {conflicts > 0 && <Note tone="warn">Due versioni dello stesso piano non coincidono. Mostro quella ricevuta per prima: chiedi conferma al professionista.</Note>}
         </div>;

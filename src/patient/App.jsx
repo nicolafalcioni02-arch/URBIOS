@@ -45,7 +45,9 @@ export default function App() {
     useEffect(() => { if (PROVA) { setRt(createDemoRuntime({ onChange: bump })); setView({ name: 'home' }); setStage('demo'); return; } hasVault(kv).then((v) => setStage(v ? 'unlock' : 'welcome')).catch(() => setStage('consent')); }, []);
     const open = async (master, c) => {
         const r = await startPatient({ master, kv, consent: c, onChange: bump });
-        rtRef.current = r; setRt(r); setView({ name: 'home' }); setStage('main');
+        rtRef.current = r; setRt(r);
+        setView({ name: r.status().linked || r.docs.list().length ? 'home' : 'pair' });   // senza piani si parte da «Inquadra il piano»
+        setStage('main');
         r.sync();
     };
     const lock = () => { if (stage === 'demo') { setRt(null); setStage('welcome'); return; } if (rtRef.current) rtRef.current.stop(); rtRef.current = null; setRt(null); setStage('unlock'); };
@@ -59,8 +61,8 @@ export default function App() {
     }, [stage, rt]);
 
     if (stage === 'boot') return <div className="pt-app pt-boot" />;
-    // il collegamento è una schermata di accesso anche quando la cassaforte è già aperta: sfondo chiaro come le altre
-    const pairing = stage === 'main' && !!rt && ((!rt.status().linked && rt.docs.list().length === 0) || view.name === 'pair');
+    // l'arrivo del piano è una schermata di accesso anche quando la cassaforte è già aperta: sfondo chiaro come le altre
+    const pairing = stage === 'main' && !!rt && view.name === 'pair';
     return (
         <main className="pt-app">
             <Backdrop light={pairing || (stage !== 'main' && stage !== 'demo')} />
@@ -72,7 +74,7 @@ export default function App() {
             {stage === 'unlock' && <Passphrase mode="unlock" onSubmit={async (p) => open(await unlockPatientVault(kv, p))}
                 onForgot={() => setView({ name: 'forgot' })} />}
             {stage === 'unlock' && view.name === 'forgot' && (
-                <Note tone="warn">Senza la passphrase i dati non si possono recuperare. Puoi cancellare questa app e ricollegarti al professionista, che ti invierà di nuovo i piani.
+                <Note tone="warn">Senza la passphrase i dati non si possono recuperare. Puoi cancellare questa app e riprendere il piano dal foglio con i QR o dal messaggio del professionista.
                     <div className="pt-btns"><button type="button" className="pt-btn danger" onClick={async () => { resume.current = null; for (const k of ['vault', 'identity', 'state', 'anchor']) await kv.delete(k); setNome(''); setView({ name: 'home' }); setStage('welcome'); }}>Cancella e ricomincia</button></div></Note>
             )}
             {stage === 'main' && rt && (pairing ? <Pair rt={rt} onDone={() => { setView({ name: 'home' }); bump(); }} onCancel={rt.status().linked || rt.docs.list().length ? () => setView({ name: 'home' }) : null} /> : (

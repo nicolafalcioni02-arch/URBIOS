@@ -4,7 +4,7 @@ Scambio dati tra app (professionista ⇄ paziente, più dispositivi del professi
 Specifica e requisiti: `docs/sicurezza/` (parti da `docs/sicurezza/README.md`). **Nessun file qui dentro fa UI.**
 
 ## Trasporto
-`transport/index.js` sceglie tra cassetta HTTP (`https://`) e broker MQTT pubblico (`wss://`, vedi `transport/mqtt/README.md`).
+**Di norma non c'è trasporto** (D-22): il piano va col QR stampato o con un messaggio (`offline/`). Per l'invio diretto, con un servizio del professionista, `transport/index.js` sceglie tra cassetta HTTP (`https://`) e broker MQTT (`wss://`, vedi `transport/mqtt/README.md`).
 
 ## Livelli (si importa solo verso l'alto della tabella = verso il basso della pila)
 ```

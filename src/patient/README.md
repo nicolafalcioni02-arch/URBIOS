@@ -1,7 +1,7 @@
 # App paziente (src/patient/)
 
 App **separata** dal programma del medico: `patient.html` + `vite.patient.config.js` → `dist-patient/` (file multipli, da pubblicare su GitHub Pages).
-Il medico invia diete e schede cifrate; il paziente le legge. **Al professionista arrivano solo codici anonimi**: il nome che il paziente può scrivere resta sul telefono (vedi «Nome»).
+Il professionista consegna diete e schede col QR stampato sul piano o con un messaggio da incollare (D-22, `connect/offline/`), oppure le invia cifrate da un proprio servizio di scambio; il paziente le legge. **Al professionista arrivano solo codici anonimi**: il nome che il paziente può scrivere resta sul telefono (vedi «Nome»).
 
 ## Comandi (li lancia l'utente; non eseguiti in sessione)
 ```bash
@@ -27,7 +27,7 @@ Riusa `src/connect/` (stessi moduli del medico, `role: 'patient'`) e `storage/cr
 
 ## Come funziona
 1. **Primo avvio:** informativa + 3 consensi distinti (dati salute, condizioni, scambio) → passphrase ≥ 12 caratteri → cassaforte. Il consenso (versione, data) si salva cifrato.
-2. **Collegamento:** il medico mostra il QR; il paziente lo inquadra (o incolla il testo). Da Profilo → «Collega di nuovo» si rifà con un QR nuovo (stesso o altro professionista: il nuovo sostituisce il vecchio; i piani ricevuti restano). L'indirizzo del servizio di scambio (o i due, D-20) è **nel QR** (nessun endpoint nel codice). Il telefono mostra 12 cifre, il paziente conferma e il professionista le scrive sul computer → collegato.
+2. **Il piano:** «Inquadra il piano» (uno o più QR, in qualsiasi ordine) o «Incolla il messaggio» (`rt.importa`). Lo stesso tasto legge anche il QR di collegamento, per chi usa un servizio proprio. **Collegamento:** il medico mostra il QR; il paziente lo inquadra (o incolla il testo). Da Profilo → «Collega di nuovo» si rifà con un QR nuovo (stesso o altro professionista: il nuovo sostituisce il vecchio; i piani ricevuti restano). L'indirizzo del servizio di scambio (o i due, D-20) è **nel QR** (nessun endpoint nel codice). Il telefono mostra 12 cifre, il paziente conferma e il professionista le scrive sul computer → collegato.
 3. **Uso:** ogni 30 s (e col tasto Aggiorna, o tornando sull'app) controlla la casella, riceve documenti, manda la conferma di ricezione. Tutto resta cifrato sul telefono (IndexedDB, chiave dalla passphrase).
 4. **Blocco:** 5 minuti senza azioni dell'utente (o al ritorno da sfondo) ⇒ chiave dalla memoria, serve la passphrase. «Elimina tutto» = cancellazione locale: il professionista non viene avvisato.
 

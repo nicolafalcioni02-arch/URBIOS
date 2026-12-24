@@ -4,6 +4,7 @@ let handle = null, handleUrl = null, wanted = null, lastStart = null, release = 
 let queue = Promise.resolve();
 let state = { status: 'off', deviceId: null, persistStatus: null, error: null, code: null };
 const listeners = new Set();
+import { diProva } from './transport/services.js';
 import { diary } from './help/diary.js';
 const set = (s) => {
     if (s.status && s.status !== state.status) diary.record('stato', `${s.status}${s.code ? ' (' + s.code + ')' : ''}${s.error ? ': ' + s.error : ''}`);
@@ -58,7 +59,7 @@ export const connectManager = {
     getState: () => state,
     api: () => handle,              // pairing / peers (solo se Online)
     subscribe: (l) => { listeners.add(l); return () => listeners.delete(l); },
-    start({ settings, deriveKey }) { wanted = lastStart = { settings, deriveKey }; return apply(); },
+    start({ settings, deriveKey }) { wanted = lastStart = diProva(settings && settings.relayUrl) ? null : { settings, deriveKey }; return apply(); },   // i servizi di prova restano spenti
     stop() { wanted = null; return apply(); },
     // Cancella TUTTI i dati di connessione di questo computer (identità, collegamenti, coda) e riparte. I pazienti vanno ricollegati.
     async resetData() {

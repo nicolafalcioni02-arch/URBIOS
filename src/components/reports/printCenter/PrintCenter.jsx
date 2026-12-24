@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { ChartsPage } from '../../../views/analisi/ChartsReport';
+import { QrPiano } from '../../../connect/ui/QrPiano';
+import { copiaPiano } from '../../../connect/ui/copiaPiano';
 import { buildBodyModel } from '../../../views/analisi/logic/bodyModel';
 import { computeSomatotype } from '../../../views/analisi/logic/somatotype';
 import { DOCS, docOf, oggi } from '../../patient/info/documentsLogic';
-import { DOC_TYPES, PRESETS, availability, buildHtml, currentView, defaultOptions, fixedPages, hasMasthead, notebookPagesOf } from './catalog';
+import { DOC_TYPES, PRESETS, availability, buildHtml, currentView, defaultOptions, fixedPages, hasMasthead, notebookPagesOf, pianiDaStampare } from './catalog';
 import { NotebookPage } from '../../../lab/print/NotebookPage';
 import { cleanHtml, mergeFragments, paginateHtml } from './logic/paginate';
 import { DEFAULT_THEME, MM, geometry, layoutById, loadLayoutFonts, themeKey } from './logic/theme';
@@ -59,7 +61,11 @@ export const PrintCenter = ({ patient: patient0, db, onUpdateDb, readOnly = fals
         },
         [ctx]
     );
-    const fromTypes = (list) => list.filter((t) => DOC_TYPES[typeof t === 'string' ? t : t.type] && availability(typeof t === 'string' ? t : t.type, ctx).ok).map(makeItem);
+    // la pagina dei QR per l'app accompagna dieta e scheda, finché il professionista non la toglie (scelta ricordata)
+    const nomeTipo = (t) => (typeof t === 'string' ? t : t.type);
+    const conQr = (list) => (stored.qr !== false && !embedded && list.some((t) => ['dieta', 'training'].includes(nomeTipo(t))) && !list.some((t) => nomeTipo(t) === 'qr') ? [...list, 'qr'] : list);
+    const ricordaQr = (si) => { if (canSave) onUpdateDb((prev) => ({ ...prev, stampa: { ...(prev.stampa || {}), qr: si } })); };
+    const fromTypes = (list) => conQr(list).filter((t) => DOC_TYPES[nomeTipo(t)] && availability(nomeTipo(t), ctx).ok).map(makeItem);
 
     const [presetId, setPresetId] = useState(() => (initial ? null : stored.ultimoPacchetto || 'consegna'));
     const [items, setItems] = useState(() => {
@@ -255,7 +261,11 @@ export const PrintCenter = ({ patient: patient0, db, onUpdateDb, readOnly = fals
         if (!canSave || !(await ask(`Eliminare il gruppo «${p.label}»?`))) return;
         onUpdateDb((prev) => ({ ...prev, stampa: { ...(prev.stampa || {}), pacchetti: ((prev.stampa || {}).pacchetti || []).filter((x) => x.id !== p.id) } }));
     };
-    const toggle = (id) => update((list) => list.map((it) => (it.id === id ? { ...it, on: !it.on } : it)));
+    const toggle = (id) => {
+        const t = items.find((x) => x.id === id);
+        if (t?.type === 'qr') ricordaQr(!t.on);
+        update((list) => list.map((it) => (it.id === id ? { ...it, on: !it.on } : it)));
+    };
     const move = (from, to) =>
         update((list) => {
             if (to < 0 || to >= list.length) return list;
@@ -267,12 +277,15 @@ export const PrintCenter = ({ patient: patient0, db, onUpdateDb, readOnly = fals
     const remove = async (id) => {
         const it = items.find((x) => x.id === id);
         if (it?.edited && !(await ask('Togliere il documento? Le modifiche fatte a mano andranno perse.', 'Togli'))) return;
+        if (it?.type === 'qr') ricordaQr(false);
         dirty.current.delete(id);
         update((list) => list.filter((x) => x.id !== id));
     };
     const add = (type) => {
         const it = makeItem(type);
-        update((list) => (type === 'copertina' ? [it, ...list] : [...list, it]));
+        if (type === 'qr') ricordaQr(true);
+        const qr = ['dieta', 'training'].includes(type) && stored.qr !== false && !items.some((x) => x.type === 'qr') ? [makeItem('qr')] : [];
+        update((list) => (type === 'copertina' ? [it, ...list] : [...list, it, ...qr]));
         setPresetId(null);
         setTimeout(() => goTo(it.id), 350);
         return it.id;
@@ -337,7 +350,7 @@ export const PrintCenter = ({ patient: patient0, db, onUpdateDb, readOnly = fals
 
     // ---- stampa / PDF ----
     const fileName = () => {
-        const docs = visible.filter((it) => it.type !== 'copertina').map((it) => DOC_TYPES[it.type].label);
+        const docs = visible.filter((it) => !['copertina', 'qr'].includes(it.type)).map((it) => DOC_TYPES[it.type].label);
         const what = docs.length === 1 ? docs[0] : 'Documenti';
         return `${patient.cognome || ''} ${patient.nome || ''} - ${what} - ${new Date().toISOString().slice(0, 10)}`.trim();
     };
@@ -407,7 +420,7 @@ export const PrintCenter = ({ patient: patient0, db, onUpdateDb, readOnly = fals
 
     const studioName = nomeProf(prof);
     const mailText = () => {
-        const docs = visible.filter((it) => it.type !== 'copertina').map((it) => DOC_TYPES[it.type].label.toLowerCase());
+        const docs = visible.filter((it) => !['copertina', 'qr'].includes(it.type)).map((it) => DOC_TYPES[it.type].label.toLowerCase());
         const list = docs.length > 1 ? `${docs.slice(0, -1).join(', ')} e ${docs[docs.length - 1]}` : docs[0] || 'il documento';
         return `Gentile ${patient.nome || ''},\n\nin allegato trovi ${list}.\nSe hai dubbi o domande sono a tua disposizione.\n\nUn caro saluto,\n${studioName}${prof.titolo_professionale ? `\n${prof.titolo_professionale}` : ''}`;
     };
@@ -424,6 +437,16 @@ export const PrintCenter = ({ patient: patient0, db, onUpdateDb, readOnly = fals
             flash('Messaggio copiato: incollalo in email o WhatsApp');
         } catch (e) {
             flash('Copia non riuscita', 'ph-warning');
+        }
+    };
+
+    const copiaPerApp = async () => {
+        setMenu(false);
+        try {
+            const r = await copiaPiano({ db, patient, piani: pianiDaStampare(items, ctx) });
+            flash(r.copiato ? 'Piano copiato: incollalo nella chat del paziente' : 'Copia non riuscita: usa il tasto nel passo Consegna del piano', r.copiato ? undefined : 'ph-warning');
+        } catch (e) {
+            flash(e?.message || 'Copia non riuscita', 'ph-warning');
         }
     };
 
@@ -488,10 +511,11 @@ export const PrintCenter = ({ patient: patient0, db, onUpdateDb, readOnly = fals
                 </Sheet>
             );
         } else if (p.kind === 'fixed') {
-            const d = chartData(it);
+            const d = it.type === 'qr' ? null : chartData(it);
             const withHead = headOn(it, p.i);
             sheet = (
                 <Sheet g={g} theme={theme} layoutClass={layoutClass} accent={theme.accent} withHead={withHead} lab={scope === 'lab'} page={num} total={total} patientName={patientName} prof={prof} title={label}>
+                    {it.type === 'qr' && <QrPiano db={db} patient={patient} piani={pianiDaStampare(items, ctx)} />}
                     {d ? (
                         <FitBox key={`${tKey}|${withHead}|${it.opts.visitId}`}>
                             <ChartsPage page={p.n} patient={patient} {...d} />
@@ -669,6 +693,13 @@ export const PrintCenter = ({ patient: patient0, db, onUpdateDb, readOnly = fals
                             <small>Per WhatsApp o un'altra app</small>
                         </span>
                     </button>
+                    {scope !== 'lab' && availability('qr', ctx).ok && <button onClick={copiaPerApp}>
+                        <i className="ph ph-device-mobile"></i>
+                        <span>
+                            <b>Copia il piano per l'app</b>
+                            <small>Dieta e scheda in un messaggio da incollare nell'app del paziente</small>
+                        </span>
+                    </button>}
                 </div>
             )}
 

@@ -2,15 +2,8 @@ import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import './sendToPatient.css';
 import { connectManager } from '../manager';
 import { diary } from '../help/diary';
-import { dietToDocument } from '../documents/dietDoc';
-import { buildFoodMap, normName } from '../../components/patient/diet/analysis/drvEngine';
-import { archivioAlimenti } from '../../rotta/logic/dieta';
-import { trainingToDocument } from '../documents/trainingDoc';
+import { documentoDaPiano } from '../documents/daPiano';
 import { buildParti, buildWithdraw, forbiddenTermsOf } from '../documents/outgoing';
-import { summarizeSets, getMassimali } from '../../components/patient/training/logic/trainingModel';
-import { oneRmFor, isCardio } from '../../components/patient/training/logic/analysis';
-import { loadFromPct } from '../../components/patient/training/logic/science/oneRm';
-import { dayTarget } from '../../components/patient/diet/guided/guidedLogic';
 
 // Passo «Invio» della finestra «Invia all'app paziente»: invia il piano aperto, mostra lo STATO di ciò che il paziente
 // vede nell'app (in attesa / ricevuto / ritirato / non consegnato) e permette di ritirare. Mai nome né dati clinici.
@@ -52,12 +45,7 @@ export const SendAction = ({ db, patient, kind, source, status, onUpdateDb }) =>
     const info = api && conn ? api.peers.list().find((p) => p.pid === conn.pid) : null;
 
     const setLink = (k, link) => onUpdateDb((d) => ({ ...d, pazienti: (d.pazienti || []).map((x) => x.id !== patient.id ? x : { ...x, connessione: { ...x.connessione, documenti: { ...(x.connessione.documenti || {}), [k]: link } } }) }));
-    const foodOf = (() => { let mappa; return (nome) => (mappa ||= buildFoodMap(archivioAlimenti(db))).get(normName(nome)); })();
-    const toDoc = () => (kind === 'diet'
-        ? dietToDocument({ foodOf, days: source.visit.dettagli.diet_plan_data || [], targets: source.visit.dettagli.diet_targets, targetOf: (d) => dayTarget(d, source.visit.dettagli.diet_targets), notes: source.visit.dettagli.diet_notes, supplements: source.visit.dettagli.diet_supplements })
-        : trainingToDocument({ scheda: source.scheda, summarizeSets, minuti: (nome) => !!nome && !!isCardio({ name: nome }),
-            // lo stesso numero che si vede in grigio nella riga della serie
-            caricoDi: (nome, pct) => loadFromPct(oneRmFor(getMassimali(patient), nome), parseFloat(String(pct).replace(',', '.')), 0.5) }));
+    const toDoc = () => documentoDaPiano({ db, patient, kind, source });
 
     const send = async (anyway = false) => {
         setBusy(true); setMsg(null); setNames(false);

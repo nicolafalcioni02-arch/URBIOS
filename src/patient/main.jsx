@@ -27,7 +27,7 @@ function inTelefono() {
   scelta.className = 'pt-scelta';
   const voci = [
     ['demo.html', 'Voglio solo vedere com’è fatta', 'Dati finti, niente viene salvato'],
-    ['patient.html', 'Voglio usare davvero l’app', 'Ti colleghi col tuo professionista'],
+    ['patient.html', 'Voglio usare davvero l’app', 'Inquadri il piano del tuo professionista'],
   ].map(([pagina, titolo, sotto]) => {
     const b = document.createElement('button');
     b.type = 'button';

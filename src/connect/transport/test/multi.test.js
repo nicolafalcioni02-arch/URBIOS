@@ -5,7 +5,7 @@ import { createMqttRelay } from '../mqtt/mqttRelay.js';
 import { createFakeBroker } from '../mqtt/test/fakeBroker.js';
 import { createTransport, isRelayUrl } from '../index.js';
 import { hostOf } from '../urls.js';
-import { choiceOf, CHOICES, maxDocumentOf } from '../services.js';
+import { diProva, maxDocumentOf } from '../services.js';
 import { buildExplainPrompt } from '../../help/explain.js';
 import { randomBytes } from '../../crypto/random.js';
 import { b64u } from '../../crypto/bytes.js';
@@ -74,7 +74,7 @@ test('solo caratteri che ogni broker accetta; piano grande: passa dal servizio c
     const b = createFakeBroker(), r = mqtt(b), t = topic();
     await r.put(t, Uint8Array.of(1)); await r.fetchNew(t);
     for (const p of b.log.published) assert.match(p.topic, /^[A-Za-z0-9_\/-]+$/);
-    const two = CHOICES[0].url.split(' ');
+    const two = ['wss://broker.hivemq.com:8884/mqtt', 'wss://public:public@public.cloud.shiftr.io'];
     assert.equal(maxDocumentOf(two), 80 * 1024);
     assert.equal(maxDocumentOf([two[1]]), 50 * 1024);
     const small = createFakeBroker(), big = createFakeBroker(), t2 = topic();
@@ -98,18 +98,17 @@ test('credenziali nell\'indirizzo: vanno nel CONNECT, non nell\'indirizzo del We
 });
 
 test('indirizzi ammessi e rifiutati', () => {
-    for (const ok of ['https://relay.example.org/x', 'wss://a.example.org:8884/mqtt', 'wss://a.example.org wss://u:p@b.example.org', ...CHOICES.map((c) => c.url).filter(Boolean)]) assert.ok(isRelayUrl(ok), ok);
+    for (const ok of ['https://relay.example.org/x', 'wss://a.example.org:8884/mqtt', 'wss://a.example.org wss://u:p@b.example.org']) assert.ok(isRelayUrl(ok), ok);
     for (const no of ['', 'ws://a.example.org', 'http://a.example.org', 'https://u:p@a.example.org', 'https://a.example.org https://b.example.org', 'wss://a.example.org wss://a.example.org', 'wss://a.org wss://b.org wss://c.org wss://d.org', 'wss://a.org  wss://b.org', 'wss://a.example.org/?x=1', 'wss://' + 'a'.repeat(300)]) assert.ok(!isRelayUrl(no), no);
     assert.equal(hostOf('wss://u:p@broker.example.org:8884/mqtt'), 'broker.example.org');
 });
 
-test('nessun servizio scelto da soli; la spiegazione per l\'AI non porta credenziali', async () => {
-    assert.equal(choiceOf(''), null);
-    assert.equal(choiceOf(CHOICES[0].url), 'due');
-    assert.equal(choiceOf('wss://mio.example.org'), 'mio');
+test('i servizi di prova sono riconosciuti; la spiegazione per l\'AI non porta credenziali', async () => {
+    for (const si of ['wss://broker.hivemq.com:8884/mqtt', 'wss://public:public@public.cloud.shiftr.io', 'wss://a.example.org wss://broker.hivemq.com/mqtt']) assert.ok(diProva(si), si);
+    for (const no of ['', 'wss://mio.example.org', 'wss://mio.shiftr.io', 'https://nonbroker.hivemq.community']) assert.ok(!diProva(no), no);
     const out = buildExplainPrompt({ relayUrl: 'wss://utente:segreta@mio.example.org', online: true });
     assert.ok(!out.includes('segreta') && !out.includes('mio.example.org'));
-    assert.ok(out.includes('Un indirizzo mio') && out.includes('12 cifre'));
+    assert.ok(out.includes('indirizzo del professionista') && out.includes('12 cifre'));
     const t = createTransport({ url: 'https://relay.example.org', fetchImpl: async () => ({ ok: false, status: 500 }) });
     assert.deepEqual(await t.health(), [{ host: 'relay.example.org', ok: false }]);
 });

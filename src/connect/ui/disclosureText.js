@@ -1,14 +1,14 @@
 // Informativa tecnica che si deve leggere per attivare la modalità Online. Va tenuta ALLINEATA al codice (src/connect, docs/sicurezza):
 // se cambia qualcosa di ciò che descrive, si cambia il testo E la versione (chi l'aveva accettata la deve rileggere).
-export const DISCLOSURE_VERSION = '2026-12-v7';
+export const DISCLOSURE_VERSION = '2026-12-v8';
 
 export const DISCLOSURE = [
     { h: 'A cosa serve', p: [
         'La modalità Online permette di inviare diete e schede di allenamento all\'app del paziente (e in futuro di usare più dispositivi). Di base URBIOS è completamente offline: nessun dato esce dal computer. Attivando questa modalità qualcosa esce, e qui sotto trovi esattamente cosa, come e con quali limiti.',
     ] },
     { h: 'Chi è coinvolto (e chi no)', p: [
-        'Tre parti: il tuo URBIOS, l\'app del paziente (una pagina web statica, pubblicata su GitHub Pages, che gira solo sul telefono del paziente) e un servizio di scambio pubblico e gratuito (broker MQTT oppure una cassetta postale HTTP).',
-        'Noi non gestiamo nessun server e non esiste nessuna azienda nostra in mezzo: il servizio di scambio è di terzi e lo scegli tu, fra quelli proposti o scrivendone l\'indirizzo. Puoi sceglierne due insieme: la consegna è più affidabile, ma entrambi vedono indirizzi di rete e orari. Le condizioni d\'uso di quei servizi sono loro, e i servizi pubblici proposti sono pensati per prove, senza garanzie.',
+        'Tre parti: il tuo URBIOS, l\'app del paziente (una pagina web statica, pubblicata su GitHub Pages, che gira solo sul telefono del paziente) e un servizio di scambio che fornisci tu (broker MQTT oppure una cassetta postale HTTP). Per dare i piani questa modalità non è necessaria: ci sono il QR stampato e il messaggio da copiare.',
+        'Noi non gestiamo nessun server e non esiste nessuna azienda nostra in mezzo, e URBIOS non propone nessun servizio: l\'indirizzo lo scrivi tu. Serve un servizio con un contratto sul trattamento dei dati; i broker pubblici di prova (HiveMQ, shiftr.io) sono esclusi perché non adatti a pazienti veri. Puoi scriverne due insieme: la consegna è più affidabile, ma entrambi vedono indirizzi di rete e orari.',
         'La scelta del servizio e l\'uso che ne fai sono una tua responsabilità.',
         'Non abbiamo accesso ai tuoi dati, non possiamo vederli, recuperarli o cancellarli. È una conseguenza diretta della scelta di essere un software gratuito.',
         'Il tuo computer e il telefono del paziente si collegano solo IN USCITA verso il servizio di scambio; nessuno si collega al tuo computer dall\'esterno.',
@@ -31,7 +31,7 @@ export const DISCLOSURE = [
         'Vede: il tuo indirizzo IP e quello del paziente, gli orari dei collegamenti, la dimensione approssimata dei messaggi e degli argomenti anonimi (derivati con HMAC-SHA256 e cambiati ogni 7 giorni) su cui passano.',
         'NON vede: il contenuto, i nomi, i codici dei dispositivi (l\'intestazione è cifrata), né, dagli argomenti, può collegare tra loro messaggi scambiati in settimane diverse (dall\'indirizzo IP invece può). Quelli della stessa settimana passano dallo stesso argomento e risultano collegati.',
         'Può invece: perdere messaggi, ritardarli, duplicarli, cambiarne l\'ordine, rifiutarli o smettere di funzionare. Non può leggerli, modificarli né falsificarne uno senza che venga scartato. Finché manca la conferma di ricezione il programma, quando è aperto, rimanda da solo il messaggio per 7 giorni; poi lo segna «non consegnato» e va inviato di nuovo. Il paziente deve aprire l\'app entro quei 7 giorni: la consegna NON è garantita.',
-        'Un broker MQTT pubblico è aperto a tutti: chiunque, non solo chi lo gestisce, può mettersi in ascolto di tutto il traffico e vede argomenti e blocchi cifrati. Non può leggerli né falsificarli, ma può cancellarli o aggiungere spazzatura, ritardando o impedendo la consegna: il programma rimanda da solo, e con due servizi è più difficile. I broker pubblici hanno limiti di dimensione (un documento fino a 80 KB; con il solo shiftr.io circa 50 KB, e con due servizi un piano oltre quella soglia viaggia solo sull\'altro) e possono cambiare o chiudere senza preavviso. Un piano più grande del limite viene diviso in più messaggi, che l\'app del paziente rimette insieme.',
+        'Se il tuo servizio è un broker MQTT senza controllo degli accessi, chiunque può mettersi in ascolto e vede argomenti e blocchi cifrati: non può leggerli né falsificarli, ma può cancellarli o aggiungere spazzatura. Un documento fino a 80 KB per messaggio; i piani più lunghi vengono divisi in più parti.',
     ] },
     { h: 'Che cosa viene inviato', p: [
         'Dieta: alimenti, grammi, calorie, proteine, carboidrati, grassi, vitamine e minerali di ogni alimento, alternative agli alimenti, pasti per giorno, obiettivo giornaliero, le tue indicazioni e gli integratori (prodotto, dose, quando; il motivo non parte). Scheda: esercizi, serie (anche di riscaldamento e defaticamento), carichi, recuperi e note. Non vengono mai inviati: anagrafica, peso e misure, diagnosi, referti, note cliniche, nome del paziente.',

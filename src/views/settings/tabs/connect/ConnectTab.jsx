@@ -3,6 +3,7 @@ import { useArchive } from '../../../../storage/ArchiveProvider';
 import { connectManager } from '../../../../connect/manager';
 import { Page, Group, Btn, Field, Note, Status, Segmented } from '../../ui/kit';
 import { ServiceChoice } from './ServiceChoice';
+import { diProva } from '../../../../connect/transport/services';
 import { ServiceHealth } from './ServiceHealth';
 import { LinkedPatients } from './LinkedPatients';
 import { ExplainCopy } from './ExplainCopy';
@@ -19,7 +20,7 @@ export const ConnectTab = ({ db, onUpdateDb }) => {
     const st = useSyncExternalStore(connectManager.subscribe, connectManager.getState);
     const cur = (db && db.connect) || { mode: 'offline', relayUrl: '' };
     const [want, setWant] = useState(cur.mode);
-    const [url, setUrl] = useState(cur.relayUrl || '');
+    const [url, setUrl] = useState(diProva(cur.relayUrl) ? '' : cur.relayUrl || '');
     const [pwd, setPwd] = useState('');
     const [msg, setMsg] = useState(null);
     const [busy, setBusy] = useState(false);
@@ -38,7 +39,8 @@ export const ConnectTab = ({ db, onUpdateDb }) => {
     const confirm = async () => {
         setMsg(null);
         if (want === 'online' && !accepted) return setMsg({ text: 'Per attivare la modalità Online devi prima leggere e accettare l\'informativa.', bad: true });
-        if (want === 'online' && !address) return setMsg({ text: 'Scegli un servizio di scambio.', bad: true });
+        if (want === 'online' && !address) return setMsg({ text: 'Scrivi l\'indirizzo del tuo servizio di scambio.', bad: true });
+        if (want === 'online' && diProva(address)) return setMsg({ text: 'Quello è un servizio pubblico di prova: non si può usare per i piani dei pazienti.', bad: true });
         if (want === 'online' && !isRelayUrl(address)) return setMsg({ text: 'Indirizzo non valido: serve https://… oppure wss://…; per usarne due, due wss:// separati da uno spazio.', bad: true });
         setBusy(true);
         let ok = true;
@@ -63,6 +65,9 @@ export const ConnectTab = ({ db, onUpdateDb }) => {
                     {st.deviceId && <span className="st-hint"> · dispositivo {st.deviceId.slice(0, 8)}…</span>}
                 </p>
                 {st.error && <Note tone="bad" title="Non si è avviata">{st.error}</Note>}
+                {diProva(cur.relayUrl) && cur.mode === 'online' && (
+                    <Note tone="warn" title="Il servizio di prima è stato spento">HiveMQ e shiftr.io sono servizi di prova, non utilizzabili con pazienti veri. Per dare i piani usa il QR stampato o «Copia il piano per l'app»; l'invio diretto richiede un servizio tuo.</Note>
+                )}
                 {st.code === 'KEY_MISMATCH' && (
                     <Note tone="warn" title="Dati di connessione non apribili">
                         Le chiavi di connessione salvate qui sono state create con un altro archivio o un'altra password, quindi non si possono aprire e non vengono mai sostituite di nascosto.

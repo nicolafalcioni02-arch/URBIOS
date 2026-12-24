@@ -3,7 +3,6 @@
 // Le parti tecniche sono l'informativa stessa (una sola fonte, sempre allineata) e i passi usati dall'aiuto guidato.
 import { CONTEXT } from './prompt.js';
 import { DISCLOSURE, DISCLOSURE_VERSION } from '../ui/disclosureText.js';
-import { CHOICES, choiceOf } from '../transport/services.js';
 
 const CAREFUL = `A COSA FARE ATTENZIONE
 - Il QR si mostra solo al paziente presente, mai per chat o email. Le 12 cifre si leggono dal SUO telefono.
@@ -23,10 +22,7 @@ const RULES = `REGOLE PER TE (AI)
 5. Se la domanda è una decisione legale o di sicurezza per pazienti veri, consiglia di chiedere a un esperto.
 6. Se l'utente vuole essere guidato a collegare, vai UN passo alla volta e chiedi cosa vede.`;
 
-const serviceLine = (url) => {
-    const c = CHOICES.find((x) => x.id === choiceOf(url));
-    return c ? c.label : 'nessuno ancora scelto';
-};
+const serviceLine = (url) => (url ? 'un indirizzo del professionista' : 'nessuno');
 
 export const buildExplainPrompt = ({ relayUrl = '', online = false } = {}) => `Sei un consulente che spiega a un professionista (nutrizione o allenamento, non esperto di informatica) come funziona il collegamento tra URBIOS e l'app del paziente, come si fa e a cosa stare attenti. Comincia con un riassunto di poche righe, poi chiedi che cosa vuole sapere.
 
@@ -34,8 +30,10 @@ ${RULES}
 
 ${CONTEXT}
 
-QUALE SERVIZIO DI SCAMBIO SCEGLIERE (decide il professionista)
-${CHOICES.map((c) => `- ${c.label}: ${c.hint}`).join('\n')}
+COME SI DANNO I PIANI
+- Di norma senza nessun servizio: nella stampa di dieta e scheda c'è la pagina con i QR da inquadrare dall'app del paziente.
+- A distanza: «Copia il piano per l'app» e si incolla il messaggio (WhatsApp Business o email).
+- L'invio diretto (modalità Online) serve solo a chi ha un servizio di scambio proprio. URBIOS non ne propone.
 
 ${CAREFUL}
 

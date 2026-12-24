@@ -8,6 +8,7 @@ import { createMemoryRelay } from '../../connect/transport/memoryRelay.js';
 import { newOpaqueId } from '../../connect/identity/opaqueId.js';
 import { randomBytes } from '../../connect/crypto/random.js';
 import { b64u } from '../../connect/crypto/bytes.js';
+import { impacchetta } from '../../connect/offline/formato.js';
 
 const consent = { health: true, terms: true, sync: true };
 const docMaster = randomBytes(32), deriveKey = async () => docMaster.slice();
@@ -21,7 +22,7 @@ test('cassaforte: passphrase corta, consenso mancante, sbagliata, giusta', async
     await assert.rejects(createPatientVault(kv, 'corta', consent), /PASSPHRASE/);
     await assert.rejects(createPatientVault(kv, PASS, { health: true }), /CONSENSO/);
     const { consent: c } = await createPatientVault(kv, PASS, consent);
-    assert.equal(c.version, '2026-11-v1');
+    assert.equal(c.version, '2026-12-v2');
     assert.equal(await hasVault(kv), true);
     await assert.rejects(unlockPatientVault(kv, 'sbagliata sbagliata'), /WRONG_SECRET/);
     assert.equal((await unlockPatientVault(kv, PASS)).length, 32);
@@ -58,7 +59,7 @@ test('flusso reale: QR del medico → collegamento → dieta → ack → riavvio
     const master2 = await unlockPatientVault(patKv, PASS);
     const p2 = await startPatient({ master: master2, kv: patKv, fetchImpl: relayMem.fetch, pumpEveryMs: 0 });
     assert.equal(p2.persistStatus, 'ok'); assert.equal(p2.status().linked, true);
-    assert.equal(p2.status().consent.version, '2026-11-v1');
+    assert.equal(p2.status().consent.version, '2026-12-v2');
     assert.equal(p2.docs.list().length, 1);
     await doctor.peers.sendDocument(d.patientId, put(docId, 2, 'Piano 1', { kcal: 1700 }));
     await doctor.pumpAll(); await p2.sync();
@@ -234,4 +235,22 @@ test('tempo di esecuzione: uno per serie se diversi, intero se scritto con le ba
     assert.equal(tempoOfSet('3/1/1/0', 1), '3/1/1/0');
     assert.equal(tempoOfSet('3 / 1 / 1 / 0', 2), '3 / 1 / 1 / 0');
     assert.equal(tempoOfSet(undefined, 0), '');
+});
+
+test('piano senza server: entra dal QR, non raddoppia, l’aggiornamento sostituisce', async () => {
+    const kv = memoryKv();
+    const v = await createPatientVault(kv, PASS, consent);
+    const rt = await startPatient({ master: v.master, kv, consent: v.consent, pumpEveryMs: 0 });
+    const msg = (rev, nome) => ({ v: 1, t: 'doc.put', ref: 'r'.repeat(22), docId: 'c1.' + 'q'.repeat(22), kind: 'diet', rev, parentRev: null, title: 'Piano alimentare', at: rev,
+        body: { giorni: [{ titolo: 'Lunedì', pasti: [{ nome, voci: [{ n: 'Farro perlato, crudo', g: 80, kcal: 282 }] }] }] } });
+    const primo = await impacchetta([msg(10, 'Pranzo')]);
+    assert.deepEqual(await rt.importa(primo), { nuovi: 1, vecchi: 0, kinds: ['diet'] });
+    assert.equal((await rt.importa(primo)).nuovi, 0);
+    await rt.importa(await impacchetta([msg(11, 'Cena')]));
+    assert.equal((await rt.importa(primo)).vecchi, 1);
+    assert.equal(rt.docs.list().length, 1);
+    const doc = rt.docs.get('c1.' + 'q'.repeat(22));
+    assert.equal(doc.body.giorni[0].pasti[0].nome, 'Cena');
+    assert.ok(doc.body.micro.some((x) => x.n === 'Farro perlato, crudo'));
+    await rt.stop();
 });

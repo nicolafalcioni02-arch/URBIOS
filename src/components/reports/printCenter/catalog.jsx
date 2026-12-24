@@ -25,6 +25,7 @@ export const DOC_TYPES = {
     andamento: { label: 'I tuoi progressi', icon: 'ph-chart-line-up', kind: 'flow', desc: 'Andamento di tutte le visite' },
     dieta: { label: 'Piano alimentare', icon: 'ph-fork-knife', kind: 'flow', desc: 'Menu, spesa e indicazioni' },
     training: { label: 'Scheda di allenamento', icon: 'ph-barbell', kind: 'flow', desc: 'Esercizi, serie e carichi' },
+    qr: { label: 'Piano sul telefono (QR)', icon: 'ph-qr-code', kind: 'fixed', desc: 'I QR che l’app del paziente inquadra' },
     ricettario: { label: 'Ricettario', icon: 'ph-cooking-pot', kind: 'flow', desc: 'Le ricette in un libro firmato dallo studio' },
     menu: { label: 'Menù', icon: 'ph-fork-knife', kind: 'flow', desc: 'La carta in portate, con calorie e grafici' },
     cucina: { label: 'Piano di lavoro', icon: 'ph-cooking-pot', kind: 'flow', desc: 'Per gli chef: spesa e ricette per N persone' },
@@ -34,7 +35,7 @@ export const DOC_TYPES = {
     quaderno: { label: 'Pagine del quaderno', icon: 'ph-notebook', kind: 'notebook', desc: 'Pagine a quadretti con intestazione e firme' }, // idem: solo da Laboratorio
     lab: { label: 'Laboratorio', icon: 'ph-flask', kind: 'flow', desc: 'Protocolli, ricettario, magazzino e campioni' }, // non è in TYPE_ORDER: si apre solo da Laboratorio
 };
-export const TYPE_ORDER = ['copertina', 'visita', 'grafici', 'andamento', 'dieta', 'ricettario', 'menu', 'cucina', 'training', 'fattura', 'lettera', 'nota'];
+export const TYPE_ORDER = ['copertina', 'visita', 'grafici', 'andamento', 'dieta', 'ricettario', 'menu', 'cucina', 'training', 'qr', 'fattura', 'lettera', 'nota'];
 
 // pacchetti pronti: si tengono solo i documenti per cui ci sono dati
 export const PRESETS = [
@@ -55,6 +56,7 @@ export const availability = (type, ctx) => {
     if (type === 'andamento') return visits.length ? { ok: true } : { ok: false, reason: 'Serve almeno una visita' };
     if (type === 'dieta') return dietVisits(p).length ? { ok: true } : { ok: false, reason: 'Nessun piano alimentare salvato' };
     if (type === 'training') return getSchede(p).length ? { ok: true } : { ok: false, reason: 'Nessuna scheda salvata' };
+    if (type === 'qr') return dietVisits(p).length || getSchede(p).length ? { ok: true } : { ok: false, reason: 'Serve una dieta o una scheda' };
     if (type === 'ricettario') return recipesOf(ctx.db).length ? { ok: true } : { ok: false, reason: 'Nessuna ricetta salvata' };
     if (type === 'cucina') return menusOf(ctx.db).length ? { ok: true } : { ok: false, reason: 'Nessun menù creato in Chef' };
     if (type === 'menu') return menusOf(ctx.db).length ? { ok: true } : { ok: false, reason: 'Nessun menù creato in Chef' };
@@ -212,7 +214,25 @@ export const notebookPagesOf = (item, ctx) => notebookPages(ctx.db, item.opts ||
 // pagine di un documento "fixed"
 export const fixedPages = (item) => {
     if (item.type === 'grafici') return [item.opts?.page1 !== false && 1, item.opts?.page2 !== false && 2].filter(Boolean);
+    if (item.type === 'qr') return [1];
     return [];
+};
+
+// Cosa finisce nei QR: le stesse diete e schede che si stanno stampando (se non ce ne sono, quelle in uso).
+export const pianiDaStampare = (items, ctx) => {
+    const p = ctx.patient;
+    const scelti = items.filter((it) => it.on && (it.type === 'dieta' || it.type === 'training'));
+    const elenco = scelti.length ? scelti : [{ type: 'dieta', opts: {} }, { type: 'training', opts: {} }];
+    const piani = elenco.map(({ type, opts }) => {
+        if (type === 'dieta') {
+            const visit = dietVisits(p).find((x) => String(x.id) === String(opts.visitId)) || dietVisits(p)[0];
+            return visit && { kind: 'diet', source: { visit } };
+        }
+        const s = getSchede(p).find((x) => x.id === opts.schedaId) || pickActiveScheda(p);
+        return s && { kind: 'training', source: { id: s.id, scheda: s } };
+    }).filter(Boolean);
+    const chiave = (x) => x.kind + (x.kind === 'diet' ? x.source.visit.id : x.source.id);
+    return [...new Map(piani.map((x) => [chiave(x), x])).values()];   // lo stesso piano stampato due volte entra una volta sola
 };
 
 // documenti con una propria intestazione dello studio in prima pagina: lì l'intestazione di pagina non serve

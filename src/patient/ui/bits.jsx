@@ -67,7 +67,7 @@ export const Head = ({ title, onBack, children }) => (
 export const IconBtn = ({ icon, label, onClick }) => <button type="button" className="pt-icon" aria-label={label} title={label} onClick={onClick}><Icon name={icon} /></button>;
 export const Note = ({ tone = '', children }) => <div className={`pt-note ${tone}`} role={tone === 'bad' ? 'alert' : undefined}>{children}</div>;
 
-// Cornice delle schermate di accesso: logo, passi (1 Informativa · 2 Passphrase · 3 Collegamento), titolo e testo.
+// Cornice delle schermate di accesso: logo, passi (1 Informativa · 2 Passphrase · 3 Il piano), titolo e testo.
 export const AuthShell = ({ step, title, sub, children, big, fit }) => {
     const retro = useRetro();
     return (

@@ -47,7 +47,7 @@ export const Settings = ({ rt, onBack, onLock, onForget, onRefresh, onAct, onRec
         // come la Home: il nome in grande e in basso i tasti tondi, col riassunto al centro
         return (
             <Scena t="Profilo" onBack={onBack} classe="sc-profilo" chiave={scritto ? 'n:' + scritto : 'sfera'} crea={scritto ? (n) => scritta(n, scritto) : sfera} etichetta={nome || 'La sfera di URBIOS'}
-                dida={msg || (st.linked ? 'Collegato al professionista' : 'Non collegato')} fogli={<>{fogli}{conferma}</>}
+                dida={msg || (st.linked ? 'Collegato al professionista' : undefined)} fogli={<>{fogli}{conferma}</>}
                 scelte={<>
                     <div className="pf-firma"><UrbiosLogo size={26} /><b>URBIOS</b></div>
                     {st.consent && <p className="sc-fine">Consenso dato il {new Date(st.consent.at).toLocaleDateString('it-IT')} (informativa {st.consent.version}).</p>}
@@ -55,8 +55,8 @@ export const Settings = ({ rt, onBack, onLock, onForget, onRefresh, onAct, onRec
                 piede={(
                     <div className="mo-basso pf-basso">
                         <Comandi
-                            sinistra={[lato('n', 'user', 'Nome', () => setBozza(nome)), onRefresh ? lato('a', 'refresh', 'Aggiorna', refresh, { className: 'mo-lato' + (spin ? ' is-spin' : '') }) : vuoto]}
-                            destra={[lato('q', 'qr', 'Collega', onReconnect), lato('b', 'lock', 'Blocca', onLock)]}>
+                            sinistra={[lato('n', 'user', 'Nome', () => setBozza(nome)), onRefresh && st.linked ? lato('a', 'refresh', 'Aggiorna', refresh, { className: 'mo-lato' + (spin ? ' is-spin' : '') }) : vuoto]}
+                            destra={[lato('q', 'qr', 'Aggiungi', onReconnect), lato('b', 'lock', 'Blocca', onLock)]}>
                             <Tasto icona="share" nome="Riassunto PDF da portare al controllo" sotto={busy ? 'Preparo…' : 'Riassunto PDF'} onTocco={send} />
                         </Comandi>
                         <div className="pf-link">
@@ -77,10 +77,10 @@ export const Settings = ({ rt, onBack, onLock, onForget, onRefresh, onAct, onRec
                 <Icon name="note" size={20} />
             </button>
             <div className="pt-set" data-win="Pannello di controllo">
-                <div className="pt-set-r"><I name="link" size={22} /><b>{st.linked ? 'Collegato' : 'Non collegato'}</b><i className={'pt-set-dot' + (st.linked ? '' : ' is-off')} aria-hidden="true" /></div>
+                {st.linked && <div className="pt-set-r"><I name="link" size={22} /><b>Collegato</b><i className="pt-set-dot" aria-hidden="true" /></div>}
                 <button type="button" className={'pt-set-r' + (busy ? ' is-busy' : '')} onClick={send} disabled={busy}><I name="doc" size={22} /><b>Riassunto PDF</b><span className="pt-set-e"><Icon name="share" size={20} /></span></button>
-                {onRefresh && <button type="button" className={'pt-set-r' + (spin ? ' is-spin' : '')} onClick={refresh}><I name="refresh" size={22} /><b>Aggiorna</b></button>}
-                <button type="button" className="pt-set-r" onClick={onReconnect}><I name="qr" size={22} /><b>{st.linked ? 'Collega di nuovo' : 'Collega il professionista'}</b><span className="pt-set-e"><Icon name="chev" size={18} /></span></button>
+                {onRefresh && st.linked && <button type="button" className={'pt-set-r' + (spin ? ' is-spin' : '')} onClick={refresh}><I name="refresh" size={22} /><b>Aggiorna</b></button>}
+                <button type="button" className="pt-set-r" onClick={onReconnect}><I name="qr" size={22} /><b>Aggiungi un piano</b><span className="pt-set-e"><Icon name="chev" size={18} /></span></button>
                 <button type="button" className="pt-set-r" aria-pressed={retro} onClick={() => setRetro(!retro)}><I name="eye" size={22} /><b>Aspetto retrò</b><span className="pt-set-e"><i className={'pt-switch' + (retro ? ' is-on' : '')} aria-hidden="true" /></span></button>
                 <button type="button" className="pt-set-r" onClick={onLock}><I name="lock" size={22} /><b>Blocca</b></button>
                 <button type="button" className="pt-set-r" onClick={() => setAbout(true)}>{retro ? <RetroIcon name="urbios" /> : <UrbiosLogo size={22} />}<b>URBIOS</b><span className="pt-set-e"><Icon name="chev" size={18} /></span></button>

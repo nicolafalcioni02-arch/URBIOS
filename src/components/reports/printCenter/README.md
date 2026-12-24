@@ -26,3 +26,5 @@ Le modifiche a mano si salvano alla chiusura (se confermi) in `paziente.stampaMo
 `PrintCenterProvider scope="lab"` (Laboratorio, `src/lab/`): il Centro stampa mostra solo i documenti passati a `open()`, senza gruppi (`PresetPicker`) né «Aggiungi un documento» (`AddMenu`), e non salva l'ultimo gruppo usato.
 
 Kind `notebook` (tipo `quaderno`, solo Laboratorio): pagine già composte a tutto foglio (`Sheet bare noBrand`), elenco da `notebookPagesOf` in `catalog.jsx`; grafica in `src/lab/print/`.
+
+Tipo `qr` (`connect/ui/QrPiano.jsx`, pagina «fixed»): i QR che l'app del paziente inquadra, con le diete e le schede in stampa (`pianiDaStampare`). Si aggiunge da solo a dieta e scheda; se il professionista lo toglie, `db.stampa.qr = false` lo ricorda.

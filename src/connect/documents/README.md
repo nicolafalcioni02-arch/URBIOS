@@ -3,6 +3,7 @@
 | File | Ruolo |
 |---|---|
 | `dietDoc.js` | giorni → pasti → voci `{n, g, kcal, mm}` (`mm` = proteine/carboidrati/grassi per 100 g, se scritti) + `alternative` del pasto, obiettivo giornaliero, `indicazioni`, `integratori` (D-21). **Non legge `calcData`** (peso, sesso, età, misure) |
+| `daPiano.js` | piano aperto nel programma → documento; usato dall'invio diretto e da `offline/` |
 | `micro.js` | elenco di vitamine e minerali che viaggiano con la dieta (`micro: [{n, v}]`, per 100 g, una volta per alimento) e loro lettura sul telefono |
 | `parti.js` | un piano più grande del limite viaggia in più `doc.put` (settimane o giorni divisi, `body.parte`); il telefono lo ricompone (`unisci`). Si ritira solo la prima parte |
 | `trainingDoc.js` | settimane → giorni → esercizi con serie/carico/RPE/recupero (riassunti con `summarizeSets`, passata dal chiamante). Scartati `cliente`, `obiettivo`, massimali, foto. Le serie «drop» viaggiano in `drop` («dopo\|rip\|carico;…»); riscaldamento e defaticamento in `risc` / `defat` («ripetizioni|carico|esercizio;…»); il carico calcolato da % e massimale parte come numero |

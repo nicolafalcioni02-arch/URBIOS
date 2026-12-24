@@ -13,9 +13,13 @@ import { secondaria, unisci } from '../connect/documents/parti.js';
 import { startPatientPairing } from '../connect/pairing/flow.js';
 import { loadConfig } from '../connect/config/load.js';
 import { decodeOffer } from '../connect/pairing/qrPayload.js';
+import { apri } from '../connect/offline/formato.js';
+import { diProva } from '../connect/transport/services.js';
 
-export const CONSENT_VERSION = '2026-11-v1';
+export const CONSENT_VERSION = '2026-12-v2';
 const dec = (b) => JSON.parse(new TextDecoder().decode(b));
+// Mittente dei piani presi dal QR o dal messaggio: nessun dispositivo in rete può chiamarsi così (gli id sono impronte).
+const DAL_TELEFONO = 'locale';
 
 export const hasVault = async (kv) => !!(await kv.get('vault'));
 
@@ -70,7 +74,17 @@ export const startPatient = async ({ master, kv, consent, fetchImpl = globalThis
         };
         const persistence = createPersistence({ kv, parts, getDek: () => dek });
         const loaded = await persistence.load();
-        const syncAllowed = () => { allowed.clear(); registry.all().forEach((p) => allowed.add(p.peerRecord.deviceId)); };
+        if (diProva(relayUrl)) { relayUrl = null; registry.all().forEach((p) => registry.remove(p.pid)); }   // D-22
+        // le vitamine degli alimenti di serie non viaggiano nei QR: le mette il telefono
+        const vitamine = new Map((await import('./data/micro.js')).default);
+        const conVitamine = (d) => {
+            if (d?.kind !== 'diet') return d;
+            const gia = new Set((d.body.micro || []).map((x) => x.n));
+            const nomi = new Set((d.body.giorni || []).flatMap((g) => (g.pasti || []).flatMap((p) => [...(p.voci || []), ...(p.alternative || [])].map((v) => v.n))));
+            const extra = [...nomi].filter((n) => !gia.has(n) && vitamine.has(n)).map((n) => ({ n, v: vitamine.get(n) }));
+            return extra.length ? { ...d, body: { ...d.body, micro: [...(d.body.micro || []), ...extra] } } : d;
+        };
+        const syncAllowed = () => { allowed.clear(); allowed.add(DAL_TELEFONO); registry.all().forEach((p) => allowed.add(p.peerRecord.deviceId)); };
         syncAllowed();
         // stopped: niente nuovi giri. wiped: la chiave è azzerata, niente più salvataggi.
         let stopped = false, wiped = false, current = null;
@@ -103,12 +117,25 @@ export const startPatient = async ({ master, kv, consent, fetchImpl = globalThis
                 // Il più recente per primo: la dieta e la scheda proposte sono quelle dell'ultimo invio.
                 list: () => docs.list().map((d) => ({ ...d, ...(docs.current(d.docId) || {}), body: undefined })).filter((d) => docs.current(d.docId) && !secondaria(docs.current(d.docId))).sort((a, b) => b.at - a.at || b.rev - a.rev),
                 // un piano lungo arriva in più parti: qui torna intero
-                get: (id) => unisci(docs.current(id), docs.list().map((d) => docs.current(d.docId)).filter(Boolean)),
+                get: (id) => conVitamine(unisci(docs.current(id), docs.list().map((d) => docs.current(d.docId)).filter(Boolean))),
                 conflicts: () => docs.conflicts(),
             },
             // Il diario si salva in locale PRIMA di tutto il resto (anche senza rete).
             log: { get: () => logData, async update(fn) { fn(logData); await save(); onChange(); } },
             sync,
+            // Piano dai QR stampati o dal messaggio incollato (connect/offline): solo aggiunte, stesse regole di versione.
+            async importa(bytes) {
+                const msgs = await apri(bytes);
+                const kinds = new Set();
+                let nuovi = 0, vecchi = 0;
+                for (const m of msgs) {
+                    const ora = docs.current(m.docId);
+                    if (ora && ora.rev >= m.rev) { if (ora.rev > m.rev) vecchi++; continue; }   // già preso
+                    if (docs.apply(m, DAL_TELEFONO).status === 'applied') { nuovi++; kinds.add(m.kind); }
+                }
+                await save(); onChange();
+                return { nuovi, vecchi, kinds: [...kinds] };
+            },
             // QR (testo) → controller di pairing (stati: waiting-record → confirm-sas → waiting-peer → done | failed)
             async beginPairing(qrText) {
                 const qr = utf8(qrText);
