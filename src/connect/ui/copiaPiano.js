@@ -3,7 +3,7 @@ import { preparaPiani } from '../offline/prepara';
 import { inTesto } from '../offline/formato';
 import { assicuraChiave } from '../scambio/chiavi';
 
-const COME = 'Copia tutto questo messaggio, apri l’app URBIOS e tocca «Incolla il messaggio» (se hai già un piano: Profilo, poi Aggiungi).';
+const COME = 'Tieni premuto su questo messaggio e tocca «Copia». Poi apri l’app URBIOS, tocca «Messaggi» e «Incolla il messaggio».';
 
 const messaggio = async ({ db, patient, piani, conDati, onRipristino }) => {
     if (!piani.length && !conDati) throw new Error('Non c’è ancora un piano da mandare.');

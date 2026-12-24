@@ -14,8 +14,8 @@ export const SendToPatient = ({ db, patient, kind, source, onUpdateDb }) => {
         <>
             <button type="button" className="dg-action sp-tile" onClick={copia} disabled={!!esito?.attesa}>
                 <i className={esito?.copiato ? 'ph ph-check' : 'ph ph-copy'}></i>
-                <span className="flex-1 text-left"><b>{esito?.copiato ? 'Copiato: incollalo nella chat' : 'Copia il piano per l\'app'}</b>
-                    <small>Messaggio da incollare su WhatsApp Business o email. Nella stampa c'è già il QR.</small></span>
+                <span className="flex-1 text-left"><b>{esito?.copiato ? 'Copiato: ora incollalo tu nella chat' : 'Copia il piano per l\'app'}</b>
+                    <small>Si copia da sé, non si invia da solo: incollalo tu nella chat del paziente. Nella stampa c'è già il QR.</small></span>
                 <i className="ph ph-caret-right opacity-60"></i>
             </button>
             {esito?.errore && <p className="sp-errore" role="alert">{esito.errore}</p>}

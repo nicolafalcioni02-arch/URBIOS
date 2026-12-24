@@ -55,8 +55,8 @@ export default function App() {
         const chiave = r.scambio.impostaRipristino(passphrase).catch(() => {}), importa = r.importa;
         r.importa = async (...a) => { await chiave; return importa(...a); };
         rtRef.current = r; setRt(r);
-        // un diario lasciato da recuperare si ripropone; senza piani si parte da «Inquadra il piano»
-        setView({ name: r.scambio.stato().ripristinoInAttesa ? 'recupero' : r.docs.list().length ? 'home' : 'pair' });
+        // si entra sempre in Home: piano, messaggi e diario da recuperare si aprono da lì
+        setView({ name: 'home' });
         setStage('main');
     };
     const lock = () => { if (stage === 'demo') { setRt(null); setStage('welcome'); return; } rtRef.current = null; setRt(null); setStage('unlock'); };
@@ -82,8 +82,8 @@ export default function App() {
                     <div className="pt-btns"><button type="button" className="pt-btn danger" onClick={async () => { resume.current = null; for (const k of ['vault', 'identity', 'state', 'anchor']) await kv.delete(k); setNome(''); setView({ name: 'home' }); setStage('welcome'); }}>Cancella e ricomincia</button></div></Note>
             )}
             {inMano && <Riparo key={view.name} onTogli={rt.togliPiani ? async () => { await rt.togliPiani(); resume.current = null; setView({ name: 'pair' }); bump(); } : null}>{view.name === 'recupero' ? <Recupero rt={rt} onDone={casa} />
-                : view.name === 'pair' ? <Pair rt={rt} subito={view.subito} onDone={casa} onCancel={rt.docs.list().length ? casa : null} />
-                    : <Shell rt={rt} initial={resume.current} onWhere={(x) => { resume.current = x; }} onAggiungi={() => setView({ name: 'pair', subito: true })} onRecupera={() => setView({ name: 'recupero' })} onLock={lock}
+                : view.name === 'pair' ? <Pair rt={rt} subito={view.subito} testo={view.testo} onDone={casa} onCancel={casa} />
+                    : <Shell rt={rt} initial={resume.current} onWhere={(x) => { resume.current = x; }} onAggiungi={(o) => setView({ name: 'pair', subito: o?.testo === undefined, testo: o?.testo })} onRecupera={() => setView({ name: 'recupero' })} onLock={lock}
                         onForget={stage === 'demo' ? lock : async () => { resume.current = null; await rt.forgetAll(); setNome(''); rtRef.current = null; setRt(null); setStage('welcome'); }} />}</Riparo>}
             </Mondo>
         </main>

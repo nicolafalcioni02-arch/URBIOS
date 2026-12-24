@@ -488,7 +488,7 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                         <span className="agg-ico"><i className="ph ph-tray-arrow-down"></i></span>
                         <span>
                             <b>Aggiornamenti dei pazienti</b>
-                            <small>Incolla qui i messaggi che ti mandano su WhatsApp</small>
+                            <small>Incolla le risposte che i pazienti mandano dall’app</small>
                         </span>
                         {novita > 0 ? <span className="agg-conta">{novita} con novità</span> : <i className="ph ph-arrow-right text-[color:var(--muted)]"></i>}
                     </button>

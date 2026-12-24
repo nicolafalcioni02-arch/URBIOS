@@ -6,7 +6,7 @@ import { DallApp } from '../../components/patient/dallApp/DallApp';
 import { quando, quandoOra } from '../../components/patient/dallApp/formati';
 import './aggiornamenti.css';
 
-// «Aggiornamenti»: il professionista incolla i messaggi ricevuti su WhatsApp, URBIOS li smista da solo sui pazienti.
+// «Aggiornamenti»: il professionista incolla le risposte dell'app (solo quelle col codice URBIOSR:), URBIOS le smista sui pazienti.
 // Senza `onOpenPatient` (Rotta) la scheda «Dall'app» del paziente si apre qui dentro.
 // `ricordo` (un ref di chi ospita) tiene l'ultimo smistamento anche se si esce e si torna.
 const iniziali = (nome) => String(nome).split(/\s+/).slice(0, 2).map((w) => w.charAt(0)).join('');
@@ -36,8 +36,8 @@ export const AggiornamentiView = ({ db, onUpdateDb, onBack, onOpenPatient, onOpe
         try {
             const aperti = await apriMessaggi(vivo.current, incollato);
             if (!aperti.length) {
-                setTesto(incollato);
-                setEsito({ esiti: [], errori: {}, vuoto: true });
+                setTesto('');   // una conversazione incollata per sbaglio non resta sullo schermo
+                setEsito({ esiti: [], errori: {}, vuoto: incollato.includes('URBIOS1:') ? 'piano' : 'altro' });
                 return;
             }
             const ora = Date.now();
@@ -88,7 +88,7 @@ export const AggiornamentiView = ({ db, onUpdateDb, onBack, onOpenPatient, onOpe
 
     const tastoIncolla = !readOnly && (
         <button type="button" className="vw-next agg-tasto" onClick={incolla} disabled={leggo}>
-            <i className="ph ph-clipboard-text"></i>{leggo ? 'Leggo…' : 'Incolla dagli appunti'}
+            <i className="ph ph-clipboard-text"></i>{leggo ? 'Leggo…' : 'Incolla il messaggio copiato'}
         </button>
     );
 
@@ -104,9 +104,16 @@ export const AggiornamentiView = ({ db, onUpdateDb, onBack, onOpenPatient, onOpe
         <>
             {!readOnly && (
                 <div className="agg-buca panel">
+                    <h2 className="agg-titolo">Incolla la risposta dell’app</h2>
+                    <p className="agg-spiega">Solo il messaggio che il paziente ti manda <b>dall’app</b>, quello col codice. Le chat normali non servono: URBIOS non legge il tuo WhatsApp.</p>
+                    <figure className="agg-esempio">
+                        <figcaption>Si riconosce così</figcaption>
+                        <p>Ecco il mio aggiornamento per URBIOS (non modificare il codice):<br /><code>URBIOSR:AZk3Qm9fX2Vz…#</code></p>
+                    </figure>
                     <textarea
-                        ref={campo} className="agg-campo" value={testo} aria-label="Incolla qui i messaggi" autoComplete="off" spellCheck={false}
-                        placeholder={'Incolla qui i messaggi\nAnche tanti insieme, con saluti e orari in mezzo.'}
+                        ref={campo} className="agg-campo" value={testo} aria-label="Incolla qui il messaggio con il codice" autoComplete="off" spellCheck={false}
+                        placeholder="Incolla qui quel messaggio. Anche più di uno insieme."
+                        onPaste={(e) => { const t = e.clipboardData?.getData('text'); if (t) { e.preventDefault(); smista(t); } }}
                         onChange={(e) => {
                             const t = e.target.value;
                             setTesto(t);
@@ -116,16 +123,25 @@ export const AggiornamentiView = ({ db, onUpdateDb, onBack, onOpenPatient, onOpe
                     />
                     {!compact && (
                         <div className="agg-buca-piede">
-                            <span>Restano sul tuo computer: non passano da nessun server di URBIOS.</span>
+                            <span>Resta sul tuo computer: non passa da nessun server di URBIOS.</span>
                             {tastoIncolla}
                         </div>
                     )}
                 </div>
             )}
+            {!readOnly && (
+                <ol className="agg-passi" aria-label="Chi fa cosa">
+                    <li><em>Fai tu</em><span>In WhatsApp tieni premuto quel messaggio e scegli <b>Copia</b>.</span></li>
+                    <li><em>Fai tu</em><span>Qui premi <b>Incolla il messaggio copiato</b>.</span></li>
+                    <li className="is-solo"><em>Fa da solo</em><span>Riconosce il paziente e mette diario, pesi e note nella sua scheda.</span></li>
+                </ol>
+            )}
             {aiuto && <p className="agg-avviso" role="status"><i className="ph ph-info"></i><span>{aiuto}</span></p>}
 
             <div ref={cima} aria-live="polite">
-                {esito?.vuoto && <p className="agg-avviso"><i className="ph ph-warning"></i><span>Qui dentro non c’è nessun messaggio dell’app. Il messaggio giusto contiene un codice che comincia con <b>URBIOSR:</b></span></p>}
+                {esito?.vuoto && <p className="agg-avviso"><i className="ph ph-warning"></i><span>{esito.vuoto === 'piano'
+                    ? <>Questo è il piano che hai mandato tu. Qui va la <b>risposta del paziente</b>, con il codice <b>URBIOSR:</b></>
+                    : <>Qui non c’è il codice dell’app. Le conversazioni non si incollano: copia solo il messaggio che contiene <b>URBIOSR:</b></>}</span></p>}
                 {esito && !esito.vuoto && (
                     <section className="agg-blocco">
                         <h3>Appena smistati</h3>
@@ -149,7 +165,7 @@ export const AggiornamentiView = ({ db, onUpdateDb, onBack, onOpenPatient, onOpe
                 )}
             </div>
 
-            {arrivi.length > 0 ? (
+            {arrivi.length > 0 && (
                 <section className="agg-blocco">
                     <h3>Ultimi arrivi</h3>
                     <div className="panel agg-lista">
@@ -165,15 +181,6 @@ export const AggiornamentiView = ({ db, onUpdateDb, onBack, onOpenPatient, onOpe
                             </button>
                         ))}
                     </div>
-                </section>
-            ) : (
-                <section className="panel agg-giro">
-                    <h3>Come funziona</h3>
-                    <ol>
-                        <li><b>Consegni il piano</b> con il QR stampato o con «Copia il piano per l’app».</li>
-                        <li><b>Il paziente ti risponde</b> dall’app con un messaggio su WhatsApp.</li>
-                        <li><b>Lo copi e lo incolli qui.</b> Diario, allenamenti, pesi e note vanno nella sua scheda.</li>
-                    </ol>
                 </section>
             )}
 
@@ -198,7 +205,7 @@ export const AggiornamentiView = ({ db, onUpdateDb, onBack, onOpenPatient, onOpe
                     </header>
                     <div className="m-large">
                         <h1>Aggiornamenti</h1>
-                        <p>Quello che i pazienti ti mandano.</p>
+                        <p>Le risposte dall’app dei pazienti.</p>
                     </div>
                     <div className="agg agg-tel">{corpo}</div>
                 </div>
@@ -214,7 +221,7 @@ export const AggiornamentiView = ({ db, onUpdateDb, onBack, onOpenPatient, onOpe
                     {onBack && <button type="button" className="nav-back vw-chip !px-0 w-10 !h-10 justify-center flex-none" onClick={onBack} aria-label="Torna ai pazienti"><i className="ph ph-caret-left"></i></button>}
                     <div>
                         <h1 className="display">Aggiornamenti</h1>
-                        <p>Quello che i pazienti ti mandano su WhatsApp, smistato da solo.</p>
+                        <p>Le risposte che i pazienti mandano dall’app, smistate da sole.</p>
                     </div>
                 </header>
                 {corpo}

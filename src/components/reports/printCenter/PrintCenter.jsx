@@ -703,7 +703,7 @@ export const PrintCenter = ({ patient: patient0, db, onUpdateDb, readOnly = fals
                         <i className="ph ph-device-mobile"></i>
                         <span>
                             <b>Copia il piano per l'app</b>
-                            <small>Dieta e scheda in un messaggio da incollare nell'app del paziente</small>
+                            <small>Dieta e scheda in un messaggio: si copia, poi lo incolli tu nella chat</small>
                         </span>
                     </button>}
                 </div>

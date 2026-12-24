@@ -8,12 +8,14 @@ import { Recupero } from './Recupero.jsx';
 import { telBello, aChi } from './studio.js';
 
 // Come arriva il piano: inquadrando i QR stampati (prima scelta) o incollando il messaggio. Nessun collegamento.
-// `subito` = si apre già sulla fotocamera (tasto «Aggiungi» del Profilo).
+// `subito` = si apre già sulla fotocamera. `testo` = ciò che «Messaggi» ha preso dagli appunti (vuoto se non si è potuto).
 const NON_VALIDO = 'Non è un piano di URBIOS, oppure manca un pezzo: copia tutto il messaggio.';
+const MIO = 'Questo è il messaggio che hai mandato tu. Copia quello del piano, che ti ha mandato il professionista.';
+const perche = (testo) => (testo.includes('URBIOSR:') ? MIO : NON_VALIDO);
 const nomi = (kinds) => (kinds.length > 1 ? 'la dieta e l’allenamento' : kinds[0] === 'diet' ? 'la dieta' : 'l’allenamento');
 
-export const Pair = ({ rt, subito, onDone, onCancel }) => {
-    const [mode, setMode] = useState(subito ? 'scan' : 'choose'); // choose | scan | paste | cambio | recupero | done
+export const Pair = ({ rt, subito, testo, onDone, onCancel }) => {
+    const [mode, setMode] = useState(testo !== undefined ? 'paste' : subito ? 'scan' : 'choose'); // choose | scan | paste | cambio | recupero | done
     const [text, setText] = useState(''), [err, setErr] = useState(null);
     const [presi, setPresi] = useState(null), [esito, setEsito] = useState(null), [cambio, setCambio] = useState(null);
     const video = useRef(null), raccolta = useRef(null), occupato = useRef(false), mondo = useMondo();
@@ -46,11 +48,13 @@ export const Pair = ({ rt, subito, onDone, onCancel }) => {
         return true;
     };
     const inquadra = () => { setErr(null); setPresi(null); raccolta.current = null; setMode('scan'); };
-    const incolla = (testo) => { const b = daTesto(testo); if (b) importa(b); else setErr(NON_VALIDO); };
+    const incolla = (t) => { const b = daTesto(t); if (b) importa(b); else setErr(perche(t)); };
     const daAppunti = async () => {
         setErr(null); setMode('paste');
         try { const t = await navigator.clipboard.readText(); if (daTesto(t)) incolla(t); } catch { /* si incolla a mano nel riquadro */ }
     };
+    // il testo preso da «Messaggi»: se è il piano entra da solo, se no si dice perché (e non lo si mostra)
+    useEffect(() => { if (testo) incolla(testo); }, []); // eslint-disable-line react-hooks/exhaustive-deps
     // La fotocamera parte quando il riquadro video è sullo schermo, e si spegne uscendo (anche se il permesso arriva dopo).
     useEffect(() => {
         if (mode !== 'scan') return undefined;
@@ -66,7 +70,7 @@ export const Pair = ({ rt, subito, onDone, onCancel }) => {
     const alNuovo = cambio?.nome ? 'a ' + cambio.nome : 'al nuovo professionista';
     const tel = (t) => (t ? <small>{telBello(t)}</small> : null);
     return (
-        <AuthShell step={mode === 'cambio' ? 0 : 3} title={mode === 'done' ? 'Fatto!' : mode !== 'cambio' ? 'Il tuo piano' : cambio?.tipo === 'persona' ? 'È il tuo piano?' : 'Professionista diverso'}>
+        <AuthShell step={0} title={mode === 'done' ? 'Fatto!' : mode !== 'cambio' ? 'Il tuo piano' : cambio?.tipo === 'persona' ? 'È il tuo piano?' : 'Professionista diverso'}>
             {mode === 'choose' && (
                 <>
                     <button type="button" className="pt-cta pt-cta-qr" onClick={inquadra}><Icon name="qr" size={20} />Inquadra il piano</button>
@@ -91,7 +95,7 @@ export const Pair = ({ rt, subito, onDone, onCancel }) => {
                         onChange={(e) => { setText(e.target.value); setErr(null); if (daTesto(e.target.value)) incolla(e.target.value); }} />
                     {err && <Note tone="bad">{err}</Note>}
                     <button type="button" className="pt-cta" disabled={!text.trim()} onClick={() => incolla(text)}>Aggiungi il piano</button>
-                    <button type="button" className="pt-link" onClick={() => { setErr(null); setText(''); setMode('choose'); }}>Indietro</button>
+                    <button type="button" className="pt-link" onClick={testo !== undefined ? onCancel : () => { setErr(null); setText(''); setMode('choose'); }}>Indietro</button>
                 </>
             )}
             {mode === 'cambio' && cambio?.tipo === 'persona' && (

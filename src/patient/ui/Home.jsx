@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Note } from './bits.jsx';
+import { Icon, Note } from './bits.jsx';
 import { daysTo, shopItems } from './Tools.jsx';
 import { useRetro } from '../aspetto.js';
 import { primoNome, saluto } from './nome.js';
@@ -41,7 +41,7 @@ export const Home = ({ rt, onNav, onAct }) => {
     const target = obiettivoKcal(docs, rt.docs.get, log), livello = pienezza(docs, rt.docs.get, log);
     const allenato = Object.keys(log.sessions).some((k) => k.endsWith('|' + oggi) && setsDone(log, k));
     const scheda = hero && hero.st.state !== 'done' && (!allenato || hero.st.state === 'part');
-    const sotto = meal ? mealName + ' ti aspetta' : scheda ? hero.day.titolo + ' ti aspetta' : docs.length ? 'Giornata piena' : 'In attesa del piano';
+    const sotto = meal ? mealName + ' ti aspetta' : scheda ? hero.day.titolo + ' ti aspetta' : docs.length ? 'Giornata piena' : 'Aggiungi il tuo piano';
     const meta = meal ? { nome: 'Vai a ' + mealName, vai: 'diet' } : scheda ? { nome: 'Vai in palestra', vai: 'train' } : null;
     const segno = (k) => (tiles.find((x) => x.k === k) || {}).v || '';
     const controllo = <Lato key="v" icona="calendar" nome="Controllo" segno={segno('visit')} onClick={() => onAct('visit')} />;
@@ -56,7 +56,10 @@ export const Home = ({ rt, onNav, onAct }) => {
             ? <Richiamo chi={chiede.nome ? chiede.nome + ' ti chiede' : 'Il professionista ti chiede'} testo={chiede.testo || 'Come va?'} si="Rispondi" onSi={() => onAct('aggiorna')}
                 no="Più tardi" onNo={() => rt.log.update((l) => { toolsOf(l).promemoria = oggi; })} />
             : null;
-    // niente da fare adesso (piani non ancora arrivati, o giornata finita): senza tasto grande i tasti stanno in fila, al centro
+    // senza piani il tasto grande porta a «Messaggi»; con i piani «Messaggi» è la pastiglia sopra i tasti
+    const messaggi = () => onAct('messaggi');
+    const qr = <Lato key="qr" icona="qr" nome="QR" onClick={() => onAct('qr')} />;
+    // niente da fare adesso (giornata finita): senza tasto grande i tasti stanno in fila, al centro
     return (
         <div className={'mo mo-oggi' + (richiamo ? ' has-rc' : '')}>
             <div className="pf-firma mo-firma"><UrbiosLogo size={26} /><b>URBIOS</b></div>
@@ -66,8 +69,19 @@ export const Home = ({ rt, onNav, onAct }) => {
             <Palco chiave="sfera" crea={sfera} etichetta={'La tua giornata è piena al ' + Math.round(livello * 100) + '%'} />
             <Livello v={livello} />
             <div className="mo-basso">
-                {meta ? (
-                    <Comandi sinistra={[hasDiet ? null : <span key="x" className="mo-lato" aria-hidden="true" />, controllo, spesa]} destra={[appunti, profilo]}>
+                {docs.length > 0 && (
+                    <button type="button" className="mo-msg" onClick={messaggi}>
+                        <i><Icon name="chat" size={22} /></i>
+                        <span><b>Messaggi</b><small>{scambio?.studio?.nome ? 'con ' + scambio.studio.nome : 'incolla il piano o inquadra il QR'}</small></span>
+                        <Icon name="chev" size={18} />
+                    </button>
+                )}
+                {!docs.length ? (
+                    <Comandi sinistra={[qr, controllo]} destra={[appunti, profilo]}>
+                        <Tasto icona="chat" nome="Aggiungi il piano" sotto="Messaggi" onTocco={messaggi} />
+                    </Comandi>
+                ) : meta ? (
+                    <Comandi sinistra={[hasDiet ? null : qr, controllo, spesa]} destra={[appunti, profilo]}>
                         <Tasto icona="chev" nome={meta.nome} sotto={meta.vai === 'diet' ? 'Pasti' : 'Palestra'} onTocco={() => onNav({ name: 'vai', tab: meta.vai })} />
                     </Comandi>
                 ) : <div className="mo-fila">{controllo}{spesa}{appunti}{profilo}</div>}

@@ -31,6 +31,7 @@ La logica sta in `scambio.js` + `diario.js` (+ `src/connect/scambio/`), senza UI
 | File | Ruolo |
 |---|---|
 | `ui/Aggiorna.jsx` | schermata intera «Aggiorna» (al posto di quella sotto, da `Shell`): aeroplanino di bollicine che vola all'invio (`mondo/aeroplano.js`), una riga con cosa parte, messaggio facoltativo dietro «Scrivi due righe», un tasto solo «Manda su WhatsApp». Il testo si prepara PRIMA del tocco (copia e `wa.me` devono stare nello stesso gesto) |
+| `ui/Messaggi.jsx` | schermata «Messaggi» (dalla Home): incolla il messaggio del piano, manda il diario, inquadra un QR (`mondo/fumetti.js`) |
 | `ui/Riparo.jsx` | se una schermata va in errore: riprova, o togli i piani tenendo il diario |
 | `ui/Richiamo.jsx` | nuvoletta su «Oggi»: «come va?» (rimandabile a domani, `tools.promemoria`) e diario da recuperare |
 | `ui/Recupero.jsx` | diario ridato dal professionista: passphrase di allora; si ripropone finché non è recuperato o scartato |

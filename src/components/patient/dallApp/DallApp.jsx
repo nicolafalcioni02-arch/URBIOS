@@ -31,7 +31,7 @@ export const DallApp = ({ db, patient, onUpdateDb, readOnly = false, onUsaPeso, 
                     <h3>Ancora niente dall’app</h3>
                     <ol>
                         <li><b>Consegna il piano</b> con il QR nella stampa, o con «Copia il piano per l’app».</li>
-                        <li><b>Il paziente ti risponde</b> dall’app: un messaggio su WhatsApp.</li>
+                        <li><b>Il paziente ti risponde</b> dall’app: un messaggio con un codice, su WhatsApp.</li>
                         <li><b>Copialo e incollalo</b> in Aggiornamenti: finisce qui da solo.</li>
                     </ol>
                     {onApriAggiornamenti && <button type="button" className="vw-next" onClick={onApriAggiornamenti}><i className="ph ph-clipboard-text"></i>Apri Aggiornamenti</button>}
@@ -71,7 +71,7 @@ export const DallApp = ({ db, patient, onUpdateDb, readOnly = false, onUsaPeso, 
 
             <div className="da-azioni">
                 <button type="button" className="vw-next" onClick={copia} disabled={!!esito?.attesa}>
-                    <i className={esito?.copiato ? 'ph ph-check' : 'ph ph-copy'}></i>{esito?.copiato ? 'Copiato: incollalo nella chat' : 'Copia piano e dati per il paziente'}
+                    <i className={esito?.copiato ? 'ph ph-check' : 'ph ph-copy'}></i>{esito?.copiato ? 'Copiato: ora incollalo tu nella chat' : 'Copia piano e dati per il paziente'}
                 </button>
                 {chat && <a className="vw-back" href={`https://wa.me/${chat}`} target="_blank" rel="noopener noreferrer"><i className="ph ph-whatsapp-logo"></i>WhatsApp</a>}
             </div>

@@ -13,6 +13,7 @@ import { MealSheet, ExtraSheet, WeightSheet } from './MealSheet.jsx';
 import { VisitSheet, NotesSheet, ShopSheet } from './Tools.jsx';
 import { Settings } from './Settings.jsx';
 import { Aggiorna } from './Aggiorna.jsx';
+import { Messaggi } from './Messaggi.jsx';
 import { nextMeal } from './logic.js';
 import { useRetro } from '../aspetto.js';
 
@@ -60,13 +61,16 @@ export const Shell = ({ rt, onAggiungi, onRecupera, onLock, onForget, initial, o
         else if (k === 'weight') setSheet({ kind: 'weight' });
         else if (k === 'extra') setSheet({ kind: 'extra' });
         else if (k === 'recupera') onRecupera();
-        else if (k === 'visit' || k === 'notes' || k === 'shop' || k === 'aggiorna') setSheet({ kind: k });
+        else if (k === 'qr') onAggiungi();
+        else if (k === 'visit' || k === 'notes' || k === 'shop' || k === 'aggiorna' || k === 'messaggi') setSheet({ kind: k });
         else if (k === 'eat') { const m = nextMeal(docs, rt.docs.get, rt.log.get()); setTab('diet'); setSub(m ? { name: 'diet', id: m.docId } : null); if (m) setSheet({ kind: 'meal', ...m }); }
     };
     // con le bollicine tutto sta a tutta altezza; il retrò tiene le sue schermate
     const piena = !retro;
     const meal = (s) => setSheet({ kind: 'meal', ...s }), extra = (s) => setSheet({ kind: 'extra', ...s }), avvia = (s) => { setHi(true); setSub({ name: 'live', ...s, da: sub && sub.da }); };
     const schede = (vista0) => <Schede rt={rt} docs={docs} onOpen={nav} vista0={vista0} onBack={retro ? undefined : () => setSub(null)} onStart={avvia} />;
+    // «Messaggi» e «Aggiorna» sono schermate intere: prendono il posto di quella sotto, senza barra
+    const intera = sheet && (sheet.kind === 'aggiorna' || sheet.kind === 'messaggi') ? sheet.kind : null;
     let body;
     // la scheda di un giorno si apre dalla strada: indietro torna lì
     const indietro = () => setSub(sub.da === 'percorso' ? { name: 'percorso', id: sub.id } : sub.da === 'archivio' ? { name: 'archivio' } : null);
@@ -83,10 +87,10 @@ export const Shell = ({ rt, onAggiungi, onRecupera, onLock, onForget, initial, o
     else body = <Settings rt={rt} onAct={act} onBack={() => go('home')} onLock={onLock} onForget={onForget} onAggiungi={onAggiungi} />;
     return (
         <>
-            {/* «Aggiorna» è una schermata intera: prende il posto di quella sotto, così ha le sue bollicine */}
-            {sheet && sheet.kind === 'aggiorna' ? <div key="aggiorna" className="pt-main pt-enter is-pa"><Aggiorna rt={rt} onClose={() => setSheet(null)} /></div>
+            {intera ? <div key={intera} className="pt-main pt-enter is-pa">{intera === 'aggiorna' ? <Aggiorna rt={rt} onClose={() => setSheet(null)} />
+                : <Messaggi rt={rt} onClose={() => setSheet(null)} onManda={() => setSheet({ kind: 'aggiorna' })} onQr={() => onAggiungi()} onIncolla={(testo) => onAggiungi({ testo })} />}</div>
                 : <div key={tab + '|' + (sub ? sub.name : '')} className={'pt-main pt-enter' + (piena ? ' is-pa' : tab === 'home' && !sub ? ' is-fit' : '')}>{body}</div>}
-            {!(sub && sub.name === 'train') && !(sheet && sheet.kind === 'aggiorna') && (
+            {!(sub && sub.name === 'train') && !intera && (
                 <Dock tab={tab} tabs={tabs} go={go} />
             )}
             {sheet && sheet.kind === 'meal' && <MealSheet rt={rt} docId={sheet.docId} d={sheet.d} m={sheet.m} date={sheet.date} onSalvato={sheet.conferma ? () => go('home') : undefined} onClose={() => setSheet(null)} />}

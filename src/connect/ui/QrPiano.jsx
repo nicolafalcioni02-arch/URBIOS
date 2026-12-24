@@ -25,7 +25,7 @@ const indirizzoApp = () => (typeof location !== 'undefined' && location.protocol
 // le stesse icone dei tasti dell'app, così il paziente le riconosce
 const ICONE = {
     home: <path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />,
-    user: <><circle cx="12" cy="8" r="3.6" /><path d="M5 20c.6-3.6 3.6-5.6 7-5.6s6.4 2 7 5.6" /></>,
+    chat: <path d="M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 3.5V17H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8.5 11h.01M12 11h.01M15.5 11h.01" />,
     qr: <><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><path d="M14 14h2v2M20 14v6h-4M14 20h.01" /></>,
 };
 const Passo = ({ n }) => <svg className="qp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONE[n]}</svg>;
@@ -53,8 +53,7 @@ export const QrPiano = ({ db, patient, piani }) => {
             <h1>Il tuo piano sul telefono</h1>
             <ol>
                 <li>Apri l’app <b>URBIOS</b> sul telefono.</li>
-                <li>Tocca la casetta <Passo n="home" /> <b>Oggi</b>, poi <Passo n="user" /> <b>Profilo</b>, poi <Passo n="qr" /> <b>Aggiungi</b>.
-                    <small>La prima volta, con l’app ancora vuota, tocca subito <b>Inquadra il piano</b>.</small></li>
+                <li>Tocca la casetta <Passo n="home" /> <b>Oggi</b>, poi <Passo n="chat" /> <b>Messaggi</b>, poi <Passo n="qr" /> <b>Inquadra un QR</b>.</li>
                 {n > 1 ? <>
                     <li>Tieni fermo il telefono sopra un quadrato finché compare <b>«Preso 1 di {n}»</b>.</li>
                     <li>Passa al quadrato successivo, uno alla volta, finché compare <b>«Fatto!»</b>.</li>
