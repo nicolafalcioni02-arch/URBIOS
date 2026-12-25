@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon, Sheet } from './bits.jsx';
-import { giornoPiu, lunedi, giorniInPalestra, delGiorno, weekly, fatica } from './muscles.js';
+import { giornoPiu, lunedi, giorniInPalestra, delGiorno, giornata, fatica } from './muscles.js';
 import { arr, ymd, fmtKg, pastiDelGiorno, eatenKcal, dayStatus, currentWeek, dietDayToday } from './logic.js';
 
 // Grafici: peso, kcal e pasti della settimana, e quelli di Analisi. Tutto dal diario del telefono, nessun asse.
@@ -123,33 +123,52 @@ const daA = (da, a) => {
 
 export const Frase = ({ t, sotto, due }) => <div className={'ana-frase' + (due ? ' is-due' : '')} aria-live="polite"><h2>{t}</h2>{sotto ? <p>{sotto}</p> : null}</div>;
 
-// Il calendario delle ultime 4 settimane: i giorni in palestra sono accesi, toccandone uno si legge che cosa si è fatto
-export const Giorni = ({ log }) => {
-    const { celle, quanti, tutte } = giorniInPalestra(log), [tocco, setTocco] = useState(null);
-    const ultimo = celle.filter((c) => c.si).pop(), c = celle.find((x) => x.d === tocco) || ultimo || celle.find((x) => x.oggi), fatto = delGiorno(log, c.d);
+// Il calendario delle ultime 4 settimane: i giorni in palestra sono accesi. Toccandone uno si legge sotto che cosa si è fatto, e da lì si apre;
+// con le frecce si va alle 4 settimane prima
+export const Giorni = ({ log, getDoc }) => {
+    const [pagina, setPagina] = useState(0), { celle, quanti, tutte, prima } = giorniInPalestra(log, Date.now(), pagina), [tocco, setTocco] = useState(null), [apri, setApri] = useState(false);
+    const ultimo = celle.filter((c) => c.si).pop(), c = celle.find((x) => x.d === tocco) || ultimo || celle.find((x) => x.oggi) || celle[27], fatto = delGiorno(log, c.d), nome = c.oggi ? 'Oggi' : maiuscola(lungo(c.d));
+    const vai = (n) => { setPagina(pagina + n); setTocco(null); };
     return <>
-        <Frase t={quanti ? `${quanti} ${quanti === 1 ? 'giorno' : 'giorni'} in palestra` : 'Si riparte da qui'} sotto={!quanti ? 'un giorno alla volta' : tutte ? 'in 4 settimane di fila' : 'nelle ultime 4 settimane'} />
+        <div className="ana-pagine">
+            {prima || pagina ? <button type="button" aria-label="4 settimane prima" disabled={!prima} onClick={() => vai(1)}><Icon name="chev" size={22} /></button> : null}
+            <Frase t={quanti ? `${quanti} ${quanti === 1 ? 'giorno' : 'giorni'} in palestra` : pagina ? 'Settimane di riposo' : 'Si riparte da qui'} sotto={pagina ? daA(celle[0].d, celle[27].d) : !quanti ? 'un giorno alla volta' : tutte ? 'in 4 settimane di fila' : 'nelle ultime 4 settimane'} />
+            {prima || pagina ? <button type="button" aria-label="4 settimane dopo" disabled={!pagina} onClick={() => vai(-1)}><Icon name="chev" size={22} /></button> : null}
+        </div>
         <div className="ana-cal">
             {['L', 'M', 'M', 'G', 'V', 'S', 'D'].map((x, i) => <span key={i} aria-hidden="true">{x}</span>)}
             {celle.map((x) => <button key={x.d} type="button" disabled={x.dopo} aria-pressed={x.d === c.d} aria-label={`${lungo(x.d)}${x.si ? ', in palestra' : ''}`} className={(x.si ? 'si ' : '') + (x.oggi ? 'oggi' : '')} onClick={() => setTocco(x.d)}><i>{x.n}</i></button>)}
         </div>
-        <div className="ana-giorno" aria-live="polite" key={c.d}>
-            <b>{c.oggi ? 'Oggi' : maiuscola(lungo(c.d))}</b>
-            <p>{fatto.serie ? `${fatto.serie} serie` + (fatto.esercizi.length ? ': ' + fatto.esercizi.join(', ') : '') : c.oggi ? 'Se ti alleni, si accende' : 'Giorno di riposo'}</p>
-        </div>
+        {fatto.serie ? (
+            <button type="button" className="ana-giorno" key={c.d} aria-haspopup="dialog" onClick={() => setApri(true)}>
+                <b>{nome}<Icon name="chev" size={18} /></b>
+                <p>{`${fatto.serie} serie` + (fatto.esercizi.length ? ': ' + fatto.esercizi.join(', ') : '')}</p>
+            </button>
+        ) : <div className="ana-giorno" aria-live="polite" key={c.d}><b>{nome}</b><p>{c.oggi ? 'Se ti alleni, si accende' : 'Giorno di riposo'}</p></div>}
+        {apri && createPortal(
+            <Sheet title={nome} onClose={() => setApri(false)}>
+                {giornata(log, c.d, getDoc).map((a, i) => (
+                    <div className="ana-fatto" key={i}>
+                        <p>{a.titolo ? <b>{a.titolo}</b> : null}<span>{a.serie} serie{a.min ? ` in ${a.min} ${a.min === 1 ? 'minuto' : 'minuti'}` : ''}</span></p>
+                        <ul>{a.esercizi.map((e, k) => <li key={k}><b>{e.nome}</b><span>{e.testo}</span>{e.fatica ? <small>Fatica {e.fatica}</small> : null}</li>)}</ul>
+                    </div>
+                ))}
+            </Sheet>, document.body)}
     </>;
 };
 
-// Serie per settimana: una barra per settimana, si tocca per leggerla. La frase parla sempre della barra nera
-export const Serie = ({ hist }) => {
-    const l = weekly(hist, 6), fine = l.length - 1, max = Math.max(1, ...l.map((x) => x.sets)), [tocco, setTocco] = useState(null);
-    const piena = l.map((x) => x.sets > 0).lastIndexOf(true), i = tocco ?? (piena < 0 ? fine : piena), w = l[i];
-    const t = w.sets ? `${w.sets} serie` : i < fine ? 'Settimana di riposo' : piena < 0 ? 'Si riparte da qui' : 'Settimana nuova';
+const migliaia = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+// Serie, o kg sollevati (`kg`), per settimana: una barra per settimana, si tocca per leggerla. La frase parla sempre della barra nera
+export const Serie = ({ l, kg }) => {
+    const fine = l.length - 1, di = (x) => (kg ? x.kg : x.sets), max = Math.max(1, ...l.map(di)), [tocco, setTocco] = useState(null);
+    const piena = l.map((x) => di(x) > 0).lastIndexOf(true), i = tocco ?? (piena < 0 ? fine : piena), w = l[i];
+    const quanto = (x) => (kg ? migliaia(x.kg) + ' kg' : `${x.sets} serie`);
+    const t = di(w) ? quanto(w) : w.sets ? 'Settimana senza kg' : i < fine ? 'Settimana di riposo' : piena < 0 ? 'Si riparte da qui' : 'Settimana nuova';
     return <>
-        <Frase t={t} sotto={i < fine ? daA(w.from, w.to) : !w.sets ? 'La prossima serie la fa partire' : 'questa settimana, fino a oggi'} />
-        <div className="ana-barre">{l.map((x, k) => (
-            <button key={x.from} type="button" aria-pressed={k === i} aria-label={`Settimana ${daA(x.from, x.to)}, ${x.sets} serie`} onClick={() => setTocco(k)}>
-                <span><u style={{ height: x.sets ? Math.max(5, x.sets / max * 100) + '%' : 0 }}>{x.sets ? <b>{x.sets}</b> : null}</u></span><small>{k === fine ? 'Questa' : x.label}</small>
+        <Frase t={t} sotto={i < fine ? (kg && w.kg ? 'sollevati ' + daA(w.from, w.to) : daA(w.from, w.to)) : !w.sets ? 'La prossima serie la fa partire' : (kg && w.kg ? 'sollevati ' : '') + 'questa settimana, fino a oggi'} />
+        <div className={'ana-barre' + (kg ? ' is-kg' : '')}>{l.map((x, k) => (
+            <button key={x.from} type="button" aria-pressed={k === i} aria-label={`Settimana ${daA(x.from, x.to)}, ${quanto(x)}`} onClick={() => setTocco(k)}>
+                <span><u style={{ height: di(x) ? Math.max(5, di(x) / max * 100) + '%' : 0 }}>{di(x) ? <b>{migliaia(di(x))}</b> : null}</u></span><small>{k === fine ? 'Questa' : x.label}</small>
             </button>
         ))}</div>
     </>;
@@ -169,30 +188,31 @@ export const Fatica = ({ hist }) => {
 };
 
 // Forza e peso del corpo: una linea, con i numeri scritti sui punti che contano (primo, massimo, ultimo).
-// `minimo`: quanti kg almeno da cima a fondo, così un passo piccolo non sembra un salto; `scelto`: il punto acceso
-export const Linea = ({ x, minimo, scelto }) => {
-    const p = x.pts, W = 340, H = 190, su = 40, giu = 34, lato = 34, kgs = p.map((q) => q.kg), hi = Math.max(...kgs), lo = Math.min(...kgs), rg = Math.max(hi - lo, minimo || hi * .12);
+// `rip`: ripetizioni invece di kg. `minimo`: quanto almeno da cima a fondo, così un passo piccolo non sembra un salto; `scelto`: il punto acceso
+export const Linea = ({ x, minimo, scelto, rip }) => {
+    const p = x.pts, W = 340, H = 190, su = 40, giu = 34, lato = 34, v = (q) => (rip ? q.reps : q.kg), kgs = p.map(v), hi = Math.max(...kgs), lo = Math.min(...kgs), rg = Math.max(hi - lo, minimo || hi * .12);
     const g = p.map((q) => +new Date(q.date + 'T12:00')), sp = g[g.length - 1] - g[0];
-    const xy = p.map((q, i) => [sp ? lato + (g[i] - g[0]) / sp * (W - 2 * lato) : W / 2, su + (H - su - giu) * (.5 - (q.kg - (hi + lo) / 2) / rg)]);
+    const xy = p.map((q, i) => [sp ? lato + (g[i] - g[0]) / sp * (W - 2 * lato) : W / 2, su + (H - su - giu) * (.5 - (v(q) - (hi + lo) / 2) / rg)]);
     const fine = p.length - 1, qui = scelto ?? fine, alto = kgs.indexOf(hi), scritti = [...new Set([0, alto, fine])].filter((i) => i === 0 || i === fine || (xy[i][0] - xy[0][0] > 62 && xy[fine][0] - xy[i][0] > 62));
     return (
-        <svg className="ana-linea" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${x.name}: ${p.map((q) => `${fmtKg(q.kg)} kg il ${corto(q.date)}`).join(', ')}`}>
+        <svg className="ana-linea" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${x.name}: ${p.map((q) => `${fmtKg(v(q))} ${rip ? 'ripetizioni' : 'kg'} il ${corto(q.date)}`).join(', ')}`}>
             {fine > 0 && <path d={'M' + xy.join('L')} pathLength="100" />}
             {xy.map((q, i) => (p.length > 24 && i !== qui ? null : <circle key={i} cx={q[0]} cy={q[1]} r={i === qui ? 7 : 4} className={i === qui ? 'on' : ''} />))}
-            {scritti.map((i) => <g key={i} className={i === fine ? 'on' : ''}><text x={xy[i][0]} y={xy[i][1] - 16}>{fmtKg(p[i].kg)} kg</text>{i === 0 || i === fine ? <text className="d" x={xy[i][0]} y={H - 6}>{corto(p[i].date)}</text> : null}</g>)}
+            {scritti.map((i) => <g key={i} className={i === fine ? 'on' : ''}><text x={xy[i][0]} y={xy[i][1] - 16}>{fmtKg(v(p[i]))}{rip ? '' : ' kg'}</text>{i === 0 || i === fine ? <text className="d" x={xy[i][0]} y={H - 6}>{corto(p[i].date)}</text> : null}</g>)}
         </svg>
     );
 };
-export const Forza = ({ righe }) => {
+// `rip`: le ripetizioni fatte con lo stesso peso, invece dei kg
+export const Forza = ({ righe, rip }) => {
     const [scelto, setScelto] = useState(null), [apri, setApri] = useState(false), x = righe.find((r) => r.name === scelto) || righe[0], su = righe.filter((r) => r.sale).length;
     return <>
-        <Frase t={su ? `${su} ${su === 1 ? 'esercizio' : 'esercizi'} in salita` : 'I tuoi pesi'} sotto={su ? 'sollevi più kg di prima' : 'esercizio per esercizio'} />
+        <Frase t={su ? `${su} ${su === 1 ? 'esercizio' : 'esercizi'} in salita` : rip ? 'Le tue ripetizioni' : 'I tuoi pesi'} sotto={su ? (rip ? 'più ripetizioni con lo stesso peso' : 'sollevi più kg di prima') : 'esercizio per esercizio'} />
         <button type="button" className="ana-es" aria-haspopup="dialog" aria-label={`${x.name}. Cambia esercizio`} disabled={righe.length < 2} onClick={() => setApri(true)}><span>{x.name}</span>{righe.length > 1 ? <Icon name="chev" size={18} /> : null}</button>
-        <div className="ana-grafico" key={x.name}><Linea x={x} /></div>
-        {x.pts.length < 2 ? <p className="ana-nota">Dalla prossima volta parte la linea</p> : null}
+        <div className="ana-grafico" key={x.name}><Linea x={x} rip={rip} minimo={rip ? 4 : 0} /></div>
+        {rip ? <p className="ana-nota">Ripetizioni {x.kg ? `con ${fmtKg(x.kg)} kg` : 'senza peso'}</p> : x.pts.length < 2 ? <p className="ana-nota">Dalla prossima volta parte la linea</p> : null}
         {apri && createPortal(
             <Sheet title="Quale esercizio?" onClose={() => setApri(false)}>
-                <div className="ana-scegli">{righe.map((r) => <button key={r.name} type="button" aria-pressed={r === x} onClick={() => { setScelto(r.name); setApri(false); }}><span>{r.name}</span><b>{fmtKg(r.ultimo.kg)} kg</b></button>)}</div>
+                <div className="ana-scegli">{righe.map((r) => <button key={r.name} type="button" aria-pressed={r === x} onClick={() => { setScelto(r.name); setApri(false); }}><span>{r.name}</span><b>{rip ? r.ultimo.reps + (r.kg ? ` × ${fmtKg(r.kg)} kg` : '') : fmtKg(r.ultimo.kg) + ' kg'}</b></button>)}</div>
             </Sheet>, document.body)}
     </>;
 };

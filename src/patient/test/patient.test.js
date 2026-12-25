@@ -1,7 +1,9 @@
 // App paziente (logica): cassaforte, piani dal QR o dal messaggio, scambio col professionista, ripristino.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPatientVault, unlockPatientVault, startPatient, hasVault, scordaTelefono, CONSENT_VERSION } from '../runtime.js';
+import { createPatientVault, apriTelefono, unlockPatientVault, startPatient, hasVault, scordaTelefono, CONSENT_VERSION } from '../runtime.js';
+import { createVault } from '../../storage/cryptoVault.js';
+import { utf8 } from '../../connect/crypto/bytes.js';
 import { memoryKv } from '../../connect/persist/kv.js';
 import { impacchetta, apri } from '../../connect/offline/formato.js';
 import { nuovaChiave } from '../../connect/scambio/chiavi.js';
@@ -12,9 +14,9 @@ import { pulisci } from '../../connect/scambio/validare.js';
 
 const PASS = 'passphrase di prova lunga';
 const consenso = { terms: true, sync: true };
-const telefono = async (pass = PASS) => {
-    const kv = memoryKv(), v = await createPatientVault(kv, pass, consenso);
-    const apriApp = async () => startPatient({ master: await unlockPatientVault(kv, pass), kv, iterazioni: 1000 });
+const telefono = async () => {
+    const kv = memoryKv(), v = await createPatientVault(kv, consenso);
+    const apriApp = async () => startPatient({ master: await apriTelefono(kv), kv, iterazioni: 1000 });
     return { kv, rt: await startPatient({ master: v.master, kv, consent: v.consent, iterazioni: 1000 }), apriApp };
 };
 const doc = (rev, titolo, kcal = 100) => ({ v: 1, t: 'doc.put', ref: 'r'.repeat(22), docId: 'c1.' + 'd'.repeat(22), kind: 'diet', rev, parentRev: null, title: titolo, at: rev,
@@ -22,15 +24,29 @@ const doc = (rev, titolo, kcal = 100) => ({ v: 1, t: 'doc.put', ref: 'r'.repeat(
 const studioDb = () => ({ scambio: { chiavi: [nuovaChiave()] }, pazienti: [{ id: 'p1' }], appPaziente: { telefono: '3331234567', nome: 'Studio Rossi' }, utente: {} });
 const pacco = async (db, patient, docs = [doc(1, 'Dieta')], conDati = false) => impacchetta([...docs, ...(await vociScambio({ db, patient, conDati }))]);
 
-test('cassaforte: passphrase corta, consenso mancante, sbagliata, giusta', async () => {
+test('accesso: serve il consenso, poi si entra senza scrivere niente', async () => {
     const kv = memoryKv();
-    await assert.rejects(createPatientVault(kv, 'corta', consenso), /TROPPO_CORTA/);
-    await assert.rejects(createPatientVault(kv, PASS, { terms: true }), /CONSENSO/);
+    await assert.rejects(createPatientVault(kv, { terms: true }), /CONSENSO/);
     assert.equal(await hasVault(kv), false);
-    const v = await createPatientVault(kv, PASS, consenso);
+    const v = await createPatientVault(kv, consenso);
     assert.equal(v.consent.version, CONSENT_VERSION);
+    assert.deepEqual(await apriTelefono(kv), v.master);
+    assert.notDeepEqual((await createPatientVault(memoryKv(), consenso)).master, v.master);
+});
+
+test('chi aveva la passphrase la scrive un’ultima volta e ritrova il diario', async () => {
+    const kv = memoryKv(), { master, keyBlock } = await createVault(PASS);
+    await kv.put('vault', utf8(JSON.stringify({ keyBlock })));
+    const prima = await startPatient({ master, kv, consent: { version: '2026-12-v4', at: 1, terms: true, sync: true } });
+    await prima.log.update((l) => { l.weights.push({ date: '2026-12-20', kg: 70, at: 1 }); });
+    await prima.stop();
+    assert.equal(await apriTelefono(kv), null);
     await assert.rejects(unlockPatientVault(kv, 'sbagliata sbagliata'), /WRONG_SECRET/);
-    assert.ok(await unlockPatientVault(kv, PASS));
+    assert.equal(await apriTelefono(kv), null);
+    await unlockPatientVault(kv, PASS);
+    const dopo = await startPatient({ master: await apriTelefono(kv), kv });
+    assert.equal(dopo.log.get().weights[0].kg, 70);
+    assert.ok(dopo.consensoDaRinnovare());
 });
 
 test('piano dal QR: entra, non raddoppia, l’aggiornamento sostituisce, resta dopo la riapertura', async () => {
@@ -76,7 +92,7 @@ test('giro completo: piano → diario → messaggio → archivio → telefono nu
     assert.deepEqual(riaperto.log.get().tools.prods, { 800: { n: 'Yogurt' } });
 
     // telefono nuovo: il professionista ridà piano e diario in un messaggio
-    const due = await telefono('un’altra passphrase nuova');
+    const due = await telefono();
     const paz = { ...paziente, dallApp };
     const esito = await due.rt.importa(await pacco(db, paz, [doc(1, 'Dieta')], true));
     assert.ok(esito.ripristino);
@@ -124,12 +140,12 @@ test('un piano importato mentre si prepara il recupero non si perde', async () =
 });
 
 test('consenso vecchio: si chiede di riaccettarlo, poi resta', async () => {
-    const kv = memoryKv(), v = await createPatientVault(kv, PASS, consenso);
+    const kv = memoryKv(), v = await createPatientVault(kv, consenso);
     const rt = await startPatient({ master: v.master, kv, consent: { ...v.consent, version: '2026-12-v2' } });
     assert.ok(rt.consensoDaRinnovare());
     await rt.rinnovaConsenso();
     await rt.stop();
-    assert.equal((await startPatient({ master: await unlockPatientVault(kv, PASS), kv })).consensoDaRinnovare(), false);
+    assert.equal((await startPatient({ master: await apriTelefono(kv), kv })).consensoDaRinnovare(), false);
 });
 
 test('pasto recuperato: macro, aggiunte e voci del piano restano com’erano', async () => {
@@ -202,7 +218,7 @@ test('scheda cambiata: il diario già fatto tiene i nomi di allora', async () =>
     assert.deepEqual(dati.allenamenti[0].esercizi.map((e) => [e.n, e.serie[0].kg]), [['Squat', 100], ['Panca', 60]]);
 });
 
-test('chiusura con un salvataggio in coda: il diario resta leggibile con la stessa passphrase', async () => {
+test('chiusura con un salvataggio in coda: il diario resta leggibile', async () => {
     const { rt, apriApp } = await telefono();
     const scritto = rt.log.update((l) => { l.tools.notes.push({ t: 'ultima', at: 1 }); });
     await Promise.all([scritto, rt.stop()]);
@@ -213,7 +229,7 @@ test('chiusura con un salvataggio in coda: il diario resta leggibile con la stes
 
 test('l’accesso esistente non si sovrascrive', async () => {
     const { kv } = await telefono();
-    await assert.rejects(createPatientVault(kv, 'un’altra frase lunga', consenso), /GIA_PRESENTE/);
+    await assert.rejects(createPatientVault(kv, consenso), /GIA_PRESENTE/);
 });
 
 test('nuovo professionista: le note di prima non gli arrivano', async () => {
@@ -230,7 +246,7 @@ test('resti di un accesso cancellato non bloccano quello nuovo', async () => {
     const { kv, rt } = await telefono();
     await rt.stop();
     await kv.delete('vault');
-    const v = await createPatientVault(kv, 'un’altra frase lunga', consenso);
+    const v = await createPatientVault(kv, consenso);
     assert.equal((await startPatient({ master: v.master, kv, consent: v.consent, iterazioni: 1000 })).persistStatus, 'empty');
 });
 

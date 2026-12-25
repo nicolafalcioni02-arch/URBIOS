@@ -1,17 +1,19 @@
 // Logica dell'app paziente (senza UI, testabile in Node). Nessun collegamento: i piani entrano dal QR o dal messaggio (D-23).
-// Dati: cassaforte con passphrase (stesso schema di storage/cryptoVault: PBKDF2 600k + AES-GCM) → DEK → tutto lo stato cifrato.
+// Dati: chiave casuale tenuta sul telefono (D-26) → DEK → tutto lo stato cifrato (AES-GCM).
 // Il paziente NON ha nome: quello scritto nell'app resta nel telefono.
-import { createVault, unlockVault } from '../storage/cryptoVault.js';
+import { unlockVault } from '../storage/cryptoVault.js';
 import { hkdfSha256 } from '../connect/crypto/kdf.js';
-import { utf8 } from '../connect/crypto/bytes.js';
+import { b64u, utf8 } from '../connect/crypto/bytes.js';
+import { randomBytes } from '../connect/crypto/random.js';
 import { createPersistence } from '../connect/persist/persistence.js';
 import { createDocStore } from '../connect/sync/docStore.js';
 import { secondaria, unisci } from '../connect/documents/parti.js';
 import { apri } from '../connect/offline/formato.js';
 import { creaScambio } from './scambio.js';
 import { etichetta } from './diario.js';
+import { creaBackup } from './backup.js';
 
-export const CONSENT_VERSION = '2026-12-v4';
+export const CONSENT_VERSION = '2026-12-v5';
 const dec = (b) => JSON.parse(new TextDecoder().decode(b));
 // L'unico mittente ammesso dall'archivio documenti: il QR o il messaggio letti su questo telefono.
 const DAL_TELEFONO = 'locale';
@@ -23,22 +25,35 @@ export const hasVault = async (kv) => !!(await kv.get('vault'));
 const IN_CHIARO = ['urbios_pt_nome', 'urbios_pt_ingresso', 'urbios_pt_installa', 'urbios_pt_momento', 'urbios_pt_aperture', 'urbios_pt_schermo', 'pt-sex', 'urbios-aspetto'];
 export const scordaTelefono = (archivio) => { try { const a = archivio || localStorage; IN_CHIARO.forEach((k) => a.removeItem(k)); } catch { /* senza archivio non c'è niente da togliere */ } };
 
-// Crea la cassaforte con passphrase e registra il consenso (versione, data, voci). Ritorna la chiave master (solo memoria).
-export const createPatientVault = async (kv, passphrase, consent, now = Date.now()) => {
-    if (typeof passphrase !== 'string' || passphrase.length < 12) throw new Error('PASSPHRASE_TROPPO_CORTA');
+// D-26: niente passphrase. La chiave è casuale e resta su questo telefono, accanto ai dati: li protegge il blocco del telefono.
+const metti = (kv, master) => kv.put('vault', utf8(JSON.stringify({ v: 2, chiave: b64u.enc(master) })));
+
+// Crea la chiave e registra il consenso (versione, data, voci). Ritorna la chiave master.
+export const createPatientVault = async (kv, consent, now = Date.now()) => {
     if (!consent || !consent.terms || !consent.sync) throw new Error('CONSENSO_MANCANTE');
     if (await kv.get('vault')) throw new Error('ACCESSO_GIA_PRESENTE');   // non si scrive mai sopra un accesso esistente
-    const { master, keyBlock } = await createVault(passphrase);
+    const master = randomBytes(32);
     // resti senza la loro chiave (nessuno li può più aprire) bloccherebbero il primo avvio
     for (const k of ['state', 'anchor', 'identity']) await kv.delete(k);
-    await kv.put('vault', utf8(JSON.stringify({ keyBlock })));
+    await metti(kv, master);
     return { master, consent: { version: CONSENT_VERSION, at: now, terms: true, sync: true } };
 };
 
+// La chiave di questo telefono, oppure null: l'accesso è di quando c'era la passphrase, e va scritta un'ultima volta.
+export const apriTelefono = async (kv) => {
+    const raw = await kv.get('vault');
+    if (!raw) throw new Error('NO_VAULT');
+    const { chiave } = dec(raw);
+    return chiave ? b64u.dec(chiave) : null;
+};
+
+// Accesso di prima: si apre con la passphrase e da lì in poi non serve più.
 export const unlockPatientVault = async (kv, passphrase) => {
     const raw = await kv.get('vault');
     if (!raw) throw new Error('NO_VAULT');
-    return unlockVault(dec(raw).keyBlock, passphrase, 'pwd'); // lancia WRONG_SECRET
+    const master = await unlockVault(dec(raw).keyBlock, passphrase, 'pwd'); // lancia WRONG_SECRET
+    await metti(kv, master).catch(() => {});   // memoria piena: si entra lo stesso, la si richiede la prossima volta
+    return master;
 };
 
 export const startPatient = async ({ master, kv, consent, onChange = () => {}, iterazioni }) => {
@@ -74,6 +89,17 @@ export const startPatient = async ({ master, kv, consent, onChange = () => {}, i
         const save = () => (wiped ? Promise.resolve() : persistence.save().then(() => { nonSalvato = false; }));
         await save().catch(save).catch(() => { nonSalvato = true; });   // memoria piena: si entra lo stesso, con l'avviso
 
+        // Il diario si salva in locale PRIMA di tutto il resto.
+        const aggiorna = async (fn) => {
+            fn(logData); etichetta(logData, piano);
+            // memoria piena: si riprova una volta, poi lo si dice (`App.jsx`); intanto resta tutto in memoria
+            await save().catch(save).catch(() => { nonSalvato = true; });
+            onChange();
+        };
+        const backup = creaBackup({ log: () => logData, aggiorna, limite: scambio.api.limite, riprendi: scambio.api.riprendi,
+            documenti: () => docs.list().map((d) => docs.current(d.docId)).filter(Boolean),
+            aggiungi: (m) => { const ora = docs.current(m.docId); if (!ora || m.rev > ora.rev) docs.apply(m, DAL_TELEFONO); } });
+
         return {
             persistStatus: loaded.status,
             status: () => ({ consent: consentRec, nonSalvato }),
@@ -84,13 +110,8 @@ export const startPatient = async ({ master, kv, consent, onChange = () => {}, i
                 get: (id) => conVitamine(unisci(docs.current(id), docs.list().map((d) => docs.current(d.docId)).filter(Boolean))),
                 conflicts: () => docs.conflicts(),
             },
-            // Il diario si salva in locale PRIMA di tutto il resto.
-            log: { get: () => logData, async update(fn) {
-                fn(logData); etichetta(logData, piano);
-                // memoria piena: si riprova una volta, poi lo si dice (`App.jsx`); intanto resta tutto in memoria
-                await save().catch(save).catch(() => { nonSalvato = true; });
-                onChange();
-            } },
+            log: { get: () => logData, update: aggiorna },
+            backup,
             scambio: scambio.api,
             // l'informativa è cambiata dopo la creazione dell'accesso: la si riaccetta prima di mandare qualcosa
             consensoDaRinnovare: () => consentRec?.version !== CONSENT_VERSION,

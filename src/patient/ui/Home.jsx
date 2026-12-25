@@ -41,7 +41,7 @@ export const Home = ({ rt, onNav, onAct }) => {
 
 const Casa = ({ rt, onNav, onAct, docs, log, meal, mealName, hero, avvisi }) => {
     const nome = primoNome(), oggi = ymd(), u = log.tools?.urbios, scambio = rt.scambio?.stato();
-    // senza piano URBIOS non saluta: parla di quello, col tasto già in vista; se non ce l'hai ancora, per oggi chiacchiera come sempre
+    // senza piano la domanda è il titolo, così c'è da subito e resta finché ci sono le risposte; se non ce l'hai ancora, per oggi chiacchiera come sempre
     const vuota = !docs.length && !scambio?.ripristinoInAttesa, porta = vuota && !u?.giorni?.[oggi]?.attesa;
     const [inizio] = useState(() => (porta ? null : ripartenza(rt.log.get()) || salutoDi(rt.log.get().tools?.urbios)));
     useEffect(() => { if (porta && !u?.giorni?.[oggi]?.visto) rt.log.update((l) => annota(toolsOf(l), { visto: true })); }, [porta]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -58,13 +58,14 @@ const Casa = ({ rt, onNav, onAct, docs, log, meal, mealName, hero, avvisi }) => 
     // il pasto si chiama per nome solo alla sua ora: lo spuntino della mattina alle 20 sembrerebbe un richiamo
     const ora = new Date().getHours(), notte = ora >= 23 || ora < 5;
     const [da, a] = { colazione: [5, 11], pranzo: [11, 16], merenda: [15, 19], cena: [18, 23] }[String(mealName || '').trim().toLowerCase()] || [0, 0];
-    const cose = scambio?.ripristinoInAttesa ? [c('Ho il tuo diario!', 'Tocca e te lo ridò', () => onAct('recupera'))] : vuota ? [c('Il tuo piano?', porta ? '' : 'Tocca e portamelo', () => onAct('messaggi'))] : [
+    const cose = scambio?.ripristinoInAttesa ? [c('Ho il tuo diario!', 'Tocca e te lo ridò', () => onAct('recupera'))] : porta ? [] : vuota ? [c('Il tuo piano?', 'Tocca e portamelo', () => onAct('messaggi'))] : [
+        rt.backup.daFare() && c('Backup?', 'Tocca e salviamo tutto', () => onAct('backup')),   // per prima: capita di rado, e la seconda arriva dopo più di un minuto
         chiedi && { parola: chiedi.dice[0], sotto: 'Tocca e decidiamo', nodo: chiedi, detta: { detta: true }, fai: () => setProp(null) },
         chiede && c(invito(chiede.nome), '', () => onAct('aggiorna')),   // sotto resta «Rispondi a …»
         meal && !notte && c(`${ora >= da && ora < a ? mealName : 'Si mangia'}?`, 'Tocca e andiamo', () => onNav({ name: 'vai', tab: 'diet' })),
         scheda && !chiedi && !notte && c(momentoSuo || 'Palestra?', momentoSuo ? 'Palestra: tocca e andiamo' : 'Tocca e andiamo', () => onNav({ name: 'vai', tab: 'train' })),
     ].filter(Boolean);
-    if (!cose.length) cose.push(c(notte ? 'Notte notte!' : 'Fatto tutto!!'));
+    if (!cose.length && !porta) cose.push(c(notte ? 'Notte notte!' : 'Fatto tutto!!'));
     // per gli spettacolini di URBIOS: la figura giusta per com'è messa la giornata
     const momento = { allenamento: !!scheda, finito: docs.length > 0 && !scheda && (allenato || !meal), messaggi: !!chiede && !vuota };
     // niente icona: è una frase, come le risposte. Se non serve non c'è (Messaggi resta nel Profilo)
@@ -72,10 +73,10 @@ const Casa = ({ rt, onNav, onAct, docs, log, meal, mealName, hero, avvisi }) => 
     const scrive = chiede && !vuota, messaggi = (scrive || !docs.length) && <button type="button" className="ch-scrivi" onClick={() => onAct(scrive ? 'aggiorna' : 'messaggi')}><span>{scrive ? `Rispondi ${chi ? 'a ' + chi : 'al professionista'}` : 'Ricevi il tuo piano'}</span></button>;
     const consegna = (apri) => (
         <div className="ch-porta">
-            <button type="button" className="ag-cta" onClick={() => onAct('messaggi')}>Ce l’ho in un messaggio</button>
-            <button type="button" className="ch-scrivi" onClick={() => onAct('foto')}><span>Ce l’ho su un foglio</span></button>
-            <button type="button" className="ch-scrivi" onClick={() => { const n = aspetta(rt.log.get().tools?.urbios); rt.log.update((l) => annota(toolsOf(l), { attesa: true })); apri(n); }}><span>Non ce l’ho ancora</span></button>
+            <button type="button" className="ag-cta" onClick={() => onAct('messaggi')}>Sì, in un messaggio</button>
+            <button type="button" className="ch-scrivi" onClick={() => onAct('foto')}><span>Sì, su un foglio</span></button>
+            <button type="button" className="ch-scrivi" onClick={() => { const n = aspetta(rt.log.get().tools?.urbios); rt.log.update((l) => annota(toolsOf(l), { attesa: true })); apri(n); }}><span>Non ancora</span></button>
         </div>
     );
-    return <Chiacchiera rt={rt} inizio={inizio} cose={cose} momento={momento} titolo={nome ? 'Ciao, ' + nome : saluto()} livello={pienezza(docs, rt.docs.get, log)} avvisi={avvisi} piede={porta ? consegna : messaggi} subito={porta} blocca={!!scambio?.ripristinoInAttesa} />;
+    return <Chiacchiera rt={rt} inizio={inizio} cose={cose} momento={momento} titolo={porta ? 'Hai già il tuo piano?' : nome ? 'Ciao, ' + nome : saluto()} livello={pienezza(docs, rt.docs.get, log)} avvisi={avvisi} piede={porta ? consegna : messaggi} blocca={!!scambio?.ripristinoInAttesa} />;
 };

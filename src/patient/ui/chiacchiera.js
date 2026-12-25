@@ -68,7 +68,7 @@ export const salutoDi = (u, adesso = Date.now()) => {
 // Senza piano: «Non ce l'ho ancora» → lo aspetta, e poi saluta come sempre (anche se oggi la Home si è già vista)
 export const aspetta = (u, adesso = Date.now()) => {
     const { [ymd(adesso)]: _, ...prima } = u?.giorni || {}, s = salutoDi({ ...u, giorni: prima }, adesso);
-    return s ? { ...s, dice: ['Ti aspetto!', ...s.dice], ...(s.mostra && { mostra: [s.mostra[0] + 1, s.mostra[1]] }) } : fine('Ti aspetto!');
+    return s ? { ...s, dice: ['Nessuna fretta!', ...s.dice], ...(s.mostra && { mostra: [s.mostra[0] + 1, s.mostra[1]] }) } : fine('Nessuna fretta!');
 };
 
 // Il professionista aspetta notizie: il suo nome se si legge bene con le sferette. Mai «Come va?», che è il saluto

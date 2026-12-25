@@ -41,12 +41,14 @@ html body .mo .an-lista button { flex: none; min-height: 46px; padding: 0 4px 0 
 .an-lista .is-sicuro span { color: #17181B; }
 html body .mo .an-lista button.an-si { color: var(--u-rosso, #C2292E); font-weight: 700; }
 
-/* ---- Informazioni e le sue pagine ---- */
+/* ---- il Profilo (l'elenco) e le sue pagine ---- */
 .pr-voci { display: flex; flex-direction: column; }
-html body .mo .pr-voci button { display: flex; align-items: center; justify-content: space-between; min-height: 62px; padding: 0 4px; border: 0; background: none; color: #17181B; font-size: 20px; font-weight: 400; text-align: left; animation: dz-su .5s var(--dz-molla) backwards; }
+html body .mo .pr-voci button { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 4px; border: 0; background: none; color: #17181B; font-size: 20px; font-weight: 400; text-align: left; animation: dz-su .5s var(--dz-molla) backwards; }
 html body .mo .pr-voci button + button { border-top: 1px solid rgba(23,24,27,.09); }
-.pr-voci button:nth-child(2) { animation-delay: .05s; } .pr-voci button:nth-child(3) { animation-delay: .1s; } .pr-voci button:nth-child(4) { animation-delay: .15s; }
+.pr-voci button:nth-child(2) { animation-delay: .05s; } .pr-voci button:nth-child(3) { animation-delay: .1s; } .pr-voci button:nth-child(4) { animation-delay: .15s; } .pr-voci button:nth-child(5) { animation-delay: .2s; }
+.pr-voci button:nth-child(6) { animation-delay: .25s; } .pr-voci button:nth-child(n + 7) { animation-delay: .3s; }
 .pr-voci svg { flex: none; color: #8B8E98; }
+.pr-voci em { flex: 1; min-width: 0; padding: 0 8px 0 16px; overflow: hidden; font-size: 17px; font-style: normal; color: #5E6068; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
 .mo.sc.sc-info .sc-palco { flex: 1 1 0; height: auto; min-height: 0; }
 .mo.sc.sc-info .sc-corpo { flex: none; margin-bottom: var(--pa-dock); padding: 6px 24px 10px; -webkit-mask-image: none; mask-image: none; }
 .mo.sc.sc-pagina .sc-palco { flex: 1 1 0; height: auto; min-height: 0; }
@@ -60,16 +62,33 @@ html body .mo .pr-voci button + button { border-top: 1px solid rgba(23,24,27,.09
 .pr-testo p { margin: 0 0 16px; font-size: 16px; line-height: 1.5; color: #3A3B44; }
 .pr-testo b { font-weight: 700; color: #17181B; }
 .pr-testo .pr-nota { color: #17181B; }
-.sc-chi .pt-ab-team { margin-top: 14px; }
-.sc-chi .pt-credits { text-align: center; }
+/* chi c'è dietro: come i titoli di coda, in mezzo alla pagina; il segno del logo sta sopra al fondatore, senza scritta */
+.mo.sc.sc-chi .sc-corpo { display: flex; flex-direction: column; margin-bottom: var(--pa-dock); padding: 0 24px 14px; text-align: center; -webkit-mask-image: none; mask-image: none; }
+.chi { margin: auto 0; }
+.chi > svg { display: block; margin: 0 auto 26px; color: #17181B; }
+.chi > * { animation: dz-su .6s var(--dz-molla) backwards; } .chi > :nth-child(4) { animation-delay: .08s; } .chi > :nth-child(5) { animation-delay: .14s; }
+.chi > b { display: block; font-size: 30px; line-height: 1.15; font-weight: 800; letter-spacing: -.035em; }
+.chi p { margin: 6px 0 0; font-size: 17px; color: #5E6068; }
+.chi h2 { margin: 48px 0 12px; font-size: 17px; font-weight: 400; color: #5E6068; }
+.chi ul { margin: 0; padding: 0; list-style: none; font-size: 21px; line-height: 1.9; color: #17181B; }
+.sc-chi .pt-credits.is-end { flex: none; margin: 22px 0 0; padding: 0; text-align: center; text-wrap: balance; }
+.chi-c { flex: none; margin: 14px 0 0; font-size: 14px; line-height: 1.45; color: #17181B; }
+.chi-c small { display: block; margin-top: 4px; font-size: 11px; line-height: 1.5; color: var(--muted); text-wrap: balance; }   /* come i crediti */
 /* anche qui il posto per le code di g, p, q */
 .mo:is(.sc-pagina, .sc-info, .sc-privacy, .sc-chi) .sc-h h1 { margin-bottom: -.12em; padding-bottom: .12em; }
 
+/* il Profilo è una schermata della barra: il titolo è grande come nelle altre */
+.mo.sc-info .sc-h h1 { font-size: 42px; line-height: 1.04; letter-spacing: -.045em; }
+
 @media (max-height: 700px) {
+    .mo.sc-info .sc-h h1 { font-size: 32px; }
     html body .mo button.an-voce { min-height: 44px; font-size: 16px; }
     .mo-peso .mo-basso { gap: 0; }
+    .chi > svg { width: 56px; height: 56px; margin-bottom: 12px; } .chi-c { margin-top: 10px; font-size: 13px; line-height: 1.4; } .chi > b { font-size: 25px; } .chi p, .chi h2 { font-size: 15.5px; } .chi h2 { margin: 20px 0 4px; } .chi ul { font-size: 18px; line-height: 1.65; } .sc-chi .pt-credits.is-end { margin-top: 12px; }
+    .mo.sc.sc-info .sc-corpo { padding: 2px 24px 4px; }
     .an-letto { margin-bottom: 10px; } .an-letto b { font-size: 27px; } .an-letto span { font-size: 15px; }
-    html body .mo .pr-voci button { min-height: 54px; font-size: 18px; }
+    html body .mo .pr-voci button { min-height: 44px; font-size: 17px; } .pr-voci em { font-size: 15px; }
     .pr-basso p { font-size: 17px; margin-bottom: 6px; } .pr-basso p + p { font-size: 15.5px; } .pr-basso .ag-cta { margin-top: 6px; }
 }
+@media (max-height: 600px) { .chi > svg { width: 40px; height: 40px; margin-bottom: 4px; } .chi > b { font-size: 23px; } .chi p { margin-top: 2px; } .chi h2 { margin: 10px 0 0; } .chi ul { font-size: 17px; line-height: 1.45; } .mo.sc.sc-chi .sc-corpo { padding: 0 12px 8px; } .sc-chi .pt-credits.is-end { margin-top: 8px; line-height: 1.3; } .chi-c { margin-top: 6px; font-size: 12px; line-height: 1.3; } .mo.sc.sc-info .sc-corpo { margin-top: auto; } html body .mo .pr-voci button { min-height: 47px; } }
 @media (prefers-reduced-motion: reduce) { .mo-peso .mo-basso, html body .mo-peso button.mo-tasto { transition: none; } }

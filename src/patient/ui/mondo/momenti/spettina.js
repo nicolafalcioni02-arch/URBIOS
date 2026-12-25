@@ -1,7 +1,7 @@
-// Il batuffolo: si accarezza e il pelo resta dove lo si lascia. Dopo un po' si scrolla come un cane bagnato e gli resta un ciuffo ribelle.
+// Il batuffolo: si accarezza e il pelo resta dove lo si lascia. Dopo un po' si scrolla come un cane bagnato, così forte che esplode.
 // Vesti: liscio, riccio, a spazzola. Rara: starnutisce, e per un attimo resta senza pelo.
 import { fib, luce, sorte, dolce, tra, da, molla } from '../figure/base.js';
-import { momento, soglia, insegui, ospite, accoppia, arriva, inScena, vesti, senti } from './base.js';
+import { momento, finisci, soglia, insegui, ospite, accoppia, arriva, inScena, vesti, senti } from './base.js';
 
 const L = 10, CIUFFI = 560, SCROLLA = 1.15, BASE = .74, CIMA = [.1, .95, .3];
 const VESTI = [{ lungo: .62, su: .42, giu: .85, riccio: 0 }, { lungo: .56, su: .75, giu: .5, riccio: .055 }, { lungo: .3, su: .95, giu: .22, riccio: 0 }];
@@ -33,7 +33,7 @@ export const spettina = momento({
         if (!m.giu && !S.festa && S.starnuto < 0 && q > SCROLLA && (S.strada > S.meta || S.gioco > 9)) {
             S.strada = 0; S.gioco = 0; if (g.rara && !S.fatto) { S.fatto = 1; S.starnuto = c; } else { S.scuoti = c; S.salta = g.tana; senti('scossa', .6); }
         }
-        if (S.salta && q > SCROLLA * .8 && q < 5) { S.salta = false; arriva(S, c); }
+        if (S.scuoti > 0 && q > SCROLLA * .8 && !S.festa) { if (S.salta) { S.salta = false; arriva(S, c); } else finisci(S, c); }
         // lo starnuto: prende fiato, tutto il pelo vola via, resta nudo a tremare, poi ricresce
         const k = c - S.starnuto, fiato = S.starnuto > 0 ? dolce(k / .75) * (k < .8 ? 1 : 0) : 0; S.vola = 0; S.cresce = 1;
         if (S.starnuto > 0) { if (k > .8 && !S.fuori) { S.fuori = 1; senti('scoppio', 1); } if (k > .8) { S.vola = k - .8; S.cresce = tra(k, 2.3, 3); } if (k > 3.2) { S.starnuto = -9; S.fuori = 0; } }

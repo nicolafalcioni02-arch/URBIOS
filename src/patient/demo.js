@@ -1,5 +1,6 @@
 // MODALITÀ PROVA (solo in sviluppo, `import.meta.env.DEV`): salta l'accesso e usa dati finti, in memoria.
 // Non tocca cassaforte, chiavi né IndexedDB; non viene inclusa nella versione pubblicata.
+import { creaBackup } from './backup.js';
 const SQ = 'Squat bulgaro con bilanciere olimpico, presa larga e pausa al fondo';
 const ex = (nome, serie, carico, rec, extra = {}) => ({ nome, ss: '', serie, carico, pct: '', rpe: '', tempo: '', rec, note: '', ...extra });
 // otto settimane da cinque allenamenti, per provare la strada quando è lunga
@@ -37,7 +38,7 @@ const DOCS = {
 const ago = (n) => { const t = new Date(Date.now() - n * 86400000); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
 const makeHist = () => {
     const out = {}, offs = { [SQ]: [2, 5, 9, 16, 23], 'Stacco rumeno': [2, 5, 9, 16], 'Affondi con manubri': [2, 9, 16], 'Calf in piedi': [5, 16], 'Panca piana': [3, 6, 10, 17, 24], 'Rematore con manubrio': [3, 10, 17], 'Military press': [3, 6, 17], 'Curl con manubri': [6, 10], 'Goblet squat': [4, 11], 'Piegamenti': [4, 11], 'Plank': [4], 'Dead bug': [1, 8], 'Ponte glutei': [1, 8] };
-    for (const [n, days] of Object.entries(offs)) out[n] = days.slice().reverse().map((k, i) => ({ date: ago(k), sets: Array.from({ length: 3 + (i % 2) }, () => ({ kg: 40 + i * 2.5, rpe: 7 + (i % 3) })) }));
+    for (const [n, days] of Object.entries(offs)) out[n] = days.slice().reverse().map((k, i) => ({ date: ago(k), sets: Array.from({ length: 3 + (i % 2) }, () => ({ kg: 40 + (i >> 1) * 2.5, reps: 8 + (i % 2) * 2, rpe: 7 + (i % 3) })) }));
     return out;
 };
 export const createDemoRuntime = ({ onChange }) => {
@@ -69,6 +70,7 @@ export const createDemoRuntime = ({ onChange }) => {
         inviato: async (r) => { if (r.seq !== seq + 1) return; seq = r.seq; ultimoInvio = r.il; onChange(); },
         daAggiornare: () => (studio && !ultimoInvio ? { testo: studio.testo, nome: studio.nome } : null),
     };
+    const aggiorna = async (fn) => { fn(log); onChange(); };
     return {
         demo: true,
         status: () => ({ consent: null }),
@@ -79,7 +81,8 @@ export const createDemoRuntime = ({ onChange }) => {
             return { nuovi: 1, vecchi: 0, kinds: ['diet'], ripristino: inAttesa };
         },
         docs: { list: () => Object.values(DOCS).filter((d) => !/[?&]solo=/.test(location.search) || (location.search.includes('solo=dieta') ? d.kind === 'diet' : location.search.includes('solo=scheda') && d.kind === 'training')).map((d) => ({ ...d, body: undefined })), get: (id) => DOCS[id], conflicts: () => [] },
-        log: { get: () => log, update: async (fn) => { fn(log); onChange(); } },
+        log: { get: () => log, update: aggiorna },
+        backup: creaBackup({ log: () => log, aggiorna, documenti: () => [], aggiungi: () => {} }),
         stop() {}, forgetAll: async () => {},
     };
 };

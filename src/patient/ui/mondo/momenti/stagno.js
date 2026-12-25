@@ -2,7 +2,7 @@
 // le ninfee; il dito che passa lascia la scia. Quando tre cerchi si incontrano salta fuori un pesce lime.
 // Vesti: ninfea e canne, tante ninfee, canne e barchetta di carta. Rara: saltano in tre.
 import { fib, luce, dolce, tra, da, lim, sorte, oro, GIRO, VERDE, ONDA, LATTE, GLICINE } from '../figure/base.js';
-import { momento, soglia, senti } from './base.js';
+import { momento, finisci, soglia, senti } from './base.js';
 
 // il piano dell'acqua: u di lato, d in profondità (positivo = lontano). La prospettiva la mette il motore, da z
 const LARGO = 1.38, FONDALE = 1.5, SCHIACCIA = .5, ALZA = -.45, VIA = .7;
@@ -143,7 +143,7 @@ export const stagno = momento({
             if (!p.su) { p.su = true; cerchio(x0, d, 1.3, .1); if (!v.calmo) schizza(x0, d, 46, 1.2); }
             if (k > .96 && !p.giu) { p.giu = true; cerchio(x1, d, 1.6, .11); if (!v.calmo) schizza(x1, d, 70, 1.4); senti('goccia', 1); }
         }
-        if (J && c - J.da > VOLO * 1.16 + S.tre * .3) S.salto = null;
+        if (J && c - J.da > VOLO * 1.16 + S.tre * .3) finisci(S, c);
         const { A, V } = S;
         for (S.resto += dt; S.resto >= PASSO; S.resto -= PASSO) {
             for (let n = 0, j = 0; n < DENTRO.length; n++, j += 4) { const k = DENTRO[n]; V[k] = (V[k] + SPINTA * (A[VICINE[j]] + A[VICINE[j + 1]] + A[VICINE[j + 2]] + A[VICINE[j + 3]] - 4 * A[k])) * FRENO; }

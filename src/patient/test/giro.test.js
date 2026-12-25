@@ -1,7 +1,7 @@
 // Il giro intero, come succede davvero: piano del professionista → telefono → diario → messaggio cifrato → archivio → telefono nuovo.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPatientVault, unlockPatientVault, startPatient } from '../runtime.js';
+import { createPatientVault, apriTelefono, startPatient } from '../runtime.js';
 import { memoryKv } from '../../connect/persist/kv.js';
 import { impacchetta } from '../../connect/offline/formato.js';
 import { dietToDocument } from '../../connect/documents/dietDoc.js';
@@ -15,10 +15,10 @@ import { allenamenti, giornate, pesi, tutteLeNote } from '../../connect/scambio/
 import { sessionKey, mealKey, segnaSerie, cambiaSerie, togliSerie, togliSeduta, vociBase, metti, bozza, toolsOf, ymd } from '../ui/logic.js';
 
 const PASS = 'passphrase di prova lunga', G = 86400000, ORA = Date.now(), fa = (n) => ymd(ORA - n * G);
-const telefono = async (pass = PASS) => {
-    const kv = memoryKv(), v = await createPatientVault(kv, pass, { terms: true, sync: true });
+const telefono = async () => {
+    const kv = memoryKv(), v = await createPatientVault(kv, { terms: true, sync: true });
     const rt = await startPatient({ master: v.master, kv, consent: v.consent, iterazioni: 1000 });
-    return { rt, riapri: async () => { await rt.stop(); return startPatient({ master: await unlockPatientVault(kv, pass), kv, iterazioni: 1000 }); } };
+    return { rt, riapri: async () => { await rt.stop(); return startPatient({ master: await apriTelefono(kv), kv, iterazioni: 1000 }); } };
 };
 const serie = (n, reps, load, extra = {}) => Array.from({ length: n }, () => ({ reps, load, ...extra }));
 const cibo = (name, weight, kcal, p, c, f) => ({ name, weight, kcal, p, c, f });
@@ -114,7 +114,7 @@ test('giro ricco: ogni cosa arriva giusta, si corregge, non raddoppia e torna su
     assert.equal(Object.keys(d2.allenamenti).length, 3);
 
     // telefono nuovo
-    const nuovo = await telefono('un’altra passphrase nuova');
+    const nuovo = await telefono();
     await nuovo.rt.importa(await pacco(db, true));
     await nuovo.rt.scambio.ripristina(PASS);
     const vecchio = app.log.get(), log = nuovo.rt.log.get(), senzaIl = (l) => l.map(({ il, ...x }) => x);

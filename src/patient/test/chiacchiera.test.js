@@ -50,8 +50,8 @@ test('URBIOS: fa poche domande, e mai la stessa battuta in due settimane', () =>
 });
 
 test('URBIOS: senza piano lo aspetta e poi saluta, anche se la Home di oggi si è già vista', () => {
-    assert.deepEqual(aspetta(u([[10, {}]]), il(10)).dice, ['Ti aspetto!', 'Ti faccio compagnia!', 'Da oggi, ogni giorno!']);
-    assert.deepEqual(aspetta(u([[9, {}]]), il(10, 1)).dice, ['Ti aspetto!']);   // di notte
+    assert.deepEqual(aspetta(u([[10, {}]]), il(10)).dice, ['Nessuna fretta!', 'Ti faccio compagnia!', 'Da oggi, ogni giorno!']);
+    assert.deepEqual(aspetta(u([[9, {}]]), il(10, 1)).dice, ['Nessuna fretta!']);   // di notte
     assert.equal(aspetta(undefined, il(10)).risposte.length, 0);
 });
 

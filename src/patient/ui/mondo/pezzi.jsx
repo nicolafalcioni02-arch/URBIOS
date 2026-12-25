@@ -21,13 +21,10 @@ export const Lato = ({ icona, nome, segno, onClick, ...altro }) => (
 
 const C = 2 * Math.PI * 51;
 // Il tasto grande. Con `onTenuto` si tiene premuto (la forma si stringe e poi esplode); con `onTocco` basta un tocco.
-// Con `onDue` i giri sono due: lasciando dopo il primo parte `onTenuto`, tenendo fino al secondo parte `onDue`.
-export const Tasto = ({ icona, nome, onTocco, onTenuto, onDue, onGiro, sotto }) => {
+export const Tasto = ({ icona, nome, onTocco, onTenuto, sotto }) => {
     const mondo = useMondo(), arco = useRef(null), btn = useRef(null), giro = useRef(0), [scossa, setScossa] = useState(0);
     const carica = (v) => { mondo.carica(v); stretta.v = v; if (arco.current) arco.current.style.strokeDashoffset = C * (1 - v); if (btn.current) btn.current.style.scale = String(1 + v * .2); };
-    const arco2 = useRef(null), pieno = useRef(false);
-    const secondo = (v) => { if (arco2.current) arco2.current.style.strokeDashoffset = C * (1 - v); };
-    const smetti = () => { const era = giro.current; cancelAnimationFrame(giro.current); giro.current = 0; carica(0); secondo(0); if (pieno.current) { pieno.current = false; onGiro?.(false); } return era; };
+    const smetti = () => { const era = giro.current; cancelAnimationFrame(giro.current); giro.current = 0; carica(0); return era; };
     useEffect(() => () => { cancelAnimationFrame(giro.current); mondo.carica(0); stretta.v = 0; }, [mondo]);
     const compi = () => { navigator.vibrate?.(30); mondo.scoppio(1.2); onTenuto(); };
     const giu = (e) => {
@@ -36,25 +33,19 @@ export const Tasto = ({ icona, nome, onTocco, onTenuto, onDue, onGiro, sotto }) 
         const da = performance.now();
         const passo = () => {
             const t = performance.now() - da;
-            if (t < 900) carica(t / 900);
-            else if (!onDue) { giro.current = 0; carica(0); compi(); return; }
-            else {
-                if (!pieno.current) { pieno.current = true; carica(1); navigator.vibrate?.(15); onGiro?.(true); }
-                const v = (t - 900) / 1100;
-                if (v >= 1) { smetti(); navigator.vibrate?.(30); onDue(); return; }
-                secondo(v);
-            }
+            if (t >= 900) { giro.current = 0; carica(0); compi(); return; }
+            carica(t / 900);
             giro.current = requestAnimationFrame(passo);
         };
         giro.current = requestAnimationFrame(passo);
     };
-    const su = () => { if (!onTenuto) return; const primo = pieno.current; if (!smetti()) return; if (primo) compi(); else setScossa((x) => x + 1); };   // altrimenti lasciato troppo presto
+    const su = () => { if (onTenuto && smetti()) setScossa((x) => x + 1); };   // lasciato troppo presto
     // detail 0 = tastiera o VoiceOver: chi non può tenere premuto conferma con un'attivazione
     const click = (e) => { if (!onTenuto) onTocco(); else if (e.detail === 0) compi(); };
     return (
         <div className="mo-tasto-w">
             <button ref={btn} type="button" className="mo-tasto" aria-label={nome} onPointerDown={giu} onPointerUp={su} onPointerCancel={smetti} onClick={click} onContextMenu={(e) => e.preventDefault()}>
-                <svg className="mo-anello" viewBox="0 0 112 112" aria-hidden="true"><circle ref={arco} cx="56" cy="56" r="51" strokeDasharray={C} strokeDashoffset={C} />{onDue ? <circle ref={arco2} className="mo-due" cx="56" cy="56" r="51" strokeDasharray={C} strokeDashoffset={C} /> : null}</svg>
+                <svg className="mo-anello" viewBox="0 0 112 112" aria-hidden="true"><circle ref={arco} cx="56" cy="56" r="51" strokeDasharray={C} strokeDashoffset={C} /></svg>
                 <Icon name={icona} size={36} />
             </button>
             <span key={scossa} className={'mo-sotto' + (scossa ? ' su' : '')}>{sotto || (onTenuto ? 'Tieni premuto' : nome)}</span>
@@ -70,10 +61,10 @@ export const Comandi = ({ sinistra = [], destra = [], children }) => (
     </div>
 );
 
-// Figura dei muscoli: la scelta fatta a mano vince, altrimenti il sesso arrivato con la scheda più recente (sta nel documento cifrato, non si copia in chiaro)
+// Figura dei muscoli: il sesso arrivato con la scheda più recente (sta nel documento cifrato, non si copia in chiaro). Se il professionista non l'ha scritto, la figura è maschile
 let delPiano = false;
 export const figuraDa = (rt) => { const s = rt.docs.list().filter((d) => d.kind === 'training').sort((a, b) => (b.at || 0) - (a.at || 0)).map((d) => rt.docs.get(d.docId)?.body?.sesso).find(Boolean); delPiano = s === 'F'; };
-export const donna = () => { try { const x = localStorage.getItem('pt-sex'); return x ? x === 'f' : delPiano; } catch { return delPiano; } };
+export const donna = () => delPiano;
 
 // Scelta a pastiglie (giorni, settimane, periodo): scorre di lato se non ci stanno.
 export const Scelte = ({ voci, i, onScegli, etichetta }) => (
@@ -94,7 +85,7 @@ export const Scena = ({ t, onBack, chiave, crea, vortice, etichetta, dida, scelt
     const scorri = (e) => { const el = e.currentTarget; if (!palco.current) return; if (!su && el.scrollTop > 16 && el.scrollHeight - el.clientHeight > palco.current.offsetHeight - 62 + 8) setSu(true); else if (su && el.scrollTop <= 0) setSu(false); };
     return (
         <div className={'mo sc' + (su ? ' is-su' : '') + (piede ? ' has-piede' : '') + (classe ? ' ' + classe : '')}>
-            {classe !== 'sc-profilo' && <Firma />}
+            <Firma />
             <header className="sc-h">
                 {onBack && <button type="button" className="sc-indietro" aria-label="Indietro" onClick={onBack}><Icon name="back" /></button>}
                 <h1 aria-label={t}><Lettere testo={t} /></h1>

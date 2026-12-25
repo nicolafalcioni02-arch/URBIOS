@@ -1,7 +1,7 @@
-// La palla: non sta mai ferma, si prende al volo e si lancia. Dopo qualche botto forte si apre a spicchi in sei palline, che poi si ritrovano.
+// La palla: non sta mai ferma, si prende al volo e si lancia. Dopo qualche botto forte si apre a spicchi in sei palline, che si ritrovano al centro ed esplodono insieme.
 // Vesti: gomma, piuma, biglia. Rara: cade verso l'alto.
-import { fib, luce, dolce, da, lim, GIRO } from '../figure/base.js';
-import { momento, soglia, insegui, senti } from './base.js';
+import { fib, luce, da, lim, GIRO } from '../figure/base.js';
+import { momento, finisci, soglia, insegui, senti } from './base.js';
 
 const PEZZI = 6, TERRA = -1.32, PICCOLA = .345, INSIEME = 3.3;
 const VESTI = [{ g: 11, rimbalzo: .8, r: .62, minimo: 3.4, molle: 1 }, { g: 3.6, rimbalzo: .72, r: .7, minimo: 1.5, molle: .8 }, { g: 17, rimbalzo: .6, r: .54, minimo: 2.4, molle: .35 }];
@@ -24,9 +24,8 @@ export const rimbalza = momento({
         const m = v.dito, uno = S.b[0], T = S.T, W = Math.min(v.destra, 1.8), aperta = S.rotta > 0, tot = aperta ? PEZZI : 1, tetto = Math.min(2.6, v.cy / v.R - .85), su = S.su;
         if (aperta) {
             S.rotta += dt; const k = S.rotta;
-            S.w += (1 - S.w) * insegui(k < INSIEME ? 11 : 0, dt);
-            if (k >= INSIEME) S.w = 1 - dolce((k - INSIEME) / .38);   // al centro si richiudono, e torna una
-            if (k > INSIEME + .4) { S.rotta = 0; S.w = 0; S.botti = 0; S.gioco = 0; uno.vsx = 5; uno.vsy = -5; uno.vx = .6; uno.vy = 2.4 * su; uno.g = 0; senti('vita', .8); }
+            S.w += (1 - S.w) * insegui(11, dt);
+            if (k > INSIEME) finisci(S, c);
         }
         const colpisci = (x, y) => {
             if (aperta) { S.b.forEach((b) => { const d = Math.hypot(b.x - x, b.y - y); if (d < 1) { b.vx += (b.x - x) / (d + .1) * 4 * (1 - d); b.vy += 3.4 * (1 - d) * su; } }); return; }

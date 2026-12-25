@@ -41,11 +41,11 @@ export const scaletta = (momento, ultima, caso = Math.random) => {
 // Il primo spettacolino arriva dopo 20 s di quiete, poi ne passano 40-70 tra uno e l'altro. `dette`, `fatti` = quante volte finora;
 // `subito` = la prima cosa la dice appena arrivata
 export const DICE = 8000;
-export const poi = ({ dette = 0, fatti = 0, cose = true, mostra = true, subito = false }, caso = Math.random) => {
-    if (!mostra) return cose ? { fa: 'dice', tra: dette ? 30000 : subito ? 300 : 6000 } : null;
+export const poi = ({ dette = 0, fatti = 0, cose = true, mostra = true }, caso = Math.random) => {
+    if (!mostra) return cose ? { fa: 'dice', tra: dette ? 30000 : 6000 } : null;
     if (!cose) return { fa: 'mostra', tra: fatti ? 40000 + caso() * 28000 : 20000 };
     if (dette > fatti) return { fa: 'mostra', tra: fatti ? 14000 + caso() * 14000 : 9000 };
-    return { fa: 'dice', tra: dette ? 18000 + caso() * 14000 : subito ? 300 : 6000 };
+    return { fa: 'dice', tra: dette ? 18000 + caso() * 14000 : 6000 };
 };
 
 // L'apertura dell'app cambia ogni volta: ora entra lo sciame (null), ora prima di lei c'è una figura breve. `volta` = quante aperture finora

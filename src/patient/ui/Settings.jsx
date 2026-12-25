@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Head, Note, Icon, Sheet } from './bits.jsx';
 import { getNome, setNome } from './nome.js';
-import { About, Team, Crediti } from './About.jsx';
+import { About, TEAM, Crediti } from './About.jsx';
 import { Informativa } from './informativa.jsx';
 import { daysTo } from './Tools.jsx';
 import { arr, toolsOf } from './logic.js';
@@ -9,29 +9,18 @@ import { shareSummary } from './summaryPdf.js';
 import { useRetro, setRetro, RETRO_ATTIVO } from '../aspetto.js';
 import { RetroIcon } from './retro/icons.jsx';
 import { UrbiosLogo } from '../../brand/UrbiosLogo.jsx';
-import { Scena, Lato, Tasto, Comandi } from './mondo/pezzi.jsx';
-import { sferaGiorno } from './mondo/forme.js';
+import { Scena } from './mondo/pezzi.jsx';
+import { Pagina, SFERA } from './Pagina.jsx';
+import { Backup } from './Backup.jsx';
 import { parole } from './mondo/figure/index.js';
 import './profilo.css';
 
-const SFERA = { chiave: 'sfera-giorno', crea: sferaGiorno, etichetta: 'URBIOS' };
-// Una pagina che chiede o spiega una cosa sola: URBIOS sopra, poche righe, un tasto nero, sotto una voce leggera
-const Pagina = ({ t, onBack, righe, tasto, sotto }) => (
-    <Scena t={t} onBack={onBack} classe="sc-pagina" {...SFERA} piede={(
-        <div className="pr-basso">
-            {righe.map((r) => <p key={r}>{r}</p>)}
-            {tasto}
-            {sotto || null}
-        </div>
-    )} />
-);
-
-export const Settings = ({ rt, onLock, onForget, onAct }) => {
+export const Settings = ({ rt, onForget, onAct, apri: subito }) => {
     const st = rt.status(), tl = toolsOf(rt.log.get()), dv = daysTo(tl.visit), nn = arr(tl.notes).length, hasDiet = rt.docs.list().some((d) => d.kind === 'diet');
     const rows = [['visit', 'calendar', 'Prossimo controllo', dv === null ? 'Imposta la data' : dv < 0 ? 'Data passata' : dv === 0 ? 'Oggi' : dv === 1 ? 'Domani' : `Tra ${dv} giorni`], ...(hasDiet ? [['shop', 'cart', 'Lista della spesa', 'Dalla tua dieta']] : []), ['notes', 'note', 'Da dire al professionista', nn ? `${nn} appunt${nn === 1 ? 'o' : 'i'}` : 'Scrivi un promemoria']];
     const [busy, setBusy] = useState(false), [msg, setMsg] = useState('');
     const send = async () => { if (busy) return; setBusy(true); setMsg(''); try { const r = await shareSummary(rt); if (r === 'saved') setMsg('PDF salvato nei file'); else if (r === 'shared') setMsg('Riassunto inviato'); } catch (e) { setMsg('Non sono riuscito a creare il PDF'); } setBusy(false); };
-    const [sure, setSure] = useState(false), [about, setAbout] = useState(false), [pagina, setPagina] = useState([]), [via, setVia] = useState(false);
+    const [sure, setSure] = useState(false), [about, setAbout] = useState(false), [pagina, setPagina] = useState(subito ? [subito] : []), [via, setVia] = useState(false), chiesto = useRef(0);
     const retro = useRetro(), I = retro ? RetroIcon : Icon;
     const [nome, setN] = useState(getNome), [bozza, setBozza] = useState(null);
     const salvaNome = (e) => { e.preventDefault(); setNome(bozza); setN(getNome()); setBozza(null); };
@@ -47,17 +36,10 @@ export const Settings = ({ rt, onLock, onForget, onAct }) => {
         )}
     </>);
     if (!retro) {
-        // «Informazioni» e le sue pagine: `pagina` è il percorso fatto, l'ultima è quella che si vede
+        // le pagine che si aprono dalle voci: `pagina` è il percorso fatto, l'ultima è quella che si vede
         const qui = pagina[pagina.length - 1], apri = (p) => { setMsg(''); setPagina([...pagina, p]); }, indietro = () => { setMsg(''); setPagina(pagina.slice(0, -1)); };
         const dal = st.consent?.at ? 'Consenso dato il ' + new Date(st.consent.at).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
         const elimina = async () => { if (via) return; setVia(true); try { await onForget(); } catch { setVia(false); setMsg('Non ci sono riuscito. Riprova.'); } };
-        if (qui === 'info') return (
-            <Scena key="info" t="Informazioni" onBack={indietro} classe="sc-info" {...SFERA}>
-                <div className="pr-voci">
-                    {[['privacy', 'Privacy'], ['pdf', 'Riassunto da stampare'], ['chi', 'Chi c’è dietro'], ['elimina', 'Elimina tutto']].map(([k, l]) => <button key={k} type="button" onClick={() => apri(k)}>{l}<Icon name="chev" size={18} /></button>)}
-                </div>
-            </Scena>
-        );
         if (qui === 'privacy') return (
             <Scena key="privacy" t="Privacy" onBack={indietro} classe="sc-privacy" dida={dal || undefined}
                 piede={<div className="pr-basso"><button type="button" className="an-voce" onClick={() => apri('consenso')}>Come togliere il consenso</button></div>}>
@@ -73,7 +55,12 @@ export const Settings = ({ rt, onLock, onForget, onAct }) => {
                 tasto={<button type="button" className="ag-cta" onClick={indietro}>Ho capito</button>}
                 sotto={<button type="button" className="an-voce" onClick={() => apri('elimina')}>Vai a «Elimina tutto»</button>} />
         );
-        if (qui === 'chi') return <Scena key="chi" t="Chi c’è dietro" onBack={indietro} classe="sc-chi"><div className="pf-firma"><UrbiosLogo size={34} /><b>URBIOS</b></div><Team /><Crediti /></Scena>;
+        if (qui === 'chi') return <Scena key="chi" t="Chi c’è dietro" onBack={indietro} classe="sc-chi">
+            <div className="chi"><UrbiosLogo size={96} /><b>{TEAM[0][0]}</b><p>{TEAM[0][1]}</p><h2>{TEAM[1][1]}</h2><ul>{TEAM.slice(1).map(([n]) => <li key={n}>{n}</li>)}</ul></div>
+            <Crediti />
+            <p className="chi-c">© 2026 Nicola Falcioni. Tutti i diritti riservati.<small>Vietati la copia, la modifica, la distribuzione e ogni altro uso non autorizzati, anche in parte.</small></p>
+        </Scena>;
+        if (qui === 'backup') return <Backup key="backup" rt={rt} onBack={indietro} />;
         if (qui === 'pdf') return (
             <Pagina key="pdf" t="Riassunto" onBack={indietro}
                 righe={['Pesi, pasti, allenamenti e appunti in un PDF.', msg || 'Si apre senza chiave: chi riceve il file può leggerlo.']}
@@ -81,31 +68,30 @@ export const Settings = ({ rt, onLock, onForget, onAct }) => {
         );
         if (qui === 'elimina') return (
             <Pagina key="elimina" t="Elimina tutto?" onBack={indietro}
-                righe={['Da questo telefono spariscono piano, pesi, pasti, allenamenti e appunti. Non si può annullare.', msg || 'Il tuo professionista non viene avvisato.']}
-                tasto={<button type="button" className="ag-cta" disabled={via} onClick={() => setPagina([])}>No, tieni tutto</button>}
-                sotto={<button type="button" className="an-voce is-via" disabled={via} onClick={elimina}>{via ? 'Elimino…' : 'Elimina tutto'}</button>} />
+                righe={['Da questo telefono spariscono piano, pesi, pasti, allenamenti e appunti.', 'Il tuo professionista non viene avvisato.']}
+                tasto={<button type="button" className="ag-cta" onClick={() => setPagina([])}>No, tieni tutto</button>}
+                sotto={<button type="button" className="an-voce is-via" onClick={() => { chiesto.current = Date.now(); apri('davvero'); }}>Elimina tutto</button>} />
         );
-        // solo il primo nome, come nel saluto: per intero diventerebbe illeggibile
+        // la seconda conferma; un doppio tocco sulla prima non arriva fin qui
+        if (qui === 'davvero') return (
+            <Pagina key="davvero" t="Proprio tutto?" onBack={indietro}
+                righe={['È l’ultima conferma: poi non si torna indietro.', msg || 'Senza un backup, il diario non si può riavere.']}
+                tasto={<button type="button" className="ag-cta" disabled={via} onClick={() => setPagina([])}>No, tieni tutto</button>}
+                sotto={<button type="button" className="an-voce is-via" disabled={via} onClick={() => { if (Date.now() - chiesto.current > 700) elimina(); }}>{via ? 'Elimino…' : 'Sì, elimina per sempre'}</button>} />
+        );
+        // il Profilo: il primo nome in grande (per intero sarebbe illeggibile) e sotto tutte le voci; sui telefoni bassi solo le voci, le biglie verrebbero minuscole
         const scritto = nome.trim().split(/\s+/)[0] || '';
-        const lato = (key, icona, label, onClick, segno) => <Lato key={key} icona={icona} nome={label} segno={segno} onClick={onClick} />;
-        const tra = dv === null || dv < 0 ? '' : dv === 0 ? 'Oggi' : dv === 1 ? '1 g' : dv + ' gg';
-        // come la Home: il nome in grande e in basso i tasti tondi, con «Messaggi» al centro
+        const voce = (l, onClick, valore) => <button key={l} type="button" onClick={onClick}>{l}{valore ? <em>{valore}</em> : null}<Icon name="chev" size={18} /></button>;
         return (
-            <Scena key="io" t="Profilo" classe="sc-profilo" {...(scritto ? parole(scritto) : SFERA)} etichetta={nome || 'URBIOS'} fogli={fogli}
-                scelte={<div className="pf-firma"><UrbiosLogo size={26} /><b>URBIOS</b></div>}
-                piede={(
-                    <div className="mo-basso pf-basso">
-                        <Comandi
-                            sinistra={[lato('n', 'user', 'Nome', () => setBozza(nome)), lato('v', 'calendar', 'Controllo', () => onAct('visit'), tra)]}
-                            destra={[lato('r', 'share', 'Riassunto', () => apri('pdf')), lato('b', 'lock', 'Blocca', onLock)]}>
-                            <Tasto icona="chat" nome="Messaggi" onTocco={() => onAct('messaggi')} />
-                        </Comandi>
-                        <div className="pf-link">
-                            <button type="button" onClick={() => apri('info')}>Informazioni</button>
-                            {RETRO_ATTIVO && <button type="button" onClick={() => setRetro(true)}>Aspetto retrò</button>}
-                        </div>
-                    </div>
-                )} />
+            <Scena key="io" t="Profilo" classe="sc-info" {...(window.innerHeight <= 600 ? {} : scritto ? parole(scritto) : SFERA)} etichetta={nome || 'URBIOS'} fogli={fogli}>
+                <div className="pr-voci">
+                    {voce('Nome', () => setBozza(nome), nome || 'Scrivilo')}
+                    {voce('Prossimo controllo', () => onAct('visit'), dv === null ? 'Scegli' : dv < 0 ? 'Passato' : rows[0][3])}
+                    {voce('Messaggi', () => onAct('messaggi'))}
+                    {[['pdf', 'Riassunto da stampare'], ['backup', 'Backup'], ['privacy', 'Privacy'], ['chi', 'Chi c’è dietro'], ['elimina', 'Elimina tutto']].map(([k, l]) => voce(l, () => apri(k)))}
+                    {RETRO_ATTIVO && voce('Aspetto retrò', () => setRetro(true))}
+                </div>
+            </Scena>
         );
     }
     return (
@@ -120,7 +106,6 @@ export const Settings = ({ rt, onLock, onForget, onAct }) => {
                 <button type="button" className={'pt-set-r' + (busy ? ' is-busy' : '')} onClick={send} disabled={busy}><I name="doc" size={22} /><b>Riassunto PDF</b><span className="pt-set-e"><Icon name="share" size={20} /></span></button>
                 <button type="button" className="pt-set-r" onClick={() => onAct('messaggi')}><I name="qr" size={22} /><b>Messaggi</b><span className="pt-set-e"><Icon name="chev" size={18} /></span></button>
                 <button type="button" className="pt-set-r" aria-pressed={retro} onClick={() => setRetro(!retro)}><I name="eye" size={22} /><b>Aspetto retrò</b><span className="pt-set-e"><i className={'pt-switch' + (retro ? ' is-on' : '')} aria-hidden="true" /></span></button>
-                <button type="button" className="pt-set-r" onClick={onLock}><I name="lock" size={22} /><b>Blocca</b></button>
                 <button type="button" className="pt-set-r" onClick={() => setAbout(true)}>{retro ? <RetroIcon name="urbios" /> : <UrbiosLogo size={22} />}<b>URBIOS</b><span className="pt-set-e"><Icon name="chev" size={18} /></span></button>
             </div>
             {msg && <p className="pt-set-n">{msg}</p>}

@@ -2,7 +2,7 @@
 // `senti(nome, forza 0..1)` lo chiamano i momenti (`mondo/momenti/`); un nome che non c'è non fa niente.
 const MS = {
     pop: () => 8, urto: (f) => 5 + 13 * f, pelo: () => 3, scossa: () => [12, 40, 8, 40, 12, 40, 8], soffio: () => 4, scoppio: () => 40, tira: () => 3, stacca: () => 20,
-    goccia: () => 3, tratto: () => 2, vita: () => 15, fuga: () => 4, preso: () => 20, ospite: () => 25,
+    goccia: () => 3, tratto: () => 2, vita: () => 15, fuga: () => 4, preso: () => 20, ospite: () => 25, fine: () => 12,
 };
 const orecchie = new Set();
 const lungo = (p) => (Array.isArray(p) ? p[0] + 1 : p);

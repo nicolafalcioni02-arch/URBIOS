@@ -154,7 +154,11 @@ html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
 /* Pasto: sostituire o aggiungere alimenti */
 /* Sostituisci / Togli: veri tasti, grandi e ben premibili */
 /* Pasto: meno denso — una scheda per alimento, spazi larghi, tasti grandi */
-.pt-dsheet { padding: 28px 22px calc(28px + env(safe-area-inset-bottom)); }
+.pt-dsheet { --giu: clamp(48px, 9dvh, 84px); padding: 28px 22px calc(var(--giu) + env(safe-area-inset-bottom)); }
+/* un foglio corto non sta schiacciato in fondo: sale verso metà schermo, e sotto al contenuto resta aria */
+html:not([data-kb]):not([data-look='retro']) :is(.pt-dsheet:not(.is-full), .pt-lst) { min-height: 42dvh; }
+/* tirato su col dito (`useDragClose`) */
+html:not([data-kb]) body :is(.pt-dsheet, .pt-lst)[data-alto][data-alto][data-alto][data-alto][data-alto] { height: calc(100dvh - max(10px, var(--sat))); max-height: none; }
 .pt-dsheet header { margin-bottom: 20px; }
 .pt-dsheet .pt-cta { margin-top: 18px; }
 /* Annulla: tasto vero, a tutta larghezza */
@@ -963,6 +967,8 @@ body:has(.pt-main) .hm2-alerts .pt-btn { width: 100%; height: 46px; border: 0; b
 /* ===== Stesso aspetto del primo accesso: bianco con macchie lime e lilla, nero, lime; vetro bianco e tasti a capsula. Il retrò non si tocca. ===== */
 html:not([data-look='retro']) { --pf-ease: cubic-bezier(.22, 1, .36, 1); --pf-molla: cubic-bezier(.34, 1.56, .5, 1); --lilla: #BAB2F0; }
 html[data-look='retro'] .pt-bg .pf-sfondo { display: none; }
+/* niente bolle e niente che si muove dietro alle schermate: consumavano batteria e sembravano macchie. Resta la tinta, ferma */
+html .pf-sfondo b { display: none; } html .pf-sfondo i { animation: none; }
 /* la guida all'installazione e il saluto vivono senza Tailwind: qui le basi che nell'altra app dà lui */
 .pf { --ink: #17181B; --muted: #5E6068; --line: rgba(23,24,27,.1); --ok: #2E9E5B; color-scheme: light; }
 :where(.pf) button { border: 0; background: none; padding: 0; cursor: pointer; }

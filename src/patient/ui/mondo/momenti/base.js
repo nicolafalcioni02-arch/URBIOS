@@ -3,6 +3,17 @@
 import { figura, sorte, dolce, tra, da, lim, luce, LATTE, VERDE, GLICINE, ONDA } from '../figure/base.js';
 import { senti } from '../../sensi.js';
 
+// La fine di ogni momento: il gioco si ferma dov'è, esplode in uno sciame e lo sciame torna lei (`senti('fine')`, che la regia ascolta).
+// La chiama il momento quando ha dato il suo finale; quando esce l'ospite ci pensa la cornice, prima che si sciolga.
+const ADDIO = 1.15;
+export const finisci = (S, c) => { if (!S.addio) { S.addio = c; senti('scoppio', 1); } };
+const esplodi = (o, q, k) => {
+    const e = 1 - Math.exp(-4.2 * k), l = (.6 + 1.3 * ((q.j * .618034) % 1)) * e, r = Math.hypot(o.x, o.y, o.z) + .3, a = q.j * 2.39996, w = .55 * k * k, cw = Math.cos(w), sw = Math.sin(w);
+    o.lx ??= o.x / 1.25; o.ly ??= o.y / 1.25;
+    const x = o.x + (o.x / r + Math.cos(a) * .6) * l, y = o.y + (o.y / r + Math.sin(a) * .6) * l;
+    o.x = x * cw - y * sw; o.y = x * sw + y * cw; o.z += (o.z / r + (q.h - .5) * .8) * l; o.s = da(o.s, 1, lim(k * 4));
+};
+
 export const momento = (d) => ({
     nome: d.nome, gesto: d.gesto, umore: d.umore, calmo: !!d.calmo,
     figura: (g) => {
@@ -11,14 +22,22 @@ export const momento = (d) => ({
             nome: `momento:${d.nome}`, etichetta: d.etichetta, dura: 1e9, entra: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? .01 : .55, vortice: .5, dondolo: 0, incl: d.incl || 0, liscio: d.liscio ?? .5,
             punti: (n) => d.punti(n, g),
             prima: (S, c, t, v) => {
-                if (S.c === undefined || c < S.c) { S.presa = false; S.w = 0; S.gioco = 0; S.tocco = -9; S.festa = null; d.parti(S, g); S.c = c; }
+                if (S.c === undefined || c < S.c) { S.presa = false; S.w = 0; S.gioco = 0; S.tocco = -9; S.festa = null; S.addio = 0; S.saluto = false; d.parti(S, g); S.c = c; }
                 const dt = Math.min(.04, Math.max(0, c - S.c)); S.c = c; S.calmo = calma = !!v.calmo; stato = S;
+                if (S.addio) {
+                    const k = c - S.addio; S.ombre = S.ultime?.map((m) => ({ ...m, a: m.a * lim(1 - k * 4) }));
+                    if (k > (calma ? .3 : ADDIO) && !S.saluto) { S.saluto = true; senti('fine'); }
+                    return;
+                }
                 if (v.dito.giu || v.colpi.length) S.tocco = c;
                 if (c - S.tocco < 2) S.gioco += dt;   // da quanto ci si gioca: il finale arriva comunque, anche con gesti piccoli
                 d.prima(S, c, dt, v, g);
+                if (S.festa && c - S.festa.da > DURA - .75) finisci(S, c);
+                if (S.addio) { S.presa = false; S.ultime = S.ombre; }
             },
             muovi: (o, q, S, c, t, v) => {
-                d.muovi(o, q, S, c, t, v);
+                d.muovi(o, q, S, S.addio || c, t, v);
+                if (S.addio) { if (calma) o.s *= lim(1 - (c - S.addio) / .3); else esplodi(o, q, c - S.addio); }
                 if (o.k === 0 && o.lu > .82) o.lu = .82;   // il bianco della sua pelle non si perde nel bianco dello schermo
                 if (calma && c < .5) { o.s *= dolce(c / .3); o.subito = true; }   // movimento ridotto: compare sul posto, senza volare
             },
@@ -66,7 +85,7 @@ export const accoppia = (v, F, alto = (q) => q.y) => {
     o.forEach((i, k) => { v[i].F = F[Math.floor(k * F.length / v.length)]; });
     return v;
 };
-// l'ospite entra: si forma, atterra, fa due saltelli, si gira a guardare di qua e di là, poi si scioglie. Da chiamare in `prima` finché dura
+// l'ospite entra: si forma, atterra, fa due saltelli, si gira a guardare di qua e di là, poi esplode (`finisci`). Da chiamare in `prima` finché dura
 export const DURA = 3.6;
 export const arriva = (S, c) => { S.festa = { da: c }; S.w = 0; };
 export const inScena = (S, c) => {

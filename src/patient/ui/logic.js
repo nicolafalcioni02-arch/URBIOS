@@ -91,12 +91,12 @@ export const frontiera = (list, fatte) => {
     return null;
 };
 // dopo la serie `r` dell'esercizio `ex`: cosa viene e se si riposa (dentro lo stesso giro di una superserie no). null = più avanti non c'è altro:
-// quello rimasto indietro lo dice `mancanti`. `fondo` = blocchi rimandati (il loro primo esercizio): si saltano
-export const avanti = (list, fatte, ex, r, fondo = []) => {
+// quello rimasto indietro lo dice `mancanti`.
+export const avanti = (list, fatte, ex, r) => {
     const n = daFare(list, fatte, ex, [ex, r]);
     if (n) return { ex: n[0], set: n[1], riposo: !(n[1] === r && n[0] > ex) };
     for (let i = gruppo(list, ex)[1] + 1; i < list.length; i = gruppo(list, i)[1] + 1) {
-        const t = fondo.includes(i) ? null : daFare(list, fatte, i);
+        const t = daFare(list, fatte, i);
         if (t) return { ex: t[0], set: t[1], riposo: true };
     }
     return null;
@@ -144,6 +144,13 @@ export const todayLabel = (t = Date.now()) => { const s = new Date(t).toLocaleDa
 export const lastWeight = (log) => (log.weights.length ? log.weights[log.weights.length - 1] : null);
 export const fmtKg = (x) => String(x).replace('.', ',');
 export const fmtTempo = (s) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.max(0, Math.floor(s)) % 60).padStart(2, '0')}`;   // «0:35»
+// I giorni della settimana scritti nel titolo di un giorno di dieta («Lunedì», «Lun e Gio», «Lun-Ven», «Weekend»): 0 = domenica
+const SETTIMANA = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
+const giorniNel = (titolo) => {
+    const t = String(titolo || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), G = '(dom(?:enica)?|lun(?:edi)?|mar(?:tedi)?|mer(?:coledi)?|gio(?:vedi)?|ven(?:erdi)?|sab(?:ato)?)', num = (x) => SETTIMANA.indexOf(x.slice(0, 3));
+    const nomi = [...t.matchAll(new RegExp(`\\b${G}\\b`, 'g'))].map((m) => num(m[1])), tra = nomi.length === 2 && new RegExp(`\\b${G}\\s*(?:-|–|al?|alla)\\s*${G}\\b`).test(t) ? nomi : /\bferial/.test(t) ? [1, 5] : /week ?-?end|fine settimana/.test(t) ? [6, 0] : null;
+    return { nomi, tra: tra ? Array.from({ length: (tra[1] - tra[0] + 7) % 7 + 1 }, (_, i) => (tra[0] + i) % 7) : [] };
+};
 // I giorni di dieta non hanno il giorno della settimana: l'indice di oggi lo sceglie il paziente (e si ricorda), altrimenti lo si deduce.
 // Ordine: scelta di oggi, giorno con più pasti già registrati, nome del giorno nel titolo, 7 giorni = lunedì…domenica, il primo.
 export const dietDayToday = (log, docId, days, date = ymd()) => {
@@ -154,10 +161,9 @@ export const dietDayToday = (log, docId, days, date = ymd()) => {
     let best = -1, n = 0;
     list.forEach((_, i) => { if ((cnt[i] || 0) > n) { n = cnt[i]; best = i; } });
     if (best >= 0) return best;
-    const name = ['domenica', 'lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato'][new Date(date + 'T00:00:00').getDay()];
-    const byName = list.findIndex((x) => String((x && x.titolo) || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(name));
-    if (byName >= 0) return byName;
-    return list.length === 7 ? (new Date(date + 'T00:00:00').getDay() + 6) % 7 : 0;
+    const oggi = new Date(date + 'T00:00:00').getDay(), scritti = list.map((x) => giorniNel(x && x.titolo));
+    for (const come of ['nomi', 'tra']) { const i = scritti.findIndex((x) => x[come].includes(oggi)); if (i >= 0) return i; }   // chi lo nomina vince su chi lo comprende
+    return list.length === 7 ? (oggi + 6) % 7 : 0;
 };
 // Il pasto `i` del giorno di dieta `di`, se è già segnato in quella data: anche sull'altro giorno di dieta, se ha lo stesso nome
 // (chi segna la Colazione e poi passa a «Riposo» non la ritrova da fare). → { d, m, key, rec } di dove sta davvero, o null

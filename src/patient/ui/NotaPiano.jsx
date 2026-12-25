@@ -31,7 +31,7 @@ export const NotaPiano = ({ rt, tipo, su, aperta, onFatto }) => {
                 <div className="np-f">
                     <textarea ref={campo} className="pt-input" rows={3} maxLength={300} autoFocus aria-label={'Nota per ' + nomeDi(studio)} placeholder={tipo === 'pasto' ? 'Per esempio: troppo abbondante' : 'Per esempio: mi dà fastidio la spalla'} value={testo} onChange={(e) => setTesto(e.target.value)} />
                     <Attrezzi campo={campo} valore={testo} onValore={setTesto} max={300} />
-                    <div><button type="button" className="np-si" disabled={!testo.trim()} onClick={salva}>Salva la nota</button><button type="button" className="np-no" onClick={annulla}>Annulla</button></div>
+                    <div><button type="button" className="np-no" onClick={annulla}>Annulla</button><button type="button" className="np-si" disabled={!testo.trim()} onClick={salva}>Salva la nota</button></div>
                 </div>
             ) : <button type="button" className="np-nuova" onClick={() => setScrivo(true)}><Icon name="note" size={20} />Scrivi una nota per {nomeDi(studio)}</button>}
         </section>

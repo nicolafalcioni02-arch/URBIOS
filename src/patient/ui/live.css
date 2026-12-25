@@ -1,12 +1,12 @@
 /* Allenamento dal vivo (Live.jsx). Lo schermo resta acceso per un'ora: fondo nero (sugli OLED il nero è spento), niente che si muove
    sotto; chi preferisce lo rimette chiaro da «Altro». Una regola sola: quello che si tocca ha un fondo suo, il resto è testo. */
-.lv, .lv-f { --fondo: #fff; --t: #17181B; --t2: #4C4E58; --riga: rgba(23,24,27,.1); --riga2: rgba(23,24,27,.2); --si: #6F8B00; --luce: #9DC400; --tasto: #fff; --orlo: var(--alzo, 0 10px 22px -12px rgba(23,24,27,.35)), inset 0 0 0 1px rgba(23,24,27,.07); --tb: #17181B; --tt: #D9FD38; }
-.lv:not(.is-chiaro, .is-saluto, .is-fine), .lv-f.is-scuro { --fondo: #000; --t: #F4F5F7; --t2: #B6B9C2; --riga: rgba(255,255,255,.16); --riga2: rgba(255,255,255,.3); --si: #D9FD38; --luce: #D9FD38; --tasto: #1D1F24; --orlo: none; --tb: #D9FD38; --tt: #17181B; }
+.lv, .lv-f { --fondo: #fff; --t: #17181B; --t2: #4C4E58; --riga: rgba(23,24,27,.1); --riga2: rgba(23,24,27,.2); --si: #6F8B00; --luce: #D9FD38; --tasto: #fff; --orlo: var(--alzo, 0 10px 22px -12px rgba(23,24,27,.35)), inset 0 0 0 1px rgba(23,24,27,.07); --tb: #17181B; --tt: #D9FD38; }
+.lv:not(.is-chiaro, .is-fine), .lv-f.is-scuro { --fondo: #000; --t: #F4F5F7; --t2: #B6B9C2; --riga: rgba(255,255,255,.16); --riga2: rgba(255,255,255,.3); --si: #D9FD38; --luce: #D9FD38; --tasto: #1D1F24; --orlo: none; --tb: #D9FD38; --tt: #17181B; }
 .mo.lv { padding: calc(var(--sat) + 10px) 20px calc(24px + env(safe-area-inset-bottom)); color: var(--t); }
-.mo.lv:not(.is-saluto, .is-fine) { background: var(--fondo); }
-body:has(.lv:not(.is-chiaro, .is-saluto, .is-fine)) { background: #000 !important; }
-body:has(.lv:not(.is-saluto, .is-fine)) .pt-bg { display: none; }
-body:has(.lv:not(.is-saluto, .is-fine)) .mo-tela { opacity: 0 !important; }
+.mo.lv:not(.is-fine) { background: var(--fondo); }
+body:has(.lv:not(.is-chiaro, .is-fine)) { background: #000 !important; }
+body:has(.lv:not(.is-fine)) .pt-bg { display: none; }
+body:has(.lv:not(.is-fine)) .mo-tela { opacity: 0 !important; }
 @keyframes lv-entra { from { opacity: 0; transform: translateY(12px); } }
 .lv-letta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -14,13 +14,14 @@ body:has(.lv:not(.is-saluto, .is-fine)) .mo-tela { opacity: 0 !important; }
 .lv-su { flex: none; align-self: stretch; display: flex; align-items: center; gap: 12px; height: 48px; }
 .lv-logo { flex: none; color: var(--t); } .lv-fermo { flex: none; margin-bottom: 26px; color: var(--t); }
 /* si comincia: il logo grande al centro, un giro, poi vola al suo posto e compare la serie */
-.is-volo .lv-logo { position: relative; z-index: 2; animation: lv-vola 1.25s cubic-bezier(.7,0,.2,1) backwards; }
-@keyframes lv-vola { 0% { opacity: 0; transform: translate(calc(50vw - 34px), calc(42dvh - 30px)) scale(3.4) rotate(-200deg); } 45%, 52% { opacity: 1; transform: translate(calc(50vw - 34px), calc(42dvh - 30px)) scale(5) rotate(0); } 100% { transform: none; } }
+.is-volo .lv-logo { position: relative; z-index: 2; width: 140px; height: 140px; margin: -56px; animation: lv-vola 1.25s cubic-bezier(.7,0,.2,1) both; }   /* disegnato grande e poi rimpicciolito: ingrandendo quello da 28px l'iPhone lo sfoca */
+@keyframes lv-vola { 0% { opacity: 0; transform: translate(calc(50vw - 34px), calc(42dvh - 30px)) scale(.68) rotate(-200deg); } 45%, 52% { opacity: 1; transform: translate(calc(50vw - 34px), calc(42dvh - 30px)); } 100% { transform: scale(.2); } }
 .mo.lv.is-volo { animation: lv-buio .45s ease-out; } @keyframes lv-buio { from { background: #fff; } }
 .is-volo :is(.lv-passi, .lv-su time, .lv-mezzo, .lv-basso) { animation: lv-entra .4s .95s cubic-bezier(.22,1,.36,1) backwards; }
-.lv-passi { flex: 1; min-width: 0; display: flex; gap: 5px; }
-.lv-passi i { flex: 1 1 0; min-width: 3px; height: 6px; border-radius: 3px; overflow: hidden; background: var(--riga); }
-.lv-passi i.is-qui { background: var(--riga2); }
+.lv-passi { flex: 1; min-width: 0; display: flex; }
+.mo .lv-passi button { flex: 1 1 0; min-width: 0; height: 48px; padding: 0 2.5px; border: 0; background: none; display: grid; align-items: center; touch-action: manipulation; }   /* la barra è sottile, ma si tocca su tutta l'altezza */
+.lv-passi i { display: block; height: 6px; border-radius: 3px; overflow: hidden; background: var(--riga); }
+.lv-passi [aria-current] i { background: var(--riga2); }
 .lv-passi u { display: block; height: 100%; border-radius: 3px; background: var(--si); transition: width .5s cubic-bezier(.22,1,.36,1); }
 .lv-su time { flex: none; min-width: 46px; font-size: 16px; font-weight: 400; text-align: right; color: var(--t2); font-variant-numeric: tabular-nums; }
 
@@ -32,6 +33,7 @@ body:has(.lv:not(.is-saluto, .is-fine)) .mo-tela { opacity: 0 !important; }
 .lv-pallini { flex: none; align-self: stretch; display: flex; justify-content: center; }
 .mo .lv-pallini button { flex: 0 1 38px; min-width: 0; height: 40px; padding: 0; border: 0; background: none; display: grid; place-items: center; touch-action: manipulation; }
 .lv-pallini i { width: 11px; height: 11px; border-radius: 50%; background: var(--riga2); transition: background .3s, scale .4s var(--dz-molla); }
+.lv-pallini i.is-via { background: var(--t2); }
 .lv-pallini i.is-qui { scale: 1.45; background: var(--t); }
 .lv-pallini i.is-fatta { background: var(--si); }
 .lv-pallini i.is-fatta.is-qui { scale: 1.1; box-shadow: 0 0 0 2px var(--fondo), 0 0 0 4px var(--t); }
@@ -40,28 +42,43 @@ body:has(.lv:not(.is-saluto, .is-fine)) .mo-tela { opacity: 0 !important; }
 .mo.lv .pt-more { align-self: center; margin: 0; min-height: 36px; padding: 0 14px; background: none; font-size: 16px; font-weight: 400; color: var(--t2); }
 .lv-sotto { flex: none; margin: 8px 0 0; max-width: 100%; font-size: 17px; line-height: 1.3; font-weight: 400; color: var(--t2); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .lv-numeri { flex: none; align-self: stretch; display: flex; justify-content: center; gap: 12px; margin: 18px 0 0; }
-.mo .lv-numeri button { flex: 1 1 0; min-width: 0; max-width: 190px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 14px 6px 12px; border: 0; border-radius: 30px; background: var(--tasto); box-shadow: var(--orlo); color: var(--t); touch-action: manipulation; transition: scale .2s var(--dz-molla); }
+.mo .lv-numeri button { flex: 1 1 0; min-width: 0; max-width: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; position: relative; padding: 0 6px; border: 0; border-radius: 30px; background: var(--tasto); box-shadow: var(--orlo); color: var(--t); touch-action: manipulation; transition: scale .2s var(--dz-molla); }
 .mo .lv-numeri button:active { scale: .95; }
-.lv-numeri b { display: flex; align-items: center; height: 74px; font-size: 80px; line-height: .92; font-weight: 800; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+.lv-numeri b { display: flex; align-items: center; height: 74px; font-size: 80px; line-height: .92; font-weight: 800; letter-spacing: -.055em; padding-right: .055em; }   /* lo spazio stretto dopo l'ultima cifra la spostava dal centro */
 .lv-numeri b.is-lungo { font-size: 52px; }
 .lv-numeri b.is-testo { font-size: 26px; line-height: 1.12; letter-spacing: -.03em; overflow-wrap: anywhere; }
-.lv-numeri span svg { margin-left: 6px; vertical-align: -2px; opacity: .8; }
-.lv-numeri small { font-size: 14px; line-height: 1.3; color: var(--t2); }
-.lv-numeri span { min-height: 22px; font-size: 17px; line-height: 1.25; font-weight: 400; color: var(--t2); }
+.lv-numeri span svg { position: absolute; left: 100%; top: 50%; translate: 0 -50%; margin-left: 6px; opacity: .8; }   /* fuori dal conto: al centro ci sta la parola */
+.lv-numeri small { position: absolute; left: 0; right: 0; bottom: 7px; font-size: 14px; line-height: 1.2; text-align: center; color: var(--t2); }
+.lv-numeri span { position: relative; min-height: 22px; font-size: 17px; line-height: 1.25; font-weight: 400; color: var(--t2); }
 .lv-rpe { flex: none; margin: 14px 0 0; font-size: 18px; line-height: 1.3; color: var(--t); } .lv-rpe b { font-size: 22px; font-weight: 700; color: var(--si); } .lv-rpe span { display: block; font-size: 16px; color: var(--t2); }
 .mo.lv .pt-tg { flex: none; box-sizing: border-box; width: 100%; max-width: 320px; margin: 20px 0 0; padding: 0; background: none; }
 .mo.lv .pt-tg.is-dark { --tb-a: #F4F5F7; } .mo.lv .pt-tg.is-dark .n0 { color: #F4F5F7; }
 .mo.lv .pt-tg .pt-tg-in { height: 46px; margin-top: 4px; }
-.mo.lv .pt-tg .pt-tg-b { height: 7px; margin-top: 12px; }
+/* serie, serie già fatta, riposo: gruppi (testata, numeri, ritmo, fatica) con lo stesso spazio tra uno e l'altro. Le distanze le fa solo space-evenly: niente margini propri */
+:is(.is-serie, .is-edit, .is-riposo) .lv-mezzo { justify-content: space-evenly; gap: 8px; } :is(.is-serie, .is-edit, .is-riposo) .lv-mezzo > * { margin-top: 0; margin-bottom: 0; }
+.lv-testa { flex: none; align-self: stretch; display: flex; flex-direction: column; align-items: center; } 
+/* serie da fare e serie già fatta: pallini, titolo e pesi non si spostano mai (posto riservato a tre righe di nome); sotto i pesi lo spazio che resta si divide in parti uguali */
+:is(.is-serie, .is-edit) .lv-mezzo { justify-content: flex-start; gap: 0; padding-top: var(--su, 20px); box-sizing: border-box; }
+:is(.is-serie, .is-edit) .lv-mezzo > .lv-numeri { margin-top: var(--su, 20px); } :is(.is-serie, .is-edit) .lv-mezzo > .lv-numeri ~ * { margin-top: auto; } :is(.is-serie, .is-edit) .lv-mezzo > :last-child { margin-bottom: auto; }
+:is(.is-serie, .is-edit):not(.is-volo) .lv-mezzo { animation: none; }   /* niente entrata: passando da una serie all'altra non deve muoversi nulla */
+:is(.is-serie, .is-edit) .lv-serie { height: 28px; line-height: 28px; margin-bottom: 4px; } .lv-serie mark { line-height: 1.2; }
+.lv-titolo { align-self: stretch; min-height: 86px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.mo.lv .lv-numeri button { min-height: 144px; }
+.mo.lv .pt-tg-in { z-index: 1; }   /* l'alone della pallina passa sopra le tacche dei secondi */
+.mo.lv.is-serie .pt-tg { margin: 0; } .mo.lv.is-serie .pt-tg .pt-tg-in { height: 62px; }
+.lv-ritmo { position: relative; flex: none; align-self: stretch; box-sizing: border-box; display: flex; justify-content: center; padding: 0 38px; }
+.mo .lv-ritmo > button { position: absolute; right: -8px; top: 50%; translate: 0 -50%; width: 44px; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; color: var(--t2); touch-action: manipulation; }
+.lv-tempi { list-style: none; margin: 14px 0 0; padding: 0; } .lv-tempi li { display: flex; align-items: center; gap: 18px; padding: 10px 0; } .lv-tempi li + li { border-top: 1px solid var(--riga); }
+.lv-tempi b { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 800; background: #D9FD38; color: #17181B; } .lv-tempi span { font-size: 19px; line-height: 1.3; color: var(--t); } .lv-tempi small { display: block; font-size: 16px; color: var(--t2); }
+.mo.lv .pt-tg .pt-tg-b { height: 7px; margin-top: 22px; }   /* la pallina col suo bordo scende 14px sotto la curva: non deve toccare le tacche */
 
 /* in basso: una riga leggera, il tasto, le voci. Le misure sono fisse, così niente si sposta tra serie e riposo */
 .lv-basso { flex: none; align-self: stretch; display: flex; flex-direction: column; align-items: center; }
-.lv-spazio { flex: none; align-self: stretch; display: flex; align-items: center; justify-content: center; height: 60px; }
+.lv-spazio { flex: none; align-self: stretch; display: flex; align-items: center; justify-content: center; height: 44px; margin-bottom: 12px; }
 .mo button.lv-riga { max-width: 100%; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--tasto); box-shadow: var(--orlo); font-size: 16px; font-weight: 400; color: var(--t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: lv-entra .3s backwards; }
 .lv-riga svg { margin-left: 6px; vertical-align: -3px; }
-.lv-riga u { font-weight: 700; color: var(--t); text-underline-offset: 3px; }
 .mo .ag-cta.lv-tasto { min-height: 76px; font-size: 24px; background: var(--tb); color: var(--tt); }
-.lv:not(.is-chiaro, .is-saluto, .is-fine) .ag-cta.lv-tasto { box-shadow: none; }
+.lv:not(.is-chiaro, .is-fine) .ag-cta.lv-tasto { box-shadow: none; }
 .lv-voci { flex: none; align-self: stretch; display: flex; gap: 12px; margin-top: 12px; }
 .mo .lv-voci button { position: relative; flex: 1 1 0; min-width: 0; min-height: 58px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--tasto); box-shadow: var(--orlo); display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 18px; font-weight: 400; color: var(--t); touch-action: manipulation; }
 .mo .lv-voci button:active { scale: .96; }
@@ -69,11 +86,14 @@ body:has(.lv:not(.is-saluto, .is-fine)) .mo-tela { opacity: 0 !important; }
 
 /* URBIOS al centro */
 .lv-posto { flex: 1 1 0; align-self: stretch; min-height: 40px; touch-action: manipulation; }
-.mo button.lv-saluto { flex: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding: 0 0 12vh; border: 0; background: none; color: var(--t); }
-.lv-saluto h1 { margin: 0; font-size: 52px; font-weight: 800; letter-spacing: -.045em; }
 
-/* il riposo: la ghiera si spegne tacca per tacca; negli ultimi 5 secondi il numero si accende e pulsa, poi lo schermo diventa lime: «Tocca a te!» */
-.is-riposo .lv-mezzo { justify-content: space-evenly; }
+/* il riposo: la ghiera si spegne tacca per tacca; negli ultimi 5 secondi il numero si accende e pulsa, poi lo schermo diventa lime: «Inizia» */
+html body .mo .lv-due > button.is-certo { width: 150px; border-radius: 999px; background: #C2413A; box-shadow: none; color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 20px; font-weight: 700; }
+/* «Salva» è lime anche in chiaro, per non confonderlo con «Fatta» */
+.mo.lv.is-edit .ag-cta.lv-tasto { background: #D9FD38; color: #17181B; box-shadow: none; }
+.mo.lv.is-edit .is-certo + .ag-cta.lv-tasto { background: #000; color: #D9FD38; box-shadow: inset 0 0 0 2px #D9FD38; }
+.lv-due { align-self: stretch; display: flex; align-items: center; gap: 12px; } .mo .lv-due .lv-tasto { flex: 1; min-width: 0; }
+.mo .lv-due > button:first-child { flex: none; width: 76px; height: 76px; padding: 0; border: 0; border-radius: 50%; background: var(--tasto); box-shadow: var(--orlo); display: grid; place-items: center; color: var(--t); touch-action: manipulation; transition: width .3s cubic-bezier(.22,1,.36,1), background .2s; } .mo .lv-due > button:active { scale: .96; }
 .lv-giro { position: relative; flex: 1 1 0; min-height: 150px; max-height: 292px; align-self: stretch; display: flex; justify-content: center; margin: 10px 0; }
 .is-conto .lv-giro { max-height: 330px; }
 .mo .lv-giro > button { position: absolute; bottom: 0; left: 0; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: var(--tasto); box-shadow: var(--orlo); font-size: 20px; font-weight: 400; color: var(--t); font-variant-numeric: tabular-nums; touch-action: manipulation; }
@@ -90,12 +110,13 @@ body:has(.lv:not(.is-saluto, .is-fine)) .mo-tela { opacity: 0 !important; }
 @keyframes lv-batte { from { scale: 1.22; } }
 .mo button.lv-via { flex: 1; align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 0 8vh; border: 0; background: none; color: #17181B; animation: lv-entra .3s backwards; }
 .mo.lv.is-tocca { background: #D9FD38; transition: background .25s; }
+.lv-via > svg { flex: none; margin-bottom: 20px; }
 .lv-via strong { font-size: 54px; line-height: 1; font-weight: 800; letter-spacing: -.045em; }
 .lv-via b { font-size: 24px; line-height: 1.2; font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; } .lv-via span { font-size: 20px; }
 .lv-fatica { flex: none; width: 100%; max-width: 360px; margin: 14px auto 0; }
 .lv-fatica p { margin: 0; font-size: 18px; font-weight: 400; color: var(--t); }
 .lv-fatica p span { color: var(--t2); }
-.lv-fatica > div { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.lv-fatica > div { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; }
 .mo .lv-fatica button { flex: 1 1 0; max-width: 56px; height: 50px; padding: 0; border: 0; border-radius: 999px; background: var(--tasto); box-shadow: var(--orlo); display: grid; place-items: center; font-size: 21px; font-weight: 600; color: var(--t); font-variant-numeric: tabular-nums; touch-action: manipulation; }
 .mo .lv-fatica button.is-on { background: var(--tb); color: var(--tt); }
 .lv-fatica small { display: flex; justify-content: space-between; margin-top: 4px; padding: 0 6px; font-size: 15px; color: var(--t2); }
@@ -135,19 +156,23 @@ body:has(.lv:not(.is-saluto, .is-fine)) .mo-tela { opacity: 0 !important; }
 .lv-elenco b { flex: 1; min-width: 0; font-size: 18px; line-height: 1.25; font-weight: 400; overflow-wrap: anywhere; }
 .lv-elenco svg { flex: none; color: var(--si); }
 .lv-elenco [aria-current] :is(b, span) { color: var(--si); }
-.lv-elenco button.lv-dopoqui { width: auto; min-height: 48px; gap: 10px; margin: 0 0 12px; padding: 0 18px; border-radius: 999px; background: var(--tasto); box-shadow: var(--orlo); font-size: 16px; } .lv-elenco .lv-dopoqui svg { color: inherit; }
+/* il primo tocco accende la riga, il secondo ci porta: esce un po' dai lati, così il testo resta fermo */
+.lv-elenco button.is-verso { width: calc(100% + 28px); margin: 6px -14px; padding: 6px 16px; border-radius: 999px; background: #D9FD38; color: #17181B; text-align: center; animation: lv-entra .25s backwards; }
 .lv-elenco span { flex: none; font-size: 16px; color: var(--t2); font-variant-numeric: tabular-nums; }
 .lv-elenco span svg { display: block; color: var(--si); }
 .lv-foglio h3 { margin: 22px 0 6px; font-size: 15px; font-weight: 400; color: var(--t2); }
 .lv-foglio p.lv-di { margin: 0; font-size: 17px; line-height: 1.35; text-align: center; color: var(--t2); overflow-wrap: anywhere; }
 .lv-azioni { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-bottom: 6px; }
 .lv-azioni button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 0; border: 0; background: none; color: var(--t); font: inherit; font-size: 15px; font-weight: 400; cursor: pointer; }
-.lv-azioni i { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: var(--tasto); box-shadow: var(--orlo); }
+.lv-azioni i { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: #D9FD38; color: #17181B; }
+/* «Altro» si chiude abbassandolo: la X resta solo per chi usa la tastiera o il lettore di schermo */
+html body .pt-dsheet.is-altro > header .pt-round:not(:focus-visible) { opacity: 0; pointer-events: none; }
+.lv-salva { margin: 14px 0 0; font-size: 15px; line-height: 1.3; text-align: center; color: var(--si); }
 /* il foglio scuro, con dentro le note (scambio.css) */
 html:not([data-look='retro']) body:has(.pt-main) .pt-dsheet.is-scuro { --ink: #F4F5F7; --muted: #B6B9C2; --line: rgba(255,255,255,.16); --surface: #1D1F24; --soft: #1D1F24; background: #0D0E10 !important; color: var(--t); }
 html:not([data-look='retro']) body:has(.pt-main) .pt-dsheet.is-scuro > header { background: #0D0E10 !important; }
 html:not([data-look='retro']) body:has(.pt-main) .pt-dsheet.is-scuro.is-scuro::after { background: linear-gradient(rgba(13,14,16,0), #0D0E10) !important; }
-html:not([data-look='retro']) body:has(.pt-main) .pt-ov:has(> .is-scuro) .pt-ov-back { background: rgba(0,0,0,.6); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:not([data-look='retro']) body:has(.pt-main) .pt-ov:has(> .is-scuro) .pt-ov-back { background: rgba(0,0,0,.8); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 html:not([data-look='retro']) body:has(.pt-main) .pt-dsheet.is-scuro .pt-round { background: var(--tasto) !important; box-shadow: none !important; color: var(--t); }
 html:not([data-look='retro']) body .pt-dsheet.is-scuro :is(.pt-round, .np button.np-nuova, .np button.np-x, .np button.np-no, .np textarea.pt-input) { background: var(--tasto); box-shadow: none; color: var(--t); border-color: transparent; }
 html:not([data-look='retro']) body .pt-dsheet.is-scuro .np button.np-si { background: #D9FD38; color: #17181B; }
@@ -160,6 +185,10 @@ html:not([data-look='retro']) body .pt-dsheet.lv-f :is(.np-nuova, .np-n p, .np-n
 .lv-foglio .lv-detto h3 { margin: 20px 0 2px; color: var(--si); }
 .lv-foglio .lv-detto p { margin: 0; font-size: 20px; line-height: 1.4; font-weight: 400; color: var(--t); overflow-wrap: anywhere; }
 html:not([data-look='retro']) body:has(.pt-main) .pt-dsheet.lv-f .np { margin: 26px 0 0; }
+/* le note del paziente si leggono come quelle del professionista: di chi sono sopra, il testo grande sotto */
+html body .pt-dsheet.lv-f .np-n:not(.is-via) { padding: 0; border: 0; } html body .pt-dsheet.lv-f .np-n + .np-n { margin-top: 20px; }
+html body .pt-dsheet.lv-f .np-n:not(.is-via) p { display: flex; flex-direction: column-reverse; gap: 2px; font-size: 20px; line-height: 1.4; color: var(--t); }
+html body .pt-dsheet.lv-f .np-n:not(.is-via) small { font-size: 16px; color: var(--si); }
 html:not([data-look='retro']) body:has(.pt-main) .pt-dsheet.lv-f .np button.np-nuova { min-height: 62px; border: 0; background: var(--tb); color: var(--tt); font-size: 18px; }
 .lv-foglio p.lv-vecchia { margin: 8px 0 0; font-size: 16px; line-height: 1.4; color: var(--t2); overflow-wrap: anywhere; }
 .lv-volta { display: flex; gap: 18px; padding: 14px 0; }
@@ -168,17 +197,25 @@ html:not([data-look='retro']) body:has(.pt-main) .pt-dsheet.lv-f .np button.np-n
 .lv-volta li { display: flex; justify-content: space-between; gap: 12px; font-size: 17px; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .lv-volta em { flex: none; font-style: normal; color: var(--t2); }
 
-@media (max-height: 700px) {
+@media (max-height: 780px) {   /* anche dentro Safari, dove le barre si prendono 160px: col nome su tre righe non ci starebbe */
+    .mo:is(.is-serie, .is-edit) { --su: 11px; } .lv-titolo { min-height: 74px; } .mo.lv .lv-numeri button { min-height: 124px; }
     .mo.lv { padding-left: 16px; padding-right: 16px; }
     .lv-su { height: 42px; }
     .lv-t { font-size: 34px; } .lv-nome { font-size: 27px; } .lv-nome.is-lungo { font-size: 21px; }
     .mo .lv-pallini button { height: 34px; }
-    .lv-numeri { margin-top: 8px; } .mo .lv-numeri button { padding: 8px 6px; } .lv-numeri b { height: 58px; font-size: 62px; } .lv-numeri b.is-lungo { font-size: 44px; } .lv-numeri b.is-testo { font-size: 23px; }
-    .mo.lv .pt-tg { margin-top: 10px; } .mo.lv .pt-tg .pt-tg-in { height: 34px; }
+    .lv-numeri { margin-top: 8px; } .lv-numeri b { height: 58px; font-size: 62px; } .lv-numeri b.is-lungo { font-size: 44px; } .lv-numeri b.is-testo { font-size: 23px; }
+    .mo.lv .pt-tg { margin-top: 10px; } .mo.lv.is-serie .pt-tg .pt-tg-in { height: 50px; } .mo .lv-due > button:first-child { width: 64px; height: 64px; } .mo.lv .pt-tg .pt-tg-in { height: 34px; }
     .lv-sotto { margin-top: 5px; font-size: 16px; }
-    .lv-spazio { height: 52px; } .lv-poi b { font-size: 18px; } .lv-poi { font-size: 16px; } .lv-fatica { margin-top: 4px; } .mo .lv-fatica button { height: 44px; } .lv-fatica > div { margin-top: 4px; } .lv-fatica small { display: none; }
+    .lv-spazio { margin-bottom: 8px; } .lv-poi b { font-size: 18px; } .lv-poi { font-size: 16px; } .lv-fatica { margin-top: 10px; } .mo .lv-fatica button { height: 44px; } .lv-fatica > div { margin-top: 10px; } .lv-fatica small { display: none; }
     .mo.lv { padding-bottom: calc(16px + env(safe-area-inset-bottom)); } .mo .ag-cta.lv-tasto { min-height: 64px; } .mo .lv-voci button { min-height: 50px; } .lv-voci { margin-top: 10px; }
     .is-fine > .lv-frase { font-size: 20px; min-height: 52px; margin-bottom: 8px; }
+}
+/* iPhone SE: l'ultima volta si trova in «Altro», Storico */
+@media (max-height: 620px) {
+    .mo:is(.is-serie, .is-edit) { --su: 5px; } :is(.is-serie, .is-edit) .lv-serie { height: 24px; line-height: 24px; margin-bottom: 0; } .mo.lv .lv-numeri button { min-height: 110px; } .lv-numeri small { bottom: 4px; } .is-edit .lv-numeri b { height: 48px; } .is-edit .lv-numeri b:not(.is-lungo, .is-testo) { font-size: 54px; }
+    .is-riposo .lv-giro { min-height: 132px; } .is-riposo .lv-mezzo { box-sizing: border-box; padding-bottom: 10px; }
+    .is-serie .lv-spazio, .is-serie .lv-rpe span { display: none; } .is-serie .lv-numeri b { height: 48px; } .is-serie .lv-numeri b:not(.is-lungo, .is-testo) { font-size: 54px; }
+    .mo.lv.is-serie .pt-tg .pt-tg-in { height: 26px; } .mo.lv.is-serie .pt-tg .pt-tg-b { margin-top: 17px; } .mo.lv.is-serie .pt-tg .pt-tb-n { margin-top: 3px; }
 }
 @media (prefers-reduced-motion: reduce) { .lv-mezzo, .mo button.lv-riga, .mo.lv > * { animation: none !important; } .lv-foto.is-mossa { aspect-ratio: 3 / 4; } .lv-foto.is-mossa img { height: 50%; } .lv-foto.is-mossa img + img { top: 50%; animation: none; } .is-fine > .lv-frase { transition: none; } }
 

@@ -1,9 +1,9 @@
-// Il palloncino: tenendo premuto si gonfia, e il lime dentro sale; lasciandolo scappa per lo schermo sgonfiandosi. Troppo pieno, scoppia.
+// Il palloncino: tenendo premuto si gonfia, e il lime dentro sale; lasciandolo scappa per lo schermo sgonfiandosi. Troppo pieno, scoppia: ed è la fine.
 // Vesti: tondo, lungo, a cuore. Rara: sono due, e uno rincorre l'altro.
-import { fib, luce, sorte, dolce, tra, da, tornio, molla, GIRO, VERDE, ONDA, LATTE, GLICINE } from '../figure/base.js';
-import { momento, soglia, insegui, ospite, accoppia, arriva, inScena, vesti, senti } from './base.js';
+import { fib, luce, sorte, tra, da, tornio, GIRO, VERDE, ONDA, LATTE, GLICINE } from '../figure/base.js';
+import { momento, finisci, soglia, insegui, ospite, accoppia, arriva, inScena, vesti, senti } from './base.js';
 
-const TERRA = -1.3, NODO = .17, VUOTO = .33, ANCORA = 1.25;
+const TERRA = -1.3, NODO = .17, VUOTO = .33;
 const cuore = (x, y, z) => { let a = 0, b = 1.6; for (let k = 0; k < 16; k++) { const r = (a + b) / 2, X = x * r, Y = y * r, Z = z * r; if ((X * X + 2.25 * Z * Z + Y * Y - 1) ** 3 - X * X * Y ** 3 - .1125 * Z * Z * Y ** 3 < 0) a = r; else b = r; } return a; };
 // il corpo a misura 1, con le normali: [x, y, z, nx, ny, nz]. Il nodo sta sotto, a y = -GIU
 const corpo = (m, tipo) => {
@@ -27,14 +27,13 @@ export const palloncino = momento({
     parti: (S, g) => {
         const D = S.D = g.rara ? 2 : 1; S.F = FORME[g.variante]; S.scala = S.F.k * (D > 1 ? .7 : 1); S.meta = Math.min(1.29, soglia(g, 1.2)); S.meta = Math.max(1.12, S.meta);
         S.b = Array.from({ length: D }, (_, i) => ({ a: VUOTO, x: D > 1 ? (i ? .72 : -.72) : 0, y: 0, vy: 0, ang: 0, dir: Math.PI / 2, via: 0, terra: 1, tesa: 0, m: 0, vm: 0, trema: 0, t0: -9, hx: new Float32Array(48), hy: new Float32Array(48) }));
-        S.botto = 0; S.nata = -9; S.i = 0; S.soffi = 0; S.ult = 0; S.b.forEach((b) => { b.k = misura(S, b); b.y = TERRA + NODO * b.k + S.F.giu * b.k; });
+        S.botto = 0; S.i = 0; S.soffi = 0; S.ult = 0; S.b.forEach((b) => { b.k = misura(S, b); b.y = TERRA + NODO * b.k + S.F.giu * b.k; });
     },
     prima: (S, c, dt, v, g) => {
         const m = v.dito, tieni = m.giu && !S.botto && !S.festa, W = Math.min(v.destra, 1.8), tetto = Math.min(2.7, v.cy / v.R - .8); S.presa = tieni && m.tiene > .22;
         if (S.botto) {
             const k = c - S.botto; if (g.tana && k > .5 && !S.festa) arriva(S, c);
-            const pronto = S.festa && c - S.festa.da > 1.6;   // dietro l'ospite c'è già il palloncino nuovo: è lì che lui torna
-            if (pronto || (!S.festa && k > ANCORA)) { S.botto = 0; S.nata = pronto ? -9 : c; S.gioco = 0; S.b.forEach((b, i) => Object.assign(b, { a: VUOTO, x: S.D > 1 ? (i ? .72 : -.72) : 0, ang: 0, via: 0, terra: 1, vm: 0, m: 0, tesa: 0 })); }
+            if (!g.tana && k > .3) finisci(S, c);
         }
         inScena(S, c); S.i = (S.i + 1) % 48;
         S.b.forEach((b, i) => {
@@ -59,7 +58,7 @@ export const palloncino = momento({
                 if (!b.terra && !tieni) { b.vy += (-1.5 - b.vy) * insegui(3, dt); b.y += b.vy * dt; b.x += Math.cos((c - b.t0) * 5) * .9 * dt; b.ang += Math.sin((c - b.t0) * 5) * 1.6 * dt; if (b.y < TERRA + giu) { b.terra = 1; b.vm -= 3; } }
                 if (b.terra) { b.y += (TERRA + giu - b.y) * insegui(tieni ? 30 : 12, dt); b.x += (casa - b.x) * insegui(tieni ? 3 : 1.6, dt); }
                 else if (tieni) { b.y += (Math.max(TERRA + giu, Math.min(tetto - k * 1.1, b.y)) - b.y) * insegui(20, dt); b.x += (Math.max(-W + k, Math.min(W - k, b.x * .5)) - b.x) * insegui(3, dt); }
-                if (!tieni) b.a += (VUOTO + .09 * (.5 - .5 * Math.cos((c - S.nata) * 2.6)) - b.a) * insegui(3, dt);   // respira: invita a soffiare
+                if (!tieni) b.a += (VUOTO + .09 * (.5 - .5 * Math.cos(c * 2.6)) - b.a) * insegui(3, dt);   // respira: invita a soffiare
             }
             b.vm += (-b.m * 230 - b.vm * 9) * dt; b.m += b.vm * dt; b.trema = b.a > 1.02 && tieni && !S.calmo ? .016 * (b.a - 1.02) / .25 : 0;
             b.ca = Math.cos(b.ang); b.sa = Math.sin(b.ang); b.floscio = 1 - tra(b.a, .25, .8); b.hx[S.i] = b.x + b.sa * giu; b.hy[S.i] = b.y - b.ca * giu;
@@ -83,7 +82,6 @@ export const palloncino = momento({
         if (B >= 0) {   // coriandoli: schizzano, rallentano nell'aria e cadono sfarfallando
             const w = 1 - Math.exp(-(4 + 3 * q.h) * B), l = (.35 + 1.15 * q.h), cade = .85 * Math.max(0, B - .12) ** 1.6; o.x += (q.nx * b.ca - q.ny * b.sa) * l * w * 1.25 + .09 * Math.sin(c * 6 + q.h * 40) * w; o.y += (q.nx * b.sa + q.ny * b.ca) * l * w - cade; o.z += q.nz * l * w;
             o.k = q.e; o.lu = .88 + .16 * Math.sin(c * 11 + q.h * 60); o.s = q.s * (.7 + 1.2 * q.h) * (1 - tra(B, .75 + .3 * q.h, 1.3)); if (S.festa) o.s = Math.max(o.s, q.s * S.w); }
-        else if (S.nata > 0) { const e = c - S.nata; if (e < .8) { o.s = q.s * dolce(e / .25); o.x = b.x + (o.x - b.x) * dolce(e / .4); o.y = TERRA + (o.y - TERRA) * (dolce(e / .4) + .25 * molla(e - .3, 5, 14)); if (e < .1) o.subito = true; } }
         vesti(o, q, S);
     },
 });

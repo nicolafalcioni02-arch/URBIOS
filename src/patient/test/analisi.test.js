@@ -2,7 +2,7 @@
 process.env.TZ = 'Europe/Rome';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sinceDate, weekly, giorniInPalestra, delGiorno, setsByMuscle, muscoliTop, fatica, carichi, schedeDi, fattoDi, serieFatte } from '../ui/muscles.js';
+import { sinceDate, weekly, giorniInPalestra, delGiorno, giornata, setsByMuscle, muscoliTop, fatica, carichi, ripetizioni, aTempo, schedeDi, fattoDi, serieFatte } from '../ui/muscles.js';
 
 const il = (a, m, g, h = 12, min = 0) => new Date(a, m - 1, g, h, min).getTime();
 const serie = (n, x = {}) => Array.from({ length: n }, () => ({ kg: 40, ...x }));
@@ -27,7 +27,9 @@ test('cambio dell’ora di ottobre: 28 giorni diversi', () => {
 test('giorni in palestra: storico e sedute dello stesso giorno contano una volta', () => {
     const log = { hist: { Squat: [{ date: '2026-12-21', sets: serie(3) }], Plank: [{ date: '2026-12-21', sets: serie(2) }] }, sessions: { 't|0|0|2026-12-21': { sets: { 0: serie(3) } }, 't|0|1|2026-12-23': { sets: { 0: serie(1) } }, 't|0|2|2026-12-24': { sets: { 0: [] } } } };
     const g = giorniInPalestra(log, il(2026, 12, 25));
-    assert.equal(g.quanti, 2); assert.equal(g.tutte, false);
+    assert.equal(g.quanti, 2); assert.equal(g.tutte, false); assert.equal(g.prima, false);
+    const p = giorniInPalestra({ hist: { Squat: [{ date: '2026-11-29', sets: serie(3) }, { date: '2026-11-01', sets: serie(3) }] } }, il(2026, 12, 25), 1);   // la pagina prima finisce il giorno prima di questa
+    assert.deepEqual([p.celle[0].d, p.celle[27].d, p.quanti, p.prima], ['2026-11-02', '2026-11-29', 1, true]); assert.ok(p.celle.every((c) => !c.oggi && !c.dopo));
     assert.deepEqual(delGiorno(log, '2026-12-21'), { serie: 5, esercizi: ['Squat', 'Plank'] });
     assert.deepEqual(delGiorno(log, '2026-12-23'), { serie: 1, esercizi: [] });
 });
@@ -53,6 +55,22 @@ test('forza: conta gli esercizi in salita, il massimo resta quello della prima v
 
 const doc = (...giorni) => ({ body: { settimane: [{ giorni: giorni.map((n) => ({ titolo: 'G', esercizi: [{ serie: n + 'x8' }] })) }] } });
 const oggi = new Date().toLocaleDateString('sv');
+test('kg della settimana: peso per ripetizioni, scalate comprese, niente esercizi a tempo', () => {
+    const now = il(2026, 12, 25), g = (sets) => [{ date: '2026-12-24', sets }];
+    const hist = { Squat: g([{ kg: 100, reps: 5, drop: [{ kg: 60, reps: 10 }] }, { kg: 100 }]), Piegamenti: g([{ kg: 0, reps: 20 }]), Camminata: g([{ kg: 20, reps: 40 }]) };
+    const docs = [{ docId: 'a', kind: 'training' }, { docId: 'x', kind: 'diet' }], getDoc = (id) => (id === 'a' ? { body: { settimane: [{ giorni: [{ esercizi: [{ nome: 'Camminata', serie: '3 x 40s' }, { nome: 'Squat', serie: '3 x 5' }] }] }] } } : null);
+    const tempo = aTempo(docs, getDoc); assert.deepEqual([...tempo], ['Camminata']);
+    assert.deepEqual([weekly(hist, 6, now, tempo)[5].kg, weekly(hist, 6, now, tempo)[5].sets, weekly(hist, 6, now, tempo)[4].kg], [1100, 4, 0]);
+    assert.deepEqual(ripetizioni(hist, tempo).map((x) => x.name).sort(), ['Piegamenti', 'Squat']);
+});
+
+test('ripetizioni: si confrontano solo con lo stesso peso', () => {
+    const v = (...l) => l.map(([date, kg, ...reps]) => ({ date, sets: reps.map((r) => ({ kg, reps: r })) }));
+    const l = ripetizioni({ Su: v(['2026-12-08', 40, 10, 11], ['2026-12-01', 40, 8, 9], ['2026-12-15', 45, 6]), Fermo: v(['2026-12-01', 50, 5], ['2026-12-20', 50, 5]), Libero: v(['2026-12-02', 0, 12]), Muto: [{ date: '2026-12-02', sets: [{ kg: 40 }] }] });
+    assert.deepEqual(l.map((x) => [x.name, x.kg, x.pts.map((p) => p.reps), x.sale]), [['Su', 40, [9, 11], true], ['Fermo', 50, [5, 5], false], ['Libero', 0, [12], false]]);
+    assert.deepEqual(ripetizioni({}), []);
+});
+
 test('altre schede: iniziandone un’altra, la precedente si raggiunge sempre', () => {
     const libro = { forza: doc(1, 3), mobilita: doc(3), vuota: doc() }, docs = Object.keys(libro).map((docId) => ({ docId, kind: 'training' }));
     const chi = (sedute) => { const r = schedeDi(docs, (id) => libro[id], { hist: {}, sessions: Object.fromEntries(Object.entries(sedute).map(([k, n]) => [k, { sets: { 0: serie(n) } }])) }); return [r.attiva.meta.docId, ...r.altre.map((a) => a.meta.docId)]; };
@@ -75,4 +93,16 @@ test('tabella: serie uguali insieme, drop compresi, niente ripetizioni inventate
     assert.equal(serieFatte([{ kg: 20 }, { kg: 20 }], '3x8-10'), '2 volte 20 kg');
     assert.equal(serieFatte([{ kg: 0 }, { kg: 0 }, { kg: 0 }], '3xmax'), '3 serie');
     assert.equal(serieFatte([{ kg: 0, reps: 14 }], '3xmax'), '14 ripetizioni');
+});
+
+test('un giorno aperto: nomi di allora, ripetizioni dalla scheda solo se è lo stesso esercizio, niente si perde', () => {
+    const doc = { body: { settimane: [{ giorni: [{ titolo: 'Gambe', esercizi: [{ nome: 'Squat', serie: '3x10' }, { nome: 'Pressa', serie: '3x12' }] }] }] } }, g = '2026-12-21';
+    const log = { sessions: { [`t|0|0|${g}`]: { secs: 2880, nomi: { giorno: 'Gambe', es: { 1: 'Affondi' } }, sets: { 0: [{ kg: 70, rpe: 7 }, { kg: 70, rpe: 9 }], 1: [{ kg: 20 }] } }, 't|0|0|2026-12-22': { sets: { 0: serie(1) } } },
+        hist: { Squat: [{ date: g, sets: serie(2) }], Affondi: [{ date: g, sets: serie(1) }], Plank: [{ date: g, sets: [{ kg: 0, reps: 12 }] }] } };
+    const [a, b, c] = giornata(log, g, (id) => (id === 't' ? doc : null));
+    assert.deepEqual([a.titolo, a.serie, a.min], ['Gambe', 3, 48]);
+    assert.deepEqual(a.esercizi, [{ n: 2, nome: 'Squat', testo: '2 volte 70 kg × 10', fatica: 'da 7 a 9' }, { n: 1, nome: 'Affondi', testo: '20 kg', fatica: '' }]);
+    assert.deepEqual(b.esercizi.map((x) => [x.nome, x.testo]), [['Plank', '12 ripetizioni']]); assert.equal(c, undefined);
+    assert.deepEqual(giornata(log, '2026-12-20', () => null), []);
+    assert.equal(giornata(log, '2026-12-22', () => null)[0].esercizi[0].nome, 'Esercizio');
 });

@@ -1,11 +1,12 @@
 // Il disegno: la pallina è un gomitolo che si srotola sotto il dito. Alzandolo il segno prende vita: chiuso si gonfia e galleggia
-// (e il primo della tana diventa l'ospite), aperto corre via come un serpente e si riavvolge da solo.
+// (e il primo della tana diventa l'ospite), aperto corre via come un serpente e si riavvolge da solo. Il terzo segno esplode.
 // Vesti: inchiostro, perle, treccia. Rara: ogni segno si ripete in sei, come in un caleidoscopio.
 import { fib, luce, dolce, tra, da, lim, molla, GIRO, VERDE, ONDA } from '../figure/base.js';
-import { momento, insegui, ospite, accoppia, arriva, inScena, vesti, senti } from './base.js';
+import { momento, finisci, insegui, ospite, accoppia, arriva, inScena, vesti, senti } from './base.js';
 
 const PASSO = .02, MAX = 1080, PER = 6, CODA = 420, CASA = .05, RAGGIO = .62, PERLA = 7;
 const FERMA = 0, GONFIA = 1, CORRE = 2, GIRA = 3, VIVA = 2.9;
+const TERZO = 2;   // due segni già fatti: questo è l'ultimo
 
 export const disegna = momento({
     nome: 'disegna', etichetta: 'Una pallina con cui disegnare', gesto: 'disegna', umore: 'calmo', calmo: true, liscio: .4,
@@ -22,7 +23,7 @@ export const disegna = momento({
     },
     parti: (S) => {
         const T = MAX + CODA + 2; S.px = new Float32Array(T); S.py = new Float32Array(T); S.nx = new Float32Array(T); S.ny = new Float32Array(T); S.n = 0; S.fase = FERMA; S.t0 = 0; S.bx = 0; S.by = CASA; S.vx = S.vy = 0; S.salto = 0; S.vs = 0; S.sq = 0; S.vq = 0;
-        S.corsa = 0; S.fine = 0; S.scena = 0; S.ca = 1; S.sa = 0; S.k = 1; S.scatta = 0; S.penna = [0, 0]; S.lungo = 0; S.e = 0; S.piccola = 1; S.disegna = S.stop = false; S.g = 0; S.torna = 0; S.su = 0;
+        S.corsa = 0; S.fine = 0; S.scena = 0; S.segni = 0; S.ca = 1; S.sa = 0; S.k = 1; S.scatta = 0; S.penna = [0, 0]; S.lungo = 0; S.e = 0; S.piccola = 1; S.disegna = S.stop = false; S.g = 0; S.torna = 0; S.su = 0;
         S.ci = Array.from({ length: PER }, (_, k) => Math.cos(k * GIRO / PER)); S.si = Array.from({ length: PER }, (_, k) => Math.sin(k * GIRO / PER));
     },
     prima: (S, c, dt, v, g) => {
@@ -63,13 +64,15 @@ export const disegna = momento({
             S.g = dolce(k / .45) * (1 + .16 * molla(k - .32, 4, 13)); S.torna = torna; S.su = S.calmo ? 0 : .28 * dolce(k / 1.6) + .06 * Math.sin(k * 3) * lim(k); const a = S.calmo ? 0 : .55 * Math.sin((k - .4) * 2.1) * lim((k - .4) * 2); S.ca = Math.cos(a); S.sa = Math.sin(a);
             S.bx = S.cx * (1 - torna); S.by = da(S.cy + S.su, CASA, torna);
             if (g.tana && !S.scena && k > .75) { S.scena = 1; arriva(S, c); }
-            if (S.festa ? c - S.festa.da > 1.2 : k > durata) { S.fase = FERMA; S.n = 0; S.g = 0; S.scatta = 0; S.stop = m.giu; S.bx = 0; S.by = CASA; S.vq = 4; }
+            if (!S.festa && S.segni >= TERZO && k > 1.8) finisci(S, c);
+            else if (S.festa ? c - S.festa.da > 1.2 : k > durata) { S.segni++; S.fase = FERMA; S.n = 0; S.g = 0; S.scatta = 0; S.stop = m.giu; S.bx = 0; S.by = CASA; S.vq = 4; }
         } else if (S.fase === CORRE) {
             S.vel += ((S.n + S.fine) / 2.1 - S.vel) * insegui(3, dt); S.corsa += S.vel * dt; const testa = Math.min(S.fine, S.n - 1 + S.corsa), i = Math.floor(testa); S.bx = S.px[i]; S.by = S.py[i];
-            if (S.corsa > S.fine - 22) { S.fase = FERMA; S.n = 0; S.vq = -4; S.vs = 1.6; senti('pop', .5); }
+            if (S.corsa > S.fine - 22) { if (S.segni >= TERZO) finisci(S, c); S.segni++; S.fase = FERMA; S.n = 0; S.vq = -4; S.vs = 1.6; senti('pop', .5); }
         } else if (S.fase === GIRA) {
             const e = dolce(tra(k, 1.9, 2.5)), a = (S.calmo ? .25 : 1.5) * k * k * .5 + 1.2 * e; S.ca = Math.cos(a); S.sa = Math.sin(a); S.k = (1 + .1 * Math.sin(k * 5) * lim(k * 2)) * (1 - e); S.e = e; S.bx *= 1 - insegui(5, dt); S.by += (CASA - S.by) * insegui(5, dt);
-            if (k > 2.5) { S.fase = FERMA; S.n = 0; S.k = 1; S.ca = 1; S.sa = 0; S.vq = 4; S.stop = m.giu; }
+            if (S.segni >= TERZO && k > 1.8) finisci(S, c);
+            else if (k > 2.5) { S.segni++; S.fase = FERMA; S.n = 0; S.k = 1; S.ca = 1; S.sa = 0; S.vq = 4; S.stop = m.giu; }
         }
         if (S.fase !== GIRA && S.fase !== GONFIA) { S.ca = 1; S.sa = 0; S.k = 1; S.e = 0; }
         S.vs += (-S.salto * 60 - S.vs * 5) * dt; S.salto += S.vs * dt; S.vq += (-S.sq * 230 - S.vq * 10) * dt; S.sq += S.vq * dt;

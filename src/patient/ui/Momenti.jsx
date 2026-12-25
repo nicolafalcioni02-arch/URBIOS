@@ -72,7 +72,7 @@ export const useMomenti = ({ puo, onEntra, onEsce, giorno = giornoDi, cambia = (
         return c ? mondo.prepara([vista(c)]) : undefined;
     }, [pronta, carta, puo]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    // come si esce: «Oggi» nella barra, Esc, 20 s senza tocchi, l'app in secondo piano, o qualcosa di più importante
+    // come si esce: il gioco è finito ed è esploso (`fine`, qui sotto), «Oggi» nella barra, Esc, 20 s senza tocchi, l'app in secondo piano, o qualcosa di più importante
     useEffect(() => { if (carta && !puo) esci(); }, [puo]); // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => {
         if (!carta) return undefined;
@@ -91,7 +91,7 @@ export const useMomenti = ({ puo, onEntra, onEsce, giorno = giornoDi, cambia = (
     // chi usa il lettore di schermo sente cos'è, e chi è saltato fuori
     useEffect(() => {
         if (!palco) return undefined;
-        const t = setTimeout(() => setVoce(palco.etichetta), 300), smetti = ascolta((nome) => { const o = nome === 'ospite' && tutte.ospiti[cambia(carta).ospite]; if (o) setVoce(o.voce); });
+        const t = setTimeout(() => setVoce(palco.etichetta), 300), smetti = ascolta((nome) => { if (nome === 'fine') { esci(); return; } const o = nome === 'ospite' && tutte.ospiti[cambia(carta).ospite]; if (o) setVoce(o.voce); });
         return () => { clearTimeout(t); smetti(); };
     }, [carta]); // eslint-disable-line react-hooks/exhaustive-deps
 

@@ -48,6 +48,8 @@ const PATHS = {
     share: <path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6" />,
     link: <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />,
     eye: (<><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" /><circle cx="12" cy="12" r="2.6" /></>),
+    sun: (<><circle cx="12" cy="12" r="4.2" /><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4" /></>),
+    moon: <path d="M20 14.2A8.4 8.4 0 1 1 9.8 4a6.8 6.8 0 0 0 10.2 10.2z" />,
     eyeoff: <path d="M4 4l16 16M10 6.2A8.6 8.6 0 0 1 12 6c5 0 8 6 8 6a13 13 0 0 1-2.4 3M6.5 8.5A13 13 0 0 0 4 12s3 6 8 6c1 0 2-.2 2.8-.6M10 10a3 3 0 0 0 4 4" />,
     phone: (<><rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M11 18h2" /></>),
     warn: <path d="M12 4 3 19h18zM12 10v4M12 16.5h.01" />,
@@ -74,42 +76,89 @@ export const Note = ({ tone = '', children }) => <div className={`pt-note ${tone
 // il logo in testa alle schermate
 export const Firma = () => <div className="pf-firma mo-firma"><UrbiosLogo size={26} /><b>URBIOS</b></div>;
 
-// Cornice delle schermate d'ingresso (informativa, frase segreta, guasti): titolo grande in alto, lei in mezzo che prende lo
+// Cornice delle schermate d'ingresso (condizioni, accesso di prima, guasti): titolo grande in alto, lei in mezzo che prende lo
 // spazio che resta, testo e tasti in basso vicino alla barra. Alta quanto si vede: salendo la tastiera si stringe solo lei.
-// `step`: 1 informativa, 2 frase segreta. `arte`: qualcos'altro al suo posto. Stili in `ingresso.css`.
-export const AuthShell = ({ step, title, arte, cls = '', children }) => {
+// `arte`: qualcos'altro al suo posto, false = niente. Stili in `ingresso.css`.
+export const AuthShell = ({ title, arte, cls = '', children }) => {
     const retro = useRetro();
     return (
         <section className={'in' + (cls ? ' ' + cls : '')}>
             <Firma />
-            {step ? <div className="pt-steps" role="img" aria-label={`Passo ${step} di 2`}>{[1, 2].map((i) => <i key={i} className={i === step ? 'on' : i < step ? 'done' : ''} />)}</div> : null}
             <h1 key={title} className="in-t" aria-label={title}><Lettere testo={title} /></h1>
-            <div className="in-arte">{arte || (retro ? <UrbiosLogo size={96} className="in-logo" /> : <Palco {...lei} />)}</div>
+            {arte !== false && <div className="in-arte">{arte || (retro ? <UrbiosLogo size={96} className="in-logo" /> : <Palco {...lei} />)}</div>}
             {children}
         </section>
     );
 };
 
-// Sfondo: le stesse macchie e bollicine del primo accesso del professionista (retro.css le nasconde e mette il suo).
+// Sfondo: le macchie di colore del primo accesso del professionista, ferme e senza bollicine (patient.css; retro.css le nasconde e mette il suo).
 export const Backdrop = ({ light }) => {
     React.useEffect(() => { document.body.classList.toggle('pt-light-bg', !!light); return () => document.body.classList.remove('pt-light-bg'); }, [light]);
     return <div className="pt-bg" aria-hidden="true"><Sfondo step={0} /><i className="pt-bg-v" /></div>;
 };
 
 const EASE = 'cubic-bezier(.2,.8,.2,1)';
-// Trascinare il foglio verso il basso per chiuderlo: `ref` sull'elemento-foglio, `grab` sull'intestazione (non sul corpo che scorre).
+// Il foglio segue il dito, come su iPhone: giù si chiude, su si alza. Se c'è altro da leggere si apre a tutta altezza
+// (`data-alto`, stile in patient.css), se no si allunga un poco e torna. `ref` sul foglio, `grab` sull'intestazione, per il mouse;
+// col dito si prende da qualunque punto, finché lì sotto non c'è qualcosa che scorre da quella parte.
 // Si scrive direttamente nello stile (niente stato React) per restare fluidi.
+const MOLLA = '320ms ' + EASE, SUOI = 'input, textarea, select, [role="slider"], .pt-ruler, video';
+const scorre = (x) => x.scrollHeight > x.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(x).overflowY);
 export const useDragClose = (onClose) => {
     const ref = useRef(null), st = useRef(null), cb = useRef(onClose); cb.current = onClose;
+    const inizia = (y) => {
+        const el = ref.current; if (!el) return;
+        const alto = el.dataset.alto !== undefined, ora = el.getBoundingClientRect().height;
+        const tetto = window.innerHeight - Math.max(10, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0);
+        const altro = !document.documentElement.hasAttribute('data-kb') && (alto || (tetto > ora + 24 && [el, ...el.querySelectorAll('*')].some(scorre)));
+        st.current = { y, da: y, t: performance.now(), v: 0, giu: 0, ora, h: ora, base: alto ? +el.dataset.alto || ora : ora, tetto, altro };
+    };
+    const muovi = (y) => {
+        const s = st.current, el = ref.current; if (!s || !el) return;
+        const adesso = performance.now(), d = y - s.da;
+        s.v = .6 * s.v + .4 * (y - s.y) / Math.max(1, adesso - s.t); s.y = y; s.t = adesso;
+        const h = s.ora - d;   // quanto sarebbe alto seguendo il dito
+        s.giu = Math.max(0, s.base - h);
+        s.h = s.giu ? s.base : s.altro ? (h <= s.tetto ? h : s.tetto) : s.ora + 70 * (1 - Math.exp(d / 160));   // niente altro da vedere: resiste
+        el.style.transition = 'none'; el.style.translate = '0 ' + s.giu + 'px';
+        el.style.height = el.style.maxHeight = s.h === s.ora ? '' : s.h + 'px';
+    };
+    const lascia = () => {
+        const s = st.current, el = ref.current; st.current = null; if (!s || !el || s.y === s.da) return;
+        if (s.giu > 90 || (s.giu > 0 && s.v > .5)) { let done = false; const fin = () => { if (!done) { done = true; cb.current(); } }; el.style.transition = 'translate 180ms ease-in'; el.style.translate = '0 100%'; el.addEventListener('transitionend', fin, { once: true }); setTimeout(fin, 220); return; }
+        const su = s.altro && !s.giu && (s.v < -.3 || (s.v < .3 && s.h > (s.base + s.tetto) / 2)), h = su ? s.tetto : s.base;
+        el.style.transition = `translate ${MOLLA}, height ${MOLLA}, max-height ${MOLLA}`; el.style.translate = '0 0'; el.style.height = el.style.maxHeight = h + 'px';
+        if (su) el.dataset.alto = Math.round(s.base); else delete el.dataset.alto;
+        clearTimeout(el.posa); el.posa = setTimeout(() => { if (!st.current) el.style.transition = el.style.height = el.style.maxHeight = ''; }, 340);
+    };
+    useEffect(() => {
+        const el = ref.current; if (!el) return undefined;
+        let p = null;   // il dito: null, in attesa di capire dove va (`va` indefinito), nostro o dello scorrimento
+        const giu = (e) => { p = e.touches.length === 1 && !e.target.closest(SUOI) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, su: e.target } : null; };
+        const muove = (e) => {
+            if (!p || p.va === false) return;
+            const { clientX: x, clientY: y } = e.touches[0];
+            if (p.va === undefined) {
+                const dx = x - p.x, dy = y - p.y;
+                if (Math.abs(dx) + Math.abs(dy) < 3) return;
+                let q = p.su; while (q && q !== el && !scorre(q)) q = q.parentElement;
+                inizia(y);
+                const testa = p.su.closest('.pt-dsheet > header, .pt-lst-h'), lista = !testa && q && scorre(q) ? q : null, alto = el.dataset.alto !== undefined;
+                p.va = Math.abs(dy) > Math.abs(dx) && e.cancelable && (!lista || (dy > 0 ? lista.scrollTop <= 0 : st.current.altro && !alto));
+                if (!p.va) { st.current = null; return; }
+            }
+            e.preventDefault(); muovi(y);
+        };
+        const fine = () => { if (p?.va) lascia(); p = null; };
+        el.addEventListener('touchstart', giu, { passive: true }); el.addEventListener('touchmove', muove, { passive: false });
+        el.addEventListener('touchend', fine); el.addEventListener('touchcancel', fine);
+        return () => { el.removeEventListener('touchstart', giu); el.removeEventListener('touchmove', muove); el.removeEventListener('touchend', fine); el.removeEventListener('touchcancel', fine); };
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
     const grab = {
-        onPointerDown: (e) => { if (e.target.closest && e.target.closest('button')) return; st.current = { y: e.clientY, t: performance.now(), dy: 0 }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* non supportato */ } },
-        onPointerMove: (e) => { const s = st.current, el = ref.current; if (!s || !el) return; s.dy = Math.max(0, e.clientY - s.y); el.style.transition = 'none'; el.style.translate = '0 ' + s.dy + 'px'; },
-        onPointerUp: () => {
-            const s = st.current, el = ref.current; st.current = null; if (!s || !el) return;
-            if (s.dy > 90 || s.dy / Math.max(1, performance.now() - s.t) > 0.5) { let done = false; const fin = () => { if (!done) { done = true; cb.current(); } }; el.style.transition = 'translate 180ms ease-in'; el.style.translate = '0 100%'; el.addEventListener('transitionend', fin, { once: true }); setTimeout(fin, 220); }
-            else { el.style.transition = 'translate 220ms ' + EASE; el.style.translate = '0 0'; }
-        },
-        onPointerCancel: () => { const el = ref.current; st.current = null; if (el) { el.style.transition = 'translate 220ms ' + EASE; el.style.translate = '0 0'; } },
+        onPointerDown: (e) => { if (e.pointerType === 'touch' || e.target.closest?.('button')) return; inizia(e.clientY); try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* non supportato */ } },
+        onPointerMove: (e) => { if (e.pointerType !== 'touch') muovi(e.clientY); },
+        onPointerUp: (e) => { if (e.pointerType !== 'touch') lascia(); },
+        onPointerCancel: (e) => { if (e.pointerType !== 'touch') lascia(); },
     };
     return { ref, grab };
 };
@@ -137,14 +186,16 @@ export const Sheet = ({ title, extra, label, onClose, onBack, full, cls, childre
 };
 
 // Pulsante «±» tenuto premuto: subito un passo, dopo 400 ms ripete ogni 90 ms, dopo 20 ripetizioni passo ×5. Il click serve solo alla tastiera.
-export const useHold = (fn) => {
-    const t = useRef(null), f = useRef(fn); f.current = fn;
+// `calmo`: conta il tocco finito, non l'inizio, così scorrere l'elenco partendo da lì non cambia niente
+export const useHold = (fn, calmo) => {
+    const corre = useRef(false), da = useRef(0), t = useRef(null), f = useRef(fn); f.current = fn;
     const stop = () => { clearTimeout(t.current); clearInterval(t.current); t.current = null; };
     useEffect(() => stop, []);
     return {
-        onPointerDown: (e) => { if (e.button) return; stop(); f.current(1); let n = 0; t.current = setTimeout(() => { t.current = setInterval(() => { n += 1; f.current(n > 20 ? 5 : 1); }, 90); }, 400); },
+        onPointerDown: (e) => { if (e.button) return; stop(); corre.current = false; da.current = e.clientY; if (!calmo) f.current(1); let n = 0; t.current = setTimeout(() => { corre.current = true; t.current = setInterval(() => { n += 1; f.current(n > 20 ? 5 : 1); }, 90); }, 400); },
+        onPointerMove: (e) => { if (calmo && t.current && Math.abs(e.clientY - da.current) > 10) { stop(); corre.current = true; } },   // il dito sta scorrendo
         onPointerUp: stop, onPointerLeave: stop, onPointerCancel: stop,
-        onClick: (e) => { if (e.detail === 0) f.current(1); },
+        onClick: (e) => { if (e.detail === 0 || (calmo && !corre.current)) f.current(1); },
     };
 };
 

@@ -65,8 +65,8 @@ Stato: ☐ da fare · ◐ in corso · ☑ fatto+testato. Sezioni = numeri della 
 | SEC-95 | Consensi distinti, versionati, verificabili | 2 | consent | ◐ |
 | SEC-96 | Revoca semplice quanto il consenso | 2 | consent | ◐ |
 | SEC-97 | DPIA, ruoli titolare/responsabile, retention, breach (non codice: documento) | 2 | docs | ☐ |
-| SEC-100 | Blocco automatico a inattività (5 min), chiavi invalidate | 4 | storage/app | ◐ |
-| SEC-101 | Backup cifrato con chiave dedicata, anti-rollback | 21 | storage | ◐ |
+| SEC-100 | Blocco automatico a inattività (5 min), chiavi invalidate (**sospeso nell'app paziente, D-26**) | 4 | storage/app | ◐ |
+| SEC-101 | Backup cifrato con chiave dedicata, anti-rollback (**app paziente: file non cifrato, D-27**) | 21 | storage | ◐ |
 | SEC-102 | Export solo con auth recente + conferma | 21 | dataExchange | ☐ |
 | SEC-103 | Cancellazione/cryptographic erasure con ricevuta tecnica | 22 | storage | ☐ |
 | SEC-110 | Web: no innerHTML, CSP, SRI, dipendenze minime, service worker sicuro (`src/patient/sw.js`: solo stessa origine, solo shell, no skipWaiting) | 19 | app/build | ◐ (SW scritto, prova su dispositivo da fare) |

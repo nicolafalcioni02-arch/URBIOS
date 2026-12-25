@@ -7,12 +7,12 @@ import { parole } from './mondo/figure/index.js';
 import { Andamento } from './Andamento.jsx';
 import { lastWeight, fmtKg, fmtDay, ymd } from './logic.js';
 
-// Il peso fatto di bollicine: si regola girando la ghiera (o con − e +), si segna tenendo premuto per un giro;
-// tenendo fino al secondo giro, o toccando «Andamento», si apre la strada fatta fin qui (Andamento.jsx).
+// Il peso fatto di bollicine: si regola girando la ghiera (o con − e +), si segna tenendo premuto per un giro.
+// Toccando «Andamento» si apre la strada fatta fin qui (Andamento.jsx).
 // Chi non ha mai segnato un peso deve prima girare la ghiera: il 70 di partenza non è il suo.
 export const Peso = ({ rt, onFatto }) => {
     const pesi = rt.log.get().weights, ultimo = lastWeight(rt.log.get());
-    const [kg, setKg] = useState(ultimo ? ultimo.kg : 70), [fatto, setFatto] = useState(false), [giro, setGiro] = useState(false);
+    const [kg, setKg] = useState(ultimo ? ultimo.kg : 70), [fatto, setFatto] = useState(false);
     const [mosso, setMosso] = useState(false), [strada, setStrada] = useState(false), [spinta, setSpinta] = useState(0), pronto = !!ultimo || mosso;
     const dopo = useRef(0);
     useEffect(() => { if (ultimo) setKg(ultimo.kg); else { setKg(70); setMosso(false); } }, [ultimo && ultimo.kg, ultimo && ultimo.date]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -33,13 +33,13 @@ export const Peso = ({ rt, onFatto }) => {
     return (
         <div className={'mo mo-peso' + (pronto ? '' : ' is-fermo')}>
             <Firma />
-            <Titolo t={fatto ? 'Fatto!' : 'Peso'} sotto={giro ? 'Lascia per segnare, tieni per l’andamento' : sotto} />
+            <Titolo t={fatto ? 'Fatto!' : 'Peso'} sotto={sotto} />
             <Palco {...parole(testo)} etichetta={testo + ' chili'} />
             <span className="mo-voce" aria-live="polite">{testo} kg</span>
             <div className="mo-basso">
                 <Comandi>
                     <Ghiera valore={kg} testo={testo} onMuovi={muovi} meno={<Lato icona="minus" nome="Meno" {...hm} />} piu={<Lato icona="plus" nome="Più" {...hp} />}>
-                        <Tasto icona="check" nome={pronto ? 'Segna il peso' : 'Prima gira la ghiera'} onTenuto={pronto && !fatto ? salva : undefined} onTocco={() => setSpinta((x) => x + 1)} onDue={ultimo ? () => setStrada(true) : undefined} onGiro={setGiro} sotto={<i key={spinta} className={spinta && !pronto ? 'su' : ''}>{pronto ? 'Tieni premuto' : 'Gira la ghiera'}</i>} />
+                        <Tasto icona="check" nome={pronto ? 'Segna il peso' : 'Prima gira la ghiera'} onTenuto={pronto && !fatto ? salva : undefined} onTocco={() => setSpinta((x) => x + 1)} sotto={<i key={spinta} className={spinta && !pronto ? 'su' : ''}>{pronto ? 'Tieni premuto' : 'Gira la ghiera'}</i>} />
                     </Ghiera>
                 </Comandi>
                 <button type="button" className="an-voce" disabled={!ultimo} onClick={() => setStrada(true)}>Andamento</button>

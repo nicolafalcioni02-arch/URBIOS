@@ -36,9 +36,8 @@ const Dock = ({ tab, tabs, go }) => {
 
 // Struttura dell'app paziente: 4 tab con dock a capsula, dettaglio scheda, allenamento guidato, dieta e registro pasto.
 // Senza aspetto retrò le 4 schermate principali sono le forme di bollicine (ui/mondo); il dettaglio si apre solo su richiesta.
-export const Shell = ({ rt, onLock, onForget, initial, onWhere }) => {
-    // dopo il blocco si rientra nell'allenamento (se lasciato da meno di 30 minuti e il piano esiste ancora)
-    const [tab, setTab] = useState('home'), [sub, setSub] = useState(() => (initial && initial.name === 'live' && Date.now() - initial.at < 30 * 60000 && rt.docs.get(initial.id) ? initial : null)), [sheet, setSheet] = useState(null);
+export const Shell = ({ rt, onForget, onLive }) => {
+    const [tab, setTab] = useState('home'), [sub, setSub] = useState(null), [sheet, setSheet] = useState(null);
     const retro = useRetro();
     // finito l'allenamento URBIOS ti fa i complimenti (il saluto del giorno sta nella Home)
     const [chi, setChi] = useState(null);
@@ -47,8 +46,8 @@ export const Shell = ({ rt, onLock, onForget, initial, onWhere }) => {
     const [giro, setGiro] = useState(0);
     const go = (t) => { if (t === tab && !sub) { window.dispatchEvent(new Event('urbios:casa')); if (t === 'weight' || t === 'me') setGiro((n) => n + 1); } setTab(t); setSub(null); };   // ritoccando «Oggi» URBIOS smette di giocare e torna sé stessa, Peso e Profilo tornano alla prima pagina
     const nav = (n) => { if (n.name === 'vai') go(n.tab); else if (n.name === 'diet') { setTab('diet'); setSub({ name: 'diet', id: n.id }); } else setSub(n); };
-    // il puntatore sta solo in memoria (useRef in App): mai salvato; niente pulizia, così sopravvive al blocco
-    useEffect(() => { if (onWhere) onWhere(sub && sub.name === 'live' ? { name: 'live', id: sub.id, w: sub.w, d: sub.d, da: sub.da, at: Date.now() } : null); }, [sub]);
+    // durante un allenamento l'app non si aggiorna da sola
+    useEffect(() => { onLive?.(sub?.name === 'live'); }, [sub]); // eslint-disable-line react-hooks/exhaustive-deps
     // chi va subito in doccia non deve rispondere: «Dopo» c'è sempre
     const dopo = () => { rt.log.update((l) => segna(toolsOf(l), { dopo: true })); setChi(null); };
     if (chi) return <div className="pt-main is-pa lv-poi-chi"><Chiacchiera rt={rt} inizio={chi} chiave="dopo" onFine={() => setChi(null)} /><button type="button" className="lv-dopo" onClick={dopo}>Dopo</button></div>;
@@ -65,6 +64,7 @@ export const Shell = ({ rt, onLock, onForget, initial, onWhere }) => {
     const tabs = (retro ? TABS_RETRO : TABS).filter(([k]) => !docs.length || (k === 'diet' ? docs.some((d) => d.kind === 'diet') : k === 'train' ? docs.some((d) => d.kind === 'training') : true));
     const act = (k) => {
         if (k === 'me') go('me');
+        else if (k === 'backup') { setTab('me'); setSub({ name: 'backup' }); }
         else if (k === 'weight') setSheet({ kind: 'weight' });
         else if (k === 'extra') setSheet({ kind: 'extra' });
         // tutto lo scambio col professionista sta in «Messaggi»: i richiami lo aprono già sul lato giusto
@@ -99,7 +99,7 @@ export const Shell = ({ rt, onLock, onForget, initial, onWhere }) => {
         : sub && sub.name === 'tutta' ? <Nutrition rt={rt} onMeal={meal} onExtra={extra} onBack={() => setSub(null)} />
         : <Pasti rt={rt} onMeal={meal} onExtra={extra} onTutta={() => setSub({ name: 'tutta' })} onSpesa={() => act('shop')} onRicevi={() => act('messaggi')} />;
     else if (tab === 'weight') body = <Peso rt={rt} onFatto={() => go('home')} />;
-    else body = <Settings rt={rt} onAct={act} onLock={onLock} onForget={onForget} />;
+    else body = <Settings rt={rt} onAct={act} onForget={onForget} apri={sub?.name === 'backup' ? 'backup' : undefined} />;
     return (
         <>
             {intera ? <div key="messaggi" className="pt-main pt-enter is-pa"><Messaggi rt={rt} apri={sheet.apri} onClose={() => setSheet(null)} onGuarda={(kinds) => { setSheet(null); go(kinds?.includes('diet') ? 'diet' : kinds?.includes('training') ? 'train' : 'home'); }} onAppunti={() => setSheet((s) => ({ ...s, appunti: true }))} /></div>

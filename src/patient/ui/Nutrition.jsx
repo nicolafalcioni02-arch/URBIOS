@@ -171,7 +171,6 @@ export const Nutrition = ({ rt, id, onMeal, onExtra, onBack }) => {
                         <li key={k}><span>{v.n}{altre(k).map((x) => <small key={x.n}>oppure {x.n} {x.g} g</small>)}</span>
                             {mm || mi ? <button type="button" className="dt-i" aria-label={'Nutrienti di ' + v.n} onClick={() => setCibo({ n: v.n, g: v.g, mm, mi })}><Icon name="info" size={22} /></button> : null}<b>{v.g} g</b></li>); })}</ul>
                 : <p className="sc-vuoto">Nessun pasto in questo giorno</p>}</div>
-                {o && <p className="dt-obiettivo">In tutto il giorno: {[target && target + ' kcal', o.p && o.p + ' g proteine', o.c && o.c + ' g carboidrati', o.f && o.f + ' g grassi'].filter(Boolean).join(', ')}</p>}
                 {cibo && <Nutrienti cibo={cibo} onClose={() => setCibo(null)} />}
             </div>
         );

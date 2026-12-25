@@ -23,8 +23,11 @@ export const creaScambio = ({ log, documento, salva, iterazioni }) => {
         imposta(studio, now = Date.now()) {
             const primo = !s.studio || s.studio.pk !== studio.pk || s.studio.pid !== studio.pid;
             // chi riceve è cambiato: quello scritto prima (note comprese) non va al nuovo
-            s = { ...s, studio, ...(primo ? { dal: now, seq: 0, ultimoInvio: 0, penultimo: 0, limite: s.studio ? now : 0 } : {}) };
+            s = { ...s, studio, ...(primo ? { dal: now, seq: 0, ultimoInvio: 0, penultimo: 0, limite: s.studio ? now : s.limite } : {}) };
         },
+        // il limite viaggia nel backup: su un telefono nuovo le note scritte per un altro professionista restano fuori lo stesso
+        limite: () => s.limite,
+        riprendi(limite) { if (!s.studio) s = { ...s, limite }; },
         attendi(box, studio) { s = { ...s, box: { b: box, k: studio.k, pid: studio.pid } }; },
         // alla creazione o allo sblocco, con la passphrase sotto mano: la chiave per riavere il diario
         async impostaRipristino(passphrase) {

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Icon, Sheet, Firma } from './bits.jsx';
+import { Icon, Firma } from './bits.jsx';
+import { Indicazioni } from './Nutrition.jsx';
 import { Titolo } from './mondo/pezzi.jsx';
 import { Palco } from './mondo/Mondo.jsx';
 import { atleta, inApp } from './mondo/figure/index.js';
@@ -115,14 +116,7 @@ export const Palestra = ({ rt, id, finito, posto: da, onBack, onScheda, onAnalis
             {senza ? null : <div className="vp-vuoto" />}
             {/* fuori dalla schermata: dentro, la finestra finirebbe dietro ai tasti */}
             {info && createPortal(
-                <Sheet title={`Settimana ${guardata.w + 1} di ${weeks.length}`} onClose={() => setInfo(false)}>
-                    <div className="vp-info">
-                        {guardata.wk.scarico ? <p><b>Settimana di scarico</b></p> : null}
-                        {guardata.wk.nota ? <p>{guardata.wk.nota}</p> : null}
-                        <p>Questa settimana: {quanti(settFatti, sett.length).toLowerCase()}.</p>
-                        <p>In tutta la scheda: {fatti} di {tappe.length}.</p>
-                    </div>
-                </Sheet>, document.body)}
+                <Indicazioni body={{ indicazioni: [guardata.wk.scarico && 'Settimana di scarico', guardata.wk.nota].filter(Boolean) }} onClose={() => setInfo(false)} />, document.body)}
             <div className="vp-basso" ref={basso} {...sotto}>
                 <div aria-live="polite">
                     <div className={'vp-nome' + (nome.length > 20 ? ' is-long' : '')} key={vista}>

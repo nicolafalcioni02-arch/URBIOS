@@ -96,6 +96,9 @@ export const universo = (el, { tappe, qui, scelta, finito = false, calmo, spazio
     Object.assign(tela.style, { position: 'absolute', inset: 0, width: '100%', height: '100%', touchAction: 'none' }); el.prepend(tela);
     // dove stanno le scritte le isole svaniscono nel cielo: fogli dello stesso cielo sopra la scena. Il primo copre titolo e
     // riepilogo e resta; il secondo sfuma di più, copre anche nome e tasti e c'è solo durante il volo, quando le isole passano da lì
+    // sotto al titolo le isole svaniscono piano. Da vicino la sfumatura scende per 80 punti; sulla veduta intera si ferma prima delle isole
+    let cimaFoglio = 0, scende = 0;
+    const vela = () => { const p = [[-54, 1], [-30, .94], [-10, .8], [12, .52], [36, .25], [58, .08], [80, 0]].map(([y, a]) => `rgba(0,0,0,${a}) ${Math.max(0, Math.round(cimaFoglio + (y > -30 ? -30 + (y + 30) * (.29 + .71 * scende) : y)))}px`); fogli[0].style.webkitMaskImage = fogli[0].style.maskImage = `linear-gradient(${p})`; };
     const fogli = [0, 1].map(() => { const o = document.createElement('div'); o.setAttribute('aria-hidden', 'true'); Object.assign(o.style, { position: 'absolute', inset: 0, background: 'inherit', pointerEvents: 'none', opacity: 0, transition: 'opacity .35s ease-out' }); tela.after(o); return o; });
     const scene = new Scene(), camera = new PerspectiveCamera(FOV, 1, 1, 600); const sole = illumina(scene);
 
@@ -286,7 +289,7 @@ export const universo = (el, { tappe, qui, scelta, finito = false, calmo, spazio
         vediNumeri = PIAZZA * 2 * .71 * Math.sin(PENDE + pend) * u >= 9.5; cerchia(anello, PIAZZA + tubo * 3.4 + .1, tubo * 1.05);
         sfera.userData.r = Math.max(.42, Math.min(12, u * .6) / u);
         const r = Math.hypot(D.traguardo.y / 2 + 3.5, D.traguardo.z / 2 - 3, W / u / 2); sole.position.set(-r * .75, base.y + r * 1.3, base.z + r * .8); sole.target.position.set(0, base.y, base.z); Object.assign(sole.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: .1, far: r * 3.6 }); sole.shadow.camera.updateProjectionMatrix();
-        [`#000 ${Math.max(0, su - 9)}px, transparent ${su + 2}px`, `#000 ${su + 4}px, transparent ${su + 40}px, transparent ${H - giu - 34}px, #000 ${H - giu + 2}px`].forEach((q, k) => { fogli[k].style.webkitMaskImage = fogli[k].style.maskImage = `linear-gradient(${q})`; });
+        cimaFoglio = su; vela(); fogli[1].style.webkitMaskImage = fogli[1].style.maskImage = `linear-gradient(#000 ${su + 4}px, transparent ${su + 40}px, transparent ${H - giu - 34}px, #000 ${H - giu + 2}px)`;
         stendi(); chiuditi(); nomi(); sporca = true;
     };
     const guarda = new ResizeObserver(() => misura()); guarda.observe(el);
@@ -341,6 +344,7 @@ export const universo = (el, { tappe, qui, scelta, finito = false, calmo, spazio
         if (torna) { torna.k = Math.min(1, torna.k + dt / .3); const k = liscia(torna.k); lente = torna.lente + (1 - torna.lente) * k; px = torna.px * (1 - k); py = torna.py * (1 - k); if (torna.k >= 1) torna = null; nomi(); }
         if (uscita) { uscita.t += dt; passa(uscita.da, uscita.a, liscia(uscita.t / TUFFO)); } else passa(avvio, base, morbida(eta / TIRA));
         const copre = uscita ? 0 : calmo ? 1 : eta < .3 ? 0 : eta < TIRA - .45 ? 3 : 1; if (copre !== coperto) { coperto = copre; fogli[0].style.opacity = copre ? 1 : 0; fogli[1].style.opacity = copre === 3 ? 1 : 0; }   // il volo finisce: resta solo il primo
+        const s = Math.round(stringi((lente - 1) / .35, 0, 1) * 10) / 10; if (s !== scende) { scende = s; vela(); }
         punta(cam, lente, px, py); scene.fog.near = cam.d + 4; scene.fog.far = cam.d + 90;
 
         // le isole salgono, quella scelta cresce

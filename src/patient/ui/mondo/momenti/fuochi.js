@@ -1,8 +1,8 @@
 // I fuochi d'artificio: un tocco e da lei parte un razzo che scoppia sotto il dito; tenendo premuto si carica e viene più grande.
-// Il settimo scrive l'iniziale del nome (o un cuore, se il nome manca), con altri fuochi intorno. Poi si ricomincia.
+// Il settimo scrive l'iniziale del nome (o un cuore, se il nome manca), con altri fuochi intorno, ed esplode: è la fine.
 // Le sferette sono dodici scoppi: chi non è in cielo sta in lei, la palla in basso. Rara: le punte scoppiettano.
 import { fib, sorte, dolce, tra, da, lim, luce, gonfia, GIRO, oro, PELLE, VERDE, ONDA, GLICINE } from '../figure/base.js';
-import { momento, insegui, senti } from './base.js';
+import { momento, finisci, insegui, senti } from './base.js';
 import { primoNome } from '../../nome.js';
 
 const SCOPPI = 12, VIA = .2, VITA = 1.9, SETTIMO = 7, FESTA = 4.4, DIAMETRO = .5, BASSO = -1.02, LETTERA = 9, SU = .68;
@@ -90,10 +90,7 @@ export const fuochi = momento({
         if (S.fa >= 0) {
             const k = c - S.fa;
             if (S.fatti < INTORNO.length && k > .7 + S.fatti * .65) { lancia(INTORNO[S.fatti][0], INTORNO[S.fatti][1], .66); S.fatti++; }
-            if (k > FESTA) {   // la scritta è tornata in lei
-                for (let b = 0; b < SCOPPI; b++) if (S.posto[b] >= 0) { S.st[b] = 0; S.libero[b] = -9; }
-                S.fa = -1; S.ultimo = -1; S.posto.fill(-1); S.prossimo = c + 1.5;
-            }
+            if (k > FESTA - 1.05) finisci(S, c);   // la scritta esplode anche lei
         }
         // lei: si fa piccola quando ha molto in cielo, e a ogni lancio sobbalza
         let libere = 0; for (let b = 0; b < SCOPPI; b++) if (!S.st[b]) libere++;

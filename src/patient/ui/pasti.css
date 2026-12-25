@@ -18,6 +18,7 @@
 .mo-pasti .vp-voci em { font-style: normal; font-weight: 700; color: #17181B; }
 
 @media (max-height: 700px) { .ps-punti { margin-bottom: 12px; } .mo-pasti .ps-scena { padding-bottom: 24px; } .ps-giorno { margin-top: 4px; } .ps-foglio .ps-nota .at { flex-wrap: nowrap; } html body .ps-foglio .ps-nota .at button { padding: 0 9px; font-size: 13px; white-space: nowrap; } }
+@media (max-width: 350px) { .ps-foglio .ps-nota .at { gap: 4px; } html body .ps-foglio.ps-foglio .ps-nota .at button { padding: 0 5px; font-size: 12.5px; } }
 
 /* ---------- i fogli: finestre che salgono dal basso, alte quanto serve, con la schermata sfocata dietro (come il calendario) ---------- */
 html body .pt-dsheet.ps-foglio.ps-foglio.ps-foglio { display: flex; flex-direction: column; overflow: hidden; padding-bottom: calc(44px + env(safe-area-inset-bottom)); }
@@ -32,29 +33,27 @@ html body .ps-foglio.ps-foglio.ps-foglio > header b { display: -webkit-box; -web
 .ps-foglio button { font-family: inherit; cursor: pointer; }
 .ps-sotto { flex: none; margin: -14px 0 8px; text-align: center; font-size: 16px; color: #5E6068; font-variant-numeric: tabular-nums; }
 
-/* una riga per alimento; toccandola si apre sotto, solo per lei, ciò che serve a cambiarla */
+/* una riga per alimento, con dentro già tutto */
 .ps-foglio :is(.ps-voci, .ps-esiti, .ps-messi) { list-style: none; }
 .ps-foglio :is(.ps-esiti, .ps-messi) { margin: 0; padding: 0; }
 .ps-voci > li + li, .ps-esiti li + li, .ps-messi li + li { border-top: 1px solid rgba(23,24,27,.09); }
-.ps-voci > li { scroll-margin-bottom: 26px; }
-.ps-foglio .ps-voce { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 14px 2px; border: 0; background: none; color: #17181B; text-align: left; }
+.ps-foglio .ps-voce { display: flex; align-items: center; gap: 2px; min-height: 64px; padding: 12px 2px; color: #17181B; }
 .ps-voce > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
 .ps-voce b { font-size: 19px; line-height: 1.22; font-weight: 700; }
 .ps-voce small { font-size: 15px; line-height: 1.25; color: #5E6068; }
-.ps-voce em { flex: none; font-style: normal; font-size: 21px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.ps-voce em { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; box-shadow: var(--alzo); color: #17181B; }
-.ps-voce em svg { flex: none; color: #5E6068; }
-.dt-quale { flex: none; margin: 8px 0 2px; font-size: 15px; color: #4C4E58; }
+.ps-foglio .ps-gr { flex: none; display: flex; align-items: center; width: 136px; height: 48px; padding: 0; border: 0; border-radius: 999px; background: #fff; box-shadow: var(--alzo); color: #17181B; font: inherit; }
+.ps-gr > i { flex: none; display: grid; place-items: center; width: 38px; color: #5E6068; }
+.ps-foglio .ps-gr b { flex: 1; font-size: 19px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
+.ps-foglio .ps-gr button { flex: none; display: grid; place-items: center; width: 38px; height: 48px; padding: 0; border: 0; background: none; color: #17181B; touch-action: manipulation; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.ps-foglio .ps-gr button:active { scale: .86; }
+.ps-foglio .ps-fine .ps-cta.is-certo { background: #D9FD38; color: #17181B; box-shadow: var(--alzo); }
+/* la «i» ha il suo posto fisso accanto ai grammi, qualunque sia la lunghezza del nome */
+.ps-foglio .ps-voce .ps-i { flex: none; display: grid; place-items: center; width: 38px; height: 48px; padding: 0; border: 0; background: none; color: #5E6068; }
+.mo.dt .dt-piatto { padding-bottom: var(--pa-dock); }
+.dt-quale { flex: none; margin: 10px 0 12px; font-size: 15px; color: #4C4E58; }
 .mo.dt .sc-scelte button { background: #fff; box-shadow: var(--alzo); font-size: 16px; font-weight: 400; color: #17181B; } .mo.dt .sc-scelte button.on { background: #17181B; color: #D9FD38; }
 .mo.dt .sc-scelte { padding-bottom: 8px; }
-.ps-apri { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .32s cubic-bezier(.22,1,.36,1), opacity .2s; }
-.is-su > .ps-apri { grid-template-rows: 1fr; opacity: 1; }
-.ps-apri > div { min-height: 0; overflow: hidden; }
-.ps-apri p { margin: -4px 2px 14px; font-size: 15px; color: #5E6068; }
-.ps-cambia { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 2px 18px; }
-.is-su > .ps-voce em { visibility: hidden; }
-.ps-cambia > button { flex: none; white-space: nowrap; min-height: 50px; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; box-shadow: var(--alzo); color: #17181B; font-size: 17px; }
-.ps-cambia > .ps-i { flex: none; display: grid; place-items: center; width: 48px; margin-left: auto; padding: 0; color: #5E6068; }
+.ps-foglio .ps-voce > span button { align-self: flex-start; min-height: 34px; margin-bottom: -8px; padding: 0 14px 0 0; border: 0; background: none; color: #5E6068; font-size: 15px; text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(23,24,27,.25); }
 html body .ps-foglio.ps-foglio.ps-foglio .pt-step.pt-step { flex: none; display: inline-flex; align-items: center; justify-content: space-between; gap: 0; width: 164px; margin: 0; padding: 3px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px rgba(23,24,27,.1); }
 html body .ps-foglio.ps-foglio.ps-foglio .pt-step.pt-step > button:not(.pt-step-v) { flex: none; width: 46px; height: 46px; border-radius: 50%; background: none; box-shadow: none; color: #17181B; }
 html body .ps-foglio.ps-foglio.ps-foglio .pt-step.pt-step b { min-width: 0; font-size: 20px; font-weight: 800; white-space: nowrap; }
@@ -62,9 +61,13 @@ html body .ps-foglio.ps-foglio.ps-foglio .pt-step.pt-step b { min-width: 0; font
 
 .ps-foglio.ps-foglio > header .pt-grab { background: #D9DBE1; }
 .ps-piede { flex: none; padding-top: 4px; }
-.ps-piede > div { display: flex; justify-content: center; gap: 10px; margin-bottom: 12px; }
-.ps-piede > div > button { min-height: 50px; padding: 0 20px; border: 0; border-radius: 999px; background: #fff; box-shadow: var(--alzo); color: #3A3B44; font-size: 17px; font-weight: 400; white-space: nowrap; }
+.ps-piede > div:not(.ps-fine) { display: flex; justify-content: center; gap: 10px; margin-bottom: 12px; }
+.ps-piede > div:not(.ps-fine) > button { min-height: 50px; padding: 0 20px; border: 0; border-radius: 999px; background: #fff; box-shadow: var(--alzo); color: #3A3B44; font-size: 17px; font-weight: 400; white-space: nowrap; }
 .ps-foglio .ps-cta { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 62px; padding: 0 18px; border: 0; border-radius: 999px; background: #17181B; color: #D9FD38; font-size: 20px; font-weight: 800; box-shadow: 0 18px 30px -16px rgba(23,24,27,.6); }
+.ps-fine { display: flex; gap: 10px; } .ps-foglio .ps-fine .ps-cta { flex: 1; width: auto; min-width: 0; padding: 0 8px; }
+.ps-foglio .ps-fine .ps-notina { flex: none; min-height: 62px; padding: 0 20px; border: 0; border-radius: 999px; background: #fff; box-shadow: var(--alzo); color: #17181B; font-size: 17px; font-weight: 400; white-space: nowrap; }
+@media (max-width: 350px) { .ps-foglio .ps-gr { width: 122px; } .ps-foglio .ps-gr button, .ps-gr > i { width: 34px; } .ps-foglio .ps-gr b { font-size: 18px; } .ps-foglio .ps-voce .ps-i { width: 34px; } .ps-fine { gap: 8px; } .ps-foglio .ps-fine .ps-notina { padding: 0 14px; } .ps-foglio .ps-fine .ps-cta { font-size: 18px; } }
+.ps-foglio .ps-fine .ps-piu { flex: none; display: grid; place-items: center; width: 62px; height: 62px; padding: 0; border: 0; border-radius: 50%; background: #fff; box-shadow: var(--alzo); color: #17181B; }
 
 /* cercare un alimento */
 .ps-cerca > p { margin: 12px 2px; font-size: 16px; line-height: 1.35; color: #5E6068; }
@@ -96,7 +99,7 @@ html:not([data-look='retro']) body .ps-nota .np button.np-nuova { border: 0; fon
 
 /* i nutrienti si aprono sopra il foglio */
 .ps-sopra { position: fixed; z-index: 1300; inset: 0; }
-@media (prefers-reduced-motion: reduce) { .ps-riga { animation: none; } .ps-apri { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ps-riga { animation: none; } }
 
 /* ---------- la spesa: il prodotto e gli acquisti ---------- */
 .ps-prodotto { display: flex; flex-direction: column; gap: 16px; }
@@ -132,7 +135,6 @@ html body .pt-dsheet.ps-foglio.ps-foglio .ps-prodotto textarea.pt-input { height
 
 /* ---------- la dieta: i giorni passati e le indicazioni ---------- */
 .dt-mese { margin: 0 0 10px; text-align: center; font-size: 17px; color: #5E6068; }
-.dt-obiettivo { flex: none; max-width: 320px; margin: 0 auto; padding: 10px 14px var(--pa-dock); font-size: 16px; line-height: 1.4; color: #5E6068; text-wrap: balance; font-variant-numeric: tabular-nums; }
 /* un giorno passato, da leggere */
 html:not([data-look='retro']) body:has(.pt-main) .pt-lst-h button.gf-penna { right: auto; left: 0; }
 .gf-vuoto { margin: 14px auto 30px; max-width: 280px; text-align: center; font-size: 17px; line-height: 1.4; color: #5E6068; }

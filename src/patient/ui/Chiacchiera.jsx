@@ -22,7 +22,7 @@ let ultimaFigura = null;   // resta anche cambiando schermata: mai la stessa due
 // Una cosa può avere un `nodo` al posto di un'azione: toccandola la chiacchiera continua da lì (`detta` = cosa segnare quando la dice).
 // `piede` può essere una funzione: riceve `apri(nodo)`, che fa partire una chiacchiera. `subito`: la prima cosa la dice appena arrivata.
 // In casa, tirandola su (o con la goccia sotto di lei) si trasforma in un gioco: `Momenti.jsx`. `blocca`: c'è una cosa più importante, niente giochi.
-export const Chiacchiera = ({ rt, inizio, cose = null, titolo = '', chiave = 'visto', momento = null, livello = -.4, avvisi = null, piede = null, onFine, blocca = false, subito = false }) => {
+export const Chiacchiera = ({ rt, inizio, cose = null, titolo = '', chiave = 'visto', momento = null, livello = -.4, avvisi = null, piede = null, onFine, blocca = false }) => {
     const [nodo, setNodo] = useState(() => (chiave === 'dopo' ? conTraguardo(inizio, rt.log.get(), rt.docs.get) : inizio)), [saluta, setSaluta] = useState(!!inizio), [i, setI] = useState(0);
     const [giro, setGiro] = useState(null);   // in casa: quale cosa sta dicendo (null = ancora nessuna)
     const [entra, setEntra] = useState(() => !arrivata);   // all'apertura si forma con calma, poi parla
@@ -128,7 +128,7 @@ export const Chiacchiera = ({ rt, inizio, cose = null, titolo = '', chiave = 'vi
     useEffect(() => {
         if (!inPace || giro !== null) return undefined;
         const adesso = Date.now(), prima = attesa.current;
-        const p = rientro.current && cose.length ? { fa: 'dice', tra: 2500 } : prima && (prima.fa === 'dice' || prima.quiete === quiete) ? prima : poi({ dette: turno.current, fatti: fatti.current, cose: cose.length > 0, mostra: !fermi(), subito });
+        const p = rientro.current && cose.length ? { fa: 'dice', tra: 2500 } : prima && (prima.fa === 'dice' || prima.quiete === quiete) ? prima : poi({ dette: turno.current, fatti: fatti.current, cose: cose.length > 0, mostra: !fermi() });
         if (!p) return undefined;
         if (p !== prima) Object.assign(p, { quando: adesso + p.tra, quiete });
         attesa.current = p; rientro.current = false;
@@ -176,7 +176,7 @@ export const Chiacchiera = ({ rt, inizio, cose = null, titolo = '', chiave = 'vi
                 {saluta && !entra && !quadro && !rientra && <span className="ch-letta">{respira ? 'Respira con lei per un minuto: inspira quando si gonfia, espira quando si sgonfia' : nodo.dice[i]}</span>}
             </div>
             {saluta && (
-                <div className="ch-basso">
+                <div className={'ch-basso' + (respira || nodo.risposte.length ? '' : ' is-vuoto')}>
                     {respira && <p className="ch-scrivi" key={fiato}>{fiato}</p>}
                     {respira && <button type="button" className="ch-scrivi" onClick={() => setRespirato(nodo)}><span>Tocca per smettere</span></button>}
                     {domanda && scritta === nodo && (

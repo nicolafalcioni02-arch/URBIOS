@@ -56,7 +56,9 @@ export const useKeyboardInset = ({ fermo = false } = {}) => {
             // lì vale almeno la quota che la tastiera occupa di solito. In verticale la misura è giusta, e la stima
             // serve solo finché non arriva: usata sempre, tagliava il contenuto più in alto della tastiera
             // a tastiera già aperta vale anche per il campo raggiunto con le frecce ^ v, che nessuno ha toccato
-            if (IOS && scrive && (t === toccato || root.hasAttribute('data-kb')) && window.matchMedia(TELEFONO).matches && (window.innerWidth > full || kb < 150)) kb = Math.max(kb, Math.round(full * (window.innerWidth > full ? 0.68 : 0.45)));
+            // Nell'app paziente in verticale non si stima mai: partendo prima della tastiera la schermata si inceppava mentre
+            // iOS la apriva e faceva un salto; e dove la stima è più alta del vero saliva troppo, per poi tornare giù
+            if (IOS && scrive && (!fermo || window.innerWidth > full) && (t === toccato || root.hasAttribute('data-kb')) && window.matchMedia(TELEFONO).matches && (window.innerWidth > full || kb < 150)) kb = Math.max(kb, Math.round(full * (window.innerWidth > full ? 0.68 : 0.45)));
             const open = scrive && kb > 80; // sotto 80px non e' una tastiera (barra del browser)
             // App aperta dall'icona: l'altezza più alta può contare anche la barra di stato, che per gli elementi
             // fissi non esiste. Senza toglierla, finestre e sfumature si fermavano 60 punti sopra la tastiera
@@ -118,6 +120,9 @@ export const useKeyboardInset = ({ fermo = false } = {}) => {
             document.addEventListener('touchend', onEnd, { capture: true, passive: false });
             document.addEventListener('focus', onFocus, true);
         }
+        // se iOS spinge lo stesso la pagina, la si rimette subito a posto, non a movimento finito
+        const spinta = () => { if (root.hasAttribute('data-kb') && !document.body.style.paddingBottom && (window.scrollY || vv.offsetTop)) window.scrollTo(0, 0); };
+        if (soloIos) { window.addEventListener('scroll', spinta); vv.addEventListener('scroll', spinta); }
         vv.addEventListener('resize', later);
         document.addEventListener('pointerup', onTap, true);
         document.addEventListener('focusin', later);
@@ -128,6 +133,8 @@ export const useKeyboardInset = ({ fermo = false } = {}) => {
             document.removeEventListener('touchstart', onStart, true);
             document.removeEventListener('touchend', onEnd, true);
             document.removeEventListener('focus', onFocus, true);
+            window.removeEventListener('scroll', spinta);
+            vv.removeEventListener('scroll', spinta);
             vv.removeEventListener('resize', later);
             document.removeEventListener('pointerup', onTap, true);
             document.removeEventListener('focusin', later);

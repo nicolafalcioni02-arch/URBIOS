@@ -46,21 +46,28 @@ export const muscoliTop = (sets) => {
     return { primi: l.slice(0, pari).map(([k]) => k), poi: l.slice(pari, pari + 2).map(([k]) => k), tutti: l };
 };
 
-// serie totali per settimana (lunedì-domenica), ultime `n` settimane, dalla più vecchia
-export const weekly = (hist, n = 6, now = Date.now()) => {
+// i nomi degli esercizi a tempo (plank, camminate): lì il numero segnato sono secondi, non ripetizioni
+export const aTempo = (docs, getDoc) => new Set(docs.filter((d) => d.kind === 'training').flatMap((m) => arr(((getDoc(m.docId) || {}).body || {}).settimane)).flatMap((w) => arr(w.giorni)).flatMap((g) => arr(g.esercizi))
+    .filter((e) => parseSets(e.serie).reps.split('/').some((r) => leggiReps(r).tempo)).map((e) => e.nome));
+// i kg spostati in una serie, scalate comprese: peso × ripetizioni, zero se manca uno dei due
+const kgDi = (s) => [s, ...arr(s.drop)].reduce((t, x) => t + (x.kg > 0 && x.reps > 0 ? x.kg * x.reps : 0), 0);
+
+// serie e kg totali per settimana (lunedì-domenica), ultime `n` settimane, dalla più vecchia. `tempo`: gli esercizi a tempo, senza kg
+export const weekly = (hist, n = 6, now = Date.now(), tempo = new Set()) => {
     const lun = lunedi(now), l = sedute(hist);
     return Array.from({ length: n }, (_, i) => {
         const s = giornoPiu(lun, (i - n + 1) * 7), from = iso(s), to = iso(giornoPiu(s, 6));
-        return { from, to, label: `${s.getDate()}/${s.getMonth() + 1}`, sets: l.filter((h) => h.date >= from && h.date <= to).reduce((t, h) => t + h.sets.length, 0) };
+        const sue = l.filter((h) => h.date >= from && h.date <= to);
+        return { from, to, label: `${s.getDate()}/${s.getMonth() + 1}`, sets: sue.reduce((t, h) => t + h.sets.length, 0), kg: Math.round(sue.reduce((t, h) => t + (tempo.has(h.name) ? 0 : h.sets.reduce((q, x) => q + kgDi(x), 0)), 0)) };
     });
 };
 
 // I giorni in palestra delle ultime 4 settimane (da lunedì): un giorno conta anche con poche serie, per questo non si chiamano «allenamenti»
-export const giorniInPalestra = (log, now = Date.now()) => {
-    const si = new Set(sedute(log.hist).map((h) => h.date)), oggi = iso(new Date(now)), inizio = giornoPiu(lunedi(now), -21);
+export const giorniInPalestra = (log, now = Date.now(), indietro = 0) => {   // `indietro`: quante pagine da 4 settimane prima di adesso
+    const si = new Set(sedute(log.hist).map((h) => h.date)), oggi = iso(new Date(now)), inizio = giornoPiu(lunedi(now), -21 - 28 * indietro);
     for (const [k, x] of Object.entries(log.sessions || {})) if (Object.values((x && x.sets) || {}).some((a) => arr(a).length)) si.add(k.split('|').pop());
     const celle = Array.from({ length: 28 }, (_, i) => { const g = giornoPiu(inizio, i), d = iso(g); return { d, n: g.getDate(), si: si.has(d), oggi: d === oggi, dopo: d > oggi }; });
-    return { celle, quanti: celle.filter((c) => c.si).length, tutte: [0, 7, 14, 21].every((w) => celle.slice(w, w + 7).some((c) => c.si)), mai: !si.size };
+    return { celle, quanti: celle.filter((c) => c.si).length, tutte: [0, 7, 14, 21].every((w) => celle.slice(w, w + 7).some((c) => c.si)), mai: !si.size, prima: [...si].some((d) => d < iso(inizio)) };
 };
 // che cosa si è fatto un giorno: quante serie e quali esercizi
 export const delGiorno = (log, date) => {
@@ -85,6 +92,22 @@ export const carichi = (hist) => {
         tutti.sort((a, b) => a.date.localeCompare(b.date));
         const pts = tutti.slice(-10), ultimo = pts[pts.length - 1], max = tutti.reduce((m, p) => (p.kg > m.kg ? p : m));   // il massimo, la prima volta che c'è riuscito
         return { name, pts, ultimo, max, sale: ultimo.kg > pts[0].kg };
+    }).sort((a, b) => b.sale - a.sale || b.ultimo.date.localeCompare(a.ultimo.date));
+};
+
+// Ripetizioni: per ogni esercizio, con lo stesso peso, il numero più alto di ogni volta (le ultime 10). Il peso è l'ultimo usato in almeno
+// due giorni, così c'è qualcosa da confrontare; se non c'è, l'ultimo usato. `kg` zero = senza peso
+export const ripetizioni = (hist, tempo = new Set()) => {
+    const per = new Map();
+    for (const h of sedute(hist)) if (!tempo.has(h.name)) for (const s of h.sets) {
+        if (!(s.reps > 0)) continue;
+        const pesi = per.get(h.name) || per.set(h.name, new Map()).get(h.name), kg = s.kg > 0 ? +s.kg : 0, giorni = pesi.get(kg) || pesi.set(kg, {}).get(kg);
+        giorni[h.date] = Math.max(giorni[h.date] || 0, +s.reps);
+    }
+    return [...per].map(([name, pesi]) => {
+        const l = [...pesi].map(([kg, g]) => ({ name, kg, pts: Object.keys(g).sort().slice(-10).map((date) => ({ date, reps: g[date] })) })).map((x) => ({ ...x, ultimo: x.pts[x.pts.length - 1] }));
+        const x = l.sort((a, b) => (b.pts.length > 1) - (a.pts.length > 1) || b.ultimo.date.localeCompare(a.ultimo.date) || b.kg - a.kg)[0];
+        return { ...x, sale: x.ultimo.reps > x.pts[0].reps };
     }).sort((a, b) => b.sale - a.sale || b.ultimo.date.localeCompare(a.ultimo.date));
 };
 
@@ -123,4 +146,26 @@ export const serieFatte = (svolte, serie) => {
         if (out.length && out[out.length - 1].t === t) out[out.length - 1].n++; else out.push({ t, n: 1 });
     });
     return out.length === 1 && out[0].t === 'fatta' ? `${out[0].n} serie` : out.map(({ t, n }) => (n > 1 ? `${n} volte ${t}` : t)).join('; ');
+};
+
+// Un giorno aperto dal calendario: gli allenamenti di quel giorno, ognuno con i suoi esercizi e le serie fatte a parole. I nomi sono quelli
+// scritti nel diario quel giorno; la scheda serve solo per le ripetizioni non segnate, e solo se l'esercizio è ancora lo stesso
+export const giornata = (log, date, getDoc) => {
+    const voce = (nome, svolte, serie) => {
+        const f = svolte.map((r) => +r.rpe).filter((x) => x > 0), da = Math.min(...f), a = Math.max(...f);
+        return { nome, testo: serieFatte(svolte, serie), fatica: !f.length ? '' : da === a ? fmtKg(a) : `da ${fmtKg(da)} a ${fmtKg(a)}` };
+    };
+    const visti = new Set(), out = [];
+    for (const [k, s] of Object.entries(log.sessions || {}).filter(([k]) => k.endsWith('|' + date)).sort(([, x], [, y]) => (x.started || 0) - (y.started || 0))) {
+        const [docId, w, d] = k.split('|'), doc = getDoc(docId), day = arr((arr(doc && doc.body && doc.body.settimane)[w] || {}).giorni)[d], nomi = s.nomi || {};
+        const fatti = Object.entries(s.sets || {}).filter(([, x]) => arr(x).length).map(([i, x]) => {
+            const e = arr(day && day.esercizi)[i] || {}, nome = (nomi.es && nomi.es[i]) || e.nome || 'Esercizio';
+            visti.add(nome);
+            return { n: x.length, ...voce(nome, x, nome === e.nome ? e.serie : '') };
+        });
+        if (fatti.length) out.push({ titolo: nomi.giorno || (day && day.titolo) || '', serie: fatti.reduce((t, x) => t + x.n, 0), min: Math.round((s.secs || 0) / 60), esercizi: fatti });
+    }
+    const soli = sedute(log.hist).filter((h) => h.date === date && !visti.has(h.name));   // nello storico ma in nessuna seduta: si vedono lo stesso
+    if (soli.length) out.push({ titolo: '', serie: soli.reduce((t, h) => t + h.sets.length, 0), min: 0, esercizi: soli.map((h) => ({ n: h.sets.length, ...voce(h.name, h.sets, '') })) });
+    return out;
 };

@@ -78,3 +78,15 @@ test('i punteggi del catalogo: quello che manca o è strano resta vuoto', () => 
         { nutri: 'E', nova: 4, eco: 'A+', additivi: ['E322', 'E322i'] });
     assert.deepEqual(punteggi({ nutriscore_grade: 'unknown', nova_group: 'x', ecoscore_grade: 'not-applicable' }), { nutri: null, nova: null, eco: null, additivi: [] });
 });
+
+test('il giorno di dieta di oggi si sceglie da solo dal nome', () => {
+    const di = (titoli, data) => dietDayToday({ meals: {}, tools: {} }, 'x', titoli.map((titolo) => ({ titolo })), data), LUN = '2026-11-09', MER = '2026-11-11', DOM = '2026-11-15';
+    assert.deepEqual([LUN, MER, DOM].map((g) => di(['Domenica', 'Mercoledì', 'Lunedì'], g)), [2, 1, 0]);
+    assert.deepEqual([LUN, MER, DOM].map((g) => di(['Riposo: mar gio sab dom', 'Lun, Mer e Ven'], g)), [1, 1, 0]);
+    assert.deepEqual([LUN, MER, DOM].map((g) => di(['Sabato e domenica', 'Lun-Ven'], g)), [1, 1, 0]);
+    assert.deepEqual([LUN, MER, DOM].map((g) => di(['Weekend', 'Dal lunedì al venerdì'], g)), [1, 1, 0]);
+    assert.deepEqual([LUN, MER, DOM].map((g) => di(['Lun-Gio', 'Mar-Ven', 'Mer-Sab', 'Domenica'], g)), [0, 2, 3]);   // coppie, non «da… a…»: vince chi lo nomina
+    assert.equal(di(['Giorno allenamento', 'Giorno riposo'], MER), 0);
+    assert.equal(di(Array.from({ length: 7 }, (_, i) => 'Giorno ' + (i + 1)), MER), 2);
+    assert.equal(di(['Marmellata', 'Riposo'], '2026-11-10'), 0);
+});

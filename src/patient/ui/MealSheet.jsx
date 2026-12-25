@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Icon, Lst, Sheet, Step, useHold } from './bits.jsx';
 import { Ruler } from './Ruler.jsx';
 import { WeightTrend } from './Progress.jsx';
-import { arr, mealKey, ymd, toolsOf, addProd, fmtDay, fmtKg, pastoSegnato, vociBase, vociPasto, kcalVoce, aggiunta, metti, bozza, togliPasto, grammiAlPosto } from './logic.js';
+import { arr, mealKey, ymd, toolsOf, addProd, fmtDay, fmtKg, pastoSegnato, vociBase, vociPasto, kcalVoce, aggiunta, metti, bozza, togliPasto, grammiAlPosto, ritoccata } from './logic.js';
 import { Scan } from './Tools.jsx';
 import { lookupEan } from '../foodlookup.js';
 import { findFoods, loadFoods, GENERIC, prodFoods } from './foods.js';
@@ -75,28 +75,35 @@ const FoodForm = ({ title, salva, onDone, posto, instant, prods, onProd, alts, s
     );
 };
 
-// Il pasto aperto: una riga per alimento, toccandola si cambiano i grammi o l'alimento. In basso «Conferma», che lo segna.
-// Chiudendo senza segnare i cambi non si perdono: restano pronti per quel pasto (o, se è già segnato, si salvano).
+// I grammi di una riga. Da chiusi si leggono e basta, con la matita; toccandoli compaiono − e + ai lati e il numero resta fermo.
+// Niente tastiera: tenendo premuto corrono.
+const inGrammi = (x) => Math.max(0, Math.min(2000, Math.round(x)));
+const PiuMeno = ({ v, onCambia }) => {
+    const meno = useHold((k) => onCambia(inGrammi(v.g - 5 * k)), true), piu = useHold((k) => onCambia(inGrammi(v.g + 5 * k)), true);
+    return <div className="ps-gr is-su" role="group" aria-label={'Grammi di ' + v.n}><button type="button" aria-label={'Meno ' + v.n} {...meno}><Icon name="minus" size={17} /></button><b aria-live="polite">{v.g} g</b><button type="button" autoFocus aria-label={'Più ' + v.n} {...piu}><Icon name="plus" size={17} /></button></div>;
+};
+const Grammi = ({ v, su, onApri, onCambia }) => (su ? <PiuMeno v={v} onCambia={onCambia} />
+    : <button type="button" className="ps-gr" aria-label={`${v.n}, ${v.g} grammi. Cambia`} onClick={onApri}><i /><b>{v.g} g</b><i><Icon name="note" size={16} /></i></button>);
+
+// Il pasto aperto: una riga per alimento: la matita accende − e +, una riga alla volta. In basso «Conferma», che lo segna; se il pasto è cambiato chiede un secondo tocco.
+// Chiudendo senza confermare i cambi restano pronti per quel pasto; se era già segnato, resta com'era.
 export const MealSheet = ({ rt, docId, d, m, date, onSalvato, onClose }) => {
     const doc = rt.docs.get(docId), giorni = arr(doc && doc.body && doc.body.giorni), log = rt.log.get(), dt = date || ymd();
     // il pasto può essere già segnato sull'altro giorno di dieta: si apre quello
     const [posto] = useState(() => pastoSegnato(log, docId, giorni, d, m, dt) || { d, m, key: mealKey(docId, d, m, dt), rec: null });
     const { key, rec } = posto, meal = arr(giorni[posto.d] && giorni[posto.d].pasti)[posto.m], prods = toolsOf(log).prods;
     const [list, setList] = useState(() => (!rec ? vociPasto(log, key, meal) : arr(rec.list).length ? rec.list : vociBase(meal, toolsOf(log)).map((e, i) => ({ ...e, g: arr(rec.items)[i] ?? e.g }))));
-    const [aperta, setAperta] = useState(null), [passo, setPasso] = useState(null), [scan, setScan] = useState(''), [cibo, setCibo] = useState(null);   // passo: indice da sostituire | 'add' | 'nota'
+    const [aperta, setAperta] = useState(null), [certo, setCerto] = useState(0), [passo, setPasso] = useState(null), [scan, setScan] = useState(''), [cibo, setCibo] = useState(null);   // passo: indice da sostituire | 'add' | 'nota'
     const [sporca, setSporca] = useState(false), vivo = useRef(null), chiuso = useRef(false);
-    vivo.current = sporca && !chiuso.current ? list : null;
-    const tieni = () => { const l = vivo.current; vivo.current = null; if (l) rt.log.update((x) => (rec ? metti(x, key, l) : bozza(x, key, l))); };
+    vivo.current = sporca && !rec && !chiuso.current ? list : null;
+    const tieni = () => { const l = vivo.current; vivo.current = null; if (l) rt.log.update((x) => bozza(x, key, l)); };
     useEffect(() => {
         const via = () => { if (document.hidden && vivo.current) { tieni(); setSporca(false); } };   // app in secondo piano: potrebbe non tornare
         document.addEventListener('visibilitychange', via);
         return () => { document.removeEventListener('visibilitychange', via); tieni(); };
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
-    // la riga aperta in fondo all'elenco si porta in vista
-    const riga = useRef(null);
-    useEffect(() => { if (aperta === null) return undefined; const t = setTimeout(() => riga.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 330); return () => clearTimeout(t); }, [aperta]);
     if (!meal) return null;
-    const cambia = (f) => { setSporca(true); setList(f); };
+    const cambia = (f) => { setSporca(true); setCerto(0); setList(f); };
     // Alternative scritte dal professionista per la voce `i`; dopo un cambio si può anche tornare all'alimento del piano.
     // Il confronto sul nome scarta un registro salvato prima che il piano cambiasse.
     const altsOf = (i) => {
@@ -105,12 +112,15 @@ export const MealSheet = ({ rt, docId, d, m, date, onSalvato, onClose }) => {
         return [...(e.was ? [{ n: v.n, g: v.g, kcal: v.kcal, mm: v.mm, orig: true }] : []), ...arr(meal.alternative).filter((a) => a.i === i && a.n !== e.n)];
     };
     const segna = async () => { chiuso.current = true; vivo.current = null; await rt.log.update((l) => { metti(l, key, list); }); onClose(); if (onSalvato) onSalvato(); };
+    // cambiato rispetto al piano (o a com'era segnato): il primo tocco chiede, il secondo conferma; un doppio tocco per sbaglio non vale
+    const cambiato = rec ? sporca : ritoccata(list);
+    const conferma = () => { if (rec && !sporca) onClose(); else if (cambiato && !certo) setCerto(Date.now()); else if (!certo || Date.now() - certo > 350) segna(); };
     const togli = async () => { chiuso.current = true; vivo.current = null; await rt.log.update((l) => { togliPasto(l, key); }); onClose(); };
     const applica = (x) => {
         const e = { n: x.n, g: x.g, b: x.g, kcal: x.kcal, p: null, ...(x.mm ? { mm: x.mm } : {}), ...('i' in x ? { piano: true } : {}), ...(x.pari ? { pari: x.pari } : {}) };
         if (x.orig) cambia((a) => a.map((y, j) => (j === passo ? { n: x.n, kcal: x.kcal, b: x.g, g: x.g, p: x.g, ...(x.mm ? { mm: x.mm, piano: true } : {}) } : y)));
         else cambia((a) => (passo === 'add' ? [...a, e] : a.map((y, j) => (j === passo ? { ...e, p: y.p, was: y.was || y.n } : y))));
-        setAperta(passo === 'add' ? list.length : passo); setPasso(null);
+        setAperta(null); setPasso(null);
     };
     const kcal = list.reduce((t, e) => t + kcalVoce(e), 0), note = noteSu(log, 'pasto', meal.nome).length, su = typeof passo === 'number' ? list[passo] : null;
     const micro = (n) => { const x = arr(doc.body.micro).find((y) => y.n === n); return x && x.v; };
@@ -120,29 +130,22 @@ export const MealSheet = ({ rt, docId, d, m, date, onSalvato, onClose }) => {
             {passo === 'nota' ? <div className="ps-corre ps-nota"><NotaPiano rt={rt} tipo="pasto" su={meal.nome} aperta onFatto={() => setPasso(null)} /></div>
                 : passo !== null ? <div className="ps-corre"><FoodForm key={passo} instant prods={prods} onProd={(pr) => rt.log.update((l) => { addProd(l, pr); })} posto={su ? { kcal: kcalVoce(su), g: su.g } : null} title={su ? 'Al posto di ' + su.n : 'Aggiungi un alimento'} alts={su ? altsOf(passo) : null} onDone={applica} scan={scan} setScan={setScan} /></div>
                     : <>
-                        <p className="ps-sotto">{rec ? 'Fatto, ' : ''}{kcal} kcal. Tocca per cambiare</p>
+                        <p className="ps-sotto">{rec ? 'Fatto, ' : ''}{kcal} kcal</p>
                         <ul className="ps-corre ps-voci">{list.map((v, i) => (
-                            <li key={i} ref={aperta === i ? riga : undefined} className={aperta === i ? 'is-su' : ''}>
-                                <button type="button" className="ps-voce" aria-expanded={aperta === i} onClick={() => setAperta(aperta === i ? null : i)}>
-                                    <span><b>{v.n}</b>{v.was ? <small>al posto di {v.was}</small> : altsOf(i).map((a) => <small key={a.n}>oppure {a.n} {a.g} g</small>)}</span><em>{v.g} g<Icon name="note" size={16} /></em>
-                                </button>
-                                <div className="ps-apri" {...(aperta === i ? {} : { inert: '' })}><div>
-                                    <div className="ps-cambia">
-                                        <Step value={v.g} onChange={(x) => cambia((a) => a.map((y, j) => (j === i ? { ...y, g: Math.max(0, Math.min(2000, x)) } : y)))} step={5} min={0} max={2000} unit="g" label={'Grammi di ' + v.n} />
-                                        {aggiunta(v) ? <button type="button" onClick={() => { setAperta(null); cambia((a) => a.filter((_, j) => j !== i)); }}>Togli</button> : <button type="button" onClick={() => setPasso(i)}>Sostituisci</button>}
-                                        {(v.mm || micro(v.n)) && <button type="button" className="ps-i" aria-label={'Nutrienti di ' + v.n} onClick={() => setCibo({ n: v.n, g: v.g, mm: v.mm, mi: micro(v.n) })}><Icon name="info" size={24} /></button>}
-                                    </div>
-                                    {v.pari ? <p>A pari calorie sarebbero {v.pari} g</p> : null}
-                                </div></div>
+                            <li key={i} className="ps-voce">
+                                <span><b>{v.n}</b>{v.was ? <small>al posto di {v.was}</small> : altsOf(i).map((a) => <small key={a.n}>oppure {a.n} {a.g}{'\u00a0'}g</small>)}{v.pari ? <small>a pari calorie sarebbero {v.pari}{'\u00a0'}g</small> : null}
+                                    {aggiunta(v) ? <button type="button" aria-label={'Togli ' + v.n} onClick={() => { setAperta(null); cambia((a) => a.filter((_, j) => j !== i)); }}>Togli</button> : <button type="button" aria-label={'Sostituisci ' + v.n} onClick={() => setPasso(i)}>Sostituisci</button>}</span>
+                                {(v.mm || micro(v.n)) && <button type="button" className="ps-i" aria-label={'Nutrienti di ' + v.n} onClick={() => setCibo({ n: v.n, g: v.g, mm: v.mm, mi: micro(v.n) })}><Icon name="info" size={20} /></button>}
+                                <Grammi v={v} su={aperta === i} onApri={() => setAperta(i)} onCambia={(x) => cambia((a) => a.map((y, j) => (j === i ? { ...y, g: x } : y)))} />
                             </li>
                         ))}</ul>
                         <div className="ps-piede">
-                            <div>
-                                <button type="button" onClick={() => setPasso('add')}>Aggiungi</button>
-                                {noteAttive(rt) && <button type="button" onClick={() => setPasso('nota')}>{note ? 'Note ' + note : 'Nota'}</button>}
-                                {rec && <button type="button" onClick={togli}>Togli il segno</button>}
+                            {rec && <div><button type="button" onClick={togli}>Togli il segno</button></div>}
+                            <div className="ps-fine">
+                                <button type="button" className="ps-piu" aria-label="Aggiungi un alimento" onClick={() => setPasso('add')}><Icon name="plus" size={26} /></button>
+                                {noteAttive(rt) && <button type="button" className="ps-notina" onClick={() => setPasso('nota')}>{note ? 'Note ' + note : 'Nota'}</button>}
+                                <button type="button" className={'ps-cta' + (certo ? ' is-certo' : '')} onClick={conferma}>{certo ? 'Confermi?' : !rec ? 'Conferma' : sporca ? 'Salva' : 'Chiudi'}</button>
                             </div>
-                            <button type="button" className="ps-cta" onClick={rec && !sporca ? onClose : segna}>{!rec ? 'Conferma' : sporca ? 'Salva' : 'Chiudi'}</button>
                         </div>
                     </>}
         </Sheet>

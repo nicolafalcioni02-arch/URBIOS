@@ -31,7 +31,7 @@ const FORMA = {
     training: (b) => seCe(b.sesso, (v) => v === 'M' || v === 'F') && elenco(b.settimane, (w) => nome(w.titolo) && elenco(w.giorni, (g) => nome(g.titolo) && elenco(g.esercizi, (e) => nome(e.nome) && semplici(e)))),
 };
 
-const controlla = (m) => {
+export const controlla = (m) => {
     if (m?.t === 'studio') return { t: 'studio', ...leggiStudio(m) };
     if (m?.t === 'ripristino') {
         if (m.v !== 1 || typeof m.box !== 'string' || m.box.length > MAX_BOX || !/^[A-Za-z0-9_-]+$/.test(m.box)) throw new Error('PIANO_NON_VALIDO');

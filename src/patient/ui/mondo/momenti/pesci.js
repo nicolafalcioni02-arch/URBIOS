@@ -1,8 +1,8 @@
 // I pesci: un branco visto dall'alto che si avvicina al dito fermo e scappa dai colpetti. Uno è lime e fa di testa sua: chi lo prende
-// vede il lime passare di pesce in pesce, e tutti insieme diventano un pesce solo.
+// vede il lime passare di pesce in pesce, e tutti insieme diventano un pesce solo, che alla fine esplode.
 // Vesti: pesci, rondini, meduse. Rara: passa una balena, fatta di tutti.
 import { fib, luce, sorte, dolce, tra, da, lim, GIRO, VERDE, ONDA, GLICINE, LATTE } from '../figure/base.js';
-import { momento, insegui, senti } from './base.js';
+import { momento, finisci, insegui, senti } from './base.js';
 
 const B = 18, INTERO = 4.4;
 const VESTI = [{ vmin: .45, vmax: 1.5, gira: 7, coda: 11, grande: 1 }, { vmin: .8, vmax: 2.1, gira: 6, coda: 9, grande: 1.05 }, { vmin: .1, vmax: .75, gira: 3, coda: 4, grande: 1 }];
@@ -87,11 +87,10 @@ export const pesci = momento({
         // tutti insieme: un pesce solo, che fa un giro largo
         if (solo) {
             if (k > .75 && !S.detto) { S.detto = 1; senti('vita', .9); }
-            S.uno = dolce(tra(k, .55, 1.15)) * (1 - dolce(tra(k, INTERO - .5, INTERO))); const r = tra(k, .5, INTERO), A = g.rara ? .5 : 1;
+            S.uno = dolce(tra(k, .55, 1.15)) ; const r = tra(k, .5, INTERO), A = g.rara ? .5 : 1;
             const tx = g.rara ? da(-W * .55, W * 1.1, r) : Math.sin(r * 5.2 - .9) * .55, ty = g.rara ? .1 + .3 * Math.sin(r * 3) : .1 + Math.sin(r * 7.5) * .42, i2 = insegui(k < .6 ? 5 : 9, dt), ox = S.gx, oy = S.gy; S.gx += (tx - S.gx) * i2; S.gy += (ty - S.gy) * i2;
             const verso = Math.atan2(S.gy - oy, S.gx - ox), manca = Math.atan2(Math.sin(verso - S.ga), Math.cos(verso - S.ga)); if (k > .5) S.ga += manca * insegui(3.2 * A, dt); S.gca = Math.cos(S.ga); S.gsa = Math.sin(S.ga); S.onda = c * (g.rara ? 3 : 7);
-            if (k > INTERO) { S.preso = 0; S.uno = 0; S.paura = c; S.forza = 7; S.fx = S.gx; S.fy = S.gy; S.stop = m.giu; }
-            else if (k > INTERO - .7) for (let b = 0; b < B; b++) { const l = (b / B - .5) * 1.6; X[b] = da(X[b], S.gx + S.gca * l + S.gsa * (sorte(b * 3.1) - .5) * .8, .2); Y[b] = da(Y[b], S.gy + S.gsa * l - S.gca * (sorte(b * 3.1) - .5) * .8, .2); }
+            if (k > INTERO - .55) finisci(S, c);
         }
         S.ombre = null;
     },

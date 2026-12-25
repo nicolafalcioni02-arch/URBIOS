@@ -105,5 +105,18 @@ Tasto «Ho bisogno di aiuto»: genera un prompt + diario anonimo delle azioni, c
 
 ## D-25 — Il sesso viaggia con la scheda (2026-12-25)
 - **Richiesta del proprietario:** in Analisi e Muscoli la figura (uomo o donna) si sceglie da sola.
-- **Scelta:** `body.sesso` = 'M' o 'F' nella scheda, solo se scritto in anagrafica; ogni altro valore non parte e, in arrivo, fa rifiutare il piano. La scelta a mano del paziente vince. **Estende D-15.**
+- **Scelta:** `body.sesso` = 'M' o 'F' nella scheda, solo se scritto in anagrafica; ogni altro valore non parte e, in arrivo, fa rifiutare il piano. Il selettore a mano è stato tolto su richiesta del proprietario; senza il dato la figura è maschile. **Estende D-15.**
 - **Rischio accettato:** QR e messaggio non sono cifrati (D-22), quindi chi li ha legge anche questo dato. Sul telefono resta nel documento cifrato e non si copia nelle preferenze in chiaro.
+
+## D-26 — App paziente senza passphrase e senza blocco (2026-12-25)
+- **Scelta del proprietario**, confermata dopo avergli detto cosa espone: si entra subito, niente passphrase, niente blocco a 5 minuti, niente tasto «Blocca». **Sostituisce** per l'app paziente la cassaforte con passphrase (D-14) e sospende SEC-100. L'archivio del professionista non cambia.
+- **Come:** chiave casuale di 32 byte nella voce `vault` di IndexedDB (`{ v: 2, chiave }`), accanto ai dati. Lo stato resta cifrato AES-GCM, ma la cifratura non protegge da chi può leggere la memoria del telefono o del browser.
+- **Rischio accettato:** chi ha in mano il telefono sbloccato legge peso, pasti, allenamenti e note (dati sulla salute). Li protegge solo il blocco del telefono. Le condizioni (`2026-12-v5`) lo dicono e vanno riaccettate prima di mandare. Il testo va rivisto dal consulente privacy.
+- **Si perde:** il recupero del diario su un telefono nuovo per chi parte da ora (la chiave di ripristino nasceva dalla passphrase). Vedi D-27. Chi aveva la passphrase la scrive un'ultima volta e per il diario già mandato vale ancora quella.
+
+## D-27 — Backup del paziente in un file, non cifrato (2026-12-25)
+- **Richiesta del proprietario:** ogni tanto il paziente salva un file sul telefono, `N)URBIOS_nome_backup_data`, numerato; dopo ognuno l'app dice che il precedente si può cancellare, e avvisa se se ne carica uno più vecchio dell'ultimo fatto.
+- **Scelta** (`src/patient/backup.js`, `ui/Backup.jsx`): JSON con diario, piani, nome, numero e data. Il numero è preso solo a salvataggio riuscito; l'elenco `{ n, at }` sta nel diario cifrato e nel file, e non torna mai indietro. Caricando, il diario del file **sostituisce** quello del telefono (sempre con conferma, se non è vuoto); i piani si aggiungono soltanto, vince la versione più recente.
+- **Rischio accettato:** il file **non è cifrato**: chi lo apre legge dati sulla salute. Una password era già stata tolta dal proprietario (D-26) e una chiave messa nel file non proteggerebbe nulla. Lo dicono le condizioni (punto 5); dalla schermata la frase è stata tolta dal proprietario. **Deroga a SEC-101** per l'app paziente.
+- **Cosa non c'è dentro:** nessuna chiave (né del telefono, né dello scambio col professionista). Su un telefono nuovo si scrive al professionista solo dopo che ha rimandato il piano. Viaggia `limite`, così le note scritte per un professionista di prima restano fuori anche lì.
+- **In arrivo:** dimensione massima 40 MB, versione, ogni voce ricostruita e controllata (date, numeri, forma), chiavi pericolose scartate, piani passati dallo stesso controllo dei QR. Non c'è firma: un file scritto apposta può contenere dati falsi, ma entra solo se il paziente lo sceglie.

@@ -1,7 +1,7 @@
-// Il soffione: passando il dito di lato i semi volano via col loro ombrellino. L'ultimo scende fino a terra e da lì ricresce tutto,
-// di un altro colore. Vesti: glicine, lime, azzurro. Rara: i semi restano a girargli intorno, come una giostra.
-import { fib, luce, dolce, tra, da, lim, sorte, oro, GIRO, TERRA, VERDE, ONDA, LATTE, GLICINE } from '../figure/base.js';
-import { momento, soglia, senti } from './base.js';
+// Il soffione: passando il dito di lato i semi volano via col loro ombrellino. L'ultimo scende fino a terra, ed è la fine.
+// Vesti: glicine, lime, azzurro. Rara: i semi restano a girargli intorno, come una giostra.
+import { fib, luce, da, lim, sorte, oro, GIRO, TERRA, VERDE, ONDA, LATTE, GLICINE } from '../figure/base.js';
+import { momento, finisci, soglia, senti } from './base.js';
 
 const SEMI = 90, CHICCO = 8, BECCO = 12, FILI = 12, PUNTE = 4, L = CHICCO + BECCO + FILI * PUNTE;
 const ALTO = .44, RAGGIO = .76, PIEDE = TERRA - .02, ATTACCATO = 0, VOLA = 1;
@@ -34,9 +34,9 @@ export const soffione = momento({
         S.tinta = g.variante; S.rara = g.rara; S.soglia = soglia(g, 7.5);
         S.n = Array.from({ length: SEMI }, (_, k) => {   // il verso di ogni seme, con due assi di lato
             const [x, y, z] = fib(k, SEMI), [a, b, c] = Math.abs(z) > .9 ? [0, z, -y] : [y, -x, 0], l = Math.hypot(a, b, c);
-            return { x, y, z, ax: a / l, ay: b / l, az: c / l, stato: ATTACCATO, px: 0, py: 0, pz: 0, vx: 0, vy: 0, vz: 0, w: 0, via: 0, quando: 0, B: new Float32Array(12), s: 1, g: 1, chino: 0 };
+            return { x, y, z, ax: a / l, ay: b / l, az: c / l, stato: ATTACCATO, px: 0, py: 0, pz: 0, vx: 0, vy: 0, vz: 0, w: 0, via: 0, quando: 0, B: new Float32Array(12), s: 1, chino: 0 };
         });
-        S.restano = SEMI; S.ultimo = -1; S.posato = 0; S.ricresce = -9; S.hx = S.hv = 0; S.folata = 0; S.quiete = 0; S.cx = 0; S.cy = ALTO;
+        S.restano = SEMI; S.ultimo = -1; S.posato = 0; S.hx = S.hv = 0; S.folata = 0; S.quiete = 0; S.cx = 0; S.cy = ALTO;
     },
     prima: (S, c, dt, v) => {
         const m = v.dito, vel = Math.hypot(m.vx, m.vy), N = S.n, destra = Math.min(v.destra, 1.8), fermo = v.calmo ? 0 : 1;
@@ -45,7 +45,6 @@ export const soffione = momento({
         if (m.giu && m.y < .2 && Math.abs(m.x) < .5) S.hv += m.vx * 3.5 * dt;
         S.hv += (-S.hx * 34 - S.hv * 4) * dt; S.hx = Math.max(-.3, Math.min(.3, S.hx + S.hv * dt));
         S.cx = S.hx + .035 * Math.sin(c * 1.15) * fermo; S.cy = ALTO + .012 * Math.sin(c * 2.3) * fermo - S.hx * S.hx * .5;
-        const ricresciuto = S.ricresce < 0 || c - S.ricresce > 1.4;
         const stacca = (s, k, fx, fy) => {
             s.stato = VOLA; s.quando = c; s.px = S.cx + s.x * RAGGIO; s.py = S.cy + s.y * RAGGIO; s.pz = s.z * RAGGIO; s.via = 0;
             const vx = fx * .34 + s.x * .5 + (sorte(k * 3.3 + c) - .5) * .25, vy = fy * .24 + s.y * .35 + .25 + sorte(k * 5.1) * .15, l = Math.hypot(vx, vy), q = Math.min(1, 2.6 / (l || 1));
@@ -53,7 +52,7 @@ export const soffione = momento({
             S.restano--; if (!S.restano) S.ultimo = k;
         };
         let partiti = 0;
-        if (ricresciuto) for (let k = 0; k < SEMI; k++) {
+        for (let k = 0; k < SEMI; k++) {
             const s = N[k]; if (s.stato !== ATTACCATO) continue;
             const x = S.cx + s.x * RAGGIO, y = S.cy + s.y * RAGGIO;
             let fx = 0, fy = 0, via = false;
@@ -65,7 +64,7 @@ export const soffione = momento({
         }
         // il finale arriva comunque: dopo un po' di gioco una folata, e gli ultimi pochi se ne vanno da soli
         S.quiete = m.giu || v.colpi.length ? 0 : S.quiete + dt;
-        if (ricresciuto && S.restano && S.restano < SEMI && (S.gioco > S.soglia || (S.restano <= 9 && S.quiete > .5) || (S.restano <= 36 && S.quiete > 2.5))) {
+        if (S.restano && S.restano < SEMI && (S.gioco > S.soglia || (S.restano <= 9 && S.quiete > .5) || (S.restano <= 36 && S.quiete > 2.5))) {
             S.folata += dt; if (S.folata > (S.restano <= 9 ? .3 : .03)) { S.folata = 0; const k = N.findIndex((s) => s.stato === ATTACCATO); stacca(N[k], k, S.restano > 9 ? 2.2 : .8, .4); partiti++; }
         }
         if (partiti) senti('tratto', .4);
@@ -88,38 +87,32 @@ export const soffione = momento({
                     if (!S.rara && (Math.abs(s.px) > destra - .45 || s.py > 1.4 || eta > 2.2 + 1.8 * sorte(k * 1.9))) s.via += dt * 2.2;
                     s.px = Math.max(.2 - destra, Math.min(destra - .2, s.px)); s.py = Math.max(TERRA + .5, Math.min(1.62, s.py));
                 } else { s.py += s.vy * dt; s.via += dt * 1.4; }
-                if (S.ricresce > -9 && c - S.ricresce < 1.4) s.via = 1;
                 s.s = 1 - lim(s.via);
             } else { s.s = 1; s.w = 0; }
         }
         if (v.calmo && !S.restano && !S.posato) S.posato = c;
-        // da terra ricresce tutto, di un altro colore
-        if (S.posato && c - S.posato > 1.1) {
-            S.posato = 0; S.ricresce = c; S.ultimo = -1; S.restano = SEMI; S.tinta = (S.tinta + 1) % 3; S.gioco = 0; S.hv += fermo * .9; senti('vita', .7);
-            for (const s of N) { s.stato = ATTACCATO; s.s = 1; s.w = 0; s.chino = 0; }
-        }
+        if (S.posato && c - S.posato > .5) finisci(S, c);   // l'ultimo ha toccato terra
         // per ogni seme: dove si apre l'ombrellino, il suo asse e i due assi di lato
         for (let k = 0; k < SEMI; k++) {
             const s = N[k], w = s.w, B = s.B;
-            const cresce = S.ricresce < 0 ? 1 : tra(c - S.ricresce - sorte(k * 7.7) * .7, 0, .65); s.g = dolce(cresce) + .16 * Math.sin(Math.PI * cresce) * cresce;
             const onda = .28 * Math.sin(c * 2 + k) * fermo;
             let ux = da(s.x, onda + .3 * Math.sin(k * 2.3), w) + (s.stato === ATTACCATO ? (s.x - (m.x - S.cx)) * s.chino * .8 * fermo : 0), uy = da(s.y, .82, w), uz = da(s.z, .42 + .25 * Math.sin(k * 1.3), w); const l = Math.hypot(ux, uy, uz) || 1; ux /= l; uy /= l; uz /= l;
             const d = s.ax * ux + s.ay * uy + s.az * uz; let ax = s.ax - ux * d, ay = s.ay - uy * d, az = s.az - uz * d; const la = Math.hypot(ax, ay, az) || 1; ax /= la; ay /= la; az /= la;
             const vola = s.stato === VOLA;
-            B[0] = vola ? s.px : S.cx + s.x * RAGGIO * s.g; B[1] = vola ? s.py : S.cy + s.y * RAGGIO * s.g; B[2] = vola ? s.pz : s.z * RAGGIO * s.g;
+            B[0] = vola ? s.px : S.cx + s.x * RAGGIO; B[1] = vola ? s.py : S.cy + s.y * RAGGIO; B[2] = vola ? s.pz : s.z * RAGGIO;
             B[3] = ux; B[4] = uy; B[5] = uz; B[6] = ax; B[7] = ay; B[8] = az; B[9] = uy * az - uz * ay; B[10] = uz * ax - ux * az; B[11] = ux * ay - uy * ax;
         }
         S.ombre = [{ x: .05, y: TERRA - .04, r: 1.05, a: .3 }];
     },
     muovi: (o, q, S) => {
         if (q.t === SEME) {
-            const s = S.n[q.k], B = s.B, l = q.l < 0 ? q.l * (1 - .42 * s.w) * s.g : q.l * s.g, a = q.a * s.g, b = q.b * s.g, T = TINTE[S.tinta];
+            const s = S.n[q.k], B = s.B, l = q.l < 0 ? q.l * (1 - .42 * s.w) : q.l, a = q.a, b = q.b, T = TINTE[S.tinta];
             o.x = B[0] + B[3] * l + B[6] * a + B[9] * b; o.y = B[1] + B[4] * l + B[7] * a + B[10] * b; o.z = B[2] + B[5] * l + B[8] * a + B[11] * b;
             if (q.parte === 0) { o.k = GLICINE; o.lu = -.2; }
             else if (q.parte === 1) { o.k = GLICINE; o.lu = .66; }
             else { o.k = T[q.parte === 3 ? 1 : 0]; o.lu = q.parte === 3 ? 1 : T[2]; o.lx = q.k * .11 % 2 - 1; o.ly = s.z; }
-            o.s = q.s * s.s * Math.min(1, s.g * 1.4);
-            if (s.stato === VOLA || S.ricresce > -9) o.subito = true;
+            o.s = q.s * s.s;
+            if (s.stato === VOLA) o.subito = true;
             return;
         }
         if (q.t === GAMBO) {

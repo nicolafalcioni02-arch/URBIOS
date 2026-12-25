@@ -180,7 +180,7 @@ const AZZURRO = [.36, .63, .97], VIOLA = [.65, .47, .97], FONDO = [.36, .34, .74
 const urbios = (n, scritto, fiato = false) => {
     const m = scritto ? Math.min(scritto.punti.length, Math.round(n * .5)) : 0;
     // le sferette uscite sono parte di lei: rimpicciolisce di quanto le mancano, e torna grande quando rientrano
-    const piccola = Math.sqrt((n - m) / n), giu = scritto ? -(.98 * piccola + .03 + scritto.alto / 2) : 0, punti = [];
+    const piccola = Math.sqrt((n - m) / n), giu = scritto ? -(.98 * piccola + .13 + scritto.alto / 2) : 0, punti = [];
     // due pelli, ognuna regolare: quella che resta e quella che partirà. Sfoltirne una sola lascerebbe righe vuote
     const pelleDi = (i, quante) => { const [x, y, z] = fib(i, quante); return P(x, y, z, INK, caso(.8, 1.15), { tinta: [0, 0, 0] }); };
     for (let i = 0; i < n - m; i++) punti.push(pelleDi(i, n - m));

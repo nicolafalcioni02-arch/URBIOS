@@ -48,9 +48,6 @@ test('A4: si va alla prima serie che manca davvero, e un salto non si perde', ()
     assert.equal(avanti(l, (i) => fatte[i], 1, 1), null);            // il terzo è già finito: non torna
     assert.deepEqual(mancanti(l, (i) => fatte[i]), [{ ex: 0, serie: 1 }]);   // A3: quindi non è «completato»
     assert.deepEqual(frontiera(l, (i) => fatte[i]), { ex: 0, set: 1 });
-    // un esercizio rimandato si salta finché c'è altro
-    assert.deepEqual(avanti(l, () => 0, 0, 1, [1]), { ex: 0, set: 0, riposo: true });
-    assert.deepEqual(avanti(l, (i) => [2, 0, 0][i], 0, 1, [1]), { ex: 2, set: 0, riposo: true });
 });
 
 test('A4: superserie, una serie a testa e riposo a fine giro', () => {

@@ -1,7 +1,7 @@
 // Il germoglio: ogni giorno è un po' più grande, il lunedì è un seme e la domenica sboccia. Lo si bagna: le gocce cadono da dove sta il dito.
 // Una specie a settimana; dietro, piccoli, i fiori delle ultime tre. Le misure dei giorni stanno in ETA, i fiori in SPECIE.
 import { fib, luce, sorte, dolce, tra, da, lim, molla, GIRO, VERDE, ONDA, LATTE, GLICINE } from '../figure/base.js';
-import { momento, soglia, insegui, senti } from './base.js';
+import { momento, finisci, soglia, insegui, senti } from './base.js';
 
 const SUOLO = -1.3, LARGO = 1.12, ALTO = .3, GOCCE = 44, PARTI = 4, G = 9, G2R = Math.PI / 180;
 // h = quanto è alto, f = quanto sono grandi le foglie, t = quanto è grande il boccio, v = fin dove il boccio è ancora verde
@@ -72,7 +72,8 @@ export const germoglio = momento({
         for (let i = 0; i < GOCCE; i++) if (S.gt[i] > 0 && S.gu[i] <= c && S.gu[i] > c - dt) {   // tocca terra: il germoglio beve
             S.bevute++; S.piu = Math.min(.12, S.piu + .02); S.onda = c; S.umido[S.un] = S.gx[i]; S.umido[S.un + 1] = c; S.un = (S.un + 3) % 9; S.vp += Math.max(-1, Math.min(1, -S.gx[i])) * .16 * vispo; senti('goccia', .4, S.bevute % 8);
         }
-        if (S.bevute >= S.meta || (S.gioco > 11 && S.bevute > 4)) { S.bevute = 0; S.gioco = 0; S.volte++; S.vp += 2.6 * vispo; S.tr = c; S.onda = c; senti('vita', .8); if ((S.volte > 2 || S.quanti === 6) && c > S.polline + 3.4) S.polline = c; }
+        if (S.volte < 2 && (S.bevute >= S.meta || (S.gioco > 11 && S.bevute > 4))) { S.bevute = 0; S.gioco = 0; S.volte++; S.vp += 2.6 * vispo; S.tr = c; S.onda = c; senti('vita', .8); if ((S.volte > 1 || S.quanti === 6) && c > S.polline + 3.4) S.polline = c; }
+        if (S.volte > 1 && c > S.tr + 2.2) finisci(S, c);   // ha bevuto abbastanza: il polline è volato
         S.vp += (((m.giu ? Math.max(-.42, Math.min(.42, m.x * .32)) : 0) - S.pende) * 30 - S.vp * 4.2) * dt; S.pende += S.vp * dt;   // si inclina verso il dito
         S.f.forEach((x, i) => { S.vf[i] += (((S.volte > i ? 1 : 0) - x) * 90 - S.vf[i] * 8) * dt; S.f[i] += S.vf[i] * dt; });
         // il fiore: chiuso finché non è domenica; il sabato trema e lascia vedere il colore

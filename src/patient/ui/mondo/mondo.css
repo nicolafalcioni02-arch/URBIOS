@@ -32,7 +32,6 @@
 .mo button.mo-tasto { position: relative; width: 88px; height: 88px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: #17181B; color: #D9FD38; box-shadow: 0 18px 30px -12px rgba(23,24,27,.6), inset 0 2px 0 rgba(255,255,255,.22); touch-action: none; animation: dz-pop .6s var(--dz-molla) backwards; }
 .mo-anello { position: absolute; top: -10px; left: -10px; width: 108px; height: 108px; fill: none; transform: rotate(-90deg); pointer-events: none; }
 .mo-anello circle { fill: none; stroke: #9DC400; stroke-width: 5; }
-.mo-anello circle.mo-due { stroke: #17181B; }
 .mo-sotto { height: 16px; font-size: 13px; font-weight: 700; color: #4C4E58; white-space: nowrap; }
 .mo-sotto.su { animation: mo-scuoti .5s; }
 @keyframes mo-scuoti { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
@@ -178,8 +177,11 @@ html:not([data-look='retro']) body:has(.pt-main) :is(.pt-ml-ck.is-on, .pt-shop.i
 .sc .pt-dots u { background: rgba(23,24,27,.14); } .sc .pt-dots u.on { background: #9DC400; }
 html:not([data-look='retro']) body .sc .pt-switch:not(.is-on) { background: rgba(23,24,27,.18); }
 /* in fondo ai fogli il contenuto sfuma, non si taglia sul bordo della barra di Safari */
-html:not([data-look='retro']) body:has(.pt-main) .pt-dsheet:not(.is-full)::after { content: ""; display: block; position: sticky; z-index: 5; bottom: calc(-28px - env(safe-area-inset-bottom)); height: 34px; margin: 0 -22px calc(-28px - env(safe-area-inset-bottom)); background: linear-gradient(rgba(255,255,255,0), #fff); pointer-events: none; }
-html:not([data-look='retro']) body:has(.pt-main) .pt-lst-b { padding-bottom: 18px; -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
+/* (è lei che fa lo spazio in fondo, al posto del padding: così il foglio è alto giusto e non sembra che ci sia altro da scorrere) */
+html:not([data-look='retro']) body:has(.pt-main) .pt-dsheet:not(.is-full) { --fondo: calc(var(--giu) + env(safe-area-inset-bottom)); padding-bottom: 0; }
+html[data-kb]:not([data-look='retro']) body:has(.pt-main) .pt-dsheet:not(.is-full) { --fondo: 40px; }
+html:not([data-look='retro']) body:has(.pt-main) .pt-dsheet:not(.is-full)::after { content: ""; display: block; position: sticky; z-index: 5; bottom: 0; height: 34px; margin: calc(var(--fondo) - 34px) -22px 0; background: linear-gradient(rgba(255,255,255,0), #fff); pointer-events: none; }
+html:not([data-look='retro']) body:has(.pt-main) .pt-lst-b { padding-bottom: 48px; -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
 html:not([data-look='retro']) body:has(.pt-main) .pt-lst-h { padding-top: 22px; }
 /* con la tastiera aperta Safari lascia vedere sotto il foglio: lì continua il bianco */
 html[data-kb]:not([data-look='retro']) body:has(.pt-main) .pt-ov::after { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 60vh; background: #fff; }
@@ -330,17 +332,9 @@ html:not([data-look='retro']) body:has(.pt-ab, .pt-ov, .pt-lst-ov) .pt-dock { vi
 
 /* ===== Profilo: sotto il nome, le voci in righe bianche come nella scheda ===== */
 /* Profilo: il nome riempie lo spazio, i comandi stanno sopra la barra */
-.mo.sc.sc-profilo .sc-palco { flex: 1 1 0; height: auto; min-height: 0; }
-.mo.sc-profilo .sc-corpo { display: none; }
-.mo.sc-profilo .sc-dida { margin-top: 0; font-size: 16px; }
-.mo.sc-profilo .sc-fine { margin: 4px 16px 0; }
 .pf-firma { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 6px; color: #4C4E58; }
 .pf-firma b { margin-right: -.45em; font-size: 12px; font-weight: 500; letter-spacing: .45em; line-height: 1; }
 .mo-firma.pf-firma { margin: 0 0 8px; }
-.pf-basso { margin-bottom: var(--pa-dock); padding: 0 14px; }
-.pf-link { display: flex; justify-content: center; gap: 28px; }
-.mo .pf-link button { min-height: 44px; padding: 0 6px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: #4C4E58; }
-.mo .pf-link button.is-via { color: var(--u-rosso, #C2292E); }
 .mo-lato.is-spin > span svg { animation: pf-gira .8s linear infinite; }
 @keyframes pf-gira { to { rotate: 1turn; } }
 
@@ -355,7 +349,6 @@ html:not([data-look='retro']) body:has(.mo.vp, .mo.sch, .mo.dt) .pf-sfondo span:
 html:not([data-look='retro']) body:has(.mo.vp, .mo.sch, .mo.dt) .pf-sfondo span:nth-child(n+2) i { background: none; }
 html:not([data-look='retro']) body:has(.mo.vp, .mo.sch, .mo.dt) .pf-sfondo b { background: radial-gradient(circle at 34% 30%, #fff, rgba(255,255,255,.35) 55%, rgba(140,170,0,.3)); }
 /* un velo bianco, leggero, dietro i tasti in basso */
-.vp-info p { margin: 0 0 12px; font-size: 17px; line-height: 1.4; text-align: center; }
 
 /* URBIOS che parla (Chiacchiera.jsx): la sfera sopra, le battute come messaggi, le risposte sotto il pollice */
 .mo.ch { gap: 8px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); }
@@ -364,23 +357,23 @@ html:not([data-look='retro']) body:has(.mo.vp, .mo.sch, .mo.dt) .pf-sfondo b { b
 /* parla con il suo corpo (forme.js, `detto`): sotto resta solo una riga piccola */
 .ch .mo-h { text-align: center; }
 .ch .mo-h p { display: none; }
-.ch-voce { position: relative; z-index: 1; flex: none; align-self: stretch; min-height: 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; pointer-events: none; }
-.ch-voce p { margin: 0; font-size: 15px; font-weight: 700; color: #5E6068; text-align: center; animation: dz-su .5s .5s var(--dz-molla) backwards; }
+.ch-voce { position: relative; z-index: 1; flex: none; align-self: stretch; pointer-events: none; }   /* si legge soltanto: non occupa posto */
 .ch-letta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ch-basso { position: relative; z-index: 1; flex: none; align-self: stretch; min-height: 118px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
 /* le risposte sono solo parole, senza tasti intorno */
+.ch-basso.is-vuoto { min-height: 0; }   /* niente risposte: lo spazio è di lei */
 .ch-risposte { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
 .mo .ch-risposte button { min-height: 52px; padding: 0 12px; border: 0; background: none; font-size: 21px; font-weight: 400; color: #3A3B44; animation: dz-su .6s .2s var(--dz-molla) backwards; }
 .mo .ch-risposte button:nth-child(2) { animation-delay: .3s; } .mo .ch-risposte button:nth-child(3) { animation-delay: .4s; } .mo .ch-risposte button:nth-child(n+4) { animation-delay: .5s; }
 .mo .ch-risposte button:active { scale: .9; }
-@media (max-height: 700px) { .ch .mo-h h1 { font-size: 28px; } .ch-basso { min-height: 96px; } .mo .ch-risposte button { min-height: 44px; font-size: 19px; } }
+@media (max-height: 700px) { .ch .mo-h h1 { font-size: 28px; } .ch-basso:not(.is-vuoto) { min-height: 96px; } .mo .ch-risposte button { min-height: 44px; font-size: 19px; } }
 /* è anche la Home: sopra la barra, e toccandola escono intorno le altre cose */
 .mo.ch.is-casa { padding-bottom: var(--pa-dock); }
 .ch-scena { position: relative; flex: 1 1 0; min-height: 0; align-self: stretch; display: flex; }
 .ch-lui { flex: 1; display: flex; border-radius: 40px; -webkit-tap-highlight-color: transparent; }
 /* la frase scritta in basso si tocca */
 .ch-parole { position: absolute; left: 0; right: 0; bottom: 0; height: 42%; padding: 0; border: 0; border-radius: 40px; background: none; -webkit-tap-highlight-color: transparent; }
-.ch-piede { position: relative; z-index: 1; flex: none; min-height: 84px; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 6px; }
+.ch-piede { position: relative; z-index: 1; flex: none; min-height: 58px; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 6px; }
 .mo .ch-scrivi { min-height: 52px; max-width: 88vw; padding: 0 18px; border: 0; background: none; font-size: 21px; font-weight: 400; color: #3A3B44; animation: dz-su .6s .2s var(--dz-molla) backwards; }
 .mo p.ch-scrivi { margin: 0; min-height: 0; }
 .mo .ch-scrivi.dopo { animation-delay: 1.8s; }   /* prima lei finisce di scrivere */

@@ -274,7 +274,7 @@ export const strada = (el, { tappe, qui, finito = -1, scelta, calmo, daUniverso 
         if (insieme) { pag = inizio + (pq - inizio) * passo1; if (passo1 > .5) { verso = pq; scelto = oggi; } if (passo1 >= 1) avanti = false; }
         else if (avanti && eta > parte + dura * .55) { avanti = false; verso = pq; scelto = oggi; }
         if (insieme) corre = 0; else if (calmo && !presa) pag = verso;
-        else if (!presa || !trascinato) { const k = finito >= 0 && passato < parte + dura ? 9 : 42; corre += ((verso - pag) * k - corre * 2 * Math.sqrt(k)) * dt; pag += corre * dt; if (Math.abs(verso - pag) < .0004 && Math.abs(corre) < .002) { pag = verso; corre = 0; } }
+        else if (!presa || !trascinato) { const k = finito >= 0 && passato < parte + dura ? 9 : 130; corre += ((verso - pag) * k - corre * 2 * Math.sqrt(k)) * dt; pag += corre * dt; if (Math.abs(verso - pag) < .0004 && Math.abs(corre) < .002) { pag = verso; corre = 0; } }
 
         const e = DURATA ? liscio(eta / DURATA) : 1, resto = (1 - e) ** 2, centro = pag * PAGINA, p0 = stringi(Math.floor(pag), 0, FINE), p1 = Math.min(FINE, p0 + 1), m0 = mete(p0), m1 = mete(p1), kp = stringi(pag - p0, 0, 1);
         if (uscita) uscita.k = Math.min(1, uscita.k + dt / .7);

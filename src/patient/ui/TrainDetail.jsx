@@ -5,15 +5,15 @@ import { Figure } from './BodyMap.jsx';
 import BODY from './bodyData.js';
 import { muscoliDi } from './Disegni.jsx';
 import { donna } from './mondo/pezzi.jsx';
-import { Palco, useMondo } from './mondo/Mondo.jsx';
+import { Palco } from './mondo/Mondo.jsx';
 import { corpo, chiaveCorpo } from './mondo/forme.js';
-import { parole } from './mondo/figure/index.js';
 import { serieFatte } from './muscles.js';
 import { useRetro } from '../aspetto.js';
 import { RetroScheda } from './retro/RetroScheda.jsx';
 import { TempoBar, parseTempo } from './Tempo.jsx';
 import { TastoFigura, useFigure } from './Figura.jsx';
 import { NotaPiano, noteSu } from './NotaPiano.jsx';
+import { Indicazioni } from './Nutrition.jsx';
 import { arr, estMinutes, parseSets, parseRest, repsOfSet, leggiReps, leggiCarico, sessionKey, daySets, pesoDaCui, fmtKg, fmtDay, ymd, dayStatus, sessionDate, parseDrop, gruppo, testoDrop, tempoOfSet, testoExtra, durataFatta } from './logic.js';
 
 
@@ -112,8 +112,7 @@ const Esercizio = ({ rt, e, i, svolte, data, log, compagni, lega, segue, scarico
 };
 
 export const TrainDetail = ({ rt, id, w0 = 0, d0 = 0, onBack, onStart, azioni }) => {
-    const doc = rt.docs.get(id), [w, setW] = useState(w0), [d, setD] = useState(d0), [info, setInfo] = useState(false), retro = useRetro(), mondo = useMondo();
-    useEffect(() => mondo.prepara([parole('Si parte!')]), [mondo]);   // il saluto dell'allenamento, pronto quando si tocca «Inizia»
+    const doc = rt.docs.get(id), [w, setW] = useState(w0), [d, setD] = useState(d0), [info, setInfo] = useState(false), retro = useRetro();
     if (!doc || !doc.body) return null;
     const weeks = arr(doc.body.settimane), wk = weeks[Math.min(w, weeks.length - 1)], days = arr(wk && wk.giorni), day = days[Math.min(d, days.length - 1)];
     if (!day) return null;
@@ -156,12 +155,7 @@ export const TrainDetail = ({ rt, id, w0 = 0, d0 = 0, onBack, onStart, azioni })
                 </ol>
             </div>
             {info && createPortal(
-                <Sheet title="Indicazioni" onClose={() => setInfo(false)}>
-                    <div className="sch-foglio">
-                        {note.map((t, k) => <p key={k} className="sch-detto">{t}</p>)}
-                        <button type="button" className="sch-chiudi" onClick={() => setInfo(false)}>Ho capito</button>
-                    </div>
-                </Sheet>, document.body)}
+                <Indicazioni body={{ indicazioni: note }} onClose={() => setInfo(false)} />, document.body)}
             <div className="sc-piede is-solo sch-piede">
                 {st.state === 'done' && onBack ? <><button type="button" className="ag-cta" onClick={onBack}>Fatto</button><button type="button" className="ch-scrivi" onClick={parti}>Rifai</button></>
                     : <button type="button" className="ag-cta" onClick={parti}><Icon name="play" size={20} />{azione} allenamento</button>}

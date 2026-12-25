@@ -10,7 +10,7 @@ html body .mo .un-tasti button.un-tasto:active { scale: .95; }
 /* ---------- la schermata: sopra la Palestra, sotto la barra ---------- */
 .mo.vp > .mo.un.un.un { position: absolute; inset: 0; z-index: 5; height: auto; padding-left: 0; padding-right: 0; }
 .un > * { position: relative; }
-.un .un-cielo { position: absolute; inset: 0; z-index: 0; overflow: hidden; visibility: hidden; background: linear-gradient(#FFF 6%, #DDEEFF 34%, #EAF4FF 58%, #FFF 80%); touch-action: none; user-select: none; -webkit-user-select: none; }
+.un .un-cielo { position: absolute; inset: 0; z-index: 0; overflow: hidden; visibility: hidden; background: linear-gradient(#FFF 8%, #FBFDFF 18%, #F3F9FF 30%, #ECF5FF 44%, #F2F8FF 60%, #FFF 84%); touch-action: none; user-select: none; -webkit-user-select: none; }
 .un.is-coperto .un-cielo { visibility: visible; }
 .un-cielo canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* le scritte tengono il posto anche quando non si vedono: la scena si misura su di loro */

@@ -1,51 +1,34 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { liquido, arrivata } from './mondo/forme.js';
 import { AuthShell, Icon } from './bits.jsx';
 import { primoNome } from './nome.js';
 
-// La «frase segreta»: per chi usa l'app si chiama così, nel codice e nell'informativa è la passphrase.
-const MIN = 12;   // lo stesso limite di runtime.js
+// La «frase segreta» (nel codice la passphrase) non si crea più (D-26). Questa schermata resta per chi ha l'accesso di prima:
+// la scrive un'ultima volta. `onSubmit(passphrase, congedo)` può lanciare: l'errore si mostra al posto della riga d'aiuto.
+// `congedo()`: la Home fa arrivare la sfera a sciame, quindi qui prima si dissolve (se no sparirebbe di colpo).
 const GUASTO = 'Non riesco ad aprire l’app. Chiudila e riaprila.';
-
-// mode 'setup' (crea: prima si scrive, poi si riscrive, un campo per volta) | 'unlock' (sblocca).
-// onSubmit(passphrase, congedo) può lanciare: l'errore si mostra qui, al posto della riga d'aiuto, così il tasto non si sposta.
-// `congedo()`: alla prima apertura la Home fa arrivare la sfera a sciame, quindi qui prima si dissolve (se no sparirebbe di colpo).
-export const Passphrase = ({ mode, onSubmit, onForgot }) => {
-    const setup = mode === 'setup';
-    const [p1, setP1] = useState(''), [p2, setP2] = useState(''), [ancora, setAncora] = useState(false);
-    const [err, setErr] = useState(null), [volte, setVolte] = useState(0), [busy, setBusy] = useState(false), [via, setVia] = useState(false), [show, setShow] = useState(setup);   // creandola si vede cosa si scrive
-    const campo = useRef(null);
-    const valore = ancora ? p2 : p1, corta = setup && !ancora && p1.length < MIN;
-    useEffect(() => { liquido.livello = .08 + .9 * Math.min(1, ancora ? p2.length / p1.length : p1.length / (setup ? MIN : 16)); }, [p1, p2, ancora, setup]);
-    const sbaglio = (t) => { setErr(t); setVolte((n) => n + 1); };
+export const Passphrase = ({ onSubmit, onForgot }) => {
+    const [p, setP] = useState(''), [err, setErr] = useState(null), [volte, setVolte] = useState(0), [busy, setBusy] = useState(false), [via, setVia] = useState(false), [show, setShow] = useState(false);
+    useEffect(() => { liquido.livello = .08 + .9 * Math.min(1, p.length / 16); }, [p]);
     const congedo = async () => { if (arrivata) return; setVia(true); await new Promise((r) => setTimeout(r, 200)); };
     const submit = async (e) => {
         e.preventDefault(); setErr(null);
-        if (!valore || busy || corta) return;
-        // il campo resta lo stesso: la tastiera non si chiude tra un passo e l'altro
-        if (setup && !ancora) { setAncora(true); return; }
-        if (setup && p1 !== p2) { sbaglio('Non è uguale alla prima. Correggila, o cambia frase.'); return; }
+        if (!p || busy) return;
         setBusy(true);
-        try { await onSubmit(p1, congedo); } catch (x) { setBusy(false); setVia(false); sbaglio(x.message === 'WRONG_SECRET' ? 'Non è quella. Contano anche maiuscole e spazi.' : GUASTO); }
+        try { await onSubmit(p, congedo); } catch (x) { setBusy(false); setVia(false); setVolte((n) => n + 1); setErr(x.message === 'WRONG_SECRET' ? 'Non è quella. Contano anche maiuscole e spazi.' : GUASTO); }
     };
-    const cambia = () => { setErr(null); setP2(''); setAncora(false); campo.current?.focus({ preventScroll: true }); };
-    const nome = primoNome(), titolo = !setup ? (nome ? 'Ciao, ' + nome : 'Ciao') : ancora ? 'Scrivila ancora' : 'Scegli la tua frase segreta';
-    const aiuto = !setup ? '' : ancora ? 'Segnala anche su un foglio: se la perdi, nessuno può ridartela.' : 'È la tua passphrase: almeno 12 lettere. Per esempio, tre parole che sai solo tu.';
-    const etichetta = !setup ? 'La tua frase segreta' : ancora ? 'Ripeti la frase segreta' : 'Frase segreta';
+    const nome = primoNome();
     return (
-        <AuthShell step={setup ? 2 : 0} title={titolo} cls={via ? 'is-via' : ''}>
+        <AuthShell title={nome ? 'Ciao, ' + nome : 'Ciao'} cls={via ? 'is-via' : ''}>
             <form onSubmit={submit} className="in-f">
-                <p id="in-aiuto" key={(err || aiuto) + volte} className={'in-aiuto' + (err ? ' is-male' : '')} role={err ? 'alert' : undefined}>{err || aiuto}</p>
+                <p id="in-aiuto" key={(err || '') + volte} className={'in-aiuto' + (err ? ' is-male' : '')} role={err ? 'alert' : undefined}>{err || 'Scrivi la tua frase segreta: è l’ultima volta che te la chiedo.'}</p>
                 <div className={'pt-pw' + (err ? ' is-bad' : '')}>
-                    <input id="p1" ref={campo} className="pt-input" type={show ? 'text' : 'password'} placeholder={etichetta} aria-label={etichetta} aria-describedby="in-aiuto" enterKeyHint={setup && !ancora ? 'next' : 'go'}
-                        autoComplete={setup ? 'new-password' : 'current-password'} autoCapitalize="none" autoCorrect="off" spellCheck={false}
-                        value={valore} onChange={(e) => { (ancora ? setP2 : setP1)(e.target.value); setErr(null); }} />
+                    <input id="p1" className="pt-input" type={show ? 'text' : 'password'} placeholder="La tua frase segreta" aria-label="La tua frase segreta" aria-describedby="in-aiuto" enterKeyHint="go"
+                        autoComplete="current-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={p} onChange={(e) => { setP(e.target.value); setErr(null); }} />
                     <button type="button" className="pt-pw-e" aria-label={show ? 'Nascondi' : 'Mostra'} onPointerDown={(e) => e.preventDefault()} onClick={() => setShow(!show)}><Icon name={show ? 'eyeoff' : 'eye'} size={22} /></button>
                 </div>
-                {setup && <div className={'pt-pwm' + (ancora ? ' is-via' : '')} role="img" aria-label={`${Math.min(p1.length, MIN)} di ${MIN} lettere`}>{Array.from({ length: MIN }, (_, i) => <i key={i} className={i < p1.length ? 'on' : ''} />)}</div>}
-                <button type="submit" className="pt-cta" disabled={busy || !valore || corta}>{busy ? 'Un attimo…' : setup && !ancora ? 'Avanti' : 'Entra'}</button>
-                {setup ? <button type="button" className={'in-altro' + (ancora ? '' : ' is-via')} disabled={!ancora || busy} onClick={cambia}>Cambia frase</button>
-                    : <button type="button" className="in-altro" onClick={onForgot}>Non la ricordo</button>}
+                <button type="submit" className="pt-cta" disabled={busy || !p}>{busy ? 'Un attimo…' : 'Entra'}</button>
+                <button type="button" className="in-altro" onClick={onForgot}>Non la ricordo</button>
             </form>
         </AuthShell>
     );

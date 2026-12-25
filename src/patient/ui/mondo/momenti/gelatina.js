@@ -1,7 +1,7 @@
-// La gelatina: è lei, ma molle. Toccandola trema, tirandola se ne porta via un pezzo; troppo tirata si stacca in due, e le due si ritrovano.
+// La gelatina: è lei, ma molle. Toccandola trema, tirandola se ne porta via un pezzo; troppo tirata si stacca in due, e quando le due si ritrovano esplodono.
 // Vesti: molla, soda, appiccicosa. Rara: tirandola si apre a ciambella, che resta appesa al dito e gira.
 import { fib, luce, dolce, tra, da, lim, GIRO, VERDE } from '../figure/base.js';
-import { momento, soglia, insegui, ospite, accoppia, arriva, inScena, vesti, senti } from './base.js';
+import { momento, finisci, soglia, insegui, ospite, accoppia, arriva, inScena, vesti, senti } from './base.js';
 
 const VESTI = [{ k: 170, freno: 6.5, largo: 1.9, cede: 1 }, { k: 330, freno: 11, largo: 2.7, cede: .8 }, { k: 80, freno: 5.5, largo: 1.35, cede: 1.15 }], META = .794, TERRA = -1.32, INSIEME = 2.4;
 
@@ -29,7 +29,7 @@ export const gelatina = momento({
         if (m.giu && S.preso && Math.abs(L - S.tratto) > .2) { S.tratto = L; senti('tira', L / 2); }
         if (g.rara) {   // la ciambella: si apre dove la si tira, e poi sta appesa al dito
             if (m.giu && S.preso && L > .75 && !S.buco) { S.buco = c; senti('stacca', .8); S.vT = 6; }
-            if (S.buco && (c - S.buco > 6 || (!m.giu && c - S.buco > 2.2))) { S.buco = 0; S.preso = false; senti('vita', .6); S.vsq += 4; }
+            if (S.buco && (c - S.buco > 6 || (!m.giu && c - S.buco > 2.2))) finisci(S, c);
             S.vT += (((S.buco ? 1 : 0) - S.T0) * 120 - S.vT * 9) * dt; S.T0 += S.vT * dt;
             if (S.buco) {
                 H[0] *= 1 - insegui(9, dt); H[1] *= 1 - insegui(9, dt); S.V[0] = S.V[1] = 0; const b = S.b[0];
@@ -58,7 +58,7 @@ export const gelatina = momento({
             });
             if (!vicini && k > .3) { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, dentro = r * 1.9 - d; if (dentro > 0) { const f = dentro / d; if (!(m.giu && !S.lascia)) { b.x += dx * f * .5; b.y += dy * f * .5; a.x -= dx * f * .5; a.y -= dy * f * .5; } else { a.x -= dx * f; a.y = Math.max(TERRA + r, a.y - dy * f); } } }
             if (g.tana && e > .15 && !S.festa) arriva(S, c);
-            if (S.festa ? c - S.festa.da > 1.2 : e > INSIEME) { S.due = 0; S.sq = -.12; S.vsq = 5; S.vc = 0; H[0] = H[1] = S.V[0] = S.V[1] = 0; S.x = (a.x + b.x) / 2; S.y = (a.y + b.y) / 2; S.preso = false; if (!S.festa) { S.onde = c; senti('vita', .8); } }
+            if (!g.tana && e > INSIEME - .1) finisci(S, c);
             S.fondi = e < 0 ? 0 : dolce(tra(e, INSIEME - .36, INSIEME - .03));
             if (!S.festa) S.ombre = S.b.map((p) => ({ x: p.x, y: TERRA - .03, r: META * 1.1, a: .42 / (1 + (p.y - TERRA) * 1.1) }));
         }

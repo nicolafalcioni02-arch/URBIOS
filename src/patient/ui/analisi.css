@@ -1,6 +1,7 @@
 /* ===== Analisi (Schede.jsx, Progress.jsx, BodyMap.jsx) e la scheda in tabella (Tabella.jsx).
    In alto una frase, in mezzo un grafico solo, in basso sotto il pollice le scelte e le voci, sempre allo stesso posto. ===== */
 .mo.ana .sc-corpo { display: flex; flex-direction: column; padding: 14px 16px 8px; }
+html body .mo.ana:has(.tb, .ana-massimi) .sc-corpo { padding-bottom: 46px; }   /* in fondo si arriva oltre la sfumatura: l'ultima riga si legge */
 .mo.ana:not(:has(.tb, .ana-massimi)) .sc-corpo { -webkit-mask-image: none; mask-image: none; }   /* qui non si scorre: niente sfumatura sulle scritte in fondo */
 .ana-v { flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; animation: dz-su .4s var(--dz-molla) backwards; }
 .ana-v:is(.is-m, .is-s) { flex: 1 1 0; }
@@ -12,7 +13,6 @@
 /* in basso */
 .ana-basso { flex: none; align-self: stretch; padding: 4px 10px calc(var(--pa-dock) + 2px); }
 .ana-modi { display: flex; justify-content: center; }
-.ana-due { display: flex; justify-content: space-between; }
 .mo .ana-modi button { min-height: 46px; padding: 0 11px; border: 0; background: none; font-size: 16px; font-weight: 500; color: #5E6068; white-space: nowrap; }
 .mo .ana-modi button[aria-pressed='true'] { font-weight: 800; color: #17181B; text-decoration: underline; text-decoration-color: #9DC400; text-decoration-thickness: 3px; text-underline-offset: 7px; }
 .ana-voci { display: flex; justify-content: space-between; }
@@ -20,6 +20,11 @@
 .mo .ana-voci button[aria-pressed='true'] { background-color: #17181B; color: #D9FD38; font-weight: 700; }
 
 /* giorni */
+.ana-pagine { flex: none; position: relative; } .ana-pagine h2 { padding: 0 40px; }
+.mo .ana-pagine button { position: absolute; top: -6px; left: -6px; width: 46px; height: 46px; padding: 0; border: 0; background: none; display: grid; place-items: center; color: #17181B; }
+.mo .ana-pagine button:first-child { rotate: 180deg; } .mo .ana-pagine button:last-child { left: auto; right: -6px; }
+.mo .ana-pagine button:disabled { color: #C3C5CE; }
+@media (max-width: 380px) { .ana-pagine h2 { padding: 0 24px; } .mo .ana-pagine button { left: -14px; } .mo .ana-pagine button:last-child { right: -14px; } }
 .ana-cal { flex: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: auto 0; padding: 14px 0 10px; }
 .ana-cal > span { padding-bottom: 4px; text-align: center; font-size: 13px; font-weight: 600; color: #6B6D76; }
 .mo .ana-cal button { display: grid; place-items: center; height: clamp(44px, 7.2dvh, 58px); padding: 0; border: 0; background: none; }
@@ -29,8 +34,18 @@
 .ana-cal button[aria-pressed='true'] i { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #17181B; }
 .ana-cal button:disabled i { color: #A9ABB5; }
 .ana-giorno { flex: none; min-height: 78px; padding: 0 4px; text-align: center; animation: dz-su .3s var(--dz-molla) backwards; }
+.mo button.ana-giorno { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; border: 0; background: none; font: inherit; color: inherit; }
+.ana-giorno b svg { margin-left: 5px; vertical-align: -3px; }
 .ana-giorno b { font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
 .ana-giorno p { margin: 3px 0 0; font-size: 16px; line-height: 1.35; color: #4C4E58; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* il giorno aperto: che cosa si è fatto, esercizio per esercizio */
+.ana-fatto { color: #17181B; } .ana-fatto + .ana-fatto { margin-top: 28px; }
+.ana-fatto p { margin: 0 0 8px; } .ana-fatto p b { display: block; font-size: 24px; line-height: 1.2; font-weight: 800; letter-spacing: -.03em; overflow-wrap: anywhere; } .ana-fatto p span { font-size: 17px; color: #4C4E58; }
+.ana-fatto ul { list-style: none; margin: 0; padding: 0; }
+.ana-fatto li { padding: 13px 0; font-variant-numeric: tabular-nums; } .ana-fatto li + li { border-top: 1px solid rgba(23,24,27,.09); }
+.ana-fatto li b { display: block; font-size: 17px; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
+.ana-fatto li span { display: block; margin-top: 3px; font-size: 17px; line-height: 1.4; } .ana-fatto li small { display: block; margin-top: 2px; font-size: 15px; color: #5E6068; }
 
 /* serie */
 .ana-barre { flex: 1 1 0; min-height: 150px; max-height: 340px; margin: auto 0; padding: 44px 0 6px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -41,6 +56,7 @@
 .ana-barre small { flex: none; padding: 9px 0 6px; margin: 0 -5px; font-size: 13.5px; font-weight: 500; color: #5E6068; white-space: nowrap; }
 .ana-barre button[aria-pressed='true'] u { background: #17181B; }
 .ana-barre button[aria-pressed='true'] :is(b, small) { font-weight: 800; color: #17181B; }
+.ana-barre.is-kg b { left: -5px; right: -5px; font-size: 14px; letter-spacing: -.02em; white-space: nowrap; }   /* numeri lunghi: si allargano fino al bordo della colonna */
 .ana-fatica { margin: auto 0; padding: 16px 4px; display: grid; gap: clamp(20px, 4dvh, 34px); }
 .ana-fatica > div { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 9px 12px; }
 .ana-fatica p { margin: 0; } .ana-fatica p b { font-size: 19px; font-weight: 700; letter-spacing: -.02em; } .ana-fatica p small { margin-left: 9px; font-size: 15px; color: #5E6068; }
@@ -50,8 +66,8 @@
 .ana-fatica > div:nth-child(2) u { background: #C6EC2B; } .ana-fatica > div:nth-child(3) u { background: #9DC400; }
 
 /* muscoli */
-.ana-corpo { flex: 1 1 0; min-height: 230px; margin: 10px -12px 0; display: flex; justify-content: center; }
-.ana-corpo .pt-body-s { flex: 1 1 50%; min-width: 0; max-width: 230px; height: 100%; max-height: none; }
+.ana-corpo { flex: 1 1 0; min-height: 230px; margin: 10px -16px 0; display: flex; justify-content: space-evenly; }   /* lo stesso spazio ai bordi dello schermo e tra le mani */
+.ana-corpo .pt-body-s { flex: none; width: auto; max-width: calc(50% - 21px); height: 100%; max-height: none; }
 
 /* forza */
 .mo button.ana-es { flex: none; align-self: center; display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 100%; min-height: 52px; margin-top: 12px; padding: 4px 14px; border: 0; background: none; font-size: 19px; line-height: 1.25; font-weight: 700; letter-spacing: -.02em; color: #17181B; }
@@ -87,12 +103,14 @@
 .ana-vuoto p { flex: none; margin: 0 auto; max-width: 320px; padding: 8px 0 18px; text-align: center; font-size: 22px; line-height: 1.25; font-weight: 700; letter-spacing: -.03em; text-wrap: balance; animation: dz-su .4s var(--dz-molla) backwards; }
 
 @media (max-height: 700px) {
-    .mo.ana .sc-corpo { padding-top: 10px; padding-bottom: 4px; }
-    .ana-frase h2 { font-size: 25px; } .ana-frase p { margin-top: 2px; font-size: 16px; }
+    .mo.ana .sc-corpo { padding-top: 10px; padding-bottom: 4px; } .ana-corpo { min-height: 190px; margin-top: 4px; }
+    .ana-frase h2 { font-size: 25px; } .mo .ana-pagine button { top: -9px; } .ana-frase p { margin-top: 2px; font-size: 16px; }
     .ana-frase.is-due { min-height: 80px; } .ana-cal { padding: 8px 0 6px; } .ana-giorno { min-height: 68px; } .ana-giorno p { font-size: 15px; }
     .mo .ana-modi button { min-height: 44px; } .ana-barre { padding-top: 34px; }
     .mo button.ana-es { margin-top: 4px; font-size: 18px; } .ana-massimi { padding: 4px; } .ana-massimi li { min-height: 52px; }
 }
+@media (max-width: 360px) { .ana-barre.is-kg b { left: -8px; right: -8px; font-size: 13px; letter-spacing: -.04em; } }
+@media (max-height: 600px) { .ana-linea { max-height: 24dvh; } .ana-nota { margin-bottom: 4px; }  .ana-giorno { min-height: 50px; } .ana-giorno p { -webkit-line-clamp: 1; } }   /* una riga sola: il resto si legge aprendo il giorno */
 @media (prefers-reduced-motion: reduce) { .ana-linea path, .ana-barre u, .ana-fatica u { animation: none; } }
 
 /* ===== La scheda in tabella: righe e colonne, solo leggibili ===== */

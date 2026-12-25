@@ -99,7 +99,8 @@ export const Manda = ({ rt, onChiudi, onRicevi, onAppunti }) => {
         corpo = (
             <div className="ag-sotto">
                 <p className="ag-passo">L’informativa è cambiata. Quando tocchi <b>Manda</b>, il tuo diario (allenamenti, pasti, peso, note) parte <b>cifrato</b> verso {nome}.</p>
-                <p className="ag-passo">Passa da WhatsApp o dall’app che scegli, che vede chi scrive a chi e quando, non il contenuto. Per poterti ridare il diario, a {nome} arriva anche una chiave ricavata dalla tua frase segreta, non la frase segreta.</p>
+                <p className="ag-passo">Passa da WhatsApp o dall’app che scegli, che vede chi scrive a chi e quando, non il contenuto.</p>
+                <p className="ag-passo">L’app non chiede più una frase segreta: chi ha in mano il telefono sbloccato può leggere i tuoi dati.</p>
                 <label className="ag-si"><input type="checkbox" checked={letto} onChange={(e) => setLetto(e.target.checked)} /><span>Ho capito e accetto.</span></label>
                 {errore && <Note tone="bad">{errore}</Note>}
                 <button type="button" className="ag-cta" disabled={!letto} onClick={() => { rt.rinnovaConsenso().then(() => setDaAccettare(false), () => setErrore('Non riesco a salvare. Chiudi e riprova.')); }}>Continua</button>

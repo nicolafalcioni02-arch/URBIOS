@@ -6,8 +6,8 @@ import { BodyMap } from './BodyMap.jsx';
 import { Tabella } from './Tabella.jsx';
 import { fmtDay } from './logic.js';
 import { Frase, Giorni, Serie, Fatica, Forza, Massimi } from './Progress.jsx';
-import { MUSCLES, setsByMuscle, setsSince, muscoliTop, carichi, giorniInPalestra, schedeDi } from './muscles.js';
-import { Scena, donna as eDonna } from './mondo/pezzi.jsx';
+import { MUSCLES, setsByMuscle, setsSince, muscoliTop, weekly, aTempo, carichi, ripetizioni, giorniInPalestra, schedeDi } from './muscles.js';
+import { Scena, donna } from './mondo/pezzi.jsx';
 import { Palco } from './mondo/Mondo.jsx';
 import { atleta, inApp } from './mondo/figure/index.js';
 import './analisi.css';
@@ -22,38 +22,41 @@ const Righello = ({ voci, scelto, onScegli, etichetta, classe }) => (
 );
 const elenco = (l) => l.map((k) => MUSCLES[k].toLowerCase()).join(' e ');
 
-const Muscoli = ({ hist, giorni, donna }) => {
+const Muscoli = ({ hist, giorni }) => {
     const [sel, setSel] = useState(null), sets = setsByMuscle(hist, giorni), { primi, poi, tutti } = muscoliTop(sets), periodo = `negli ultimi ${giorni} giorni`;
     const n = Math.round(sets[sel] || 0);
     const t = sel ? MUSCLES[sel] : primi.length ? 'Soprattutto ' + elenco(primi) : 'Muscoli a riposo';
     const sotto = sel ? (sets[sel] ? `circa ${Math.max(1, n)} serie ${periodo}` : `a riposo ${periodo}`) : primi.length ? (poi.length ? 'poi ' + elenco(poi) : periodo) : setsSince(hist, giorni) ? 'Di questi esercizi non so dirti i muscoli' : periodo;
     return <>
         <Frase t={t} sotto={sotto} due={primi.length > 1} />
-        <BodyMap sets={sets} full={giorni === 7 ? 10 : 40} sel={sel} donna={donna} onPick={(k) => setSel((s) => (s === k ? null : k))} />
+        <BodyMap sets={sets} full={giorni === 7 ? 10 : 40} sel={sel} donna={donna()} onPick={(k) => setSel((s) => (s === k ? null : k))} />
         {/* gli stessi numeri per chi usa il lettore di schermo */}
         <ul className="mo-voce">{tutti.map(([k, v]) => <li key={k}>{MUSCLES[k]}: circa {v} serie</li>)}</ul>
     </>;
 };
 
 // Analisi: una frase vera e un grafico per volta. Restituisce il contenuto e i comandi, che ogni aspetto mette dove vuole
-const useAnalisi = (log, attiva) => {
-    const [tab, setTab] = useState('a'), [modo, setModo] = useState({}), [donna, setDonna] = useState(eDonna);
-    const righe = carichi(log.hist), vuoto = giorniInPalestra(log).mai;
+const useAnalisi = (log, attiva, getDoc, docs) => {
+    const [tab, setTab] = useState('a'), [modo, setModo] = useState({});
+    const tempo = aTempo(docs, getDoc), sett = weekly(log.hist, 6, Date.now(), tempo), righe = carichi(log.hist), rip = ripetizioni(log.hist, tempo), vuoto = giorniInPalestra(log).mai;
     // muscoli: se in questi 7 giorni non c'è niente, si parte dai 30
-    const m = { s: 'settimane', f: 'ora', m: setsSince(log.hist, 7) ? 7 : 30, ...modo };
-    const scegli = (k) => setModo((x) => ({ ...x, [tab]: k })), figura = (f) => { setDonna(f); try { localStorage.setItem('pt-sex', f ? 'f' : 'm'); } catch { /* ok */ } };
-    const manca = tab === 't' ? !attiva : tab === 'f' ? !righe.length : tab === 's' || tab === 'm' ? !setsSince(log.hist, 36500) : vuoto;
+    const m = { s: 'settimane', m: setsSince(log.hist, 7) ? 7 : 30, ...modo };
+    // si sceglie solo tra ciò che ha dei numeri: a corpo libero non ci sono kg, con «max» non segnato non ci sono ripetizioni
+    const inSerie = [['settimane', 'Settimane'], ...(sett.some((w) => w.kg) ? [['kg', 'Kg']] : []), ['fatica', 'Fatica']], inForza = [...(righe.length ? [['ora', 'Andamento']] : []), ...(rip.length ? [['rip', 'Ripetizioni']] : []), ...(righe.length ? [['massimi', 'Massimi']] : [])];
+    if (!inForza.some(([k]) => k === m.f)) m.f = (inForza[0] || [])[0];
+    const scegli = (k) => setModo((x) => ({ ...x, [tab]: k }));
+    const manca = tab === 't' ? !attiva : tab === 'f' ? !inForza.length : tab === 's' || tab === 'm' ? !setsSince(log.hist, 36500) : vuoto;
     const comandi = manca ? null : {
-        s: <Righello classe="ana-modi" etichetta="Che cosa guardare" voci={[['settimane', 'Settimane'], ['fatica', 'Fatica']]} scelto={m.s} onScegli={scegli} />,
-        m: <div className="ana-due"><Righello classe="ana-modi" etichetta="Periodo" voci={[[7, '7 giorni'], [30, '30 giorni']]} scelto={m.m} onScegli={scegli} /><Righello classe="ana-modi" etichetta="Figura" voci={[[false, 'Uomo'], [true, 'Donna']]} scelto={donna} onScegli={figura} /></div>,
-        f: <Righello classe="ana-modi" etichetta="Che cosa guardare" voci={[['ora', 'Andamento'], ['massimi', 'Massimi']]} scelto={m.f} onScegli={scegli} />,
+        s: <Righello classe="ana-modi" etichetta="Che cosa guardare" voci={inSerie} scelto={m.s} onScegli={scegli} />,
+        m: <Righello classe="ana-modi" etichetta="Periodo" voci={[[7, '7 giorni'], [30, '30 giorni']]} scelto={m.m} onScegli={scegli} />,
+        f: inForza.length > 1 && <Righello classe="ana-modi" etichetta="Che cosa guardare" voci={inForza} scelto={m.f} onScegli={scegli} />,
     }[tab] || null;
     const corpo = manca ? <div className="ana-vuoto"><Palco {...ATLETA} /><p key={tab}>{VUOTO[tab]}</p></div>
         : <div className={'ana-v is-' + tab} key={tab + (m[tab] || '')}>
-            {tab === 'a' ? <Giorni log={log} />
-                : tab === 's' ? (m.s === 'fatica' ? <Fatica hist={log.hist} /> : <Serie hist={log.hist} />)
-                : tab === 'm' ? <Muscoli hist={log.hist} giorni={m.m} donna={donna} />
-                : tab === 'f' ? (m.f === 'massimi' ? <Massimi righe={righe} /> : <Forza righe={righe} />)
+            {tab === 'a' ? <Giorni log={log} getDoc={getDoc} />
+                : tab === 's' ? (m.s === 'fatica' ? <Fatica hist={log.hist} /> : <Serie l={sett} kg={m.s === 'kg'} />)
+                : tab === 'm' ? <Muscoli hist={log.hist} giorni={m.m} />
+                : tab === 'f' ? (m.f === 'massimi' ? <Massimi righe={righe} /> : <Forza righe={m.f === 'rip' ? rip : righe} rip={m.f === 'rip'} />)
                 : <Tabella log={log} docId={attiva.meta.docId} titolo={attiva.meta.title || 'Scheda'} weeks={attiva.weeks} />}
         </div>;
     return { corpo, comandi: <div className="ana-basso">{comandi}<Righello classe="ana-voci" etichetta="Che cosa" voci={VOCI} scelto={tab} onScegli={setTab} /></div> };
@@ -65,7 +68,7 @@ const quanto = (a) => (a.fatti === a.tot ? 'Finita il ' + fmtDay(a.last) : !a.in
 // Col retrò in prima vista c'è la scheda attiva (TrainDetail) con i tasti per le altre due. Tutto calcolato dal diario del telefono.
 export const Schede = ({ rt, docs, onOpen, onStart, vista0 = 'scheda', onBack }) => {
     const log = rt.log.get(), retro = useRetro(), [vista, setVista] = useState(vista0);   // 'scheda' | 'analisi' | 'archivio'
-    const { attiva, altre } = schedeDi(docs, rt.docs.get, log), analisi = useAnalisi(log, attiva);
+    const { attiva, altre } = schedeDi(docs, rt.docs.get, log), analisi = useAnalisi(log, attiva, rt.docs.get, docs);
     const torna = onBack || (() => setVista('scheda'));
     if (!retro && vista === 'archivio') return (
         <Scena t="Altre schede" classe="ana-schede" onBack={torna}>

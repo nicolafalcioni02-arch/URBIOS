@@ -1,8 +1,8 @@
 // Mare o montagna? Lei ha le onde nella pancia e la neve in testa, e diventa la parola toccata. La pancia e il sole restano gli stessi nei due mondi.
 // Mare: il dito fa le onde; dopo un po' passa una vela (rara: la coda di una balena). Montagna: il dito porta in giro il sole, la neve si scalda
-// e viene giù una slavina, poi riprende a nevicare (rara: fiocchi lime). Vesti: onde e cime diverse. La scelta non esce da qui.
+// e viene giù una slavina (rara: fiocchi lime). Vesti: onde e cime diverse. La scelta non esce da qui.
 import { fib, luce, sorte, dolce, tra, da, lim, oro, GIRO, VERDE, ONDA, LATTE, GLICINE } from '../figure/base.js';
-import { momento, soglia, insegui, senti } from './base.js';
+import { momento, finisci, soglia, insegui, senti } from './base.js';
 
 const AX = 1.55, AZ = 1.1, B = -.5, FONDO = .84, INCL = .4, CI = Math.cos(INCL), SI = Math.sin(INCL), PASSA = 1.25;
 const PANCIA = 1900, SOLE = 420, VELA = 560, GABBIANI = 120, SPRUZZI = 192, MANTO = 760, ABETI = 9, AGHI = 44, FIOCCHI = 170;
@@ -190,7 +190,7 @@ export const mareMonte = {
                 const prima = S.ang; S.ang += (S.meta - S.ang) * insegui(m.giu ? 11 : 3, dt); S.fatto += Math.abs(S.ang - prima) * .9;
                 S.mx = 1.4 * Math.cos(S.ang); S.my = -.3 + 1.82 * Math.sin(S.ang); const l = Math.hypot(S.mx, S.my + .2, .85); S.L[0] = S.mx / l; S.L[1] = (S.my + .2) / l; S.L[2] = .85 / l;
                 const k = S.frana < 0 ? -1 : c - S.frana; S.scossa = k < 0 ? 0 : .09 * dolce(k * 2) * Math.exp(-Math.max(0, k - 1.2) * 2.4);
-                if (k > .95 && !S.tonfo) { S.tonfo = true; senti('scoppio', .7); } if (k > FRANA) S.frana = -1;
+                if (k > .95 && !S.tonfo) { S.tonfo = true; senti('scoppio', .7); } if (k > FRANA) finisci(S, c);
             }
             if (S.w >= 1 && S.ora !== FERMO && (S.fatto > S.serve || S.gioco > 8.5)) {   // il finale: la vela, o la slavina
                 if (S.ora === MARE ? S.barca < 0 : S.frana < 0) { if (S.ora === MARE) S.barca = c; else { S.frana = c; S.tonfo = false; } senti('scossa', 1); }
@@ -220,7 +220,7 @@ function acqua(S, c, dt, v) {
         if (m.giu && dt) { const [X, Z] = dove(m.x, m.y), corsa = Math.min(3, Math.hypot(m.vx, m.vy)); spingi(X, Z, .17, -(3 + 9 * corsa) * dt); S.fatto += corsa * dt * .55; if (corsa > 1.2 && c > S.ultimo + .09) schizza(X, Z, .35 + .2 * corsa); }
     }
     const k = S.barca < 0 ? -1 : (c - S.barca) / VIAGGIO;
-    if (k >= 1) S.barca = -1;
+    if (k >= 1) finisci(S, c);
     else if (k >= 0) {
         if (S.rara) { const t = k * VIAGGIO; S.bx = -.1; S.bz = -.05; S.by = B; S.immersa = 1.15 - 1.12 * dolce((t - .2) / 1.3) + 1.2 * dolce((t - 3.9) / 1.1); S.piega = -.5 + .75 * dolce((t - .8) / 2.4) + .12 * Math.sin(t * 2); for (const [i, q] of [.55, 4.55].entries()) if (t >= q && t - dt < q) { spingi(-.1, -.05, .26, i ? -5 : 3.5); for (let n = 0; n < 5; n++) schizza(-.1 + (n - 2) * .12, .05 * (n % 2), 1.25); senti('goccia', 1); } }
         else { S.grande = 1.4 * dolce(k * 7) * dolce((1 - k) * 7); S.bx = -1.18 + 2.36 * k; S.bz = -.62 + .95 * k; S.by = B + .03 + leggi(T, S.bx, S.bz) * .8; const a = -.09 + Math.atan(e[1]) * .4 + .05 * Math.sin(c * 1.7); S.rc = Math.cos(a); S.rs = Math.sin(a); spingi(S.bx - .2 * S.grande, S.bz, .1, -2.4 * S.grande * dt); }

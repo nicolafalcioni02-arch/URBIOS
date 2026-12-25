@@ -26,9 +26,11 @@ export const Figure = ({ fig, sets, full, sel, onPick, label, colore, scuro }) =
     </svg>
 );
 
+// le due figure a filo del corpo (mani e piedi, più il bordo): stessa misura, e lo spazio attorno lo decide solo il foglio di stile
+const A_FILO = { mf: '47 94 634 1259', mb: '767 95 634 1259', ff: '-2 -2 645 1437', fb: '820 -2 645 1437' }, corpo = (k) => ({ ...DATA[k], vb: A_FILO[k] });
 export const BodyMap = ({ sets, full, sel, onPick, donna }) => (
     <div className="ana-corpo" onClick={() => onPick(null)}>
-        <Figure fig={DATA[donna ? 'ff' : 'mf']} sets={sets} full={full} sel={sel} onPick={onPick} label="Davanti" />
-        <Figure fig={DATA[donna ? 'fb' : 'mb']} sets={sets} full={full} sel={sel} onPick={onPick} label="Dietro" />
+        <Figure fig={corpo(donna ? 'ff' : 'mf')} sets={sets} full={full} sel={sel} onPick={onPick} label="Davanti" />
+        <Figure fig={corpo(donna ? 'fb' : 'mb')} sets={sets} full={full} sel={sel} onPick={onPick} label="Dietro" />
     </div>
 );

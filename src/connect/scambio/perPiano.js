@@ -15,6 +15,7 @@ export const vociScambio = async ({ db, patient, conDati, onRipristino, now = Da
     const nomeStudio = [db.utente?.nome, db.utente?.cognome].filter(Boolean).join(' ');
     const studio = { ...vociStudio({ db, chiave, pid, psk, nomeStudio }), visto: { rp: rp ? impronta(rp.pub) : '' } };
     if (!conDati) return [studio];
+    if (!rp && patient.dallApp) throw new Error('L’app di questo paziente non ha più la frase segreta: il diario non si può ridare al telefono. Resta qui, da leggere.');
     if (!rp) throw new Error('Non ho ancora ricevuto aggiornamenti da questo paziente: non c’è un diario da ridargli.');
     // gli allenamenti contano più dei pasti (lì ci sono i carichi): si stringono prima i pasti
     for (const [giorni, giorniPasti] of PERIODI) {
