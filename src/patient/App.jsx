@@ -1,15 +1,17 @@
 import React, { useEffect, useReducer, useRef, useState } from 'react';
 import { idbKv } from '../connect/persist/kv.js';
-import { hasVault, createPatientVault, unlockPatientVault, startPatient } from './runtime.js';
+import { hasVault, createPatientVault, unlockPatientVault, startPatient, scordaTelefono } from './runtime.js';
 import { Benvenuto } from './ui/Benvenuto.jsx';
+import { Galleria } from './ui/mondo/figure/Galleria.jsx';
+import { GalleriaMomenti } from './ui/GalleriaMomenti.jsx';
 import { Consent } from './ui/Consent.jsx';
-import { Passphrase } from './ui/Passphrase.jsx';
+import { Passphrase, Dimenticata } from './ui/Passphrase.jsx';
 import { Shell } from './ui/Shell.jsx';
-import { Riparo } from './ui/Riparo.jsx';
+import { Riparo, Guasto } from './ui/Riparo.jsx';
+import { leggiPasso, segnaPasso } from './ui/ingresso.js';
 import { Mondo } from './ui/mondo/Mondo.jsx';
 import { createDemoRuntime } from './demo.js';
-import { Note, Backdrop } from './ui/bits.jsx';
-import { setNome } from './ui/nome.js';
+import { Backdrop } from './ui/bits.jsx';
 import { useKeyboardInset } from '../hooks/useKeyboardInset.js';
 
 const kv = idbKv('urbios-patient');
@@ -23,7 +25,7 @@ const useIdleLock = (active, onLock) => {
         if (!active) return undefined;
         let last = Date.now();
         const bump = () => { last = Date.now(); };
-        const check = () => { if (Date.now() - last >= IDLE_MS) onLock(); };
+        const check = () => { if (Date.now() - last >= IDLE_MS) onLock(last + IDLE_MS); };   // da quando vale il blocco, anche se ce ne si accorge tardi
         const evs = ['pointerdown', 'keydown', 'touchstart'];
         evs.forEach((e) => window.addEventListener(e, bump, { passive: true }));
         const iv = setInterval(check, 5000);
@@ -63,11 +65,14 @@ export default function App() {
     const [view, setView] = useState({ name: 'home' });
     const [rt, setRt] = useState(null);
     const [consent, setConsent] = useState(null);
+    const [presenta, setPresenta] = useState(() => PROVA && /[?&]presenta\b/.test(window.location.search));   // `demo.html?presenta`: rivede il primo avvio
+    const figure = PROVA && /[?&]figure\b/.test(window.location.search);   // `demo.html?figure`: le figure animate, una per una
+    const momenti = PROVA && /[?&]momenti\b/.test(window.location.search);   // `demo.html?momenti`: i giochi di URBIOS
     const [, bump] = useReducer((x) => x + 1, 0);
     useKeyboardInset({ fermo: true });   // con la tastiera aperta le schermate si restringono a quello che si vede (app.css)
     const rtRef = useRef(null), resume = useRef(null);   // dove eri (solo in memoria, mai salvato): serve a rientrare in Live dopo il blocco
 
-    useEffect(() => { if (PROVA) { setRt(createDemoRuntime({ onChange: bump })); setView({ name: 'home' }); setStage('demo'); return; } hasVault(kv).then((v) => setStage(v ? 'unlock' : 'welcome')).catch(() => setStage('errore')); }, []);
+    useEffect(() => { if (PROVA) { setRt(createDemoRuntime({ onChange: bump })); setView({ name: 'home' }); setStage('demo'); return; } hasVault(kv).then((v) => setStage(v ? 'unlock' : leggiPasso() === 'consenso' ? 'consent' : 'welcome')).catch(() => setStage('errore')); }, []);
     // si chiude DOPO che le schermate si sono smontate: le bozze aperte (una nota) fanno in tempo a salvarsi
     useEffect(() => (rt?.stop ? () => { Promise.resolve(rt.stop()).catch(() => {}); } : undefined), [rt]);
     const open = async (master, c, passphrase) => {
@@ -81,7 +86,9 @@ export default function App() {
         setView({ name: 'home' });
         setStage('main');
     };
-    const lock = () => { if (stage === 'demo') { setRt(null); setStage('welcome'); return; } rtRef.current = null; setRt(null); setStage('unlock'); };
+    // il posto lasciato vale da quando l'app si è bloccata, non da quando l'allenamento è cominciato
+    const lock = (da) => { if (rtRef.current?.status().nonSalvato) { rtRef.current.log.update(() => {}); return; }   // bloccando si perderebbe ciò che è solo in memoria: si riprova a salvare
+        if (resume.current) resume.current = { ...resume.current, at: typeof da === 'number' ? da : Date.now() }; if (stage === 'demo') { setRt(null); setStage('welcome'); return; } rtRef.current = null; setRt(null); setStage('unlock'); };
     useIdleLock(stage === 'main', lock);
     useVersioneNuova(stage === 'welcome' || stage === 'unlock', resume);
 
@@ -89,24 +96,26 @@ export default function App() {
     const inMano = (stage === 'main' || stage === 'demo') && !!rt;
     return (
         <main className="pt-app">
-            <Backdrop light={stage !== 'main' && stage !== 'demo'} />
+            <Backdrop light={presenta || figure || momenti || (stage !== 'main' && stage !== 'demo')} />
             <Mondo>
-            {stage === 'errore' && <Note tone="warn">Non riesco a leggere i dati di questa app. Chiudila del tutto e riaprila.
-                <div className="pt-btns"><button type="button" className="pt-btn" onClick={() => window.location.reload()}>Riprova</button></div></Note>}
-            {stage === 'welcome' && <Benvenuto onStart={() => setStage('consent')} />}
+            {stage === 'errore' && <Guasto testo="Non riesco a leggere i dati. Riprova. Se non basta, chiudi l’app e riaprila." onRiprova={() => window.location.reload()} />}
+            {/* chi chiude a metà riprende da dove era (il consenso però si richiede) */}
+            {stage === 'welcome' && <Benvenuto da={PROVA ? '' : leggiPasso()} onPasso={PROVA ? undefined : segnaPasso} onStart={() => { if (!PROVA) segnaPasso('consenso'); setStage('consent'); }} />}
             {stage === 'consent' && <Consent onContinue={(c) => { setConsent(c); setStage('setup'); }} />}
-            {stage === 'setup' && <Passphrase mode="setup" onSubmit={async (p) => { const v = await createPatientVault(kv, p, consent); await open(v.master, v.consent, p); }} />}
-            {stage === 'unlock' && <Passphrase mode="unlock" onSubmit={async (p) => open(await unlockPatientVault(kv, p), undefined, p)}
+            {stage === 'setup' && <Passphrase mode="setup" onSubmit={async (p) => { const v = await createPatientVault(kv, p, consent); segnaPasso(''); await open(v.master, v.consent, p); }} />}
+            {stage === 'unlock' && view.name !== 'forgot' && <Passphrase mode="unlock" onSubmit={async (p, congedo) => { const m = await unlockPatientVault(kv, p); await congedo(); await open(m, undefined, p); }}
                 onForgot={() => setView({ name: 'forgot' })} />}
-            {stage === 'unlock' && view.name === 'forgot' && (
-                <Note tone="warn">Senza la passphrase i dati non si possono recuperare. Puoi cancellare questa app e riprendere il piano dal foglio con i QR o dal messaggio del professionista.
-                    <div className="pt-btns"><button type="button" className="pt-btn danger" onClick={async () => { resume.current = null; for (const k of ['vault', 'identity', 'state', 'anchor']) await kv.delete(k); setNome(''); setView({ name: 'home' }); setStage('welcome'); }}>Cancella e ricomincia</button></div></Note>
-            )}
-            {inMano && <Riparo key={view.name} onTogli={rt.togliPiani ? async () => { await rt.togliPiani(); resume.current = null; setView({ name: 'home' }); bump(); } : null}>
+            {stage === 'unlock' && view.name === 'forgot' && <Dimenticata onRiprova={() => setView({ name: 'home' })}
+                onCancella={async () => { resume.current = null; for (const k of ['vault', 'identity', 'state', 'anchor']) await kv.delete(k); scordaTelefono(); setView({ name: 'home' }); setStage('welcome'); }} />}
+            {inMano && figure && <Galleria />}
+            {inMano && momenti && <GalleriaMomenti />}
+            {inMano && !figure && !momenti && presenta && <Benvenuto onStart={() => setPresenta(false)} />}
+            {inMano && !figure && !momenti && !presenta && <Riparo key={view.name} onTogli={rt.togliPiani ? async () => { await rt.togliPiani(); resume.current = null; setView({ name: 'home' }); bump(); } : null}>
                 <Shell rt={rt} initial={resume.current} onWhere={(x) => { resume.current = x; }} onLock={lock}
-                    onForget={stage === 'demo' ? lock : async () => { resume.current = null; await rt.forgetAll(); setNome(''); rtRef.current = null; setRt(null); setStage('welcome'); }} />
+                    onForget={stage === 'demo' ? lock : async () => { resume.current = null; await rt.forgetAll(); scordaTelefono(); rtRef.current = null; setRt(null); setStage('welcome'); }} />
             </Riparo>}
             </Mondo>
+            {inMano && rt.status().nonSalvato && <p className="in-nonsalvato" role="alert">Non riesco a salvare. Libera un po’ di spazio sul telefono. <button type="button" onClick={() => rt.log.update(() => {})}>Riprova</button></p>}
         </main>
     );
 }

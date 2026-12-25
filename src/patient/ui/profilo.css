@@ -1,0 +1,75 @@
+/* «Il tuo peso» (Andamento.jsx) e le pagine del Profilo (Settings.jsx) */
+
+/* una voce leggera sotto il tasto */
+html body .mo button.an-voce { min-height: 46px; padding: 0 18px; border: 0; background: none; color: #3A3B44; font-size: 18px; font-weight: 400; }
+html body .mo button.an-voce:active { scale: .95; }
+html body .mo button.an-voce.is-via { color: #C2292E; }
+
+/* ---- Peso: la voce «Andamento», e il tasto spento finché non si è girata la ghiera ---- */
+.mo-peso .mo-basso { gap: 2px; }
+html body .mo-peso button.an-voce { transition: opacity .3s; }
+html body .mo-peso button.an-voce:disabled { opacity: 0; pointer-events: none; }
+.mo-peso .mo-sotto i { display: inline-block; font-style: normal; }
+.mo-peso .mo-sotto i.su { animation: mo-scuoti .5s; }
+html body .mo-peso button.mo-tasto { transition: background .35s, color .35s, box-shadow .35s; }
+html body .mo-peso.is-fermo button.mo-tasto { background: #fff; color: #A9ABB3; box-shadow: var(--alzo); }
+/* segnato: la ghiera si fa da parte mentre il numero diventa l'ultimo punto della strada */
+.mo-peso .mo-basso { transition: opacity .35s; }
+
+/* ---- Il tuo peso ---- */
+html body .mo.an { padding: 0 14px var(--pa-dock); }
+.an-scena { position: relative; flex: 1 1 0; min-height: 0; align-self: stretch; display: flex; align-items: center; }
+.an-dito { position: absolute; inset: 0; border-radius: 40px; touch-action: none; cursor: pointer; }
+.an-letto { flex: none; margin: 0 0 18px; display: flex; flex-direction: column; gap: 2px; font-variant-numeric: tabular-nums; }
+.an-letto b { font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -.035em; }
+.an-letto span { font-size: 17px; color: #4C4E58; }
+html body .mo .an-basso { gap: 4px; padding: 0 8px; box-sizing: border-box; }
+.an-basso .ag-cta:last-child { margin-bottom: 18px; }
+html body .mo button.an-dubbio { min-height: 44px; padding: 0 12px; border: 0; background: none; color: #3A3B44; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(23,24,27,.25); }
+/* l'elenco */
+.an.is-lista .an-scena { display: none; }
+.an.is-lista .mo-h p { display: none; }
+.an-lista { flex: 1 1 0; min-height: 0; align-self: stretch; margin: 0 -14px calc(0px - var(--pa-dock)); padding: 10px 24px calc(var(--pa-dock) + 24px); list-style: none; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; text-align: left; touch-action: pan-y; animation: dz-su .5s .2s var(--dz-molla) backwards;
+    -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - var(--pa-dock) - 26px), transparent calc(100% - var(--pa-dock) + 4px)); mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - var(--pa-dock) - 26px), transparent calc(100% - var(--pa-dock) + 4px)); }
+.an-lista::-webkit-scrollbar { display: none; }
+.an-lista li { display: flex; align-items: center; gap: 10px; min-height: 58px; }
+.an-lista li + li { border-top: 1px solid rgba(23,24,27,.09); }
+.an-lista span { flex: 1; min-width: 0; font-size: 17px; color: #4C4E58; }
+.an-lista small { display: block; font-size: 14px; color: #17181B; }
+.an-lista b { font-size: 19px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+html body .mo .an-lista button { flex: none; min-height: 46px; padding: 0 4px 0 12px; border: 0; background: none; color: #6B6D76; font-size: 15px; }
+.an-lista .is-sicuro span { color: #17181B; }
+html body .mo .an-lista button.an-si { color: var(--u-rosso, #C2292E); font-weight: 700; }
+
+/* ---- Informazioni e le sue pagine ---- */
+.pr-voci { display: flex; flex-direction: column; }
+html body .mo .pr-voci button { display: flex; align-items: center; justify-content: space-between; min-height: 62px; padding: 0 4px; border: 0; background: none; color: #17181B; font-size: 20px; font-weight: 400; text-align: left; animation: dz-su .5s var(--dz-molla) backwards; }
+html body .mo .pr-voci button + button { border-top: 1px solid rgba(23,24,27,.09); }
+.pr-voci button:nth-child(2) { animation-delay: .05s; } .pr-voci button:nth-child(3) { animation-delay: .1s; } .pr-voci button:nth-child(4) { animation-delay: .15s; }
+.pr-voci svg { flex: none; color: #8B8E98; }
+.mo.sc.sc-info .sc-palco { flex: 1 1 0; height: auto; min-height: 0; }
+.mo.sc.sc-info .sc-corpo { flex: none; margin-bottom: var(--pa-dock); padding: 6px 24px 10px; -webkit-mask-image: none; mask-image: none; }
+.mo.sc.sc-pagina .sc-palco { flex: 1 1 0; height: auto; min-height: 0; }
+.mo.sc.sc-pagina .sc-corpo { display: none; }
+.pr-basso { flex: none; align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: var(--pa-dock); padding: 4px 22px 0; }
+.pr-basso p { margin: 0 0 8px; max-width: 340px; font-size: 19px; line-height: 1.36; color: #17181B; text-wrap: balance; animation: dz-su .5s var(--dz-molla) backwards; }
+.pr-basso p + p { color: #4C4E58; font-size: 17px; animation-delay: .08s; }
+.pr-basso .ag-cta { margin-top: 12px; }
+.pr-basso .ag-cta:last-child { margin-bottom: 18px; }
+.mo .pr-testo { -webkit-user-select: text; user-select: text; animation: dz-su .5s .2s var(--dz-molla) backwards; }   /* prima lei si spegne, se no le si legge sopra */
+.pr-testo p { margin: 0 0 16px; font-size: 16px; line-height: 1.5; color: #3A3B44; }
+.pr-testo b { font-weight: 700; color: #17181B; }
+.pr-testo .pr-nota { color: #17181B; }
+.sc-chi .pt-ab-team { margin-top: 14px; }
+.sc-chi .pt-credits { text-align: center; }
+/* anche qui il posto per le code di g, p, q */
+.mo:is(.sc-pagina, .sc-info, .sc-privacy, .sc-chi) .sc-h h1 { margin-bottom: -.12em; padding-bottom: .12em; }
+
+@media (max-height: 700px) {
+    html body .mo button.an-voce { min-height: 44px; font-size: 16px; }
+    .mo-peso .mo-basso { gap: 0; }
+    .an-letto { margin-bottom: 10px; } .an-letto b { font-size: 27px; } .an-letto span { font-size: 15px; }
+    html body .mo .pr-voci button { min-height: 54px; font-size: 18px; }
+    .pr-basso p { font-size: 17px; margin-bottom: 6px; } .pr-basso p + p { font-size: 15.5px; } .pr-basso .ag-cta { margin-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .mo-peso .mo-basso, html body .mo-peso button.mo-tasto { transition: none; } }

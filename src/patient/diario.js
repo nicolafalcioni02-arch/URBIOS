@@ -28,7 +28,7 @@ export const raccogli = ({ log, documento, cosa, dal = null }) => {
         if (!data || !dentro(data) || !serie.length) return [];
         const doc = documento(docId), day = arr(arr(doc?.body?.settimane)[w]?.giorni)[d];
         return [{ id, data, scheda: s.nomi?.scheda || doc?.title || 'Scheda', sett: +w + 1, giorno: s.nomi?.giorno || day?.titolo || `Giorno ${+d + 1}`, min: Math.round((s.secs || 0) / 60),
-            esercizi: serie.map(([i, a]) => ({ n: s.nomi?.es?.[i] || day?.esercizi?.[i]?.nome || `Esercizio ${+i + 1}`, i: +i, serie: a })) }];
+            esercizi: serie.map(([i, a]) => ({ n: s.nomi?.es?.[i] || day?.esercizi?.[i]?.nome || `Esercizio ${+i + 1}`, i: +i, serie: a.map(({ il, ...x }) => x) })) }];
     });
     const pasti = !cosa.pasti ? [] : Object.entries(log.meals).flatMap(([id, r]) => {
         const [docId, d, m, data] = id.split('|');
@@ -45,7 +45,7 @@ export const raccogli = ({ log, documento, cosa, dal = null }) => {
         ...tl.notes.map((n) => ({ id: 'g' + n.at, il: n.at, tipo: 'generale', su: '', testo: n.t })),
         ...arr(tl.notePiano).map((n) => ({ id: n.id, il: n.il, tipo: n.tipo, su: n.su, testo: n.testo })),
     ].filter((n) => dentro(giorno(n.il)));
-    return { allenamenti, pasti, extra, pesi, note, controllo: tl.visit || null };
+    return { allenamenti, pasti, extra, pesi, note, controllo: (cosa.note && tl.visit) || null };
 };
 
 // Aggiunge senza sovrascrivere ciò che sul telefono c'è già. → quante voci sono tornate
@@ -59,7 +59,9 @@ export const applica = (log, d) => {
         n++;
         for (const e of a.esercizi) {
             const h = log.hist[e.n] || (log.hist[e.n] = []);
-            if (!h.some((x) => x.date === a.data)) { h.push({ date: a.data, sets: e.serie }); h.sort((x, y) => x.date.localeCompare(y.date)); h.splice(0, h.length - 12); }
+            // copie, mai le stesse serie della seduta: chi le cambia dopo tocca tutti e due i posti. Due sedute lo stesso giorno si sommano
+            const t = h.find((x) => x.date === a.data), sets = structuredClone(e.serie);
+            if (t) t.sets.push(...sets); else { h.push({ date: a.data, sets }); h.sort((x, y) => x.date.localeCompare(y.date)); h.splice(0, h.length - 400); }
             const ultima = h[h.length - 1].sets.at(-1);
             if (ultima?.kg !== undefined) log.last[e.n] = ultima.kg;
         }

@@ -1,0 +1,3 @@
+/* Ritocchi delle schermate con le figure di URBIOS */
+/* Messaggi: la firma sta al centro, non sotto il tasto «indietro» */
+.mo.ms .ag-riga { justify-content: center; }

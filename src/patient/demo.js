@@ -11,7 +11,7 @@ const GIORNI = [
     { titolo: 'Spalle e core', nota: '', esercizi: [ex('Military press', '3x8', '35', '90s'), ex('Alzate laterali', '3x15', '8', '45s'), ex('Plank', '3x1', '', '30s', { note: '40 secondi a serie.' })] },
 ];
 const DOCS = {
-    t1: { docId: 't1', kind: 'training', title: 'Scheda forza (prova)', rev: 2, at: 1793000000, body: { settimane: Array.from({ length: 8 }, (_, w) => {
+    t1: { docId: 't1', kind: 'training', title: 'Scheda forza (prova)', rev: 2, at: 1793000000, body: { sesso: 'F', settimane: Array.from({ length: 8 }, (_, w) => {
         const scarico = w % 4 === 3;
         return { titolo: `Settimana ${w + 1}`, scarico, nota: w === 0 ? 'Settimana di adattamento: lascia 2 ripetizioni di scorta.' : scarico ? 'Scarico: carichi al 70%.' : '', giorni: structuredClone(GIORNI) };
     }) } },

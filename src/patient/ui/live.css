@@ -1,0 +1,188 @@
+/* Allenamento dal vivo (Live.jsx). Lo schermo resta acceso per un'ora: fondo nero (sugli OLED il nero è spento), niente che si muove
+   sotto; chi preferisce lo rimette chiaro da «Altro». Una regola sola: quello che si tocca ha un fondo suo, il resto è testo. */
+.lv, .lv-f { --fondo: #fff; --t: #17181B; --t2: #4C4E58; --riga: rgba(23,24,27,.1); --riga2: rgba(23,24,27,.2); --si: #6F8B00; --luce: #9DC400; --tasto: #fff; --orlo: var(--alzo, 0 10px 22px -12px rgba(23,24,27,.35)), inset 0 0 0 1px rgba(23,24,27,.07); --tb: #17181B; --tt: #D9FD38; }
+.lv:not(.is-chiaro, .is-saluto, .is-fine), .lv-f.is-scuro { --fondo: #000; --t: #F4F5F7; --t2: #B6B9C2; --riga: rgba(255,255,255,.16); --riga2: rgba(255,255,255,.3); --si: #D9FD38; --luce: #D9FD38; --tasto: #1D1F24; --orlo: none; --tb: #D9FD38; --tt: #17181B; }
+.mo.lv { padding: calc(var(--sat) + 10px) 20px calc(24px + env(safe-area-inset-bottom)); color: var(--t); }
+.mo.lv:not(.is-saluto, .is-fine) { background: var(--fondo); }
+body:has(.lv:not(.is-chiaro, .is-saluto, .is-fine)) { background: #000 !important; }
+body:has(.lv:not(.is-saluto, .is-fine)) .pt-bg { display: none; }
+body:has(.lv:not(.is-saluto, .is-fine)) .mo-tela { opacity: 0 !important; }
+@keyframes lv-entra { from { opacity: 0; transform: translateY(12px); } }
+.lv-letta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* in cima: lei, a che punto si è, il tempo */
+.lv-su { flex: none; align-self: stretch; display: flex; align-items: center; gap: 12px; height: 48px; }
+.lv-logo { flex: none; color: var(--t); } .lv-fermo { flex: none; margin-bottom: 26px; color: var(--t); }
+/* si comincia: il logo grande al centro, un giro, poi vola al suo posto e compare la serie */
+.is-volo .lv-logo { position: relative; z-index: 2; animation: lv-vola 1.25s cubic-bezier(.7,0,.2,1) backwards; }
+@keyframes lv-vola { 0% { opacity: 0; transform: translate(calc(50vw - 34px), calc(42dvh - 30px)) scale(3.4) rotate(-200deg); } 45%, 52% { opacity: 1; transform: translate(calc(50vw - 34px), calc(42dvh - 30px)) scale(5) rotate(0); } 100% { transform: none; } }
+.mo.lv.is-volo { animation: lv-buio .45s ease-out; } @keyframes lv-buio { from { background: #fff; } }
+.is-volo :is(.lv-passi, .lv-su time, .lv-mezzo, .lv-basso) { animation: lv-entra .4s .95s cubic-bezier(.22,1,.36,1) backwards; }
+.lv-passi { flex: 1; min-width: 0; display: flex; gap: 5px; }
+.lv-passi i { flex: 1 1 0; min-width: 3px; height: 6px; border-radius: 3px; overflow: hidden; background: var(--riga); }
+.lv-passi i.is-qui { background: var(--riga2); }
+.lv-passi u { display: block; height: 100%; border-radius: 3px; background: var(--si); transition: width .5s cubic-bezier(.22,1,.36,1); }
+.lv-su time { flex: none; min-width: 46px; font-size: 16px; font-weight: 400; text-align: right; color: var(--t2); font-variant-numeric: tabular-nums; }
+
+/* al centro: la serie */
+.lv-mezzo { flex: 1 1 0; min-height: 0; align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; animation: lv-entra .34s cubic-bezier(.22,1,.36,1) backwards; }
+.lv-t { flex: none; margin: 0; font-size: 42px; line-height: 1.04; font-weight: 800; letter-spacing: -.045em; }
+.lv-serie { flex: none; margin: 0; font-size: 18px; font-weight: 400; color: var(--t2); }
+.lv-serie mark { margin-right: 6px; padding: 3px 11px 4px; border-radius: 999px; background: #D9FD38; color: #17181B; }
+.lv-pallini { flex: none; align-self: stretch; display: flex; justify-content: center; }
+.mo .lv-pallini button { flex: 0 1 38px; min-width: 0; height: 40px; padding: 0; border: 0; background: none; display: grid; place-items: center; touch-action: manipulation; }
+.lv-pallini i { width: 11px; height: 11px; border-radius: 50%; background: var(--riga2); transition: background .3s, scale .4s var(--dz-molla); }
+.lv-pallini i.is-qui { scale: 1.45; background: var(--t); }
+.lv-pallini i.is-fatta { background: var(--si); }
+.lv-pallini i.is-fatta.is-qui { scale: 1.1; box-shadow: 0 0 0 2px var(--fondo), 0 0 0 4px var(--t); }
+.lv-nome { flex: none; margin: 2px 0 0; font-size: 32px; line-height: 1.08; font-weight: 800; letter-spacing: -.035em; text-wrap: balance; overflow-wrap: anywhere; }
+.lv-nome.is-lungo { font-size: 24px; line-height: 1.14; }
+.mo.lv .pt-more { align-self: center; margin: 0; min-height: 36px; padding: 0 14px; background: none; font-size: 16px; font-weight: 400; color: var(--t2); }
+.lv-sotto { flex: none; margin: 8px 0 0; max-width: 100%; font-size: 17px; line-height: 1.3; font-weight: 400; color: var(--t2); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lv-numeri { flex: none; align-self: stretch; display: flex; justify-content: center; gap: 12px; margin: 18px 0 0; }
+.mo .lv-numeri button { flex: 1 1 0; min-width: 0; max-width: 190px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 14px 6px 12px; border: 0; border-radius: 30px; background: var(--tasto); box-shadow: var(--orlo); color: var(--t); touch-action: manipulation; transition: scale .2s var(--dz-molla); }
+.mo .lv-numeri button:active { scale: .95; }
+.lv-numeri b { display: flex; align-items: center; height: 74px; font-size: 80px; line-height: .92; font-weight: 800; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+.lv-numeri b.is-lungo { font-size: 52px; }
+.lv-numeri b.is-testo { font-size: 26px; line-height: 1.12; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.lv-numeri span svg { margin-left: 6px; vertical-align: -2px; opacity: .8; }
+.lv-numeri small { font-size: 14px; line-height: 1.3; color: var(--t2); }
+.lv-numeri span { min-height: 22px; font-size: 17px; line-height: 1.25; font-weight: 400; color: var(--t2); }
+.lv-rpe { flex: none; margin: 14px 0 0; font-size: 18px; line-height: 1.3; color: var(--t); } .lv-rpe b { font-size: 22px; font-weight: 700; color: var(--si); } .lv-rpe span { display: block; font-size: 16px; color: var(--t2); }
+.mo.lv .pt-tg { flex: none; box-sizing: border-box; width: 100%; max-width: 320px; margin: 20px 0 0; padding: 0; background: none; }
+.mo.lv .pt-tg.is-dark { --tb-a: #F4F5F7; } .mo.lv .pt-tg.is-dark .n0 { color: #F4F5F7; }
+.mo.lv .pt-tg .pt-tg-in { height: 46px; margin-top: 4px; }
+.mo.lv .pt-tg .pt-tg-b { height: 7px; margin-top: 12px; }
+
+/* in basso: una riga leggera, il tasto, le voci. Le misure sono fisse, così niente si sposta tra serie e riposo */
+.lv-basso { flex: none; align-self: stretch; display: flex; flex-direction: column; align-items: center; }
+.lv-spazio { flex: none; align-self: stretch; display: flex; align-items: center; justify-content: center; height: 60px; }
+.mo button.lv-riga { max-width: 100%; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--tasto); box-shadow: var(--orlo); font-size: 16px; font-weight: 400; color: var(--t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: lv-entra .3s backwards; }
+.lv-riga svg { margin-left: 6px; vertical-align: -3px; }
+.lv-riga u { font-weight: 700; color: var(--t); text-underline-offset: 3px; }
+.mo .ag-cta.lv-tasto { min-height: 76px; font-size: 24px; background: var(--tb); color: var(--tt); }
+.lv:not(.is-chiaro, .is-saluto, .is-fine) .ag-cta.lv-tasto { box-shadow: none; }
+.lv-voci { flex: none; align-self: stretch; display: flex; gap: 12px; margin-top: 12px; }
+.mo .lv-voci button { position: relative; flex: 1 1 0; min-width: 0; min-height: 58px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--tasto); box-shadow: var(--orlo); display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 18px; font-weight: 400; color: var(--t); touch-action: manipulation; }
+.mo .lv-voci button:active { scale: .96; }
+.lv-voci button > i { width: 8px; height: 8px; border-radius: 50%; background: var(--si); }
+
+/* URBIOS al centro */
+.lv-posto { flex: 1 1 0; align-self: stretch; min-height: 40px; touch-action: manipulation; }
+.mo button.lv-saluto { flex: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding: 0 0 12vh; border: 0; background: none; color: var(--t); }
+.lv-saluto h1 { margin: 0; font-size: 52px; font-weight: 800; letter-spacing: -.045em; }
+
+/* il riposo: la ghiera si spegne tacca per tacca; negli ultimi 5 secondi il numero si accende e pulsa, poi lo schermo diventa lime: «Tocca a te!» */
+.is-riposo .lv-mezzo { justify-content: space-evenly; }
+.lv-giro { position: relative; flex: 1 1 0; min-height: 150px; max-height: 292px; align-self: stretch; display: flex; justify-content: center; margin: 10px 0; }
+.is-conto .lv-giro { max-height: 330px; }
+.mo .lv-giro > button { position: absolute; bottom: 0; left: 0; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: var(--tasto); box-shadow: var(--orlo); font-size: 20px; font-weight: 400; color: var(--t); font-variant-numeric: tabular-nums; touch-action: manipulation; }
+.mo .lv-giro > button:last-child { left: auto; right: 0; }
+.mo .lv-giro > button:active { scale: .93; }
+.lv-ghiera { position: relative; height: 100%; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; container-type: size; }
+.lv-ghiera svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lv-ghiera line { stroke: var(--riga); stroke-linecap: round; transition: stroke .3s; }
+.lv-ghiera .is-accesa { stroke: var(--luce); } .lv-ghiera .is-testa { stroke: var(--t); }
+.lv-ghiera b { font-size: 40cqmin; line-height: .98; font-weight: 800; letter-spacing: -.055em; font-variant-numeric: tabular-nums; } .lv-ghiera b.is-lungo { font-size: 29cqmin; line-height: 1.2; }
+.lv-ghiera span { min-height: 1.25em; font-size: max(15px, 7cqmin); line-height: 1.25; color: var(--t2); }
+.is-ora .lv-ghiera :is(b, span:first-of-type) { color: var(--si); }
+.is-ora .lv-ghiera b { animation: lv-batte .4s cubic-bezier(.22,1,.36,1); }
+@keyframes lv-batte { from { scale: 1.22; } }
+.mo button.lv-via { flex: 1; align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 0 8vh; border: 0; background: none; color: #17181B; animation: lv-entra .3s backwards; }
+.mo.lv.is-tocca { background: #D9FD38; transition: background .25s; }
+.lv-via strong { font-size: 54px; line-height: 1; font-weight: 800; letter-spacing: -.045em; }
+.lv-via b { font-size: 24px; line-height: 1.2; font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; } .lv-via span { font-size: 20px; }
+.lv-fatica { flex: none; width: 100%; max-width: 360px; margin: 14px auto 0; }
+.lv-fatica p { margin: 0; font-size: 18px; font-weight: 400; color: var(--t); }
+.lv-fatica p span { color: var(--t2); }
+.lv-fatica > div { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.mo .lv-fatica button { flex: 1 1 0; max-width: 56px; height: 50px; padding: 0; border: 0; border-radius: 999px; background: var(--tasto); box-shadow: var(--orlo); display: grid; place-items: center; font-size: 21px; font-weight: 600; color: var(--t); font-variant-numeric: tabular-nums; touch-action: manipulation; }
+.mo .lv-fatica button.is-on { background: var(--tb); color: var(--tt); }
+.lv-fatica small { display: flex; justify-content: space-between; margin-top: 4px; padding: 0 6px; font-size: 15px; color: var(--t2); }
+.lv-poi { flex: none; margin: 0; max-width: 100%; display: flex; flex-direction: column; gap: 2px; font-size: 17px; line-height: 1.25; color: var(--t2); }
+.lv-poi b { font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; color: var(--t); text-wrap: balance; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lv-pronti { flex: none; height: 76px; margin: 0; display: grid; place-items: center; font-size: 23px; font-weight: 400; color: var(--t2); }
+
+/* tastierino */
+.lv-pad { justify-content: flex-end; }
+.lv-pad h2 { flex: none; margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.035em; }
+.lv-battuto { flex: 1 1 0; min-height: 84px; max-height: 150px; align-self: stretch; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.lv-battuto output { min-width: 150px; font-size: 76px; line-height: 1; font-weight: 800; letter-spacing: -.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lv-battuto output.is-prima { color: var(--t2); }
+.lv-battuto small { font-size: 24px; font-weight: 400; letter-spacing: 0; color: var(--t2); }
+.mo .lv-battuto button { flex: none; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--tasto); box-shadow: var(--orlo); color: var(--t); touch-action: manipulation; }
+.lv-tasti { flex: none; align-self: stretch; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.mo .lv-tasti button { height: clamp(48px, 7.8dvh, 66px); padding: 0; border: 0; border-radius: 22px; background: var(--tasto); box-shadow: var(--orlo); color: var(--t); font-size: 29px; font-weight: 600; touch-action: manipulation; }
+.mo .lv-tasti button:active { scale: .88; }
+.mo .lv-tasti button.is-testo { font-size: 17px; font-weight: 400; color: var(--t2); }
+
+/* fine, manca ancora, pausa */
+:is(.is-pausa, .is-manca, .is-bene, .is-fine) > :is(.lv-t, .lv-frase, .lv-manca, .lv-basso) { animation: lv-entra .4s cubic-bezier(.22,1,.36,1) backwards; }
+:is(.is-pausa, .is-manca, .is-bene) > .lv-t { margin-top: 26px; }
+.lv-frase { flex: none; max-width: 330px; margin: 0 0 18px; font-size: 22px; line-height: 1.3; font-weight: 400; color: var(--t); text-wrap: balance; overflow-wrap: anywhere; }
+.is-fine > .lv-frase { min-height: 58px; transition: opacity .5s .5s; }
+.lv-frase.is-dopo { opacity: 0; }
+.lv-manca { flex: none; list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; max-width: 100%; }
+.lv-manca li { display: flex; flex-direction: column; }
+.lv-manca b { font-size: 22px; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lv-manca span { font-size: 18px; color: var(--t2); }
+
+/* i fogli */
+.lv-foglio { text-align: left; }
+.lv-elenco, .lv-volta ol { list-style: none; margin: 0; padding: 0; }
+.lv-elenco li + li, .lv-volta + .lv-volta { border-top: 1px solid var(--riga); }
+.lv-elenco button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 6px 2px; border: 0; background: none; color: var(--t); font: inherit; text-align: left; cursor: pointer; }
+.lv-elenco b { flex: 1; min-width: 0; font-size: 18px; line-height: 1.25; font-weight: 400; overflow-wrap: anywhere; }
+.lv-elenco svg { flex: none; color: var(--si); }
+.lv-elenco [aria-current] :is(b, span) { color: var(--si); }
+.lv-elenco button.lv-dopoqui { width: auto; min-height: 48px; gap: 10px; margin: 0 0 12px; padding: 0 18px; border-radius: 999px; background: var(--tasto); box-shadow: var(--orlo); font-size: 16px; } .lv-elenco .lv-dopoqui svg { color: inherit; }
+.lv-elenco span { flex: none; font-size: 16px; color: var(--t2); font-variant-numeric: tabular-nums; }
+.lv-elenco span svg { display: block; color: var(--si); }
+.lv-foglio h3 { margin: 22px 0 6px; font-size: 15px; font-weight: 400; color: var(--t2); }
+.lv-foglio p.lv-di { margin: 0; font-size: 17px; line-height: 1.35; text-align: center; color: var(--t2); overflow-wrap: anywhere; }
+.lv-azioni { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-bottom: 6px; }
+.lv-azioni button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 0; border: 0; background: none; color: var(--t); font: inherit; font-size: 15px; font-weight: 400; cursor: pointer; }
+.lv-azioni i { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: var(--tasto); box-shadow: var(--orlo); }
+/* il foglio scuro, con dentro le note (scambio.css) */
+html:not([data-look='retro']) body:has(.pt-main) .pt-dsheet.is-scuro { --ink: #F4F5F7; --muted: #B6B9C2; --line: rgba(255,255,255,.16); --surface: #1D1F24; --soft: #1D1F24; background: #0D0E10 !important; color: var(--t); }
+html:not([data-look='retro']) body:has(.pt-main) .pt-dsheet.is-scuro > header { background: #0D0E10 !important; }
+html:not([data-look='retro']) body:has(.pt-main) .pt-dsheet.is-scuro.is-scuro::after { background: linear-gradient(rgba(13,14,16,0), #0D0E10) !important; }
+html:not([data-look='retro']) body:has(.pt-main) .pt-ov:has(> .is-scuro) .pt-ov-back { background: rgba(0,0,0,.6); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:not([data-look='retro']) body:has(.pt-main) .pt-dsheet.is-scuro .pt-round { background: var(--tasto) !important; box-shadow: none !important; color: var(--t); }
+html:not([data-look='retro']) body .pt-dsheet.is-scuro :is(.pt-round, .np button.np-nuova, .np button.np-x, .np button.np-no, .np textarea.pt-input) { background: var(--tasto); box-shadow: none; color: var(--t); border-color: transparent; }
+html:not([data-look='retro']) body .pt-dsheet.is-scuro .np button.np-si { background: #D9FD38; color: #17181B; }
+html:not([data-look='retro']) body .pt-dsheet.is-scuro .np-n { border-color: var(--riga); } .is-scuro .np-n small { color: var(--t2); }
+html:not([data-look='retro']) body .pt-dsheet.lv-f :is(.np-nuova, .np-n p, .np-n small, .np-no) { font-weight: 400; }
+.lv-foto { position: relative; aspect-ratio: 3 / 2; border-radius: 26px; overflow: hidden; background: var(--tasto); }
+.lv-foglio p.lv-come { margin: 18px 0 0; font-size: 19px; line-height: 1.4; text-align: center; text-wrap: balance; color: var(--t); overflow-wrap: anywhere; }
+.lv-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lv-foto.is-mossa img + img { animation: sch-mossa 2.6s ease-in-out infinite; }
+.lv-foglio .lv-detto h3 { margin: 20px 0 2px; color: var(--si); }
+.lv-foglio .lv-detto p { margin: 0; font-size: 20px; line-height: 1.4; font-weight: 400; color: var(--t); overflow-wrap: anywhere; }
+html:not([data-look='retro']) body:has(.pt-main) .pt-dsheet.lv-f .np { margin: 26px 0 0; }
+html:not([data-look='retro']) body:has(.pt-main) .pt-dsheet.lv-f .np button.np-nuova { min-height: 62px; border: 0; background: var(--tb); color: var(--tt); font-size: 18px; }
+.lv-foglio p.lv-vecchia { margin: 8px 0 0; font-size: 16px; line-height: 1.4; color: var(--t2); overflow-wrap: anywhere; }
+.lv-volta { display: flex; gap: 18px; padding: 14px 0; }
+.lv-volta > b { flex: none; width: 52px; font-size: 17px; line-height: 1.5; }
+.lv-volta ol { flex: 1; min-width: 0; }
+.lv-volta li { display: flex; justify-content: space-between; gap: 12px; font-size: 17px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.lv-volta em { flex: none; font-style: normal; color: var(--t2); }
+
+@media (max-height: 700px) {
+    .mo.lv { padding-left: 16px; padding-right: 16px; }
+    .lv-su { height: 42px; }
+    .lv-t { font-size: 34px; } .lv-nome { font-size: 27px; } .lv-nome.is-lungo { font-size: 21px; }
+    .mo .lv-pallini button { height: 34px; }
+    .lv-numeri { margin-top: 8px; } .mo .lv-numeri button { padding: 8px 6px; } .lv-numeri b { height: 58px; font-size: 62px; } .lv-numeri b.is-lungo { font-size: 44px; } .lv-numeri b.is-testo { font-size: 23px; }
+    .mo.lv .pt-tg { margin-top: 10px; } .mo.lv .pt-tg .pt-tg-in { height: 34px; }
+    .lv-sotto { margin-top: 5px; font-size: 16px; }
+    .lv-spazio { height: 52px; } .lv-poi b { font-size: 18px; } .lv-poi { font-size: 16px; } .lv-fatica { margin-top: 4px; } .mo .lv-fatica button { height: 44px; } .lv-fatica > div { margin-top: 4px; } .lv-fatica small { display: none; }
+    .mo.lv { padding-bottom: calc(16px + env(safe-area-inset-bottom)); } .mo .ag-cta.lv-tasto { min-height: 64px; } .mo .lv-voci button { min-height: 50px; } .lv-voci { margin-top: 10px; }
+    .is-fine > .lv-frase { font-size: 20px; min-height: 52px; margin-bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .lv-mezzo, .mo button.lv-riga, .mo.lv > * { animation: none !important; } .lv-foto.is-mossa { aspect-ratio: 3 / 4; } .lv-foto.is-mossa img { height: 50%; } .lv-foto.is-mossa img + img { top: 50%; animation: none; } .is-fine > .lv-frase { transition: none; } }
+
+/* sotto URBIOS che chiacchiera a fine allenamento (Shell.jsx) */
+/* staccata dalle risposte e più leggera, così non si sbaglia tocco */
+.pt-main.lv-poi-chi .mo.ch { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+button.lv-dopo { position: absolute; z-index: 2; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); translate: -50% 0; min-width: 88px; min-height: 46px; border: 0; background: none; font: inherit; font-size: 17px; font-weight: 400; color: #5E6068; cursor: pointer; }

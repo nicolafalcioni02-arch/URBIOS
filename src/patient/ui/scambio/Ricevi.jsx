@@ -1,31 +1,35 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { startScan } from '../../scan.js';
 import { ePezzo, creaRaccolta, daTesto } from '../../../connect/offline/formato.js';
-import { Icon, Note, Attrezzi } from '../bits.jsx';
+import { Icon } from '../bits.jsx';
 import { telBello, aChi } from '../studio.js';
 import { useRetro } from '../../aspetto.js';
 import { Palco, useMondo } from '../mondo/Mondo.jsx';
-import { fumetti } from '../mondo/fumetti.js';
-import { spunta } from '../mondo/aeroplano.js';
+import { fumetti, spunta, inApp } from '../mondo/figure/index.js';
+
+const FUMETTI = inApp(fumetti, { largo: 1.35, alto: 1.2 }), SPUNTA = inApp(spunta, { largo: 1.5, alto: 1.4 });
 
 // «Ricevi», dentro Messaggi: il messaggio incollato, i QR del foglio, il diario da riavere. Tutto succede qui.
 // Nessun collegamento: entra solo ciò che il paziente ha copiato o inquadrato.
-const NON_VALIDO = 'Non è un piano di URBIOS, oppure manca un pezzo: copia tutto il messaggio.';
+const PEZZO = 'Manca un pezzo del messaggio. Tienilo premuto e scegli «Copia», senza selezionare a mano.';
+const NIENTE = 'Qui non c’è il piano. Copia tutto il messaggio del professionista e torna qui.';
+const ROVINATO = 'Questo foglio non si legge bene. Riprova con più luce, o chiedi il piano in un messaggio.';
 const MIO = 'Questo è il messaggio che hai mandato tu. Copia quello del piano, che ti ha mandato il professionista.';
-const perche = (testo) => (testo.includes('URBIOSR:') ? MIO : NON_VALIDO);
+const perche = (testo) => (testo.includes('URBIOSR:') ? MIO : testo.includes('URBIOS1:') ? PEZZO : NIENTE);
 const nomi = (kinds) => (kinds.length > 1 ? 'la dieta e l’allenamento' : kinds[0] === 'diet' ? 'la dieta' : 'l’allenamento');
 
-export const Ricevi = ({ rt, daRecuperare, onGuarda }) => {
-    const [fase, setFase] = useState(daRecuperare ? 'recupero' : 'pronto'); // pronto | foto | incolla | cambio | fatto | recupero | butto | recuperato
+// `foto`: si apre già con la fotocamera accesa. `onGuarda(kinds)`: cosa è appena arrivato ('diet', 'training'), o niente dopo il diario.
+export const Ricevi = ({ rt, daRecuperare, foto, onGuarda }) => {
+    const [fase, setFase] = useState(daRecuperare ? 'recupero' : foto ? 'foto' : 'pronto'); // pronto | foto | buio | incolla | cambio | fatto | recupero | butto | recuperato
     const [testo, setTesto] = useState(''), [err, setErr] = useState('');
     const [presi, setPresi] = useState(null), [esito, setEsito] = useState(null), [cambio, setCambio] = useState(null);
     const [p, setP] = useState(''), [vedi, setVedi] = useState(false), [attendo, setAttendo] = useState(false), [quante, setQuante] = useState(0);
-    const video = useRef(null), campo = useRef(null), raccolta = useRef(null), occupato = useRef(false);
+    const video = useRef(null), raccolta = useRef(null), occupato = useRef(false);
     const mondo = useMondo(), retro = useRetro();
     const { studio, ripristinoInAttesa } = rt.scambio.stato();
     const torna = () => { setErr(''); setTesto(''); setCambio(null); setFase('pronto'); };
 
-    const importa = async (bytes, destinatario) => {
+    const importa = async (bytes, destinatario, daFoglio) => {
         if (occupato.current) return;
         occupato.current = true;
         setErr('');
@@ -37,7 +41,7 @@ export const Ricevi = ({ rt, daRecuperare, onGuarda }) => {
             else if (r.ripristino) setFase('recupero');
             else if (!r.nuovi && destinatario !== 'nuovo') { setFase('pronto'); setErr(r.vecchi ? 'Hai già un piano più nuovo di questo.' : 'Questo piano ce l’hai già.'); }
             else { setEsito({ ...r, destinatario }); setFase('fatto'); mondo.scoppio(1.3); }
-        } catch { setFase('pronto'); setErr(NON_VALIDO); }
+        } catch { setFase('pronto'); setErr(daFoglio ? ROVINATO : PEZZO); }
         occupato.current = false;
     };
     const prova = (t) => { const b = daTesto(t); if (b) importa(b); else setErr(perche(t)); };
@@ -53,10 +57,11 @@ export const Ricevi = ({ rt, daRecuperare, onGuarda }) => {
     const letto = (bytes) => {
         if (!ePezzo(bytes)) return false;   // altri quadratini (quello per scaricare l'app sta sullo stesso foglio): si continua
         const r = (raccolta.current ||= creaRaccolta()).aggiungi(bytes);
-        setPresi({ quanti: r.quanti, presi: r.presi });
+        // il numero sta nel quadratino stesso (e stampato sul foglio); se il foglio è un altro si riparte
+        setPresi((x) => { const numeri = new Set(r.presi > 1 ? x?.numeri : []).add(bytes[6] + 1); return { ultimo: bytes[6] + 1, numeri, manca: Array.from({ length: r.quanti }, (_, i) => i + 1).find((n) => !numeri.has(n)) }; });
         if (navigator.vibrate) navigator.vibrate(40);
         if (r.presi < r.quanti) return false;
-        if (r.bytes) importa(r.bytes); else { setFase('pronto'); setErr(NON_VALIDO); }
+        if (r.bytes) importa(r.bytes, undefined, true); else { setFase('pronto'); setErr(ROVINATO); }
         return true;
     };
     const inquadra = () => { setErr(''); setPresi(null); raccolta.current = null; setFase('foto'); };
@@ -66,7 +71,7 @@ export const Ricevi = ({ rt, daRecuperare, onGuarda }) => {
         let stop = null, gone = false;
         startScan(video.current, (t, b) => !gone && letto(b))
             .then((s) => { if (gone) s(); else stop = s; })
-            .catch(() => { if (!gone) { setFase('incolla'); setErr('Non riesco ad aprire la fotocamera. Puoi incollare il messaggio qui sotto.'); } });
+            .catch(() => { if (!gone) setFase('buio'); });
         return () => { gone = true; if (stop) stop(); };
     }, [fase]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -75,34 +80,42 @@ export const Ricevi = ({ rt, daRecuperare, onGuarda }) => {
         if (!p || attendo) return;
         setErr(''); setAttendo(true);
         try { setQuante(await rt.scambio.ripristina(p)); setP(''); setFase('recuperato'); mondo.scoppio(1.3); }
-        catch (x) { setErr(x.message === 'PASSPHRASE' ? 'Non è quella. Prova con la passphrase che usavi quando hai mandato l’ultimo aggiornamento.' : 'Non riesco a recuperare il diario. Chiedi ' + aChi(studio) + ' di mandarti di nuovo il messaggio.'); }
+        catch (x) { setErr(x.message === 'PASSPHRASE' ? 'Non è quella. Prova con la frase che usavi quando hai mandato l’ultimo aggiornamento.' : 'Non riesco a recuperare il diario. Chiedi ' + aChi(studio) + ' di mandarti di nuovo il messaggio.'); }
         setAttendo(false);
     };
 
-    const scena = (chiave, crea, etichetta) => (retro ? <div className="mo-palco" /> : <Palco chiave={chiave} crea={crea} vortice={.6} etichetta={etichetta} />);
+    const scena = (figura, etichetta = figura.etichetta) => (retro ? <div className="mo-palco" /> : <Palco {...figura} etichetta={etichetta} />);
     const nuovo = cambio?.nome || 'un altro professionista', prima = cambio?.prima?.nome || 'quello di prima';
     const alNuovo = cambio?.nome ? 'a ' + cambio.nome : 'al nuovo professionista';
     const tel = (t) => (t ? <small>{telBello(t)}</small> : null);
-    const errore = err && <Note tone="bad">{err}</Note>;
+    const errore = err && <p className="ag-passo is-err" role="alert">{err}</p>;
 
     if (fase === 'foto') return (
         <>
             <div className="ms-foto"><video ref={video} className="pt-video" muted playsInline /></div>
             <div className="ag-sotto">
-                <p className="ag-passo" role="status">{!presi ? 'Tieni fermo il telefono su un quadrato del foglio.'
-                    : <>{presi.presi === 1 ? 'Preso' : 'Presi'} <b>{presi.presi} di {presi.quanti}</b>: ora il prossimo.</>}</p>
+                <p className="ag-passo" role="status">{!presi?.manca ? 'Tieni fermo il telefono su un quadrato del foglio.' : <>Preso il numero {presi.ultimo}. Ora inquadra il <b>numero {presi.manca}</b>.</>}</p>
                 <button type="button" className="ag-scrivi" onClick={torna}>Annulla</button>
+            </div>
+        </>
+    );
+    // la fotocamera non si apre (permesso negato, o occupata): chi ha il foglio non ha un messaggio da incollare
+    if (fase === 'buio') return (
+        <>
+            {scena(FUMETTI)}
+            <div className="ag-sotto">
+                <p className="ag-passo" role="alert"><b>Non riesco ad aprire la fotocamera.</b> Permettila nelle impostazioni del telefono, oppure chiedi {aChi(studio)} di mandarti il piano in un messaggio.</p>
+                <button type="button" className="ag-cta" onClick={inquadra}>Riprova</button>
+                <div className="ag-altri"><button type="button" onClick={torna}>Indietro</button></div>
             </div>
         </>
     );
     if (fase === 'incolla') return (
         <>
-            {scena('fumetti', fumetti, 'Due fumetti')}
+            {scena(FUMETTI)}
             <div className="ag-sotto">
-                <p className="ag-passo">Tieni premuto nel riquadro e scegli <b>Incolla</b>.</p>
-                <textarea ref={campo} className="pt-input ag-nota ms-codice" rows={3} aria-label="Messaggio con il piano" placeholder="Il messaggio del piano" value={testo} autoComplete="off" spellCheck="false" onChange={(e) => scrivi(e.target.value)} />
-                <Attrezzi campo={campo} valore={testo} onValore={scrivi} />
-                {errore}
+                {errore || <p className="ag-passo">Tieni premuto nel riquadro e scegli <b>Incolla</b>.</p>}
+                <textarea className="pt-input ag-nota ms-codice" rows={3} aria-label="Messaggio con il piano" placeholder="Il messaggio del piano" value={testo} autoComplete="off" spellCheck="false" onChange={(e) => scrivi(e.target.value)} />
                 <button type="button" className="ag-cta" disabled={!testo.trim()} onClick={() => prova(testo)}>Aggiungi il piano</button>
                 <div className="ag-altri"><button type="button" onClick={torna}>Indietro</button></div>
             </div>
@@ -119,7 +132,7 @@ export const Ricevi = ({ rt, daRecuperare, onGuarda }) => {
             ) : (
                 <>
                     <p className="ag-passo">Questo piano arriva da <b>{nuovo}</b>. Finora i tuoi aggiornamenti andavano a <b>{prima}</b>. A chi li mandi da ora?</p>
-                    <button type="button" className="cb" onClick={() => importa(cambio.bytes, 'nuovo')}><b>{alNuovo.charAt(0).toUpperCase() + alNuovo.slice(1)}</b>{tel(cambio.tel)}<span>Aggiungo il piano e da ora scrivi a lui</span></button>
+                    <button type="button" className="cb" onClick={() => importa(cambio.bytes, 'nuovo')}><b>{alNuovo.charAt(0).toUpperCase() + alNuovo.slice(1)}</b>{tel(cambio.tel)}<span>Aggiungo il piano e gli aggiornamenti vanno qui</span></button>
                     <button type="button" className="cb" onClick={() => importa(cambio.bytes, 'lascia')}><b>Resto con {prima}</b>{tel(cambio.prima?.tel)}<span>Aggiungo solo il piano</span></button>
                     <p className="cb-nota">Scegli il nuovo solo se è davvero il tuo professionista.</p>
                 </>
@@ -129,26 +142,26 @@ export const Ricevi = ({ rt, daRecuperare, onGuarda }) => {
     );
     if (fase === 'fatto' && esito) return (
         <>
-            {scena('spunta', spunta, 'Spunta: fatto')}
+            {scena(SPUNTA)}
             <div className="ag-sotto" role="status">
                 <p className="ag-passo is-fine">{esito.nuovi ? <>Fatto! Ho aggiunto <b>{nomi(esito.kinds)}</b>.</> : 'Fatto!'}{esito.destinatario === 'nuovo' && cambio?.tipo !== 'persona' ? <> Da ora i tuoi aggiornamenti vanno <b>{alNuovo}</b>.</> : null}</p>
-                <button type="button" className="ag-cta" onClick={onGuarda}>Guarda</button>
+                <button type="button" className="ag-cta" onClick={() => onGuarda(esito.kinds)}>Guarda</button>
                 <div className="ag-altri"><button type="button" onClick={torna}>Ricevi altro</button></div>
             </div>
         </>
     );
     if (fase === 'recuperato') return (
         <>
-            {scena('spunta', spunta, 'Spunta: fatto')}
+            {scena(SPUNTA)}
             <div className="ag-sotto" role="status">
-                <p className="ag-passo is-fine">Bentornato! {quante === 0 ? 'Era già tutto qui.' : quante === 1 ? 'Ho rimesso al suo posto 1 cosa del tuo diario.' : <>Ho rimesso al loro posto <b>{quante} cose</b> del tuo diario.</>}</p>
-                <button type="button" className="ag-cta" onClick={onGuarda}>Guarda</button>
+                <p className="ag-passo is-fine">Rieccoti! {quante === 0 ? 'Era già tutto qui.' : quante === 1 ? 'Ho rimesso al suo posto 1 cosa del tuo diario.' : <>Ho rimesso al loro posto <b>{quante} cose</b> del tuo diario.</>}</p>
+                <button type="button" className="ag-cta" onClick={() => onGuarda()}>Guarda</button>
             </div>
         </>
     );
     if (fase === 'butto') return (
         <>
-            {scena('fumetti', fumetti, 'Due fumetti')}
+            {scena(FUMETTI)}
             <div className="ag-sotto">
                 <p className="ag-passo">Il diario arrivato con il messaggio viene tolto. Per riaverlo dovrai richiederlo {aChi(studio)}.</p>
                 <button type="button" className="ag-cta" onClick={() => setFase('recupero')}>No, torno indietro</button>
@@ -158,11 +171,11 @@ export const Ricevi = ({ rt, daRecuperare, onGuarda }) => {
     );
     if (fase === 'recupero') return (
         <>
-            {scena('fumetti', fumetti, 'Due fumetti')}
+            {scena(FUMETTI)}
             <form className="ag-sotto" onSubmit={recupera}>
-                <p className="ag-passo">C’è il diario che avevi mandato. Scrivi la passphrase che usavi allora.</p>
+                <p className="ag-passo">C’è il diario che avevi mandato. Scrivi la frase segreta che usavi allora.</p>
                 <div className={'pt-pw ms-pw' + (err ? ' is-bad' : '')}>
-                    <input className="pt-input" type={vedi ? 'text' : 'password'} aria-label="La passphrase che usavi" placeholder="Quella che usavi" autoComplete="current-password" autoCapitalize="none" autoCorrect="off" value={p} onChange={(e) => { setP(e.target.value); setErr(''); }} />
+                    <input className="pt-input" type={vedi ? 'text' : 'password'} aria-label="La frase segreta che usavi" placeholder="Quella che usavi" autoComplete="current-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={p} onChange={(e) => { setP(e.target.value); setErr(''); }} />
                     <button type="button" className="pt-pw-e" aria-label={vedi ? 'Nascondi' : 'Mostra'} onClick={() => setVedi(!vedi)}><Icon name={vedi ? 'eyeoff' : 'eye'} size={22} /></button>
                 </div>
                 {errore}
@@ -173,12 +186,11 @@ export const Ricevi = ({ rt, daRecuperare, onGuarda }) => {
     );
     return (
         <>
-            {scena('fumetti', fumetti, 'Due fumetti: un messaggio che arriva e uno che parte')}
+            {scena(FUMETTI, 'Due fumetti: un messaggio che arriva e uno che parte')}
             <div className="ag-sotto">
-                {errore || <p className="ms-come">In WhatsApp <b>copia</b> il messaggio del piano, poi tocca qui: fa tutto da sé.</p>}
-                <button type="button" className="ag-cta" onClick={incolla}><Icon name="paste" size={24} />Incolla il messaggio</button>
-                <button type="button" className="ag-scrivi" onClick={inquadra}><Icon name="qr" size={18} />Inquadra un QR</button>
-                {ripristinoInAttesa && <div className="ag-altri"><button type="button" onClick={() => setFase('recupero')}>Recupera il mio diario</button></div>}
+                {errore || <p className="ms-come"><b>Copia</b> il messaggio, poi tocca qui.</p>}
+                <button type="button" className="ag-cta" onClick={incolla}><Icon name="paste" size={24} />Incolla</button>
+                <div className="ag-altri"><button type="button" onClick={inquadra}>Inquadra un QR</button>{ripristinoInAttesa && <button type="button" onClick={() => setFase('recupero')}>Recupera il mio diario</button>}</div>
             </div>
         </>
     );

@@ -20,7 +20,7 @@ export const documentoDaPiano = ({ db, patient, kind, source }) => {
         });
     }
     return trainingToDocument({
-        scheda: source.scheda, summarizeSets, minuti: (nome) => !!nome && !!isCardio({ name: nome }),
+        scheda: source.scheda, summarizeSets, sesso: patient?.sesso, minuti: (nome) => !!nome && !!isCardio({ name: nome }),
         // lo stesso numero che si vede in grigio nella riga della serie
         caricoDi: (nome, pct) => loadFromPct(oneRmFor(getMassimali(patient), nome), parseFloat(String(pct).replace(',', '.')), 0.5),
     });

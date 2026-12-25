@@ -13,6 +13,10 @@ const TEAM = [
 ];
 const initials = (n) => n.replace(/^Dott\.(ssa)?\s/, '').split(' ').map((w) => w[0]).join('');
 
+export const Team = () => <div className="pt-ab-team">{TEAM.map(([n, r]) => <div key={n}><i>{initials(n)}</i><span><b>{n}</b><small>{r}</small></span></div>)}</div>;
+export const Crediti = () => <p className="pt-credits is-end">Figure anatomiche: react-body-highlighter (licenza MIT), © Hicham Elabbassi. Prodotti: Open Food Facts (openfoodfacts.org), licenza ODbL.</p>;
+
+// solo aspetto retrò: altrimenti il team è una pagina di «Informazioni» (Settings.jsx)
 export const About = ({ onClose }) => (
     <div className="pt-ab" role="dialog" aria-modal="true" aria-label="Chi è URBIOS">
         <header className="pt-ab-h"><button type="button" className="pt-round" aria-label="Chiudi" onClick={onClose}><Icon name="back" /></button></header>
@@ -20,8 +24,8 @@ export const About = ({ onClose }) => (
             <div className="pt-ab-hero"><UrbiosLogo size={64} /><b>URBIOS</b></div>
 
             <h3>Il team</h3>
-            <div className="pt-ab-team">{TEAM.map(([n, r]) => <div key={n}><i>{initials(n)}</i><span><b>{n}</b><small>{r}</small></span></div>)}</div>
-            <p className="pt-credits is-end">Figure anatomiche: <a href="https://github.com/MichaelMjc/react-body-highlighter" target="_blank" rel="noopener noreferrer">react-body-highlighter</a> (licenza MIT), © Hicham Elabbassi.</p>
+            <Team />
+            <Crediti />
         </div>
     </div>
 );

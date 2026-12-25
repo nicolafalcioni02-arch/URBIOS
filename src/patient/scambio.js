@@ -19,7 +19,7 @@ export const creaScambio = ({ log, documento, salva, iterazioni }) => {
         stato: () => ({ studio: s.studio, ultimoInvio: s.ultimoInvio, pronto: !!s.studio, ripristinoInAttesa: !!s.box }),
         // voce `studio` arrivata col piano. → 'professionista' (un altro studio), 'persona' (stesso studio, scheda di
         // un altro: per esempio un familiare) oppure null: in entrambi i casi il destinatario non cambia da solo.
-        diverso: (nuovo) => (!s.studio || !nuovo ? null : s.studio.pk !== nuovo.pk ? 'professionista' : s.studio.pid !== nuovo.pid ? 'persona' : null),
+        diverso: (nuovo) => (!s.studio || !nuovo ? null : s.studio.pk !== nuovo.pk || (s.studio.pid === nuovo.pid && s.studio.k !== nuovo.k) ? 'professionista' : s.studio.pid !== nuovo.pid ? 'persona' : null),
         imposta(studio, now = Date.now()) {
             const primo = !s.studio || s.studio.pk !== studio.pk || s.studio.pid !== studio.pid;
             // chi riceve è cambiato: quello scritto prima (note comprese) non va al nuovo
@@ -49,7 +49,7 @@ export const creaScambio = ({ log, documento, salva, iterazioni }) => {
             const manda = s.rp && s.studio.visto?.rp !== impronta(s.rp.pub);   // la chiave di ripristino, finché lui non ce l'ha
             // Un tasto solo: ogni invio ripassa anche sul precedente (se un messaggio non parte, lo recupera il dopo).
             // I primi due portano tutto il diario; se non sta in un messaggio si accorcia il periodo, e lo si dice.
-            const da = !s.penultimo ? [null, 180, 90, 60, 45, 30, 10, 3] : [ymd(Math.min(s.penultimo, s.ultimoInvio - 14 * GIORNO)), 90, 60, 45, 30, 10, 3];
+            const da = !s.penultimo ? [null, 180, 90, 60, 45, 30, 10, 3] : [ymd(Math.min(s.penultimo, s.ultimoInvio - 14 * GIORNO)), 180, 90, 60, 45, 30, 10, 3];
             const limite = s.limite ? ymd(s.limite) : null;
             const prendi = (dal) => {
                 const d = raccogli({ log: log(), documento, cosa: s.studio.cosa, dal });

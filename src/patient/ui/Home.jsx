@@ -1,15 +1,13 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Note } from './bits.jsx';
 import { daysTo, shopItems } from './Tools.jsx';
 import { useRetro } from '../aspetto.js';
 import { primoNome, saluto } from './nome.js';
 import { RetroHome } from './retro/RetroHome.jsx';
-import { Titolo, Lato, Tasto, Comandi } from './mondo/pezzi.jsx';
-import { Palco } from './mondo/Mondo.jsx';
-import { sfera, liquido } from './mondo/forme.js';
-import { Richiamo } from './Richiamo.jsx';
-import { UrbiosLogo } from '../../brand/UrbiosLogo.jsx';
-import { arr, lastWeight, fmtKg, nextMeal, toolsOf, dietDayToday, mealKey, ymd, setsDone, prossimoAllenamento, obiettivoKcal, kcalDelGiorno, pienezza } from './logic.js';
+import { Chiacchiera } from './Chiacchiera.jsx';
+import { aspetta, invito, salutoDi, segna as annota } from './chiacchiera.js';
+import { accade, momentoDi, proposta, ripartenza } from './legame.js';
+import { arr, lastWeight, fmtKg, nextMeal, toolsOf, dietDayToday, pastiDelGiorno, ymd, setsDone, prossimoAllenamento, pienezza } from './logic.js';
 
 const dayTag = (() => { const d = new Date(); return d.toLocaleDateString('it-IT', { weekday: 'short' }).replace('.', '').toUpperCase() + ' ' + d.getDate(); });
 
@@ -22,7 +20,7 @@ export const Home = ({ rt, onNav, onAct }) => {
     const meal = nextMeal(docs, rt.docs.get, log), hasDiet = docs.some((d) => d.kind === 'diet');
     const mealDoc = meal && rt.docs.get(meal.docId), mealName = meal && mealDoc && mealDoc.body && arr(arr(mealDoc.body.giorni)[meal.d] && arr(mealDoc.body.giorni)[meal.d].pasti)[meal.m] ? arr(arr(mealDoc.body.giorni)[meal.d].pasti)[meal.m].nome : null;
     // pasti registrati oggi / pasti del giorno (stesso calcolo degli anelli di Progress)
-    const eatV = (() => { const dt = docs.filter((d) => d.kind === 'diet').map((d) => ({ d, doc: rt.docs.get(d.docId) })).find((x) => x.doc && x.doc.body && arr(x.doc.body.giorni).length); if (!dt) return ''; const gg = arr(dt.doc.body.giorni), di = dietDayToday(log, dt.d.docId, gg, ymd()), pasti = arr(gg[di] && gg[di].pasti); return pasti.length ? `${pasti.filter((_, m) => log.meals[mealKey(dt.d.docId, di, m, ymd())]).length}/${pasti.length}` : ''; })();
+    const eatV = (() => { const dt = docs.filter((d) => d.kind === 'diet').map((d) => ({ d, doc: rt.docs.get(d.docId) })).find((x) => x.doc && x.doc.body && arr(x.doc.body.giorni).length); if (!dt) return ''; const gg = arr(dt.doc.body.giorni), di = dietDayToday(log, dt.d.docId, gg, ymd()), pasti = arr(gg[di] && gg[di].pasti); return pasti.length ? `${pastiDelGiorno(log, dt.d.docId, gg, di).filter(Boolean).length}/${pasti.length}` : ''; })();
     const shopAll = hasDiet ? shopItems(docs, rt.docs.get, tools.cfg.days, tools.cfg.people) : [], shopLeft = shopAll.filter((x) => !tools.shop[x.k]).length;
     // Strumenti: sotto l'icona il dato, se c'è; altrimenti la parola
     const tiles = [
@@ -36,45 +34,48 @@ export const Home = ({ rt, onNav, onAct }) => {
         <Note tone="warn">Due versioni dello stesso piano non coincidono. Mostro quella ricevuta per prima: chiedi conferma al professionista.</Note>
     </div>;
     if (retro) return <RetroHome hero={hero} meal={meal} mealName={mealName} hasDiet={hasDiet} empty={docs.length === 0} tiles={tiles} alerts={alerts} date={dayTag()} onNav={onNav} onAct={onAct} />;
-    // Oggi: la sfera si riempie con la giornata, il tasto grande porta alla prossima cosa da fare
-    const nome = primoNome(), oggi = ymd();
-    const target = obiettivoKcal(docs, rt.docs.get, log), livello = pienezza(docs, rt.docs.get, log);
+    // La Home è URBIOS: ti saluta, poi ti dice la prossima cosa; sotto di lei, solo se serve, «Rispondi a …» (il professionista aspetta notizie) o «Ricevi il tuo piano»
+    return <Casa rt={rt} onNav={onNav} onAct={onAct} docs={docs} log={log} meal={meal} mealName={mealName} hero={hero}
+        avvisi={conflicts > 0 ? alerts : null} />;
+};
+
+const Casa = ({ rt, onNav, onAct, docs, log, meal, mealName, hero, avvisi }) => {
+    const nome = primoNome(), oggi = ymd(), u = log.tools?.urbios, scambio = rt.scambio?.stato();
+    // senza piano URBIOS non saluta: parla di quello, col tasto già in vista; se non ce l'hai ancora, per oggi chiacchiera come sempre
+    const vuota = !docs.length && !scambio?.ripristinoInAttesa, porta = vuota && !u?.giorni?.[oggi]?.attesa;
+    const [inizio] = useState(() => (porta ? null : ripartenza(rt.log.get()) || salutoDi(rt.log.get().tools?.urbios)));
+    useEffect(() => { if (porta && !u?.giorni?.[oggi]?.visto) rt.log.update((l) => annota(toolsOf(l), { visto: true })); }, [porta]); // eslint-disable-line react-hooks/exhaustive-deps
     const allenato = Object.keys(log.sessions).some((k) => k.endsWith('|' + oggi) && setsDone(log, k));
     const scheda = hero && hero.st.state !== 'done' && (!allenato || hero.st.state === 'part');
-    const sotto = meal ? mealName + ' ti aspetta' : scheda ? hero.day.titolo + ' ti aspetta' : docs.length ? 'Giornata piena' : 'Aggiungi il tuo piano';
-    const meta = meal ? { nome: 'Vai a ' + mealName, vai: 'diet' } : scheda ? { nome: 'Vai in palestra', vai: 'train' } : null;
-    const segno = (k) => (tiles.find((x) => x.k === k) || {}).v || '';
-    const appunti = <Lato key="n" icona="note" nome="Appunti" segno={segno('notes')} onClick={() => onAct('notes')} />;
-    const spesa = hasDiet ? <Lato key="s" icona="cart" nome="Spesa" segno={segno('shop')} onClick={() => onAct('shop')} /> : null;
-    // tutto ciò che va e viene col professionista sta dietro «Messaggi»
-    const messaggi = <Lato key="m" icona="chat" nome="Messaggi" onClick={() => onAct('messaggi')} />;
-    const vuoto = <span key="x" className="mo-lato" aria-hidden="true" />;
-    const profilo = <Lato key="me" icona="user" nome="Profilo" onClick={() => onAct('me')} />;
-    // il diario da riavere viene prima di tutto; poi il «come va?» del professionista, rimandabile a domani
-    const scambio = rt.scambio?.stato(), chiede = rt.scambio?.daAggiornare();
-    const richiamo = scambio?.ripristinoInAttesa
-        ? <Richiamo chi="Il tuo diario" testo="C’è il diario che avevi mandato: recuperalo." si="Recupera" onSi={() => onAct('recupera')} />
-        : chiede && tools.promemoria !== oggi
-            ? <Richiamo chi={chiede.nome ? chiede.nome + ' ti chiede' : 'Il professionista ti chiede'} testo={chiede.testo || 'Come va?'} si="Rispondi" onSi={() => onAct('aggiorna')}
-                no="Più tardi" onNo={() => rt.log.update((l) => { toolsOf(l).promemoria = oggi; })} />
-            : null;
-    return (
-        <div className={'mo mo-oggi' + (richiamo ? ' has-rc' : '')}>
-            <div className="pf-firma mo-firma"><UrbiosLogo size={26} /><b>URBIOS</b></div>
-            <Titolo t={nome ? 'Ciao, ' + nome : saluto()} sotto={sotto} piccolo={target ? kcalDelGiorno(log, oggi) + ' di ' + target + ' kcal' : null} />
-            {alerts}
-            {richiamo}
-            <Palco chiave="sfera" crea={sfera} etichetta={'La tua giornata è piena al ' + Math.round(livello * 100) + '%'} />
-            <Livello v={livello} />
-            <div className="mo-basso">
-                {/* niente da fare adesso (manca il piano, o giornata finita): il tasto grande diventa «Messaggi» */}
-                <Comandi sinistra={hasDiet ? [appunti, spesa] : [vuoto, appunti]} destra={meta ? [messaggi, profilo] : hasDiet ? [vuoto, profilo] : [profilo, vuoto]}>
-                    {meta ? <Tasto icona="chev" nome={meta.nome} sotto={meta.vai === 'diet' ? 'Pasti' : 'Palestra'} onTocco={() => onNav({ name: 'vai', tab: meta.vai })} />
-                        : <Tasto icona="chat" nome="Messaggi" onTocco={() => onAct('messaggi')} />}
-                </Comandi>
-            </div>
+    const chiede = rt.scambio?.daAggiornare(), idScheda = scheda ? hero.meta.docId : null;
+    // la proposta si decide entrando; vale per questa visita e per oggi (vedi legame.js)
+    const segna = (e) => rt.log.update((l) => accade(toolsOf(l), e));
+    const [prop, setProp] = useState(() => { const n = proposta(u, { scheda: idScheda, occupato: !!(chiede || scambio?.ripristinoInAttesa || avvisi) || hero?.st.state === 'part' }); return n && { nodo: n, oggi }; });
+    const chiedi = prop?.oggi === oggi && scheda ? prop.nodo : null, momentoSuo = scheda && momentoDi(u, idScheda);
+    useEffect(() => { if (idScheda && u?.legame?.scheda?.id !== idScheda) segna({ scheda: idScheda }); }, [idScheda]); // eslint-disable-line react-hooks/exhaustive-deps
+    // le cose che URBIOS dice, a turno; il diario da riavere viene prima di tutto
+    const c = (parola, sotto, fai) => ({ parola, sotto, fai });
+    // il pasto si chiama per nome solo alla sua ora: lo spuntino della mattina alle 20 sembrerebbe un richiamo
+    const ora = new Date().getHours(), notte = ora >= 23 || ora < 5;
+    const [da, a] = { colazione: [5, 11], pranzo: [11, 16], merenda: [15, 19], cena: [18, 23] }[String(mealName || '').trim().toLowerCase()] || [0, 0];
+    const cose = scambio?.ripristinoInAttesa ? [c('Ho il tuo diario!', 'Tocca e te lo ridò', () => onAct('recupera'))] : vuota ? [c('Il tuo piano?', porta ? '' : 'Tocca e portamelo', () => onAct('messaggi'))] : [
+        chiedi && { parola: chiedi.dice[0], sotto: 'Tocca e decidiamo', nodo: chiedi, detta: { detta: true }, fai: () => setProp(null) },
+        chiede && c(invito(chiede.nome), '', () => onAct('aggiorna')),   // sotto resta «Rispondi a …»
+        meal && !notte && c(`${ora >= da && ora < a ? mealName : 'Si mangia'}?`, 'Tocca e andiamo', () => onNav({ name: 'vai', tab: 'diet' })),
+        scheda && !chiedi && !notte && c(momentoSuo || 'Palestra?', momentoSuo ? 'Palestra: tocca e andiamo' : 'Tocca e andiamo', () => onNav({ name: 'vai', tab: 'train' })),
+    ].filter(Boolean);
+    if (!cose.length) cose.push(c(notte ? 'Notte notte!' : 'Fatto tutto!!'));
+    // per gli spettacolini di URBIOS: la figura giusta per com'è messa la giornata
+    const momento = { allenamento: !!scheda, finito: docs.length > 0 && !scheda && (allenato || !meal), messaggi: !!chiede && !vuota };
+    // niente icona: è una frase, come le risposte. Se non serve non c'è (Messaggi resta nel Profilo)
+    const chi = chiede?.nome || scambio?.studio?.nome;
+    const scrive = chiede && !vuota, messaggi = (scrive || !docs.length) && <button type="button" className="ch-scrivi" onClick={() => onAct(scrive ? 'aggiorna' : 'messaggi')}><span>{scrive ? `Rispondi ${chi ? 'a ' + chi : 'al professionista'}` : 'Ricevi il tuo piano'}</span></button>;
+    const consegna = (apri) => (
+        <div className="ch-porta">
+            <button type="button" className="ag-cta" onClick={() => onAct('messaggi')}>Ce l’ho in un messaggio</button>
+            <button type="button" className="ch-scrivi" onClick={() => onAct('foto')}><span>Ce l’ho su un foglio</span></button>
+            <button type="button" className="ch-scrivi" onClick={() => { const n = aspetta(rt.log.get().tools?.urbios); rt.log.update((l) => annota(toolsOf(l), { attesa: true })); apri(n); }}><span>Non ce l’ho ancora</span></button>
         </div>
     );
+    return <Chiacchiera rt={rt} inizio={inizio} cose={cose} momento={momento} titolo={nome ? 'Ciao, ' + nome : saluto()} livello={pienezza(docs, rt.docs.get, log)} avvisi={avvisi} piede={porta ? consegna : messaggi} subito={porta} blocca={!!scambio?.ripristinoInAttesa} />;
 };
-// il livello del liquido segue la giornata (la sfera lo raggiunge piano)
-const Livello = ({ v }) => { useEffect(() => { liquido.livello = v; }, [v]); return null; };

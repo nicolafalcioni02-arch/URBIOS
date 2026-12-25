@@ -22,11 +22,13 @@ const oggetto = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const elenco = (x, ok = () => true) => Array.isArray(x) && x.every((y) => oggetto(y) && ok(y));
 const seCe = (x, ok) => x === undefined || ok(x);
 const nome = (x) => seCe(x, (v) => typeof v === 'string');
-const voce = (v) => nome(v.n);
+const quanto = (x) => x == null || (Number.isFinite(x) && x >= 0 && x <= 100000);
+const semplici = (o) => Object.values(o).every((v) => v === null || typeof v !== 'object');   // testi e numeri, mai oggetti da mostrare a schermo
+const voce = (v) => nome(v.n) && quanto(v.g) && quanto(v.kcal);
 const FORMA = {
     diet: (b) => elenco(b.giorni, (g) => nome(g.titolo) && elenco(g.pasti, (p) => nome(p.nome) && elenco(p.voci, voce) && seCe(p.alternative, (a) => elenco(a, voce))))
         && seCe(b.micro, elenco) && seCe(b.integratori, elenco) && seCe(b.indicazioni, (v) => Array.isArray(v) && v.every((y) => typeof y === 'string')) && seCe(b.obiettivo, oggetto),
-    training: (b) => elenco(b.settimane, (w) => elenco(w.giorni, (g) => nome(g.titolo) && elenco(g.esercizi, (e) => nome(e.nome)))),
+    training: (b) => seCe(b.sesso, (v) => v === 'M' || v === 'F') && elenco(b.settimane, (w) => nome(w.titolo) && elenco(w.giorni, (g) => nome(g.titolo) && elenco(g.esercizi, (e) => nome(e.nome) && semplici(e)))),
 };
 
 const controlla = (m) => {
@@ -93,7 +95,8 @@ export const inTesto = (bytes) => { let t = ''; for (const x of bytes) t += Stri
 
 // Il paziente incolla tutto il messaggio (saluti compresi): si cerca il blocco del piano. Nullo se non c'è.
 export const daTesto = (testo) => {
-    const s = String(testo || ''), i = s.indexOf(SEGNO);
+    const s = String(testo || ''), i = s.lastIndexOf(SEGNO);   // due messaggi incollati insieme: vale l'ultimo
+   
     if (i < 0) return null;
     const m = /^[A-Za-z0-9+/\s]+={0,2}/.exec(s.slice(i + SEGNO.length));
     if (!m) return null;

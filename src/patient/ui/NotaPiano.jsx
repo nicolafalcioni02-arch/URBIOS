@@ -9,7 +9,8 @@ export const noteSu = (log, tipo, su) => arr(toolsOf(log).notePiano).filter((n) 
 export const noteAttive = (rt) => rt.scambio?.stato().studio?.cosa?.note !== false;
 const quando = (t) => (ymd(t) === ymd() ? 'oggi' : fmtDay(ymd(t)));
 
-export const NotaPiano = ({ rt, tipo, su, aperta }) => {
+// `onFatto`: chi la apre in un passo tutto suo torna indietro appena la nota è salvata o lasciata.
+export const NotaPiano = ({ rt, tipo, su, aperta, onFatto }) => {
     const studio = rt.scambio?.stato().studio, note = noteSu(rt.log.get(), tipo, su);
     const [scrivo, setScrivo] = useState(!!aperta && !note.length), [testo, setTesto] = useState(''), [via, setVia] = useState(null);
     const bozza = useRef(''), campo = useRef(null);
@@ -18,8 +19,8 @@ export const NotaPiano = ({ rt, tipo, su, aperta }) => {
     // chiudendo il foglio senza toccare «Salva» la nota scritta non va persa
     useEffect(() => () => { const t = bozza.current.trim(); if (t) aggiungi(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
     if (!noteAttive(rt)) return null;
-    const salva = () => { const t = testo.trim(); if (!t) return; bozza.current = ''; setTesto(''); setScrivo(false); aggiungi(t); };
-    const annulla = () => { bozza.current = ''; setTesto(''); setScrivo(false); };
+    const salva = () => { const t = testo.trim(); if (!t) return; bozza.current = ''; setTesto(''); setScrivo(false); aggiungi(t); onFatto?.(); };
+    const annulla = () => { bozza.current = ''; setTesto(''); setScrivo(false); if (!note.length) onFatto?.(); };
     const togli = (id) => { setVia(null); rt.log.update((l) => { const t = toolsOf(l); t.notePiano = t.notePiano.filter((n) => n.id !== id); }); };
     return (
         <section className="np" aria-label={'Note per ' + nomeDi(studio)}>

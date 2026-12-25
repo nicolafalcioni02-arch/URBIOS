@@ -5,7 +5,7 @@ const ID = /^[\w.|:-]{1,120}$/, DATA = /^\d{4}-\d{2}-\d{2}$/, VIETATI = new Set(
 export const testo = (v, max = 120) => (typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000B-\u001F]/g, '').slice(0, max) : '');
 export const numero = (v, min = 0, max = 1e6) => (Number.isFinite(v) && v >= min && v <= max ? v : null);
 export const idOk = (v) => typeof v === 'string' && ID.test(v) && !VIETATI.has(v);
-export const dataOk = (v) => typeof v === 'string' && DATA.test(v);
+export const dataOk = (v) => typeof v === 'string' && DATA.test(v) && !Number.isNaN(Date.parse(v));
 export const lista = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
 const senzaVuoti = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== ''));
 

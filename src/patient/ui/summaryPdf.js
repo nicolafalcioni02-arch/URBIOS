@@ -1,8 +1,7 @@
 // «Riassunto del percorso»: PDF compilato e non modificabile, generato SUL TELEFONO (nessun dato esce dall'app).
 // Layout ispirato alla fattura URBIOS (logo + intestazione, riquadri dati, tabelle a righe sottili, piè di pagina).
 // Nessuna libreria: un piccolo scrittore PDF con font standard Helvetica (WinAnsi).
-import { arr, toolsOf, fmtKg, fmtDay } from './logic.js';
-import { shopItems } from './Tools.jsx';
+import { arr, toolsOf, fmtKg, ymd } from './logic.js';
 import { getNome } from './nome.js';
 
 const W = 595.28, H = 841.89, M = 42, BOT = 60;
@@ -13,7 +12,7 @@ const LOGO = 'M945.28,614.13 A317.54,317.54 0 1,0 940.29,670.16 A92.62,92.62 0 1
 const WR = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584];
 const WB = [278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584];
 
-const CP = { '€': 0x80, '‚': 0x82, '„': 0x84, '…': 0x85, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '': 0x97, '×': 0xd7, '·': 0xb7 };
+const CP = { '€': 0x80, '‚': 0x82, '„': 0x84, '…': 0x85, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '\u2014': 0x97, '×': 0xd7, '·': 0xb7 };
 const code = (ch) => { const c = ch.charCodeAt(0); return CP[ch] || (c < 256 ? c : 63); };
 const clean = (s) => String(s == null ? '' : s).replace(/[\r\n\t]+/g, ' ').replace(/[^\x20-\x7e\xa0-\xff€‚„…‘’“”•–—]/g, '').replace(/ {2,}/g, ' ');
 const tw = (s, size, bold) => { let w = 0; for (const ch of clean(s)) { const c = code(ch); w += c >= 32 && c <= 126 ? (bold ? WB : WR)[c - 32] : 556; } return w * size / 1000; };
@@ -116,35 +115,42 @@ export const collectSummary = (rt) => {
     const weights = arr(log.weights).slice().sort((a, b) => String(a.date).localeCompare(b.date));
     const hist = Object.entries(log.hist || {});
     const byDate = {};
-    hist.forEach(([name, list]) => arr(list).forEach((h) => { (byDate[h.date] = byDate[h.date] || []).push({ name, sets: arr(h.sets) }); }));
+    hist.forEach(([name, list]) => arr(list).forEach((h) => { (byDate[h.date] = byDate[h.date] || []).push({ name, sets: [...arr(h.sets)] }); }));
     const pres = (ex) => (ex ? { serie: ex.serie || '', carico: ex.carico || '', pct: ex.pct || '', rpe: ex.rpe || '', rec: ex.rec || '' } : null);
     const byName = {};
     docs.filter((d) => d.kind === 'training').forEach((m) => { const doc = getDoc(m.docId); arr(doc && doc.body && doc.body.settimane).forEach((wk) => arr(wk.giorni).forEach((dy) => arr(dy.esercizi).forEach((e) => { if (!byName[e.nome]) byName[e.nome] = pres(e); }))); });
-    const seen = new Set(Object.entries(byDate).flatMap(([d, a]) => a.map((e) => d + '|' + e.name)));
+    // Ogni serie dello storico ritrova la sua seduta: da lì la prescrizione giusta, e non la si conta due volte. Si riconosce da `il`;
+    // senza (diari vecchi o recuperati) da data ed esercizio, contando quante lo storico ne ha
+    const nomeDi = (r, i, ex) => (r.nomi && r.nomi.es && r.nomi.es[i]) || (ex && ex.nome), inHist = new Set(hist.flatMap(([, l]) => arr(l).flatMap((h) => arr(h.sets).map((x) => x.il))).filter(Boolean)), prescDi = new Map(), senzaIl = {};
+    hist.forEach(([name, list]) => arr(list).forEach((h) => { const k = h.date + '|' + name; senzaIl[k] = (senzaIl[k] || 0) + arr(h.sets).filter((x) => !x.il).length; }));
     Object.entries(log.sessions || {}).forEach(([k, r]) => {
         const [docId, w, d, date] = k.split('|'), doc = getDoc(docId), day = doc && doc.body && arr(doc.body.settimane)[+w] && arr(doc.body.settimane[+w].giorni)[+d];
-        Object.entries((r && r.sets) || {}).forEach(([i, sets]) => { const ex = day && arr(day.esercizi)[+i], name = ex && ex.nome; if (name && !seen.has(date + '|' + name)) { seen.add(date + '|' + name); (byDate[date] = byDate[date] || []).push({ name, sets: arr(sets), presc: pres(ex) }); } });
+        Object.entries((r && r.sets) || {}).forEach(([i, sets]) => { const ex = day && arr(day.esercizi)[+i], name = nomeDi(r, i, ex), presc = ex && ex.nome === name ? pres(ex) : null, chi = date + '|' + name;
+            const nuove = arr(sets).filter((x) => (x.il ? !inHist.has(x.il) : !(senzaIl[chi]-- > 0)));
+            arr(sets).forEach((x) => { const k = `${x.il || date}|${name}`; if (!prescDi.has(k)) prescDi.set(k, presc); });
+            if (!name || !nuove.length) return;
+            const l = byDate[date] || (byDate[date] = []), gia = l.find((e) => e.name === name);
+            if (gia) gia.sets.push(...nuove); else l.push({ name, sets: nuove });
+        });
     });
-    Object.values(byDate).forEach((a) => a.forEach((e) => { if (!e.presc) e.presc = byName[e.name] || null; }));
+    Object.entries(byDate).forEach(([date, a]) => a.forEach((e) => { const k = `${(e.sets[0] && e.sets[0].il) || date}|${e.name}`; e.presc = prescDi.has(k) ? prescDi.get(k) : byName[e.name] || null; }));
     const trainDates = Object.keys(byDate).sort();
     // pasti per data
     const mealNames = (docId, d, m) => { const doc = getDoc(docId), p = doc && doc.body && arr(doc.body.giorni)[d] && arr(doc.body.giorni[d].pasti)[m]; return p ? p.nome : 'Pasto'; };
     const meals = {};
     Object.entries(log.meals || {}).forEach(([k, r]) => { const [docId, d, m, date] = k.split('|'), doc = getDoc(docId), pasto = doc && doc.body && arr(doc.body.giorni)[+d] && arr(doc.body.giorni[+d].pasti)[+m];
-        const list = arr(r.list).length ? arr(r.list).map((e) => ({ n: e.n, g: e.g })) : arr(pasto && pasto.voci).map((v, i) => ({ n: v.n, g: arr(r.items)[i] != null ? r.items[i] : v.g }));
-        (meals[date] = meals[date] || []).push({ n: mealNames(docId, +d, +m), m: +m, list, kcal: r.kcal || 0 }); });
+        const list = (arr(r.list).length ? arr(r.list).map((e) => ({ n: e.n, g: e.g, p: e.p })) : arr(pasto && pasto.voci).map((v, i) => ({ n: v.n, g: arr(r.items)[i] != null ? r.items[i] : v.g, p: v.g }))).filter((e) => e.g !== 0 || e.p === 0);   // portato a 0 g = non mangiato
+        (meals[date] = meals[date] || []).push({ n: mealNames(docId, +d, +m), m: +m, list, kcal: r.kcal || 0, ob: doc && doc.body && ((arr(doc.body.giorni)[+d] || {}).obiettivo || doc.body.obiettivo) }); });
     Object.values(meals).forEach((a) => a.sort((x, y) => x.m - y.m));
     const extras = log.extras || {};
     const mealDates = [...new Set([...Object.keys(meals), ...Object.keys(extras).filter((d) => arr(extras[d]).length)])].sort();
-    const cfg = tools.cfg || {};
-    const shop = shopItems(docs, getDoc, cfg.days, cfg.people);
     const dd = docs.find((d) => d.kind === 'diet'), goal = dd && getDoc(dd.docId) && getDoc(dd.docId).body ? getDoc(dd.docId).body.obiettivo : null;
-    return { goal, docs, tools, me, weights, byDate, trainDates, meals, extras, mealDates, shop };
+    return { goal, docs, tools, me, weights, byDate, trainDates, meals, extras, mealDates };
 };
 
 export const buildSummaryPdf = (rt) => {
     const s = collectSummary(rt), pdf = new Pdf(), CW = W - 2 * M;
-    const now = new Date(), today = now.toISOString().slice(0, 10);
+    const now = new Date(), today = ymd(now);
     const kicker = (t) => { pdf.need(60); pdf.y -= 22; pdf.text(M, pdf.y, t.toUpperCase(), { size: 8, bold: true, color: MUTED }); pdf.y -= 6; pdf.line(M, pdf.y, W - M, pdf.y, INK, 0.8); pdf.y -= 14; };
     const para = (t, { size = 10, bold = false, color = INK, x = M, width = CW, lead = 1.38 } = {}) => { pdf.wrap(t, size, bold, width).forEach((l) => { pdf.need(size * lead); pdf.text(x, pdf.y - size, l, { size, bold, color }); pdf.y -= size * lead; }); };
     const row = (cols) => {
@@ -172,7 +178,7 @@ export const buildSummaryPdf = (rt) => {
     // Riquadri dati
     const lastW = s.weights[s.weights.length - 1], firstW = s.weights[0];
     const tSessions = s.trainDates.length, tSets = s.trainDates.reduce((t, d) => t + s.byDate[d].reduce((a, e) => a + e.sets.length, 0), 0);
-    const cells = [['Data di creazione', fullDate(today)], ['Peso attuale', lastW ? fmtKg(lastW.kg) + ' kg' : 'Non inserito'], ['Prossimo controllo', s.tools.visit ? fullDate(s.tools.visit) : 'Non impostato'], ['Allenamenti', tSessions + (tSessions === 1 ? ' giorno' : ' giorni') + ', ' + tSets + ' serie']];
+    const cells = [['Data di creazione', fullDate(today)], ['Peso attuale', lastW ? fmtKg(lastW.kg) + ' kg' : 'Non inserito'], ['Prossimo controllo', !s.tools.visit ? 'Non impostato' : s.tools.visit < today ? 'Da fissare' : fullDate(s.tools.visit)], ['Allenamenti', tSessions + (tSessions === 1 ? ' giorno' : ' giorni') + ', ' + tSets + ' serie']];
     const cw = CW / cells.length;
     cells.forEach(([l, v], i) => { const x = M + i * cw; pdf.rect(x + (i ? 4 : 0), pdf.y - 40, cw - (i === cells.length - 1 ? 0 : 4) - (i ? 0 : 0), 40, SOFT, 6); pdf.text(x + 10, pdf.y - 14, l, { size: 7.5, color: MUTED, max: cw - 18 }); pdf.text(x + 10, pdf.y - 31, v, { size: 10, bold: true, max: cw - 18 }); });
     pdf.y -= 52;
@@ -181,7 +187,7 @@ export const buildSummaryPdf = (rt) => {
     // Appunti
     // appunti generali e note scritte accanto a un pasto o a un esercizio
     const notes = [...arr(s.tools.notes), ...arr(s.tools.notePiano).map((n) => ({ at: n.il, t: n.su + ': ' + n.testo }))].sort((a, b) => a.at - b.at);
-    if (notes.length) { kicker('Da dire al professionista'); notes.forEach((n) => row([{ t: n.at ? fullDate(new Date(n.at).toISOString().slice(0, 10)) : '', w: 72, color: MUTED }, { t: n.t, w: CW - 72 }])); }
+    if (notes.length) { kicker('Da dire al professionista'); notes.forEach((n) => row([{ t: n.at ? fullDate(ymd(n.at)) : '', w: 72, color: MUTED }, { t: n.t, w: CW - 72 }])); }
 
     // Peso
     if (s.weights.length) {
@@ -200,7 +206,7 @@ export const buildSummaryPdf = (rt) => {
             s.byDate[d].forEach((e) => {
                 const p = e.presc;
                 pdf.need(60); row([{ t: e.name, w: CW, bold: true }]);
-                if (p) row([{ t: 'Prescritto', w: 78, color: MUTED }, { t: p.serie || '', w: 70 }, { t: p.carico ? p.carico + ' kg' : p.pct ? p.pct + '%' : '', w: 90 }, { t: p.rpe || '', w: 50 }, { t: p.rec ? 'rec ' + p.rec : '', w: CW - 288, color: MUTED }]);
+                if (p) row([{ t: 'Prescritto', w: 78, color: MUTED }, { t: p.serie || '', w: 70 }, { t: p.carico ? p.carico + (/[a-z]/i.test(p.carico) ? '' : ' kg') : p.pct ? p.pct + '%' : '', w: 90 }, { t: p.rpe || '', w: 50 }, { t: p.rec ? 'rec ' + p.rec : '', w: CW - 288, color: MUTED }]);
                 e.sets.forEach((x, i) => row([{ t: i ? '' : 'Fatto', w: 78, bold: true }, { t: i + 1 + 'ª serie', w: 70 }, { t: x.kg != null && Number.isFinite(x.kg) && x.kg > 0 ? fmtKg(x.kg) + ' kg' : 'corpo libero', w: 90, bold: true }, { t: x.rpe ? String(x.rpe) : '', w: 50 }, { t: x.note || '', w: CW - 288, color: MUTED }]));
             });
         });
@@ -209,20 +215,14 @@ export const buildSummaryPdf = (rt) => {
     // Alimentazione
     if (s.mealDates.length) {
         kicker('Alimentazione');
-        const ob = s.goal, kc = ob && ob.kcal ? ob.kcal : 0;
+        const ob = s.goal;
         if (ob) para(`Obiettivo giornaliero: ${ob.kcal || 0} kcal, proteine ${ob.p || 0} g, carboidrati ${ob.c || 0} g, grassi ${ob.f || 0} g`, { size: 9, color: MUTED });
         s.mealDates.slice().reverse().forEach((d) => {
-            const ms = s.meals[d] || [], ex = arr(s.extras[d]), tot = ms.reduce((t, m) => t + m.kcal, 0) + ex.reduce((t, x) => t + (x.kcal || 0), 0);
+            const ms = s.meals[d] || [], kc = ((ms.find((m) => m.ob) || {}).ob || ob || {}).kcal || 0, ex = arr(s.extras[d]), tot = ms.reduce((t, m) => t + m.kcal, 0) + ex.reduce((t, x) => t + (x.kcal || 0), 0);
             sub(longDate(d) + (kc ? ':  ' + Math.round(tot) + ' kcal su ' + kc : ':  ' + Math.round(tot) + ' kcal'));
             ms.forEach((m) => row([{ t: m.n, w: 110, bold: true }, { t: m.list.map((e) => `${e.n} ${e.g ? e.g + ' g' : ''}`.trim()).join(', ') || '', w: CW - 110 - 70 }, { t: Math.round(m.kcal) + ' kcal', w: 70, align: 'r', color: MUTED }]));
             ex.forEach((x) => row([{ t: 'Fuori piano', w: 110, bold: true }, { t: `${x.n}${x.g ? ' ' + x.g + ' g' : ''}${x.when ? ', ' + x.when : ''}`, w: CW - 110 - 70 }, { t: Math.round(x.kcal || 0) + ' kcal', w: 70, align: 'r', color: MUTED }]));
         });
-    }
-
-    // Spesa
-    if (s.shop.length) {
-        kicker('Lista della spesa');
-        s.shop.forEach((x) => row([{ t: s.tools.shop[x.k] ? 'Preso' : '', w: 40, color: MUTED }, { t: x.n, w: CW - 40 - 80 }, { t: x.g >= 1000 ? String(Math.round(x.g / 100) / 10).replace('.', ',') + ' kg' : x.g + ' g', w: 80, align: 'r', color: MUTED }]));
     }
 
     if (!notes.length && !s.weights.length && !s.trainDates.length && !s.mealDates.length) para('Nel diario non c’è ancora nulla: pesi, allenamenti e pasti registrati compariranno qui.', { color: MUTED });
@@ -236,7 +236,7 @@ export const buildSummaryPdf = (rt) => {
 
 // Crea il file e lo passa a WhatsApp & co. dal foglio di condivisione del telefono; se non c'è, lo scarica.
 export const shareSummary = async (rt) => {
-    const bytes = buildSummaryPdf(rt), name = `Riassunto-${getNome().normalize('NFD').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'percorso'}-${new Date().toISOString().slice(0, 10)}.pdf`;
+    const bytes = buildSummaryPdf(rt), name = `Riassunto-${getNome().normalize('NFD').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'percorso'}-${ymd()}.pdf`;
     const file = new File([bytes], name, { type: 'application/pdf' });
     try {
         if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Riassunto del percorso' }); return 'shared'; }

@@ -103,3 +103,7 @@ Tasto «Ho bisogno di aiuto»: genera un prompt + diario anonimo delle azioni, c
   5. Chi ha l'archivio del professionista legge tutti gli aggiornamenti: vale la protezione dell'archivio (passphrase).
 - **GDPR:** il professionista ora conserva dati di diario e allenamento del paziente in `paziente.dallApp`: informativa del paziente `2026-12-v4`; l'informativa dello studio e il registro dei trattamenti vanno aggiornati dal titolare (non è codice).
 
+## D-25 — Il sesso viaggia con la scheda (2026-12-25)
+- **Richiesta del proprietario:** in Analisi e Muscoli la figura (uomo o donna) si sceglie da sola.
+- **Scelta:** `body.sesso` = 'M' o 'F' nella scheda, solo se scritto in anagrafica; ogni altro valore non parte e, in arrivo, fa rifiutare il piano. La scelta a mano del paziente vince. **Estende D-15.**
+- **Rischio accettato:** QR e messaggio non sono cifrati (D-22), quindi chi li ha legge anche questo dato. Sul telefono resta nel documento cifrato e non si copia nelle preferenze in chiaro.

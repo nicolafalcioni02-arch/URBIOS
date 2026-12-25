@@ -1,7 +1,7 @@
 // App paziente (logica): cassaforte, piani dal QR o dal messaggio, scambio col professionista, ripristino.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPatientVault, unlockPatientVault, startPatient, hasVault, CONSENT_VERSION } from '../runtime.js';
+import { createPatientVault, unlockPatientVault, startPatient, hasVault, scordaTelefono, CONSENT_VERSION } from '../runtime.js';
 import { memoryKv } from '../../connect/persist/kv.js';
 import { impacchetta, apri } from '../../connect/offline/formato.js';
 import { nuovaChiave } from '../../connect/scambio/chiavi.js';
@@ -232,4 +232,37 @@ test('resti di un accesso cancellato non bloccano quello nuovo', async () => {
     await kv.delete('vault');
     const v = await createPatientVault(kv, 'un’altra frase lunga', consenso);
     assert.equal((await startPatient({ master: v.master, kv, consent: v.consent, iterazioni: 1000 })).persistStatus, 'empty');
+});
+
+test('memoria piena: si riprova, poi lo si dice; niente si perde e al primo salvataggio riuscito la riga si spegne', async () => {
+    const { kv, rt, apriApp } = await telefono();
+    const put = kv.put;
+    let guasti = 0;
+    kv.put = async (...a) => { if (guasti) { guasti -= 1; throw new Error('QuotaExceededError'); } return put(...a); };
+    const pesa = (date) => rt.log.update((l) => { l.weights.push({ date, kg: 70 }); });
+    guasti = 1; await pesa('2026-12-01');
+    assert.equal(rt.status().nonSalvato, false);   // al secondo tentativo è passato
+    guasti = Infinity; await pesa('2026-12-02');
+    assert.equal(rt.status().nonSalvato, true);
+    assert.equal(rt.log.get().weights.length, 2);
+    assert.equal((await apriApp()).status().nonSalvato, true);   // a memoria piena si entra lo stesso
+    guasti = 0; await rt.log.update(() => {});   // «Riprova»
+    assert.equal(rt.status().nonSalvato, false);
+    assert.equal((await apriApp()).log.get().weights.length, 2);
+});
+
+test('elimina tutto: via ogni voce in chiaro dell’app, e solo quelle', () => {
+    const m = new Map(['urbios_pt_nome', 'urbios_pt_installa', 'urbios_pt_aperture', 'pt-sex', 'del_professionista'].map((k) => [k, '1']));
+    scordaTelefono({ removeItem: (k) => m.delete(k) });
+    assert.deepEqual([...m.keys()], ['del_professionista']);
+});
+
+test('elimina tutto non riuscito: l’errore esce e l’app torna a salvare', async () => {
+    const { kv, rt, apriApp } = await telefono();
+    const via = kv.delete;
+    kv.delete = async () => { throw new Error('bloccato'); };
+    await assert.rejects(rt.forgetAll(), /bloccato/);
+    kv.delete = via;
+    await rt.log.update((l) => { l.weights.push({ date: '2026-12-01', kg: 70 }); });
+    assert.equal((await apriApp()).log.get().weights.length, 1);
 });

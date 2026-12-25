@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Sfondo } from '../../views/ProfileSetupPhone.jsx';
+import { Sfondo, Lettere } from '../../views/ProfileSetupPhone.jsx';
 import { UrbiosLogo } from '../../brand/UrbiosLogo.jsx';
 import { useRetro } from '../aspetto.js';
 import { Palco } from './mondo/Mondo.jsx';
-import { sfera } from './mondo/forme.js';
+import { lei } from './mondo/figure/lei.js';
 
 const P = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' };
 const PATHS = {
@@ -71,17 +71,20 @@ export const Head = ({ title, onBack, children }) => (
 export const IconBtn = ({ icon, label, onClick }) => <button type="button" className="pt-icon" aria-label={label} title={label} onClick={onClick}><Icon name={icon} /></button>;
 export const Note = ({ tone = '', children }) => <div className={`pt-note ${tone}`} role={tone === 'bad' ? 'alert' : undefined}>{children}</div>;
 
-// Cornice delle schermate di accesso: logo, passi (1 Informativa · 2 Passphrase · 3 Il piano), titolo e testo.
-export const AuthShell = ({ step, title, sub, children, big, fit }) => {
+// il logo in testa alle schermate
+export const Firma = () => <div className="pf-firma mo-firma"><UrbiosLogo size={26} /><b>URBIOS</b></div>;
+
+// Cornice delle schermate d'ingresso (informativa, frase segreta, guasti): titolo grande in alto, lei in mezzo che prende lo
+// spazio che resta, testo e tasti in basso vicino alla barra. Alta quanto si vede: salendo la tastiera si stringe solo lei.
+// `step`: 1 informativa, 2 frase segreta. `arte`: qualcos'altro al suo posto. Stili in `ingresso.css`.
+export const AuthShell = ({ step, title, arte, cls = '', children }) => {
     const retro = useRetro();
     return (
-        <section className={'pt-auth' + (fit ? ' is-fit' : '') + (retro ? '' : ' is-mo') + (big ? ' is-big' : '')}>
-            {retro ? <div className={'pt-auth-logo' + (big ? ' is-big' : '')}><UrbiosLogo size={big ? 96 : 52} /></div>
-                : <div className="pt-auth-arte"><Palco chiave="sfera" crea={sfera} etichetta="La sfera di URBIOS" /></div>}
-            {big && <span className="pt-auth-word">URBIOS</span>}
-            {step ? <div className="pt-steps" aria-label={`Passo ${step} di 3`}>{[1, 2, 3].map((i) => <i key={i} className={i === step ? 'on' : i < step ? 'done' : ''} />)}</div> : null}
-            {title ? <h1 className="pt-auth-t">{title}</h1> : null}
-            {sub && <p className="pt-auth-s">{sub}</p>}
+        <section className={'in' + (cls ? ' ' + cls : '')}>
+            <Firma />
+            {step ? <div className="pt-steps" role="img" aria-label={`Passo ${step} di 2`}>{[1, 2].map((i) => <i key={i} className={i === step ? 'on' : i < step ? 'done' : ''} />)}</div> : null}
+            <h1 key={title} className="in-t" aria-label={title}><Lettere testo={title} /></h1>
+            <div className="in-arte">{arte || (retro ? <UrbiosLogo size={96} className="in-logo" /> : <Palco {...lei} />)}</div>
             {children}
         </section>
     );
@@ -112,12 +115,20 @@ export const useDragClose = (onClose) => {
 };
 
 // Foglio dal basso con maniglia: stesso markup di sempre, più il trascinamento per chiudere.
-export const Sheet = ({ title, extra, label, onClose, onBack, full, children }) => {
-    const { ref, grab } = useDragClose(onClose);
+export const Sheet = ({ title, extra, label, onClose, onBack, full, cls, children }) => {
+    const { ref, grab } = useDragClose(onClose), da = useRef(document.activeElement), esci = onBack || onClose;
+    // chi usa tastiera o lettore di schermo entra nel foglio, ci resta, e chiudendo torna da dove era partito
+    useEffect(() => { const el = ref.current, prima = da.current; if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true }); return () => prima?.focus?.({ preventScroll: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    const tasti = (e) => {
+        if (e.key === 'Escape') { e.stopPropagation(); esci?.(); return; }
+        if (e.key !== 'Tab') return;
+        const l = [...ref.current.querySelectorAll('button, input, textarea, select, a[href], [tabindex="0"]')].filter((x) => !x.disabled && x.getClientRects().length && !x.closest('[inert]')), qui = document.activeElement;
+        if (l.length && (e.shiftKey ? qui === l[0] || qui === ref.current : qui === l[l.length - 1])) { e.preventDefault(); l[e.shiftKey ? l.length - 1 : 0].focus(); }
+    };
     return (
-        <div className="pt-ov" role="dialog" aria-modal="true" aria-label={label || title}>
+        <div className="pt-ov" onKeyDown={tasti} role="dialog" aria-modal="true" aria-label={label || title}>
             <div className="pt-ov-back" onClick={onClose} />
-            <section className={'pt-dsheet' + (full ? ' is-full' : '')} ref={ref}>
+            <section className={'pt-dsheet' + (full ? ' is-full' : '') + (cls ? ' ' + cls : '')} ref={ref} tabIndex={-1} style={{ outline: 'none' }}>
                 <header {...grab}><i className="pt-grab" /><b>{title}</b>{extra}{onBack ? <button type="button" className="pt-round" aria-label="Indietro" onClick={onBack}><Icon name="back" /></button> : <button type="button" className="pt-round" aria-label="Chiudi" onClick={onClose}><Icon name="close" /></button>}</header>
                 {children}
             </section>
@@ -166,12 +177,12 @@ export const Count = ({ n, sep }) => {
 };
 
 // Foglio «a lista» (storico, esercizi…): stesso markup di sempre, con maniglia e trascinamento sull'intestazione.
-export const Lst = ({ title, label, onClose, xLabel = 'Chiudi', xIcon = 'close', onX, children }) => {
+export const Lst = ({ title, label, onClose, xLabel = 'Chiudi', xIcon = 'close', onX, extra, children }) => {
     const { ref, grab } = useDragClose(onClose);
     return (
         <div className="pt-lst-ov" role="dialog" aria-modal="true" aria-label={label} onClick={onClose}>
             <div className="pt-lst" ref={ref} onClick={(e) => e.stopPropagation()}>
-                <div className="pt-lst-h" {...grab}><i className="pt-grab" /><b>{title}</b><button type="button" className="pt-lst-x" aria-label={xLabel} onClick={onX || onClose}><Icon name={xIcon} size={18} /></button></div>
+                <div className="pt-lst-h" {...grab}><i className="pt-grab" />{extra}<b>{title}</b><button type="button" className="pt-lst-x" aria-label={xLabel} onClick={onX || onClose}><Icon name={xIcon} size={18} /></button></div>
                 <div className="pt-lst-b">{children}</div>
             </div>
         </div>

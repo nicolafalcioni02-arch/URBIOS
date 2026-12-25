@@ -1,0 +1,117 @@
+/* ===== Universo: tutte le isole della scheda, il tasto che la apre e le nuvole del passaggio. ===== */
+
+/* ---------- la riga dei due tasti, uguale in Palestra e in Universo ---------- */
+.un-tasti { align-self: stretch; display: flex; align-items: center; gap: 12px; }
+.mo .un-tasti .ag-cta { flex: 1; min-width: 0; padding: 0 12px; white-space: nowrap; }
+html body .mo .un-tasti button.un-tasto { flex: none; pointer-events: auto; width: 88px; height: 66px; padding: 0; border: 0; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: #fff; box-shadow: 0 14px 30px -18px rgba(23,24,27,.35), inset 0 0 0 1px rgba(23,24,27,.08); color: #17181B; font: inherit; cursor: pointer; touch-action: manipulation; }
+.un-tasto span { font-size: 15px; line-height: 1.15; font-weight: 600; letter-spacing: -.01em; }
+html body .mo .un-tasti button.un-tasto:active { scale: .95; }
+
+/* ---------- la schermata: sopra la Palestra, sotto la barra ---------- */
+.mo.vp > .mo.un.un.un { position: absolute; inset: 0; z-index: 5; height: auto; padding-left: 0; padding-right: 0; }
+.un > * { position: relative; }
+.un .un-cielo { position: absolute; inset: 0; z-index: 0; overflow: hidden; visibility: hidden; background: linear-gradient(#FFF 6%, #DDEEFF 34%, #EAF4FF 58%, #FFF 80%); touch-action: none; user-select: none; -webkit-user-select: none; }
+.un.is-coperto .un-cielo { visibility: visible; }
+.un-cielo canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* le scritte tengono il posto anche quando non si vedono: la scena si misura su di loro */
+.un-testa, .un-basso, .un-elenco, .un-nomi { z-index: 1; visibility: hidden; opacity: 0; transition: opacity .2s, visibility 0s .2s; }
+.un.is-scritte :is(.un-testa, .un-basso, .un-elenco, .un-nomi) { visibility: visible; opacity: 1; transition: none; }
+.un-testa { flex: none; align-self: stretch; pointer-events: none; }
+.un-testa .mo-h { max-width: none; padding: 0 8px; }
+.un-conti { display: flex; justify-content: center; gap: 4px 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.un-conti > span { display: inline-flex; align-items: center; gap: 6px; }
+.un-segno { flex: none; }
+.un-vuoto { flex: 1; pointer-events: none; }
+.un .un-basso { pointer-events: none; }
+/* sta dove Palestra ha le voci, con la stessa altezza: così i due tasti non si spostano */
+.un-aiuto { height: 48px; margin: 4px 0 0; display: grid; place-items: center; font-size: 18px; font-weight: 400; white-space: nowrap; color: #3A3B44; }
+.un.is-scritte .un-tasti { animation: dz-su .5s .08s var(--dz-molla) backwards; }
+/* il nome ha un'altezza fissa: cambiando isola la scena non si muove */
+.un-nome { height: 64px; margin-bottom: 14px; justify-content: flex-end; }
+.un-nome > * { flex: none; }
+.un-nome b { font-size: 30px; -webkit-line-clamp: 1; }
+.un-nome.is-long b { font-size: 18px; line-height: 1.15; letter-spacing: -.02em; -webkit-line-clamp: 2; }
+
+/* ---------- i nomi delle settimane, ognuno sotto il suo arcipelago ---------- */
+.un .un-nomi { position: absolute; inset: 0; pointer-events: none; }
+.mo .un-nomi button { position: absolute; translate: -50% -12px; height: 44px; min-width: 44px; padding: 0 6px; border: 0; background: none; pointer-events: auto; font-size: 16px; line-height: 1; font-weight: 400; letter-spacing: -.01em; white-space: nowrap; font-variant-numeric: tabular-nums; color: #3A3B44; text-shadow: 0 0 5px #fff, 0 0 9px #fff; }
+.un-nomi span { display: inline-flex; align-items: center; gap: 6px; }
+.un-nomi small { font-size: 14px; font-weight: 400; color: #4C4E58; }
+.mo .un-nomi button.is-oggi { color: #17181B; font-weight: 700; }
+.un.is-scritte .un-nomi span { animation: un-appare .4s backwards; }
+.un.is-scritte .un-nomi { transition: opacity .4s .85s, visibility 0s .85s; }   /* arrivano per ultimi, a isole posate */
+@keyframes un-appare { from { opacity: 0; } }
+
+/* ---------- l'elenco, quando il 3D non c'è ---------- */
+.un-elenco { flex: 1; align-self: stretch; min-height: 0; margin: 4px 0 6px; padding: 12px 20px 26px; overflow-y: auto; overscroll-behavior: contain; text-align: left; -webkit-mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 44px), transparent); }
+.un-elenco section { border: 0 !important; }
+.un-elenco h2 { margin: 16px 0 2px; font-size: 17px; font-weight: 600; color: #4C4E58; }
+.mo .un-elenco .un-riga { min-height: 58px; }
+.mo .un-elenco .un-riga.is-scelta { background: linear-gradient(90deg, transparent, rgba(217,253,56,.42) 12%, rgba(217,253,56,.42) 80%, transparent); }
+.mo .un-elenco .un-riga small { font-size: 15px; }
+.un-lettore { position: absolute !important; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.un:not(.is-scritte) .un-lettore { visibility: hidden; }
+
+/* ---------- le nuvole: sbuffi con un'ombra azzurra che si chiudono dai lati e si riaprono ---------- */
+/* si muovono solo con `transform`: scorrono anche mentre il telefono è occupato a preparare la scena */
+.un-nubi { position: absolute !important; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+.un-nubi i { position: absolute; width: 150%; height: 50%; will-change: transform; transition: transform .9s cubic-bezier(.33,0,.67,1); }
+.un-nubi i:nth-of-type(odd) { left: -62%; --fuori: translateX(-72%); } .un-nubi i:nth-of-type(even) { right: -62%; --fuori: translateX(72%); }
+.un-nubi i:nth-of-type(1) { top: -16%; } .un-nubi i:nth-of-type(2) { top: -2%; } .un-nubi i:nth-of-type(3) { top: 16%; } .un-nubi i:nth-of-type(4) { top: 33%; } .un-nubi i:nth-of-type(5) { top: 50%; } .un-nubi i:nth-of-type(6) { top: 66%; }
+/* due nuvolette intere davanti alle altre: anche a schermo coperto si vede che tutto si muove */
+.un-nubi i:nth-of-type(7) { top: 22%; left: -8%; width: 84%; height: 25%; --fuori: translateX(-112%); } .un-nubi i:nth-of-type(8) { top: 50%; right: -10%; width: 92%; height: 27%; --fuori: translateX(112%); }
+.un-nubi span { display: block; width: 100%; height: 100%; will-change: transform; animation: un-vaga 3.4s ease-in-out infinite alternate; background:
+    radial-gradient(closest-side, #fff 48%, rgba(255,255,255,.86) 66%, rgba(255,255,255,0)) 24% 72% / 46% 50% no-repeat,
+    radial-gradient(closest-side, rgba(172,200,238,.54) 44%, rgba(172,200,238,0)) 24% 96% / 46% 50% no-repeat,
+    radial-gradient(closest-side, #fff 48%, rgba(255,255,255,.86) 66%, rgba(255,255,255,0)) 77% 70% / 48% 54% no-repeat,
+    radial-gradient(closest-side, rgba(172,200,238,.54) 44%, rgba(172,200,238,0)) 77% 96% / 48% 54% no-repeat,
+    radial-gradient(closest-side, #fff 48%, rgba(255,255,255,.86) 66%, rgba(255,255,255,0)) 2% 59% / 34% 42% no-repeat,
+    radial-gradient(closest-side, rgba(172,200,238,.54) 44%, rgba(172,200,238,0)) 2% 79% / 34% 42% no-repeat,
+    radial-gradient(closest-side, #fff 48%, rgba(255,255,255,.86) 66%, rgba(255,255,255,0)) 100% 55% / 32% 42% no-repeat,
+    radial-gradient(closest-side, rgba(172,200,238,.54) 44%, rgba(172,200,238,0)) 100% 76% / 32% 42% no-repeat,
+    radial-gradient(closest-side, #fff 48%, rgba(255,255,255,.86) 66%, rgba(255,255,255,0)) 47% 18% / 40% 50% no-repeat,
+    radial-gradient(closest-side, rgba(172,200,238,.54) 44%, rgba(172,200,238,0)) 47% 42% / 40% 50% no-repeat,
+    radial-gradient(closest-side, #fff 48%, rgba(255,255,255,.86) 66%, rgba(255,255,255,0)) 18% 26% / 32% 42% no-repeat,
+    radial-gradient(closest-side, rgba(172,200,238,.54) 44%, rgba(172,200,238,0)) 18% 47% / 32% 42% no-repeat,
+    radial-gradient(closest-side, #fff 48%, rgba(255,255,255,.86) 66%, rgba(255,255,255,0)) 80% 18% / 34% 44% no-repeat,
+    radial-gradient(closest-side, rgba(172,200,238,.54) 44%, rgba(172,200,238,0)) 80% 39% / 34% 44% no-repeat; }
+.un-nubi i:nth-of-type(even) span { scale: -1 1; animation-direction: alternate-reverse; animation-duration: 4.2s; }
+.un-nubi i:nth-of-type(3n) span { animation-duration: 2.8s; }
+.un-nubi i:nth-of-type(n+7) span { animation-name: un-passa; animation-duration: 4.5s; }
+@keyframes un-passa { from { transform: translate(-13%, 3%); } to { transform: translate(13%, -3%) scale(1.06); } }
+@keyframes un-vaga { from { transform: translate(-5%, -2%) scale(1); } to { transform: translate(5%, 2%) scale(1.08); } }
+/* il fondo di cielo chiaro dietro agli sbuffi: arriva quando sono già quasi chiusi e copre gli spiragli, senza lampi */
+.un-nubi b { position: absolute; inset: 0; background: linear-gradient(#fff, #EAF3FE 22%, #EAF3FE 72%, #fff); opacity: 1; transition: opacity .45s ease-out; }
+.un.is-entra .un-nubi i { animation: un-chiude .55s cubic-bezier(.33,0,.67,1) backwards; }
+.un.is-entra .un-nubi b { animation: un-velo .55s backwards; }
+@keyframes un-chiude { from { transform: var(--fuori); } }
+@keyframes un-velo { from, 45% { opacity: 0; } }
+.un:is(.is-aperto, .is-via) .un-nubi i { transform: var(--fuori); }
+.un:is(.is-aperto, .is-via) .un-nubi b { opacity: 0; }
+.un.is-aperto .un-nubi { visibility: hidden; transition: visibility 0s 1s; }
+.un.is-esce .un-nubi i { transition: transform .45s .35s cubic-bezier(.33,0,.67,1); }
+.un.is-esce .un-nubi b { transition: opacity .25s .55s; }
+.un.is-via .un-nubi i { transition-duration: .5s; }
+.un.is-via { pointer-events: none; }
+
+/* ---------- la Palestra sotto: scritte via, poi non si vede e non si tocca ---------- */
+.mo.vp:has(> .un) > :not(.un, .v3) { opacity: 0; transition: opacity .25s; }
+.mo.vp:has(> .un.is-coperto) > :not(.un) { visibility: hidden; }
+.mo.vp:has(> .un.is-via) > :not(.un, .v3) { opacity: 1; transition: opacity .35s .1s; }
+
+@media (max-height: 700px) {
+    html body .mo .un-tasti button.un-tasto { width: 80px; height: 54px; gap: 1px; }
+    .un-tasto svg { width: 21px; height: 21px; }
+    .un-aiuto { height: 40px; font-size: 16px; }
+    .un-nome { height: 56px; margin-bottom: 9px; gap: 2px; }
+    .un-nome b { font-size: 25px; } .un-nome.is-long b { font-size: 16px; line-height: 1.1; }
+    .un-conti { gap: 4px 13px; }
+}
+/* meno movimento: solo una dissolvenza */
+@media (prefers-reduced-motion: reduce) {
+    .un-nubi i, .un-nubi span { display: none; }
+    .un-nubi b, .un:is(.is-esce, .is-via) .un-nubi b { transition: opacity .2s; }
+    .un.is-entra .un-nubi b { animation: un-appare .2s backwards; }
+    .un.is-scritte :is(.un-tasti, .un-nomi span) { animation: none; }
+    .un.is-scritte .un-nomi { transition: none; }
+}

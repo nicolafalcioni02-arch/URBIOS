@@ -10,7 +10,7 @@ export const loadFoods = () => (cache ? Promise.resolve(cache) : import('../data
 }));
 const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 export const findFoods = (list, q, max = 6) => {
-    const w = norm(q).split(/\s+/).filter(Boolean);
+    const w = norm(q).split(/[^a-z0-9]+/).filter(Boolean);
     if (!w.length || !list) return [];
     // 0: parola quasi uguale (mela ~ mele), 1: parola che inizia così, 2: contenuto in qualche punto
     const one = (words, x) => { const s = x.length > 3 ? x.slice(0, -1) : x; let m = 3; for (const k of words) { if (k.startsWith(s) && k.length <= x.length + 1) return 0; if (k.startsWith(x)) m = Math.min(m, 1); else if (k.includes(x)) m = Math.min(m, 2); } return m; };

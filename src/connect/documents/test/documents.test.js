@@ -43,6 +43,9 @@ test('scheda: niente cliente/obiettivo; esercizi vuoti scartati', () => {
     assert.equal(d.body.settimane[0].giorni[0].esercizi.length, 1);
     assert.equal(d.body.settimane[0].giorni[0].esercizi[0].serie, '3 × 8');
     assert.equal(d.title, 'Forza A');
+    assert.ok(!('sesso' in d.body));   // non scritto in anagrafica: non si inventa
+    assert.equal(trainingToDocument({ scheda, summarizeSets: sets, sesso: 'F' }).body.sesso, 'F');
+    assert.ok(!('sesso' in trainingToDocument({ scheda, summarizeSets: sets, sesso: 'altro' }).body));
     assert.throws(() => trainingToDocument({ scheda: { weeks: [] }, summarizeSets: sets }));
 });
 

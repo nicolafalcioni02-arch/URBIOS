@@ -1,123 +1,148 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Icon, Sheet } from './bits.jsx';
-import { Titolo, Lato } from './mondo/pezzi.jsx';
+import { Icon, Sheet, Firma } from './bits.jsx';
+import { Titolo } from './mondo/pezzi.jsx';
 import { Palco } from './mondo/Mondo.jsx';
-import { sfera } from './mondo/forme.js';
-import { arr, daySets, dayStatus, estMinutes, fmtDay, prossimoAllenamento } from './logic.js';
+import { atleta, inApp } from './mondo/figure/index.js';
+import { Universo, TastoUniverso, preparaUniverso } from './Universo.jsx';
 
-// La scheda come una strada in 3D (ui/mondo/strada3d.js): ogni isola è una settimana, ogni tappa un allenamento.
-// Le scritte delle tappe sono pulsanti veri sopra la scena. Toccando una tappa (o il tasto in basso) si apre la scheda
-// di quel giorno. Con `id` si guarda una scheda vecchia. Senza grafica 3D resta un elenco.
-export const Palestra = ({ rt, id, finito, onBack, onScheda, onAnalisi, onArchivio }) => {
+const ATLETA = inApp(atleta, { largo: 1.35, alto: 1.65, giu: .12 });
+import { arr, daySets, dayStatus, estMinutes, fmtDay, prossimoAllenamento, ymd } from './logic.js';
+
+const quanti = (a, b) => (b > 1 ? `${a} di ${b} fatti` : a ? 'fatto' : 'un allenamento').replace(/^./, (c) => c.toUpperCase());
+
+// La scheda come isole sospese in 3D (ui/mondo/strada3d.js): in scena una settimana sola, un'isola per allenamento, URBIOS su
+// quella di oggi. Le frecce accanto al titolo, o il dito di lato, cambiano settimana; in fondo c'è il traguardo. Sotto, un nome e un tasto solo, che seguono l'isola
+// scelta: toccandone una la si sceglie, toccando quella scelta (o il tasto) si apre la scheda di quel giorno.
+// «Universo» (`Universo.jsx`) copre la schermata con tutte le settimane insieme; intanto la scena di qui è spenta: ne vive una per volta.
+// Con `id` si guarda una scheda vecchia. Senza grafica 3D resta un elenco.
+export const Palestra = ({ rt, id, finito, posto: da, onBack, onScheda, onAnalisi, onArchivio, onRicevi }) => {
     const docs = rt.docs.list(), log = rt.log.get(), prossimo = prossimoAllenamento(docs, rt.docs.get, log);
     const docId = id || (finito && finito.id) || (prossimo && prossimo.meta.docId), doc = docId && rt.docs.get(docId), weeks = arr(doc && doc.body && doc.body.settimane);
-    const tappe = weeks.flatMap((wk, w) => arr(wk.giorni).map((day, d) => ({ w, d, wk, day, st: dayStatus(log, docId, w, d, day) })));
+    const tappe = weeks.flatMap((wk, w) => arr(wk.giorni).map((g, d) => { const day = g.titolo ? g : { ...g, titolo: `Allenamento ${d + 1}` }; return { w, d, wk, day, st: dayStatus(log, docId, w, d, day) }; }));
     let qui = !id && prossimo && prossimo.meta.docId === docId && prossimo.st.state !== 'done' ? tappe.findIndex((t) => t.w === prossimo.w && t.d === prossimo.di) : tappe.findIndex((t) => t.st.state !== 'done');
     if (qui < 0) qui = tappe.length;   // tutto fatto: si è al traguardo
     // la tappa appena completata, da animare
     const appena = finito ? tappe.findIndex((t) => t.w === finito.w && t.d === finito.d && t.st.state === 'done') : -1;
     const impronta = docId + '|' + tappe.map((t) => t.st.state[0] + t.st.done).join('');
 
-    const campo = useRef(null), testa = useRef(null), [info, setInfo] = useState(false), etichette = useRef([]), scena = useRef(null), attesa = useRef(0);
-    const [vista, setVista] = useState(qui), [senza, setSenza] = useState(false);
+    const campo = useRef(null), riga = useRef(null), testa = useRef(null), basso = useRef(null), posto = useRef({ su: 0, giu: 0 }), etichette = useRef([]), scena = useRef(null), attesa = useRef(0), dopo = useRef(0);
+    const [info, setInfo] = useState(false), [senza, setSenza] = useState(false), [universo, setUniverso] = useState(false), [coperto, setCoperto] = useState(false);   // universo = montato, coperto = nasconde tutto
+    // l'isola scelta (`tappe.length` = traguardo): appena finito un allenamento è quella, poi si passa alla prossima
+    const [scelta, setVista] = useState(() => { const i = da && da.id === docId ? tappe.findIndex((t) => t.w === da.w && t.d === da.d) : -1; return appena >= 0 ? appena : i >= 0 ? i : qui; }), vista = Math.min(scelta, tappe.length);
     const apri = (i) => {
         const t = tappe[i]; if (!t || attesa.current) return;
         const vai = () => { attesa.current = 0; onScheda({ id: docId, w: t.w, d: t.d }); };
         if (!scena.current) { vai(); return; }
         scena.current.scoppia(i); attesa.current = setTimeout(vai, 380);   // prima lo schizzo, poi la scheda
     };
-    const tocco = useRef(apri); tocco.current = apri;
+    // le settimane sono le pagine della scena; dopo l'ultima, il traguardo
+    const pagine = [...new Set(tappe.map((t) => t.w))], paginaDi = (i) => (i >= tappe.length ? pagine.length : pagine.indexOf(tappe[i].w)), pagina = paginaDi(vista);
+    const scegli = (i) => { clearTimeout(dopo.current); vista0.current.festa = true; setVista(i); scena.current?.scegli(i); };
+    const vai = (i) => { scegli(i); scena.current?.vai(paginaDi(i)); };
+    // di una settimana si sceglie oggi, o la prima ancora da fare
+    const primaDi = (p) => { const sue = tappe.map((t, i) => i).filter((i) => paginaDi(i) === p); return p >= pagine.length ? tappe.length : sue.includes(qui) ? qui : sue.find((i) => tappe[i].st.state !== 'done') ?? sue[0]; };
+    const arrivata = (p) => { if (p !== pagina) scegli(primaDi(p)); };   // ci si è arrivati col dito
+    const tocca = (i) => (scena.current && i !== vista ? scegli(i) : apri(i));
+    // se si apre mentre URBIOS sta ancora festeggiando, si parla già della prossima
+    const apriUniverso = () => { if (attesa.current || universo) return; if (appena >= 0 && !vista0.current.festa) scegli(qui); scena.current?.esci?.(); setUniverso(true); };
+    const scopri = (i) => { if (i !== undefined) scegli(i); vista0.current.torna = true; setCoperto(false); };
+    const mani = useRef({}), vista0 = useRef({}); mani.current = { tocca, arrivata, vai, vista, paginaDi };
 
     useEffect(() => {
-        if (!tappe.length || !campo.current) return undefined;
-        let via = false;
+        if (coperto || !tappe.length || !campo.current) return undefined;
+        let via = false; const el = campo.current;
+        // la festa per l'allenamento finito si vede una volta sola; se è cambiata la scheda si riparte da oggi, se no dall'isola scelta
+        const festa = appena >= 0 && !vista0.current.festa ? appena : -1, parte = festa >= 0 ? festa : vista0.current.impronta && vista0.current.impronta !== impronta ? qui : vista;
+        vista0.current.impronta = impronta; if (parte !== vista) setVista(parte);
+        // quanto della scena coprono le scritte, sopra e sotto: le isole stanno in mezzo
+        const misura = () => { const r = campo.current?.getBoundingClientRect(); if (r && testa.current && basso.current) posto.current = { su: Math.max(0, testa.current.getBoundingClientRect().bottom - r.top) + 10, giu: Math.max(0, r.bottom - basso.current.getBoundingClientRect().top) + 14 }; };
+        const occhio = new ResizeObserver(misura); [campo, testa, basso].forEach((x) => x.current && occhio.observe(x.current)); misura();
+        const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         import('./mondo/strada3d.js').then(({ strada }) => {
             if (via) return;
-            scena.current = strada(campo.current, {
-                qui, finito: appena, calmo: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+            scena.current = strada(el, {
+                qui, finito: festa, scelta: parte, calmo, daUniverso: !!vista0.current.torna, spazio: () => posto.current,
                 tappe: tappe.map((t) => ({ w: t.w, n: t.d + 1, state: t.st.state, parte: t.st.tot ? t.st.done / t.st.tot : 0 })),
-                onVista: setVista, onTocco: (i) => tocco.current(i),
-                sopra: () => (testa.current ? testa.current.offsetTop + testa.current.offsetHeight + 10 : 56),
-                onPosizioni: (lista, sfera, insegne) => {
-                    lista.forEach((q, i) => {
+                onPagina: (p) => mani.current.arrivata(p), onTocco: (i) => mani.current.tocca(i),
+                onPosizioni: (lista) => lista.forEach((q, i) => {
                     const b = etichette.current[i]; if (!b) return;
-                    b.style.opacity = q.o; b.style.pointerEvents = q.o > .5 ? '' : 'none';
-                    if (!q.o) return;
-                    // una tappa oltre la porta mette il riquadro sopra l'insegna, mai davanti
-                    // le misure si leggono una volta sola: chiederle a ogni fotogramma fa ricalcolare la pagina
-                    const [bw, bh] = b.misure || (b.offsetWidth ? (b.misure = [b.offsetWidth, b.offsetHeight]) : [0, 0]);
-                    const largo = bw * q.k, sx = q.sinistra ? q.x - largo : q.x;
-                    const y = insegne.reduce((v, t) => (i >= t.da && sx < t.x1 && sx + largo > t.x0 ? Math.min(v, t.alto - bh * q.k / 2 - 5) : v), q.y);
-                    // la sfera sta davanti alle tappe lontane: dove ci passa, il loro riquadro viene ritagliato
-                    let ritaglio = '';
-                    if (sfera && q.dietro) {
-                        const w = bw, h = bh;
-                        const x = (sfera.x - q.x) / q.k + (q.sinistra ? w : 0), sy = (sfera.y - y) / q.k + h / 2, r = sfera.r / q.k;
-                        if (Math.hypot(x - Math.max(0, Math.min(x, w)), sy - Math.max(0, Math.min(sy, h))) < r) {
-                            const f = (n) => n.toFixed(1);
-                            ritaglio = `path(evenodd, "M-60 -60H${w + 60}V${h + 60}H-60Z M${f(x - r)} ${f(sy)}a${f(r)} ${f(r)} 0 1 0 ${f(2 * r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2 * r)} 0Z")`;
-                        }
-                    }
-                    b.style.clipPath = ritaglio;
-                    b.style.transformOrigin = q.sinistra ? 'right center' : 'left center';
-                    b.style.transform = `translate(${q.x}px, ${y}px) translate(${q.sinistra ? '-100%' : '0'}, -50%) scale(${q.k})`;
-                    });
-                },
+                    b.style.visibility = q.o ? 'visible' : 'hidden'; if (q.o) b.style.transform = `translate(${q.x}px, ${q.y}px) translate(-50%, -50%) scale(${q.k})`;
+                }),
             });
+            vista0.current.torna = false;
+            const m = mani.current; if (m.vista !== parte || festa < 0 && paginaDi(parte) !== paginaDi(qui)) m.vai(m.vista);
+            else if (festa >= 0) dopo.current = setTimeout(() => mani.current.vai(qui), calmo ? 60 : 3200);   // quando URBIOS è arrivata, si parla della prossima
         }).catch(() => { if (!via) setSenza(true); });
-        return () => { via = true; clearTimeout(attesa.current); attesa.current = 0; scena.current?.chiudi(); scena.current = null; };
-    }, [impronta]); // eslint-disable-line react-hooks/exhaustive-deps
+        return () => { via = true; occhio.disconnect(); clearTimeout(dopo.current); clearTimeout(attesa.current); attesa.current = 0; try { scena.current?.chiudi(); } catch (e) { console.error(e); el.querySelector('canvas')?.remove(); } scena.current = null; };   // un guaio della scena non deve fermare l'app
+    }, [impronta, coperto]); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => { if (senza && !coperto) riga.current?.scrollIntoView({ block: 'center' }); }, [senza, coperto, vista]);   // nell'elenco si vede sempre quello scelto
+    // a schermata ferma si scarica già la panoramica: poi si apre senza attese
+    useEffect(() => { const t = setTimeout(preparaUniverso, 5000); return () => clearTimeout(t); }, []);
 
     if (!tappe.length) return (
-        <div className="mo"><Titolo t="Allenamento" sotto="In attesa della scheda" /><Palco chiave="sfera" crea={sfera} etichetta="La sfera di URBIOS" /><div className="mo-basso" /></div>
+        <div className="mo"><Firma /><Titolo t="Allenamento" sotto="In attesa della scheda" /><Palco {...ATLETA} /><div className="mo-basso">{onRicevi && <button type="button" className="ag-cta" onClick={onRicevi}>Ricevi il tuo piano</button>}</div></div>
     );
-    const fatti = tappe.filter((t) => t.st.state === 'done').length;
-    const meta = tappe[Math.min(qui, tappe.length - 1)], guardata = tappe[Math.min(vista, tappe.length - 1)];
-    const sett = tappe.filter((t) => t.w === guardata.w), settFatti = sett.filter((t) => t.st.state === 'done').length;
-    const sottoDi = (t) => (t.st.state === 'done' ? 'Fatto il ' + fmtDay(t.st.date) : t.st.state === 'part' ? `${t.st.done} di ${daySets(t.day)} serie fatte` : `${arr(t.day.esercizi).length} esercizi, ${estMinutes(t.day)} min`);
+    const fatti = tappe.filter((t) => t.st.state === 'done').length, inFondo = vista >= tappe.length;
+    const guardata = tappe[Math.min(vista, tappe.length - 1)], sett = tappe.filter((t) => t.w === guardata.w), settFatti = sett.filter((t) => t.st.state === 'done').length;
+    const sottoDi = (t) => (t.st.state === 'done' ? t.st.date === ymd() ? 'Fatto oggi' : 'Fatto il ' + fmtDay(t.st.date) : t.st.state === 'part' ? `${t.st.done} di ${daySets(t.day)} serie fatte` : `${arr(t.day.esercizi).length} esercizi, ${estMinutes(t.day)} min`);
+    // un tasto solo: dice cosa succede con l'isola che si sta guardando
+    const torna = inFondo && qui < tappe.length, azione = torna ? (id ? 'Torna alla scheda' : 'Torna a oggi') : inFondo || guardata.st.state === 'done' ? 'Rivedi' : vista !== qui || id ? 'Guarda' : guardata.st.state === 'part' ? 'Riprendi' : 'Inizia';
+    const mancano = tappe.length - fatti, nome = inFondo ? (torna ? 'Ti aspetta qui' : 'Ce l’hai fatta!') : guardata.day.titolo;
+    const freccia = (d, etichetta) => <button type="button" className={'vp-freccia' + (d < 0 ? ' is-prima' : '')} aria-label={etichetta} disabled={senza || pagina + d < 0 || pagina + d > pagine.length} onClick={() => vai(primaDi(pagina + d))}><Icon name="chev" size={26} /></button>;
+    const dire = !inFondo && (guardata.wk.scarico || guardata.wk.nota), archivio = docs.filter((x) => x.kind === 'training').length > 1;
+    const sotto = coperto ? { inert: '' } : {};   // sotto all'Universo non si tocca e non si legge niente
     return (
         <div className={'mo vp' + (id ? ' is-vecchia' : '')}>
+            <div className="vp-testa" {...sotto}>{id ? <button type="button" className="vp-indietro" onClick={onBack}><Icon name="back" size={20} />Altre schede</button> : null}<Firma /></div>
+            <div className="vp-sett" ref={testa} {...sotto}>
+                {freccia(-1, 'Settimana prima')}
+                <Titolo t={senza ? 'Allenamento' : inFondo ? 'Traguardo' : `Settimana ${guardata.w + 1}`} sotto={id ? doc.title || 'Scheda' : inFondo || senza ? quanti(fatti, tappe.length) : guardata.wk.scarico ? 'Scarico, ' + quanti(settFatti, sett.length).toLowerCase() : quanti(settFatti, sett.length)} />
+                {freccia(1, pagina + 1 >= pagine.length ? 'Traguardo' : 'Settimana dopo')}
+            </div>
             {senza ? (
-                <div className="v3-elenco sc-righe">
-                    {tappe.map((t, i) => <button key={i} type="button" className="sc-riga" onClick={() => apri(i)}><span><b>{t.day.titolo}</b><small>Settimana {t.w + 1}, {sottoDi(t)}</small></span><Icon name="chev" size={18} /></button>)}
+                <div className="v3-elenco sc-righe" {...sotto}>
+                    {tappe.map((t, i) => <button key={i} type="button" ref={i === vista ? riga : null} className={'sc-riga' + (i === vista ? ' is-scelta' : '')} onClick={() => apri(i)}><span><b>{t.day.titolo}</b><small>Settimana {t.w + 1}, {sottoDi(t)}</small></span><Icon name="chev" size={18} /></button>)}
                 </div>
             ) : (
-                <div className="v3" ref={campo}>
+                <div className="v3" ref={campo} {...sotto}>
                     {tappe.map((t, i) => (
-                        <button key={t.w + '-' + t.d} ref={(b) => { etichette.current[i] = b; }} type="button" className={'v3-eti' + (t.st.state === 'done' ? ' is-fatta' : '') + (i === qui ? ' is-qui' : '')}
-                            aria-current={i === qui ? 'step' : undefined} onFocus={() => scena.current?.vai(i)} onClick={() => apri(i)}>
-                            {i === qui ? <em>{t.st.state === 'part' ? 'Da finire' : 'Tocca a te'}</em> : null}
-                            <b>{t.day.titolo}</b><small>{sottoDi(t)}</small>
-                        </button>
+                        <button key={t.w + '-' + t.d} ref={(b) => { etichette.current[i] = b; }} type="button" className="v3-eti" aria-current={i === qui ? 'step' : undefined}
+                            aria-label={`${t.day.titolo}, settimana ${t.w + 1}, ${sottoDi(t)}`} onClick={() => tocca(i)} />
                     ))}
                 </div>
             )}
-            {id ? <header className="sc-h" ref={testa}><button type="button" className="sc-indietro" aria-label="Indietro" onClick={onBack}><Icon name="back" /></button><h1>{doc.title || 'Scheda'}</h1></header> : null}
-            <div className="vp-capo" key={guardata.w}>
-                <div>
-                    <b>Settimana {guardata.w + 1} <small>di {weeks.length}</small></b>
-                    <span>{guardata.wk.scarico ? 'Scarico. ' : ''}{settFatti} di {sett.length} fatti</span>
-                </div>
-                <button type="button" onClick={() => setInfo(true)}><i aria-hidden="true">i</i>Indicazioni</button>
-            </div>
-            <div className="vp-vuoto" />
-            {!senza && Math.abs(vista - qui) > 1 && <button type="button" className="vp-oggi" onClick={() => scena.current?.vai(qui)}>Torna a oggi</button>}
+            {senza ? null : <div className="vp-vuoto" />}
             {/* fuori dalla schermata: dentro, la finestra finirebbe dietro ai tasti */}
             {info && createPortal(
                 <Sheet title={`Settimana ${guardata.w + 1} di ${weeks.length}`} onClose={() => setInfo(false)}>
                     <div className="vp-info">
                         {guardata.wk.scarico ? <p><b>Settimana di scarico</b></p> : null}
                         {guardata.wk.nota ? <p>{guardata.wk.nota}</p> : null}
-                        <p>Questa settimana: {settFatti} di {sett.length} allenamenti fatti.</p>
+                        <p>Questa settimana: {quanti(settFatti, sett.length).toLowerCase()}.</p>
                         <p>In tutta la scheda: {fatti} di {tappe.length}.</p>
                     </div>
                 </Sheet>, document.body)}
-            <div className="vp-basso">
-                {id ? null : <Lato icona="chart" nome="Analisi" onClick={onAnalisi} />}
-                <button type="button" className="vp-cta" onClick={() => apri(Math.min(qui, tappe.length - 1))}><b>{qui < tappe.length ? 'Vedi la scheda' : 'Rivedi la scheda'}</b><small>{meta.day.titolo}, settimana {meta.w + 1}</small></button>
-                {id ? null : docs.filter((x) => x.kind === 'training').length > 1 ? <Lato icona="archive" nome="Archivio" onClick={onArchivio} /> : <span className="mo-lato" aria-hidden="true" />}
+            <div className="vp-basso" ref={basso} {...sotto}>
+                <div aria-live="polite">
+                    <div className={'vp-nome' + (nome.length > 20 ? ' is-long' : '')} key={vista}>
+                        <b>{nome}</b>
+                        <span>{inFondo ? (torna ? (mancano === 1 ? 'Manca 1 allenamento' : `Mancano ${mancano} allenamenti`) : 'Tutta la scheda è completata') : sottoDi(guardata)}</span>
+                    </div>
+                </div>
+                <div className="un-tasti">
+                    <button type="button" className="ag-cta" onClick={() => (torna ? vai(qui) : apri(Math.min(vista, tappe.length - 1)))}>{azione}</button>
+                    <TastoUniverso onClick={apriUniverso} />
+                </div>
+                <div className="vp-voci">
+                    {!id && !torna && vista !== appena && pagina !== paginaDi(qui) ? <button type="button" onClick={() => vai(qui)}>{qui < tappe.length ? 'Torna a oggi' : 'Vai al traguardo'}</button> : <>
+                        {id ? null : <button type="button" onClick={onAnalisi}>Analisi</button>}
+                        {dire ? <button type="button" onClick={() => setInfo(true)}>Indicazioni</button> : null}
+                        {!id && archivio ? <button type="button" onClick={onArchivio}>Altre schede</button> : null}
+                    </>}
+                </div>
             </div>
+            {universo ? <Universo key={impronta} tappe={tappe} qui={qui} scelta={vista} vecchia={!!id} senza={senza} onCoperto={() => setCoperto(true)} onScegli={scopri} onChiudi={() => scopri()} onFine={() => setUniverso(false)} /> : null}
         </div>
     );
 };

@@ -20,6 +20,52 @@ const aN = (v, n) => {
     return out;
 };
 
+// Le sferette dentro un disegno (canvas), a nido d'ape; quelle di bordo si mettono in fila lungo il contorno, tutte alla
+// stessa distanza: così lettere e curve hanno l'orlo liscio. Al massimo `massimo`, mai più fitte di `minimo` pixel
+export const ordinate = (g, W, H, massimo, minimo = 0) => {
+    const px = g.getImageData(0, 0, W, H).data, d = new Float32Array(W * H), D = Math.SQRT2; let pieni = 0;
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const k = y * W + x, v = px[k * 4 + 3] / 255; if (v > .5) { pieni++; d[k] = Math.min(d[k - 1] + 1, d[k - W] + 1, d[k - W - 1] + D, d[k - W + 1] + D, 1e4); } else d[k] = 0; }
+    for (let y = H - 2; y > 0; y--) for (let x = W - 2; x > 0; x--) { const k = y * W + x; if (d[k]) d[k] = Math.min(d[k], d[k + 1] + 1, d[k + W] + 1, d[k + W + 1] + D, d[k + W - 1] + D); }
+    const a = (x, y) => { const i = Math.min(W - 2, Math.max(0, Math.floor(x))), j = Math.min(H - 2, Math.max(0, Math.floor(y))), u = x - i, v = y - j, k = j * W + i; return (d[k] * (1 - u) + d[k + 1] * u) * (1 - v) + (d[k + W] * (1 - u) + d[k + W + 1] * u) * v; };
+    const passo = Math.max(minimo, Math.sqrt(pieni / massimo * 1.155)), punti = [], griglia = new Map(), orlo = passo * .52, lato = passo * .74;
+    const libero = (x, y) => { const i = Math.floor(x / lato), j = Math.floor(y / lato); for (let m = -1; m <= 1; m++) for (let n = -1; n <= 1; n++) { const q = griglia.get((j + m) * 9999 + i + n); if (q && Math.hypot(q[0] - x, q[1] - y) < lato) return false; } griglia.set(j * 9999 + i, [x, y]); return true; };
+    const interni = [];
+    for (let y = 0, k = 0; y < H; y += passo * .866, k++) for (let x = (k % 2) * passo / 2; x < W; x += passo) {
+        let q = [x, y], v = a(x, y); if (v < .3) continue;
+        if (v > passo * 1.05) { interni.push(q); continue; }
+        for (let n = 0; n < 4; n++) { const gx = a(q[0] + 1.5, q[1]) - a(q[0] - 1.5, q[1]), gy = a(q[0], q[1] + 1.5) - a(q[0], q[1] - 1.5), l = Math.hypot(gx, gy); if (l < .4) break; q = [q[0] + gx / l * (orlo - v), q[1] + gy / l * (orlo - v)]; v = a(q[0], q[1]); }
+        if (libero(q[0], q[1])) punti.push(q);
+    }
+    interni.forEach((q) => { if (libero(q[0], q[1])) punti.push(q); });
+    return { punti, passo, fondo: a };   // `fondo(x, y)`: quanto si è lontani dal bordo
+};
+
+/* ---- quando URBIOS parla: lei resta, e una parte delle sue sferette esce a scrivere la frase ---- */
+// i punti della scritta, centrati nello zero, radi quanto le sferette della sfera: {punti: [x, y, ordine di lettura 0..1], alto}
+const lettere = (testo, massimo) => {
+    const righe = [];   // si va a capo spesso: parole grandi, che si leggono anche fatte di palline
+    for (const p of String(testo).replace(/-/g, '- ').split(/\s+/).filter(Boolean)) {
+        const u = righe[righe.length - 1];
+        if (u && (u + ' ' + p).length <= 9) righe[righe.length - 1] = u + ' ' + p; else righe.push(p);
+    }
+    const tela = document.createElement('canvas'), g = tela.getContext('2d', { willReadFrequently: true });
+    const font = (s) => `700 ${s}px -apple-system, "SF Pro Display", "Helvetica Neue", Arial`;
+    g.font = font(170);
+    // lettere staccate, una per una (`letterSpacing` del canvas su iPhone non c'è): se no «iii!!!» si impasta
+    const aria = .085, larga = (r, s) => [...r].reduce((t, l) => t + g.measureText(l).width, 0) + ([...r].length - 1) * s * aria;
+    // mai più grandi di «Come va??», anche le frasi corte
+    const size = Math.min(170, 170 * 610 / Math.max(...[...righe, 'Come va??'].map((r) => larga(r, 170))));
+    const W = 640, H = Math.ceil(righe.length * size * 1.06 + size * .3); tela.width = W; tela.height = H;
+    g.font = font(size); g.textBaseline = 'middle';
+    righe.forEach((r, i) => {
+        let x = W / 2 - larga(r, size) / 2;
+        for (const l of r) { g.fillText(l, x, H / 2 + (i - (righe.length - 1) / 2) * size * 1.06); x += g.measureText(l).width + size * aria; }
+    });
+    const { punti: dentro, passo } = ordinate(g, W, H, massimo, 3.5), riga = (y) => Math.min(righe.length - 1, Math.max(0, Math.round((y - H / 2) / (size * 1.06) + (righe.length - 1) / 2)));
+    const punti = dentro.map(([x, y]) => [(x - W / 2) / 188, (H / 2 - y) / 188, (riga(y) + Math.min(1, Math.max(0, x / W))) / righe.length]);
+    return { punti, alto: H / 188, righe: righe.length, grana: passo / 188 };
+};
+
 /* ---- la sfera di URBIOS: nera, con dentro il liquido lime che sale con la giornata ---- */
 // `liquido.livello` (0..1) è il bersaglio: il pelo ci arriva piano, così si vede salire.
 export const liquido = { livello: .3, ora: .08 };
@@ -38,6 +84,237 @@ export const sfera = (n) => {
             o.s = d > -.025 && d < .025 ? p.s * 1.5 : p.s;
         },
     };
+};
+
+/* ---- la sfera della Home: quella ufficiale (components/visuals/ShaderCanvas.jsx), rifatta con le bollicine ---- */
+// Ogni bollicina prende il colore che la sfera ufficiale ha in quel punto: stesso calcolo, fatto su una
+// griglia piccola, mezza a ogni fotogramma (una riga sì e una no: la differenza non si vede, il telefono fatica la metà). Il liquido lime in basso resta: dice quanto è piena la giornata.
+const L = 44, TELA = new Float32Array(L * L);   // solo il rosso: di quel colore serve la luce
+let righe = 0, dipinta = Infinity;
+const liscia = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+const ufficiale = (t) => {
+    const ca = Math.cos(t * .4), sa = Math.sin(t * .4), cb = Math.cos(t * .3), sb = Math.sin(t * .3), o = Math.sin(t * .7);
+    const mappa = (x, y, z) => {
+        const x1 = ca * x - sa * z, z1 = sa * x + ca * z, x2 = cb * x1 - sb * y, y2 = sb * x1 + cb * y;
+        const dx = x2 + o, dy = y2 + o, dz = z1 + o;
+        return Math.sqrt(dx * dx + dy * dy + dz * dz) * Math.log(Math.sqrt(x2 * x2 + y2 * y2 + z1 * z1) + 1)
+            + Math.sin(x2 * 2 + t + Math.sin(z1 * 2 + t + Math.sin(y2 * 2 + t))) * .5 - 1;
+    };
+    const salto = Math.abs(t - dipinta) > .3 ? 1 : 2; dipinta = t; righe ^= 1;   // la prima volta, o dopo una pausa, tutte
+    for (let j = salto === 1 ? 0 : righe; j < L; j += salto) for (let i = 0; i < L; i++) {
+        const u = (i / (L - 1) * 2 - 1) * .6, v = (j / (L - 1) * 2 - 1) * .6, n = Math.sqrt(u * u + v * v + 1);
+        let d = 2.5, r = 0;
+        for (let k = 0; k <= 5; k++) {
+            const x = u / n * d, y = v / n * d, z = 5 - d / n, rz = mappa(x, y, z);
+            const f = Math.min(1, Math.max(-.1, (rz - mappa(x + .1, y + .1, z + .1)) * .5));
+            const perla = liscia(.4, 1, f * f), vicino = liscia(2.5, 0, rz) * .7;
+            r = (r + vicino) * (.9 + (.8 + .2 * Math.sin(f * 3 + t)) * f * 1.2 + perla);
+            d += Math.min(rz, 1);
+        }
+        const fondo = 1 - liscia(.8, .5, Math.sqrt(u * u + v * v)) * .8;
+        TELA[j * L + i] = Math.min(1, Math.max(0, r) + fondo);
+    }
+};
+const punto = (x, y, c) => {
+    const i = Math.min(L - 1.001, Math.max(0, (x * .5 + .5) * (L - 1))), j = Math.min(L - 1.001, Math.max(0, (y * .5 + .5) * (L - 1)));
+    const a = Math.floor(i), b = Math.floor(j), fx = i - a, fy = j - b, q = b * L + a, su = q + L;
+    c[0] = (TELA[q] * (1 - fx) + TELA[q + 1] * fx) * (1 - fy) + (TELA[su] * (1 - fx) + TELA[su + 1] * fx) * fy;
+    return c;
+};
+// Quattro colori girano a un quarto di giro l'uno dall'altro e si mescolano come liquidi: davanti ce ne
+// sono sempre diversi, la sfera non è mai di una tinta sola. Il chiaroscuro dell'originale fa da ombra, mai nera.
+const TINTE = [[.38, .72, 1], [.96, .97, 1], [.5, .9, .97], [.75, .55, 1]], OMBRA = [.56, .56, .86];
+const centri = new Float32Array(8);
+const muovi = (t) => {
+    for (let k = 0; k < 4; k++) {
+        const a = t * .75 + k * Math.PI / 2 + .45 * Math.sin(t * .6 + k * 2.1), r = .68 + .2 * Math.sin(t * .85 + k * 1.7);
+        centri[k * 2] = r * Math.cos(a); centri[k * 2 + 1] = r * Math.sin(a);
+    }
+};
+// in `c[0]` arriva la luce dell'originale in quel punto, esce quello della bollicina
+const colora = (t, x, y, c) => {
+    const luce = .5 + .5 * Math.min(1, Math.max(0, (c[0] - .2) / .8));
+    const wx = x + .26 * Math.sin(2.4 * y + t * 1.5) + .12 * Math.sin(4.1 * y - t * 1.1);
+    const wy = y + .26 * Math.sin(2.2 * x - t * 1.2) + .12 * Math.sin(3.6 * x + t * 1.6);
+    let r = 0, g = 0, b = 0, somma = 0;
+    for (let k = 0; k < 4; k++) {
+        const dx = wx - centri[k * 2], dy = wy - centri[k * 2 + 1], d = dx * dx + dy * dy + .07, peso = 1 / (d * d);
+        r += peso * TINTE[k][0]; g += peso * TINTE[k][1]; b += peso * TINTE[k][2]; somma += peso;
+    }
+    c[0] = OMBRA[0] + (r / somma - OMBRA[0]) * luce; c[1] = OMBRA[1] + (g / somma - OMBRA[1]) * luce; c[2] = OMBRA[2] + (b / somma - OMBRA[2]) * luce;
+    return c;
+};
+// il fremito di sempre, più un'onda che le attraversa e la deforma: di quanto si allontana dal centro il punto (x,y,z)
+const respiro = (t, x, y, z) => (1 + .07 * Math.sin(x * 3.1 + t * 1.3) * Math.sin(y * 2.7 - t) + .05 * Math.sin(z * 4.2 + t * 1.9))
+    * (1 + .09 * Math.sin(2.1 * x + 1.7 * y + t * 2.2) * Math.sin(1.9 * z - 1.4 * y + t * 1.5));
+// la stessa pelle per chi non usa il mondo di bollicine (la sfera che cammina sulla strada, strada3d.js)
+export const pelle = {
+    respiro,
+    passo: (t) => { ufficiale(t * 2); muovi(t); },   // una volta a fotogramma, prima di chiedere i colori
+    colore: (t, x, y, c) => colora(t, x, y, punto(x, y, c)),   // (x,y) come la vede chi guarda, raggio 1
+};
+/* ---- URBIOS: una forma sola. Ogni sferetta ha un posto sulla sua pelle; quelle di una frase lo lasciano,
+   scivolano verso il basso, colano da lei come un filo d'inchiostro e scrivono da sinistra a destra. Per tornare risalgono da lì. Il colore è del punto in cui si trovano,
+   non della sferetta: così scorre sempre e non salta mai. ---- */
+const dolce = (u) => liscia(0, 1, u);
+const sorte = (x) => { const v = Math.sin(x) * 43758.5453; return v - Math.floor(v); };
+const curva = (a, b, c, d, u) => { const v = 1 - u; return v * v * v * a + 3 * v * v * u * b + 3 * v * u * u * c + u * u * u * d; };
+const tieni = (v) => (Math.abs(v) <= .8 ? v : Math.sign(v) * (.8 + .2 * Math.tanh((Math.abs(v) - .8) * 3)));
+let venuta = 0;   // 1 se prima di lei c'era una figura: allora si ricompone girando
+export const daUnaFigura = () => { venuta = 1; };
+let lei = 1;   // quanto è grande adesso: passa da una forma all'altra senza scatti
+export let arrivata = false;   // l'ingresso in scena si vede una volta per apertura
+export const giaArrivata = () => { arrivata = true; };   // è già entrata in un altro modo (lo show del primo avvio)
+const ARRIVO = 4.2;   // secondi: tutto l'ingresso
+// L'ingresso in scena: un vortice. Partono da fuori schermo, tutto intorno (oltre gli angoli), a due bracci, e girando nello stesso verso
+// arrivano al loro posto. Nessun limite in alto e in basso: passano anche sotto le scritte. `u` = 0..1, il tempo dell'ingresso
+export const vortice = (i, u, x, y, z, vista) => {
+    const h = sorte(i * 7.31), h1 = sorte(i * 12.9898) - .5, h2 = sorte(i * 39.425) - .5, da = (i % 2) * Math.PI + (h1 + h2) * .7;   // il braccio
+    const s = Math.min(1, Math.max(0, (u + .05 - h * .45) / .6)), manca = Math.pow(1 - s, 1.7), nastro = Math.sin(Math.PI * s), posto = Math.pow(1 - manca, 4);   // al suo posto ci pensa solo alla fine: prima segue il braccio
+    const fuori = Math.hypot(vista.destra, Math.max(vista.cy, window.innerHeight - vista.cy) / vista.R) * 1.2 * manca + h2 * .22 * nastro;
+    const px = x * posto + Math.cos(da) * fuori, py = y * posto + Math.sin(da) * fuori, c = Math.cos(manca * 7), g = Math.sin(manca * 7);
+    return [px * c + py * g, py * c - px * g, z * posto + h1 * .7 * nastro];
+};
+// il colore di chi è fuori da lei (scritte e sciami): un'onda lenta tra azzurro e viola, mai uno scatto
+const AZZURRO = [.36, .63, .97], VIOLA = [.65, .47, .97], FONDO = [.36, .34, .74];
+const urbios = (n, scritto, fiato = false) => {
+    const m = scritto ? Math.min(scritto.punti.length, Math.round(n * .5)) : 0;
+    // le sferette uscite sono parte di lei: rimpicciolisce di quanto le mancano, e torna grande quando rientrano
+    const piccola = Math.sqrt((n - m) / n), giu = scritto ? -(.98 * piccola + .03 + scritto.alto / 2) : 0, punti = [];
+    // due pelli, ognuna regolare: quella che resta e quella che partirà. Sfoltirne una sola lascerebbe righe vuote
+    const pelleDi = (i, quante) => { const [x, y, z] = fib(i, quante); return P(x, y, z, INK, caso(.8, 1.15), { tinta: [0, 0, 0] }); };
+    for (let i = 0; i < n - m; i++) punti.push(pelleDi(i, n - m));
+    for (let i = 0; i < m; i++) {
+        const [lx, ly, ordine] = scritto.punti[i % scritto.punti.length];
+        punti.push(Object.assign(pelleDi(i, m), { voce: true, ordine, lx, ly: ly + giu, lz: caso(-.012, .012) }));
+    }
+    // quanto dura la scrittura: chi scrive ha un passo suo, più righe più tempo
+    const SCRIVE = scritto ? .55 + .4 * scritto.righe : 0, CADE = .8, grana = scritto ? scritto.grana * 34 : 1;
+    let punta = 0, cola = 0;   // dove sta scrivendo (la goccia segue la penna) e quanto si allunga
+    let r = lei, daR = lei, prima = Infinity, raggio = lei, lontane = 0;
+    const durata = () => (forma.entrata ? ARRIVO : forma.prima ? 1.5 : .75);   // quanto ci mette a raccogliersi
+    const forma = {
+        punti, margine: m ? 1.06 : 1.2, incl: 0, fermo: true, sciame: true, dondolo: m ? .08 : .38,
+        liscio: .65,   // più piatto che pieno: poche ombre scure, le bollicine tengono un po' di rilievo
+        // l'inquadratura è sempre larga quanto «Come va??», se no le frasi corte verrebbero ingrandite
+        misura: (t, i, q, o) => {
+            if (q.voce) { o.x = q.lx < 0 ? -1.64 : 1.64; o.y = q.ly; o.z = 0; return; }
+            const k = respiro(t, q.x, q.y, q.z) * piccola;
+            o.x = q.x * k; o.y = q.y * k; o.z = q.z * k;
+        },
+        battito: (t, dt) => {
+            liquido.ora += (liquido.livello - liquido.ora) * Math.min(1, .022 * dt);
+            ufficiale(t * 2); muovi(t);
+            const e = forma.eta;
+            if (e === undefined) { r = raggio = piccola; return; }
+            if (e < prima) { daR = lei; lontane = venuta ? 1 : 0; venuta = 0; forma.entrata = !arrivata; arrivata = true; }   // la forma è appena entrata in scena
+            prima = e;
+            const a = durata();
+            const c = (e - a) % 10, meta = fiato ? .62 : 1;
+            if (e < a) r = daR + (meta - daR) * dolce(e / a);
+            else if (fiato) r = .62 + .38 * (c < 4 ? liscia(0, 4, c) : 1 - liscia(4, 10, c));
+            else r = 1 - (1 - piccola) * dolce((e - a) / .9);
+            lei = r;
+            const w = (e - a - .05) / (SCRIVE || 1), riga = w * (scritto ? scritto.righe : 1);
+            cola += ((m && w > -.12 && w < 1.12 ? 1 : 0) - cola) * Math.min(1, .16 * dt);
+            punta += ((w > 0 && w < 1 ? (riga % 1) * 2 - 1 : 0) - punta) * Math.min(1, .14 * dt);
+            raggio = r;
+            const botto = e - a + .15;   // finito l'ingresso: un respiro di assestamento
+            if (forma.entrata && botto > 0 && botto < 1.6) raggio *= 1 + .09 * Math.exp(-botto * 3) * Math.sin(botto * 11);
+        },
+        guida: (t, i, p, q, o, vista) => {
+            const e = forma.eta, a = durata(), k = respiro(t, q.x, q.y, q.z) * raggio;
+            let x = q.x * k, y = q.y * k, z = q.z * k;
+            o.s = q.s * 1.1;
+            // mentre scrive il fianco basso si tende verso la penna, come una goccia che sta per cadere
+            const giuX = punta * .42, sotto = Math.max(0, -q.y * .94 + q.x * giuX * .5), s2 = sotto * sotto, tesa = cola * s2 * s2 * sotto;
+            x += giuX * tesa * .3 * raggio; y -= tesa * .2 * raggio;
+            let staccata = 0, tinta = 0, liquida = 0;   // (`liquida` = quanto è ancora lime) quanto ha già lasciato la pelle, e quanto ha preso il colore delle scritte
+            if (q.voce) {
+                const h1 = sorte(i * 12.9898) - .5, h2 = sorte(i * 39.425) - .5, h3 = sorte(i * 4.577), parte = a + .05 + q.ordine * SCRIVE + h3 * .16;
+                const u = e === undefined ? 1 : (e - parte) / (CADE + .22 * h2);
+                staccata = u > 0 ? 1 : 0; tinta = u > 0 ? 1 : 0; liquida = 1 - liscia(.2, 1, u);   // esce del colore che ha lì sotto e sfuma scendendo
+                if (u >= 1) {   // è una lettera: si posa con un rimbalzino, poi respira con le altre
+                    const k = (u - 1) * CADE, urto = e === undefined ? 0 : Math.exp(-k * 7) * Math.cos(k * 20);
+                    x = q.lx; y = q.ly + Math.sin(t * 2.2 + q.lx * 2.6) * .014 - urto * .035; z = q.lz + urto * .06; o.s = q.s * 0 + grana * (1 + .3 * urto);
+                } else if (u > -.45) {
+                    // prima scivola sulla pelle fino alla punta della goccia, poi cola: un filo che si apre appena e si posa sulla lettera
+                    const px0 = q.lx * .2 + h1 * .16, l0 = Math.hypot(px0, 1), bx = px0 / l0 * raggio * 1.02, by = -raggio * (1.02 + .16 * cola) / l0, bz = h2 * .2;
+                    if (u <= 0) {
+                        const v = dolce(1 + u / .45), dx = q.x + (bx / raggio - q.x) * v, dy = q.y + (-1 - q.y) * v, dz = q.z + (bz - q.z) * v, l = k / (Math.hypot(dx, dy, dz) || 1);
+                        const f = v * v * v; x = dx * l + (bx - dx * l) * f; y = dy * l + (by - dy * l) * f; z = dz * l + (bz - dz * l) * f;
+                    } else {
+                        const s1 = u * u * (2.2 - 1.2 * u), dy = q.ly - by, onda = Math.sin(Math.PI * u) * (Math.sin(u * 7 - t * 5 + q.ordine * 9) * .07 + h1 * .2);
+                        x = curva(bx, bx + h1 * .1, q.lx - .2, q.lx, s1) + onda; y = curva(by, by + dy * .55 - .06, q.ly + .2 + .12 * h3, q.ly, s1) + onda * .35;
+                        z = bz + (q.lz - bz) * s1 + Math.sin(Math.PI * u) * (.16 + h2 * .4);
+                    }
+                    o.s = q.s * 1.1 + (grana - q.s * 1.1) * liscia(0, .9, u);
+                }
+            }
+            if (forma.entrata && e < a) {
+                let [qx, qy, qz] = vortice(i, e / a, x, y, z, vista);
+                if (!forma.prima) { const b = dolce(e / .6); qx = p.da[0] + (qx - p.da[0]) * b; qy = p.da[1] + (qy - p.da[1]) * b; qz = p.da[2] + (qz - p.da[2]) * b; }
+                x = qx; y = qy; z = qz;
+            } else if (e !== undefined && e < a) {   // si raccoglie: chi era fuori rientra in lei
+                const h = sorte(i * 7.31), ax = p.da[0], ay = p.da[1], az = p.da[2];
+                if (!forma.prima && ay < -daR * 1.02) {
+                    // la frase di prima risale a filo e rientra da sotto, da dove era uscita
+                    const s1 = dolce((e - h * a * .35) / (a * .65)), bx = ax * .16, by = -raggio * 1.1, giro = Math.sin(Math.PI * s1) * (h - .5) * .3;
+                    x = curva(ax, ax * .75, bx, x, s1) + giro; y = curva(ay, ay * .75 + by * .25, by, y, s1); z = curva(az, az + .2, .25, z, s1); liquida = liscia(.1, .6, s1);
+                } else {
+                    const s1 = dolce((e - h * a * .4) / (a * .6)), giro = Math.sin(Math.PI * s1) * (forma.prima ? .45 : .06 + .5 * lontane * sorte(i * 3.17));
+                    const dx = ax + (x - ax) * s1 - (y - ay) * giro, dy = ay + (y - ay) * s1 + (x - ax) * giro;
+                    x = dx; y = dy; z = az + (z - az) * s1;
+                }
+            }
+            o.x = x; o.y = y; o.z = z;
+            const u = tieni((x * vista.ca + z * vista.sa) / raggio), v = tieni(y / raggio), c = colora(t, u, v, punto(u, v, q.tinta));
+            const lontana = Math.sqrt(x * x + y * y + z * z) / raggio;
+            // chi parte lascia anche il liquido: niente lime sullo sciame né sulle parole
+            const fuori = Math.max(liscia(1.25, 1.5, lontana), staccata * liscia(1, 1.12, lontana));
+            const d = liquido.ora * 2 - 1 + .09 * Math.sin(q.x * 3.4 + t * 2.4) + .06 * Math.sin(q.z * 5 - t * 3.1) - y / raggio;
+            if (d > -.025 && fuori < 1) { const L2 = d > .025 ? LIME : CHIARO; for (let j = 0; j < 3; j++) c[j] += (L2[j] - c[j]) * (1 - fuori); }
+            // il volume: luce da in alto a sinistra, ombra viola di lato e sotto (verde sul liquido)
+            const nz = (z * vista.ca - x * vista.sa) / raggio, buio = Math.max(0, .7 - .74 * (.72 + .34 * (-.42 * u + .66 * v + .62 * nz))) * (1 - fuori);
+            if (buio > 0) { const O = d > .025 ? LIMA2 : FONDO, forza = d > .025 ? Math.min(1, buio * 1.5) : buio * .8; for (let j = 0; j < 3; j++) c[j] += (O[j] - c[j]) * forza; }
+            // fuori da lei il colore è calmo e continuo: preso dal punto, là in basso, lampeggerebbe
+            const via = Math.max(tinta, liscia(1.2, 1.75, lontana));
+            if (via > 0) { const onda = .5 + .5 * Math.sin(x * 1.1 + y * .7 - t * .75); for (let j = 0; j < 3; j++) c[j] += (AZZURRO[j] + (VIOLA[j] - AZZURRO[j]) * onda - c[j]) * via; }
+            if (liquida > 0 && (via > 0 || q.voce) && liquido.ora > .05) { const f = liquida * Math.max(via, staccata); for (let j = 0; j < 3; j++) c[j] += (LIME[j] - c[j]) * f; }
+            o.c = c;
+        },
+    };
+    return forma;
+};
+export const sferaGiorno = (n, testo) => urbios(n, testo ? lettere(testo, n * .44) : null);
+// il minuto di respiro: nessuna frase, è lei che si gonfia (4 s) e si sgonfia (6 s)
+export const sferaRespiro = (n) => urbios(n, null, true);
+
+// lei sciolta in sciame, che gira attorno a una frase (primo avvio): i colori di quando scrive.
+// Il giro è largo quanto lo schermo (`vista.destra`), così il mezzo resta libero per le parole
+export const sciame = (n) => {
+    const angoli = new Float32Array(n); let prima = Infinity, nuova = false;
+    const forma = {
+    punti: Array.from({ length: n }, (_, i) => {
+        const a = sorte(i * 12.9898) * Math.PI * 2, r = 1 + .3 * sorte(i * 78.233) ** 1.6;
+        return P(Math.cos(a) * r, Math.sin(a) * r * 1.4, (sorte(i * 4.577) - .5) * .5, INK, .5 + .75 * sorte(i * 3.31) ** 2, { a, r, h: sorte(i * 7.31), v: sorte(i * 39.425) - .5, tinta: [0, 0, 0] });
+    }),
+    margine: .8, incl: 0, fermo: true, dondolo: 0, liscio: .5,
+    battito: (t) => { ufficiale(t * 2); muovi(t); nuova = forma.eta !== undefined && forma.eta < prima; prima = forma.eta ?? Infinity; },
+    guida: (t, i, p, q, o, vista) => {
+        // le correnti: una piega che corre lungo il giro, lo stringe, lo allarga e lo torce come un nastro
+        const w = forma.eta === undefined ? 1 : dolce((forma.eta - q.h * .5) / 1.1), passo = 1.55 - q.r * .8, calma = forma.eta === undefined;
+        // l'angolo è quello che aveva: così da lei allo stormo si apre a spirale, senza che le sferette si incrocino
+        if (nuova) angoli[i] = Math.atan2(p.da[1], p.da[0]) + (q.h - .5) * .5 - t * passo;
+        const g = (calma ? q.a : angoli[i]) + t * passo, piega = Math.sin(g * 2 - t * 1.1), stretta = .62 + .38 * Math.sin(g * 3 + t * .9), torce = g * 1.5 + t * .8;
+        const largo = (q.r - 1.09) * 2.1 * stretta, r = vista.destra * (.99 + largo * Math.cos(torce) * .55 + q.v * .1 + .035 * piega);
+        const x = Math.cos(g) * r, y = Math.sin(g) * r * 1.12, z = largo * Math.sin(torce) * 1.1 + q.v * .22;
+        if (w < 1) { const d0 = Math.hypot(p.da[0], p.da[1]), k = (d0 + (Math.hypot(x, y) - d0) * w) / (Math.hypot(x, y) || 1), m = Math.min(1, forma.eta / .35); o.x = p.da[0] + (x * k - p.da[0]) * m; o.y = p.da[1] + (y * k - p.da[1]) * m; o.z = p.da[2] + (z - p.da[2]) * w; } else { o.x = x; o.y = y; o.z = z; } o.s = q.s;
+        const u = Math.cos(g) * .82, v = Math.sin(g) * .82;
+        o.c = q.h > .86 ? LIME : colora(t, u, v, punto(u, v, q.tinta));
+    },
+    };
+    return forma;
 };
 
 /* ---- tazza con vapore (colazione) ---- */
@@ -108,7 +385,7 @@ const KEY = { chest: 'chest', abs: 'abs', obliques: 'abs', biceps: 'biceps', tri
 
 // dalla figura SVG ai punti: per ognuno si ricorda il muscolo. Si calcola una volta sola per figura.
 const gia = new Map();
-const campiona = (fig, verso) => {
+export const campiona = (fig, verso) => {
     if (gia.has(fig)) return gia.get(fig);
     const [vx, vy, vw, vh] = fig.vb.split(/\s+/).map(Number), H = 420, k = H / vh, W = Math.ceil(vw * k);
     const tela = document.createElement('canvas'); tela.width = W; tela.height = H;

@@ -2,11 +2,15 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import Installa from './ui/Installa.jsx';
+import { Verticale } from './ui/Verticale.jsx';
+import { Riparo } from './ui/Riparo.jsx';
 import './patient.css';
 import './retro.css'; // aspetto "Retrò": attivo solo con <html data-look="retro">
 import './app.css'; // benvenuto, dieta e scheda nel dettaglio, tastiera
 import './ui/mondo/mondo.css'; // le schermate a bollicine
 import './ui/scambio.css'; // scambio col professionista: richiamo, invio, note, cambio
+import './ui/casa.css'; // «Gira il telefono»
+import './ui/ingresso.css'; // ingresso: frase segreta, informativa, installazione, guasti, cornice da computer
 import { applySavedLook } from './aspetto.js';
 
 // Da computer (mouse e finestra larga) l'app sta dentro un iPhone: un iframe di sé stessa, largo come il telefono,
@@ -18,7 +22,7 @@ function inTelefono() {
   const tel = document.createElement('div');
   tel.className = 'pt-iphone';
   const app = document.createElement('iframe');
-  app.src = new URL('demo.html', window.location.href).href; // da computer si parte sempre dalla prova
+  app.src = new URL('demo.html' + (/demo\.html$/.test(window.location.pathname) ? window.location.search : ''), window.location.href).href; // da computer si parte sempre dalla prova (con `?presenta` o `?figure`, se ci sono)
   app.title = 'App paziente URBIOS';
   app.allow = 'camera; clipboard-read; clipboard-write; screen-wake-lock';
   tel.append(app);
@@ -56,7 +60,7 @@ if (window.top !== window) document.documentElement.classList.add('pt-nel-tel');
 if (!daComputer) applySavedLook();   // la cornice del computer resta com'è: l'aspetto vale dentro il telefono
 
 if (daComputer) inTelefono();
-else ReactDOM.createRoot(document.getElementById('root')).render(<><App /><Installa /></>);
+else ReactDOM.createRoot(document.getElementById('root')).render(<><Riparo tutta><App /><Installa /></Riparo><Verticale /></>);
 
 // Shell in cache per usare l'app senza rete (solo nella versione pubblicata).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });

@@ -1,0 +1,44 @@
+/* I momenti di URBIOS (Momenti.jsx): la goccia sotto di lei e la Home che si fa da parte. Solo `transform` e `opacity` */
+.mo .gc { position: absolute; left: 50%; top: -50px; width: 88px; height: 72px; margin: 0 0 0 -44px; padding: 0; border: 0; background: none; touch-action: none; visibility: hidden; transition: visibility 0s .3s; -webkit-tap-highlight-color: transparent; }
+.mo .gc.is-fuori { visibility: visible; transition: none; }
+.gc:focus-visible { outline: 2px solid #17181B; outline-offset: -8px; border-radius: 30px; }
+.gc span { position: absolute; left: 34px; top: 34px; width: 20px; height: 20px; transition: transform .45s var(--dz-molla); }
+/* la stessa materia delle sferette (lime e luce di `motore.js`) */
+.gc i { display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 31% 25%, #fff 0 5%, rgba(255, 255, 255, 0) 24%), radial-gradient(circle at 38% 32%, #E6FF5C, #D1F729 42%, #A9CC1B 78%, #B9D14E 100%); opacity: 0; transform: translateY(-14px) scale(.4); transition: transform .3s ease-in, opacity .18s .1s; }
+.gc.is-fuori i { opacity: 1; transform: none; animation: gc-cade 1.15s both; }
+.gc.is-fuori.is-su i { animation: gc-torna .34s ease-in both; }
+/* la prima volta fa vedere da sola dove tirarla: due saltini, poi uno ogni 7 s, tre in tutto */
+.gc.is-fuori.is-nuova:not(.is-su) i { animation: gc-cade 1.15s both, gc-salta .8s 1.5s, gc-salta .8s 2.35s, gc-salta .8s 9.3s, gc-salta .8s 16.3s, gc-salta .8s 23.3s; }
+@keyframes gc-cade {
+    0% { transform: translateY(var(--gc-da)) scale(.3); opacity: 0; animation-timing-function: ease-out; }
+    16% { transform: translateY(calc(var(--gc-da) + 4px)) scale(.9, 1.12); opacity: 1; animation-timing-function: cubic-bezier(.55, 0, .9, .5); }
+    50% { transform: translateY(0) scale(.88, 1.16); animation-timing-function: ease-out; }
+    57% { transform: translateY(3px) scale(1.22, .78); animation-timing-function: cubic-bezier(.2, .7, .5, 1); }
+    72% { transform: translateY(-17px) scale(.97, 1.04); animation-timing-function: cubic-bezier(.5, 0, .8, .4); }
+    86% { transform: translateY(1px) scale(1.09, .91); animation-timing-function: ease-in-out; }
+    100% { transform: none; }
+}
+@keyframes gc-salta {
+    0% { transform: none; animation-timing-function: ease-in-out; }
+    18% { transform: translateY(3px) scale(1.16, .82); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+    50% { transform: translateY(-26px) scale(.86, 1.2); animation-timing-function: cubic-bezier(.6, 0, .85, .5); }
+    78% { transform: translateY(2px) scale(1.14, .86); animation-timing-function: ease-out; }
+    100% { transform: none; }
+}
+@keyframes gc-torna { to { transform: translateY(var(--gc-da)) scale(.4, .7); opacity: 0; } }
+
+/* «Mare» e «Montagna», ai lati della goccia: come le risposte di URBIOS */
+.gc-voci { position: absolute; left: 50%; width: 340px; margin-left: -170px; top: -32px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 72px; pointer-events: none; }
+.mo .gc-voci button { justify-self: start; min-height: 52px; padding: 0 14px; border: 0; background: none; font-size: 21px; font-weight: 400; color: #3A3B44; pointer-events: auto; transition: opacity .3s; animation: dz-su .6s .5s var(--dz-molla) backwards; }
+.mo .gc-voci button:first-child { justify-self: end; }
+.mo .gc-voci button:active { scale: .9; }
+.gc-voci:has([aria-pressed="true"]) button[aria-pressed="false"] { opacity: .62; }
+
+/* mentre la si tira su lei segue il dito; lasciata, torna giù con una molla */
+.ch-lui { transition: transform .5s var(--dz-molla); }
+
+@media (prefers-reduced-motion: reduce) {
+    .gc i, .gc span, .ch-lui { transition: none; }
+    .gc.is-fuori i, .gc.is-fuori.is-su i, .gc.is-fuori.is-nuova:not(.is-su) i { animation: gc-appare .3s both; }
+    @keyframes gc-appare { from { opacity: 0; } }
+}
