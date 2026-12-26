@@ -12,8 +12,7 @@ import { DailyQuote } from './widgets/DailyQuote';
 import { WaterGlasses } from './widgets/WaterGlasses';
 import { Agenda } from './widgets/Agenda';
 import { Birthdays } from './widgets/Birthdays';
-import { LabRunning } from './widgets/LabRunning';
-import { LabStock } from './widgets/LabStock';
+import { LabRunning, LabStock } from '../../laboratorio';
 
 export const WIDGETS = [
     { type: 'clock', label: 'Orologio', icon: 'ph-clock', Component: ClockRoman, tone: 'carta', size: [3, 3], min: [1, 1], fit: 'contain', fixed: true },

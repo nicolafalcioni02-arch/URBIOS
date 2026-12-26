@@ -12,8 +12,7 @@ import { COOKBOOK_DEFAULT_OPTS, COOKBOOK_VIEWS, buildCookbookHtml, pickRecipes, 
 import { MENU_DEFAULT_OPTS, MENU_VIEWS, buildMenuHtml, menusOf, pickMenu } from './docs/menu';
 import { KITCHEN_VIEWS, KITCHEN_DEFAULT_OPTS, buildKitchenHtml } from './docs/kitchenPlan';
 import { buildInvoiceHtml, invoiceTitle, invoicesOf, pickInvoice } from './docs/invoice';
-import { notebookPages } from '../../../lab/print/notebookPages';
-import { LAB_DEFAULT_OPTS, LAB_KINDS, buildLabHtml, labItems } from './docs/lab';
+import { LAB_DEFAULT_OPTS, LAB_KINDS, buildLabHtml, labItems, notebookPages } from '../../../laboratorio';
 import { fmtDate, visitsOf } from './logic/visits';
 
 // Tutto quello che si può mettere nel documento. kind: 'flow' = testo impaginato e modificabile,

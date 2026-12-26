@@ -10,7 +10,8 @@ const LAB = process.env.PROGRAMMA === 'lab';
 const PAGINA = LAB ? 'laboratorio.html' : 'index.html';
 
 export default defineConfig({
-  publicDir: LAB ? 'src/lab/public' : 'public', // le icone del Laboratorio restano fuori dalle altre build
+  // il Laboratorio sta in src/lab: archivio privato a parte, può non esserci
+  ...(LAB && { root: 'src/lab', server: { fs: { allow: [resolve('.')] } } }),
   plugins: [
     // icone: basta il woff2; gli altri tre formati peserebbero diversi MB nel file unico
     { name: 'solo-woff2', enforce: 'pre', transform: (css, id) => (/@phosphor-icons.*\.css/.test(id) ? css.replace(/(format\("woff2"\))[^;]*;/, '$1;') : null) },
@@ -38,12 +39,13 @@ export default defineConfig({
   // un solo Plotly per tutti i grafici (react-plotly.js ne porterebbe un secondo)
   resolve: { alias: { 'plotly.js/dist/plotly': 'plotly.js-dist-min' } },
   build: {
-    outDir: LAB ? 'dist-lab' : 'dist',
+    outDir: resolve(LAB ? 'dist-lab' : 'dist'),
+    emptyOutDir: true,
     target: 'esnext',
     assetsInlineLimit: 100000000, // Forza l'inclusione di immagini e font direttamente nell'HTML
     cssCodeSplit: false, // Evita di separare il file CSS dal resto
     rollupOptions: {
-      input: PAGINA,
+      input: LAB ? resolve('src/lab', PAGINA) : PAGINA,
       output: {
         inlineDynamicImports: true, // IMPORTANTE: Impedisce a React di spezzettare il codice JS in più file
       },
