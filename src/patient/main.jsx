@@ -56,11 +56,14 @@ function inTelefono() {
   document.getElementById('root').append(scelta, tel);
 }
 
-if (window.top !== window) document.documentElement.classList.add('pt-nel-tel');
+// `demo.html?tocca=Pasti|Spesa`, solo nella prova e solo dentro il sito: apre l'app già su una schermata, toccando quei tasti in fila, poi avvisa la pagina
+const passi = window.top !== window && /demo\.html$/.test(window.location.pathname) && new URLSearchParams(window.location.search).get('tocca');
+if (passi || (window.top !== window && window.screen.width > 700)) document.documentElement.classList.add('pt-nel-tel');
 if (!daComputer) applySavedLook();   // la cornice del computer resta com'è: l'aspetto vale dentro il telefono
 
 if (daComputer) inTelefono();
 else ReactDOM.createRoot(document.getElementById('root')).render(<><Riparo tutta><App /><Installa /></Riparo><Verticale /></>);
+if (passi) import('./apriSu.js').then((m) => m.apriSu(passi));
 
 // Shell in cache per usare l'app senza rete (solo nella versione pubblicata).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
