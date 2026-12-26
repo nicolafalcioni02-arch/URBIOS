@@ -14,6 +14,7 @@ import { useMacSync, SYNC_ON } from './sync/useMacSync';
 import { usePhoneSync, PHONE_SYNC } from './sync/usePhoneSync';
 import { splitSync, stamp } from './sync/lineage';
 import { merge3, equal } from './sync/merge';
+import { LAB, soloLab } from '../programma';
 
 const ArchiveContext = createContext(null);
 export const useArchive = () => useContext(ArchiveContext);
@@ -32,6 +33,7 @@ const hashString = (str) => {
     return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
 };
 const dbHash = (d) => hashString(JSON.stringify(d));
+const dalloStudio = (raw) => LAB && !!raw.pazienti?.length;
 
 const STALE = '__da_salvare__'; // forza "modifiche non salvate" (es. cambio password)
 
@@ -360,13 +362,15 @@ export const ArchiveProvider = ({ children }) => {
         if (parsed.encrypted) {
             if (!secret) return { needsSecret: true };
             const { db: raw, master, keyBlock } = await openEncrypted(parsed, secret, which);
-            const d = normalizeDb(raw);
-            activate({ db: d, enc: true, master, keyBlock, fileHash: dbHash(d), name });
+            const nuovo = dalloStudio(raw);
+            const d = normalizeDb(nuovo ? soloLab(raw) : raw);
+            activate({ db: d, enc: true, master, keyBlock, fileHash: nuovo ? STALE : dbHash(d), name: nuovo ? '' : name });
             if (PHONE_SYNC) await phone.setBase(stripExample(splitSync(d).data));
             return { ok: true };
         }
-        const d = normalizeDb(parsed.data);
-        activate({ db: d, enc: false, fileHash: dbHash(d), name });
+        const nuovo = dalloStudio(parsed.data);
+        const d = normalizeDb(nuovo ? soloLab(parsed.data) : parsed.data);
+        activate({ db: d, enc: false, fileHash: nuovo ? STALE : dbHash(d), name: nuovo ? '' : name });
         if (PHONE_SYNC) await phone.setBase(stripExample(splitSync(d).data));
         return { ok: true, legacy: !!parsed.legacy };
     };
@@ -377,7 +381,7 @@ export const ArchiveProvider = ({ children }) => {
         if (!parsed.encrypted) throw new Error('NOT_ENCRYPTED');
         const { db: raw, master, keyBlock } = await openEncrypted(parsed, recoveryCode, 'rec');
         const kb = await rewrapPassword(keyBlock, master, newPassword);
-        const d = normalizeDb(raw);
+        const d = normalizeDb(dalloStudio(raw) ? soloLab(raw) : raw);
         activate({ db: d, enc: true, master, keyBlock: kb, fileHash: STALE, name });
     };
 
@@ -430,7 +434,8 @@ export const ArchiveProvider = ({ children }) => {
     const enterDemo = async () => {
         try {
             const demo = await import('../../archivio_demo/URBIOS_demo.json');
-            activate({ db: normalizeDb((demo.default || demo).data), enc: false, fileHash: null, eph: true });
+            const dati = (demo.default || demo).data;
+            activate({ db: normalizeDb(LAB ? soloLab(dati) : dati), enc: false, fileHash: null, eph: true });
         } catch {
             activate({ db: createEmptyDb(), enc: false, fileHash: null, eph: true });
         }
@@ -442,7 +447,7 @@ export const ArchiveProvider = ({ children }) => {
         if (!d) return { ok: false };
         if (folderRef.current) return writeToFolder();
         if (PHONE_SYNC && !ephemeralRef.current) { phone.open(); return { ok: false, cancelled: true }; } // su iPhone si manda al Mac
-        const name = `URBIOS_${todayStamp()}${encryptedRef.current ? '_cifrato' : ''}.json`;
+        const name = `URBIOS_${LAB ? 'Laboratorio_' : ''}${todayStamp()}${encryptedRef.current ? '_cifrato' : ''}.json`;
         syncRef.current = stamp(syncRef.current, d); // così il Mac sa da che versione era partito questo file
         const full = { ...d, sync: syncRef.current };
         const text = encryptedRef.current ? await buildEncryptedText(full, masterRef.current, keyBlockRef.current) : buildPlainText(full, { pretty: true });

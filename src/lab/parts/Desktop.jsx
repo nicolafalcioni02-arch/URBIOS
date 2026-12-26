@@ -372,7 +372,7 @@ export const Desktop = ({ renderApp, dock, lab, empty, onExample, onOpen, onGo, 
                     {menu && (
                         <div className="dk-menu" onClick={(e) => e.stopPropagation()}>
                             <button onClick={() => { setMenu(false); onSettings && onSettings(); }}>Impostazioni</button>
-                            <button onClick={() => { setMenu(false); onBack && onBack(); }}>Cambia area</button>
+                            <button onClick={() => { setMenu(false); onBack && onBack(); }}>Esci</button>
                         </div>
                     )}
                 </header>

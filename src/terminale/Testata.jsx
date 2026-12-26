@@ -18,7 +18,7 @@ const Linguetta = ({ s, attiva, sola, onScegli, onChiudi, onLascia }) => (
     </span>
 );
 
-export const Testata = ({ schede, attiva, demo, daSalvare, onScegli, onChiudi, onNuova, onLascia, onSalva, onColori, onImpostazioni, onAree, onEsci }) => (
+export const Testata = ({ schede, attiva, demo, daSalvare, onScegli, onChiudi, onNuova, onLascia, onSalva, onColori, onImpostazioni, onEsci }) => (
     <header className="tm-testa">
         <span className="tm-marchio"><UrbiosLogo size={22} /><span>URBIOS</span></span>
         <nav className="tm-dove" aria-label="Terminali">
@@ -30,7 +30,6 @@ export const Testata = ({ schede, attiva, demo, daSalvare, onScegli, onChiudi, o
         )}
         <Tasto icona="colori" testo="Colori e carattere" onClick={onColori} />
         <Tasto icona="impostazioni" testo="Impostazioni" onClick={onImpostazioni} />
-        <Tasto icona="aree" testo="Cambia area" onClick={onAree} />
         <Tasto icona="esci" testo="Esci" onClick={onEsci} />
     </header>
 );

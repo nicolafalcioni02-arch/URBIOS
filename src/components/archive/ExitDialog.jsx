@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ask } from '../ui/ask';
 import ReactDOM from 'react-dom';
 import { useArchive } from '../../storage/ArchiveProvider';
+import { CARTELLA } from '../../programma';
 
 // "Esci": salva il file aggiornato e cancella tutto dal browser (così nulla resta su questo computer).
 export const ExitDialog = () => {
@@ -46,7 +47,7 @@ export const ExitDialog = () => {
                                 ? dirty
                                     ? 'Uscendo i dati vengono rimossi da questo telefono. Prima mandali al Mac.'
                                     : phone.unconfirmed()
-                                        ? 'I dati vengono rimossi da questo telefono. Il Mac non ha ancora confermato l’ultimo invio: controlla che il file sia in Archivio URBIOS.'
+                                        ? `I dati vengono rimossi da questo telefono. Il Mac non ha ancora confermato l’ultimo invio: controlla che il file sia in ${CARTELLA}.`
                                         : 'I dati vengono rimossi da questo telefono.'
                                 : dirty
                                     ? 'Salva il file aggiornato prima di uscire: i dati verranno poi rimossi da questo browser e restano solo nel file.'

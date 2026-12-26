@@ -6,6 +6,7 @@
 //   importato_<quando>_<nome>      i file arrivati dagli altri dispositivi, già uniti (di quelli dell'iPhone, gli ultimi 30)
 import { b64, encryptJson, decryptJson } from '../cryptoVault.js';
 import { buildEncryptedText, parseArchiveText } from '../archiveFile.js';
+import { DA_IPHONE } from '../../programma.js';
 
 export const HISTORY = 'Storico';
 const KEEP_LAST = 150; // versioni più recenti
@@ -81,7 +82,7 @@ export const prune = async (dir) => {
     const keep = new Set([...versions.slice(-KEEP_LAST).map((v) => v.name), ...[...lastOfDay.values()].slice(-KEEP_DAYS)]);
     const all = await names(h);
     const old = (prefix, has = '') => all.filter((n) => n.startsWith(prefix) && n.includes(has)).sort().slice(0, -KEEP_COPIES);
-    for (const n of [...versions.map((v) => v.name).filter((n) => !keep.has(n)), ...old('giorno_'), ...old('prima_di_unire_'), ...old('importato_', '_URBIOS_iphone_')]) await h.removeEntry(n);
+    for (const n of [...versions.map((v) => v.name).filter((n) => !keep.has(n)), ...old('giorno_'), ...old('prima_di_unire_'), ...old('importato_', `_${DA_IPHONE}`)]) await h.removeEntry(n);
 };
 
 // password appena attivata: le copie in chiaro nello Storico vanno cifrate, non lasciate leggibili

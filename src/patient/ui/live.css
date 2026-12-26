@@ -197,7 +197,7 @@ html:not([data-look='retro']) body:has(.pt-main) .pt-dsheet.lv-f .np button.np-n
 .lv-volta li { display: flex; justify-content: space-between; gap: 12px; font-size: 17px; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .lv-volta em { flex: none; font-style: normal; color: var(--t2); }
 
-@media (max-height: 780px) {   /* anche dentro Safari, dove le barre si prendono 160px: col nome su tre righe non ci starebbe */
+@media (max-height: 880px) {   /* i 96px di barre degli iPhone contano come schermo: 874 ne lasciano 778. Anche dentro Safari, dove se ne perdono 160, il nome su tre righe non ci starebbe */
     .mo:is(.is-serie, .is-edit) { --su: 11px; } .lv-titolo { min-height: 74px; } .mo.lv .lv-numeri button { min-height: 124px; }
     .mo.lv { padding-left: 16px; padding-right: 16px; }
     .lv-su { height: 42px; }

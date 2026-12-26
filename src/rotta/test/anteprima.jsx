@@ -10,7 +10,7 @@ import { dieci } from './pazienti';
 const Prova = ({ inizio }) => {
     const [db, setDb] = useState(inizio);
     window.__db = db;
-    return <ArchiveProvider><Rotta db={db} onUpdateDb={setDb} onSwitchArea={() => {}} onExit={() => {}} /></ArchiveProvider>;
+    return <ArchiveProvider><Rotta db={db} onUpdateDb={setDb} onExit={() => {}} /></ArchiveProvider>;
 };
 export const mostra = async (n = 'gente', copie = 1) => {
     window.__radice?.unmount(); // altrimenti la prova precedente continua ad ascoltare la tastiera

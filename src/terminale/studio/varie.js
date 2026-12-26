@@ -6,8 +6,8 @@ const report = () => di('I report a schermo si chiedono con una domanda; in PDF 
 const collegamenti = () => di('URBIOS lavora sul tuo computer.', ['Non ci sono integrazioni con altri servizi']);
 
 export const VARIE = [
-    [/\b(attrezz\w*|manutenzion\w*|prestit\w*|restituzione|sala|attrezzi)\b/, () => non('ha un inventario di attrezzature, sale o prestiti', ['Il Magazzino di Laboratorio tiene reagenti e materiali di laboratorio'])],
-    [/\b(sotto scorta|scorta minima|lista di riordino|riordino|inventario)\b/, () => non('ha scorte o un inventario per lo studio', ['Scorte e scadenze ci sono nel Magazzino di Laboratorio'])],
+    [/\b(attrezz\w*|manutenzion\w*|prestit\w*|restituzione|sala|attrezzi)\b/, () => non('ha un inventario di attrezzature, sale o prestiti')],
+    [/\b(sotto scorta|scorta minima|lista di riordino|riordino|inventario)\b/, () => non('ha scorte o un inventario per lo studio')],
     [/\betichetta\b/, () => non('stampa etichette')],
     [/\breport\b.*\b(ricorrente)\b|\bprogrammare un report\b/, () => non('programma report ricorrenti')],
     [/\binvia\w* un report\b/, () => non('invia report', ['I documenti di un paziente hanno «PDF e invio» nella stampa'])],

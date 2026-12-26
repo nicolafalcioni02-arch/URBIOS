@@ -62,7 +62,7 @@ export const Sidebar = ({ lab, view, alerts, onView, onOpen, onExcel, onSaveDay,
                 )}
                 <button className="set-side lab-foot-btn" onClick={onExcel}><Icon name="table" /><span className="lab-side-text">Esporta tutto in Excel</span></button>
                 {onSettings && <button className="set-side lab-foot-btn" onClick={onSettings}><Icon name="sliders" /><span className="lab-side-text">Impostazioni</span></button>}
-                <button className="set-side lab-foot-btn" onClick={onBack}><Icon name="swap" /><span className="lab-side-text">Cambia area</span></button>
+                <button className="set-side lab-foot-btn" onClick={onBack}><Icon name="swap" /><span className="lab-side-text">Esci</span></button>
                 <div className="px-2.5 pt-4"><UrbiosWordmark size={30} /></div>
             </div>
         </aside>

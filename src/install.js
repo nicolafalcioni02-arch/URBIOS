@@ -1,9 +1,12 @@
 // Installazione sul computer. Chrome ed Edge danno l'evento presto: va catturato subito, prima che React sia pronto.
 // La scheda dell'app si collega da qui (e non in index.html) perché la build a file unico non la incorpori.
+import { LAB } from './programma';
+
+export const ICONA = LAB ? './lab-192.png' : './icon-192.png';
 let prompt = null;
 const listeners = new Set();
 if (location.protocol.startsWith('http')) {
-    document.head.insertAdjacentHTML('beforeend', '<link rel="manifest" href="./app.webmanifest">');
+    document.head.insertAdjacentHTML('beforeend', `<link rel="manifest" href="./${LAB ? 'lab' : 'app'}.webmanifest">`);
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; listeners.forEach((f) => f()); });
 }
 

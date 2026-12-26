@@ -3,12 +3,13 @@
 import { sameArchive } from './engine.js';
 import { merge3, equal, warnings } from './merge.js';
 import { hashData, head, union } from './lineage.js';
+import { DA_IPHONE } from '../../programma.js';
 
 const two = (n) => String(n).padStart(2, '0');
 
 // sempre un nome nuovo: così iOS non chiede mai di sostituire e un invio non copre quello prima
 export const phoneFileName = (d = new Date()) =>
-    `URBIOS_iphone_${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}_${two(d.getHours())}-${two(d.getMinutes())}-${two(d.getSeconds())}.json`;
+    `${DA_IPHONE}${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}_${two(d.getHours())}-${two(d.getMinutes())}-${two(d.getSeconds())}.json`;
 
 // data/sync = ciò che è aperto sul telefono; base = l'ultimo archivio ricevuto dal Mac; incoming = il file scelto ora
 export const receive = ({ data, sync, base, incoming }) => {

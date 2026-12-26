@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { buildFigure, readTheme } from './figure';
 
-// Plotly arriva dal CDN di index.html; se non è raggiungibile (offline) si usa il pacchetto locale
+// Plotly sta nel programma (nessuna richiesta di rete) e si carica solo quando serve
 let plotlyPromise;
-const loadPlotly = () => {
-    if (window.Plotly) return Promise.resolve(window.Plotly);
+export const loadPlotly = () => {
     plotlyPromise ||= import('plotly.js-dist-min').then((m) => m.default || m);
     return plotlyPromise;
 };

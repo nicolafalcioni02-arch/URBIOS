@@ -10,6 +10,7 @@ import { readSource, buildText } from './engine';
 import { receive, phoneFileName } from './phone';
 import { equal } from './merge';
 import { busy } from './busy';
+import { DA_IPHONE } from '../../programma';
 import { stamp, head } from './lineage';
 
 export const PHONE_SYNC = typeof window !== 'undefined' && isIos() && !folderSupported();
@@ -83,7 +84,7 @@ export const usePhoneSync = (app) => {
     // il file scelto in «Prendi dal Mac»: si unisce da solo
     const take = useCallback(async (file) => {
         const a = appRef.current;
-        if (/^URBIOS_iphone_/i.test(file.name)) throw fail('DAL_TELEFONO');
+        if (file.name.startsWith(DA_IPHONE)) throw fail('DAL_TELEFONO');
         const data = a.dbRef.current;
         const incoming = await readSource(await readFileAsText(file), crypt());
         const r = receive({ data, sync: a.syncRef.current, base: base.current, incoming });

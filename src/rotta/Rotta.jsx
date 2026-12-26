@@ -49,7 +49,7 @@ const Stampante = ({ porta }) => { const c = usePrintCenter(); useEffect(() => {
 // quali fogli esistono per un paziente lo dicono i suoi dati
 const contenuti = (p) => (p ? { confronto: true, misure: corpi(p).length > 0, piano: pianiDieta(p).length > 0, scheda: schedeDi(p).some((s) => !s.vuota || s.bozza) || Object.keys(p.allenamento?.massimali || {}).length > 0, diario: memoria(p).diario.voci.length > 0 } : {});
 
-export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
+export const Rotta = ({ db, onUpdateDb, onExit }) => {
     const stretta = useCompact(767), tre = !useCompact(1139), normale = useCompact(1319), lato = stretta ? 132 : tre && !normale ? 320 : 304; // tre colonne, due, o una sola sul telefono
     const [oggi, setOggi] = useState(mezzogiorno);
     useEffect(() => { const id = setInterval(() => setOggi(mezzogiorno()), 60000); return () => clearInterval(id); }, []);
@@ -223,7 +223,6 @@ export const Rotta = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
         { id: 'fatture', nome: 'Fatture', altri: ['contabilità', 'conti', 'spese'], fai: () => setFuori('fatture') },
         { id: 'tasti', nome: 'Gesti e tasti', altri: ['scorciatoie', 'aiuto', 'come si scrive'], fai: () => apri('tasti') },
         { id: 'imp', nome: 'Impostazioni', fai: () => apri('impostazioni') },
-        ...(onSwitchArea ? [{ id: 'area', nome: 'Cambia area', fai: onSwitchArea }] : []),
         ...(onExit ? [{ id: 'esci', nome: 'Esci', fai: onExit }] : []),
     ];
     const capite = p ? capisci(testo, { pazienti: db.pazienti, voci, conPaziente: true }) : [];

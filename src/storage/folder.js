@@ -1,9 +1,10 @@
 // La cartella URBIOS sul computer (Chrome ed Edge): archivio più copia di riserva, scritti da soli.
 // Il browser dà accesso SOLO alla cartella scelta dall'utente; qui si ricorda qual è.
 import { loadWorking, saveWorking } from './workingCopy.js';
+import { ARCHIVIO, CARTELLA, DA_IPHONE, RISERVA } from '../programma.js';
 
-export const MAIN = 'URBIOS_archivio.json';
-export const BACKUP = 'URBIOS_riserva.json';
+export const MAIN = ARCHIVIO;
+export const BACKUP = RISERVA;
 const README = 'LEGGIMI - non toccare.txt';
 const TESTO = `CARTELLA DI URBIOS
 
@@ -58,11 +59,11 @@ const exists = async (dir) => {
     }
 };
 
-const NAME = 'Archivio URBIOS';
+const NAME = CARTELLA;
 // il più recente dei file mandati dall'iPhone: la prima volta la cartella può contenere solo quelli
 const fromPhone = async (dir) => {
     const out = [];
-    for await (const k of dir.keys()) if (/^URBIOS_iphone_.*\.json$/i.test(k)) out.push(k);
+    for await (const k of dir.keys()) if (k.startsWith(DA_IPHONE) && /\.json$/i.test(k)) out.push(k);
     return out.sort().pop();
 };
 const hasArchive = async (dir) => !!((await getFile(dir, MAIN)) || (await getFile(dir, BACKUP)) || (await fromPhone(dir)));

@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { useArchive } from '../../storage/ArchiveProvider';
 import { downloadBlob } from '../../storage/fileIO';
 import './phoneSync.css';
+import { CARTELLA, ARCHIVIO } from '../../programma';
 
 const Svg = ({ children, size = 30, ...p }) => (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...p}>{children}</svg>
@@ -15,7 +16,7 @@ const Down = () => <Svg size={22}><path d="M12 5v14M6 13l6 6 6-6" /></Svg>;
 const Check = () => <Svg size={34} className="ps-check"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" /></Svg>;
 
 const ERRORS = {
-    DAL_TELEFONO: 'Quello è un file partito dall’iPhone. Scegli URBIOS_archivio.json.',
+    DAL_TELEFONO: `Quello è un file partito dall’iPhone. Scegli ${ARCHIVIO}.`,
     CHIAVE: 'Quel file ha un’altra password. Esci e aprilo dalla schermata iniziale.',
     ALTRO_ARCHIVIO: 'È un altro archivio: non l’ho unito.',
     VERSIONE: 'Il Mac ha una versione più nuova di URBIOS: aggiorna questo telefono.',
@@ -27,7 +28,7 @@ const ERRORS = {
 const PASSI = [
     <>Tocca <strong>Salva su File</strong></>,
     <>Scegli <strong>iCloud Drive</strong>. Se si apre «iPhone», torna indietro con la freccia</>,
-    <>Apri <strong>Archivio URBIOS</strong>. Non c’è? Tocca ··· e creala con «Nuova cartella»</>,
+    <>Apri <strong>{CARTELLA}</strong>. Non c’è? Tocca ··· e creala con «Nuova cartella»</>,
     <>Tocca <strong>Salva</strong></>,
 ];
 
@@ -93,7 +94,7 @@ export const PhoneSync = () => {
     const [titolo, sotto] = {
         pronto: a.dirty ? ['Da mandare al Mac', 'Un tocco, poi «Salva su File» in iCloud Drive.'] : ['Tutto a posto', 'Non c’è niente di nuovo da mandare.'],
         invio: ['Fai così', ''],
-        inviato: ['Partito', 'Se è in Archivio URBIOS, il Mac lo unisce da solo. La prima volta, sul Mac scegli «Apri il mio archivio».'],
+        inviato: ['Partito', `Se è in ${CARTELLA}, il Mac lo unisce da solo. La prima volta, sul Mac scegli «Apri il mio archivio».`],
         ricevo: ['Arriva dal Mac', 'Un momento.'],
         ricevuto: esito && [
             esito.changed ? 'Aggiornato' : 'Eri già aggiornato',
@@ -124,7 +125,7 @@ export const PhoneSync = () => {
                 )}
                 {stato === 'pronto' && a.dirty && (
                     <ol className="ps-passi">
-                        {['Salva su File', 'iCloud Drive', 'Archivio URBIOS'].map((x, i) => <li key={x} style={{ '--i': i }}>{x}</li>)}
+                        {['Salva su File', 'iCloud Drive', CARTELLA].map((x, i) => <li key={x} style={{ '--i': i }}>{x}</li>)}
                     </ol>
                 )}
                 {errore && <p className="ps-errore" role="alert">{errore}</p>}

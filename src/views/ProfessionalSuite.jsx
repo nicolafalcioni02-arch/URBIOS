@@ -43,7 +43,7 @@ const BarBtn = ({ icon, label, note, badge, onClick, className = '' }) => (
 // il sito si apre in un'altra scheda: l'archivio resta aperto qui
 const vaiAlSito = () => window.open(import.meta.env.DEV ? 'http://localhost:5300/' : '../', '_blank', 'noopener');
 
-export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
+export const ProfessionalSuite = ({ data, onUpdateDb }) => {
     const [selectedPatientId, setSelectedPatientId] = useState(null);
     const [showSettings, setShowSettings] = useState(false);
     const [studentMode, setStudentMode] = useState(false);
@@ -280,7 +280,6 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                             <i className={`ph ${noWidgets ? 'ph-eye-slash' : 'ph-eye'}`} />
                         </button>]] : []),
                     ['impostazioni', 'Impostazioni', () => setShowSettings(true)],
-                    ...(onSwitchArea ? [['area', 'Cambia area', onSwitchArea]] : []),
                     ['sito', 'Vai al sito', vaiAlSito],
                     ['esci', 'Esci', openExitDialog],
                 ]}
@@ -412,7 +411,6 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                                 { label: 'Impostazioni', icon: 'ph-gear', onClick: () => setShowSettings(true) },
                                 { label: 'Chef', icon: 'ph-chef-hat', onClick: () => setChef(true) },
                                 { label: 'Contabilità', icon: <InvoiceIcon />, onClick: () => setInvoices(true) },
-                                ...(onSwitchArea ? [{ label: 'Cambia area', icon: 'ph-squares-four', onClick: onSwitchArea }] : []),
                             ],
                             [
                                 { label: 'Student', icon: 'ph-student', note: 'presto', onClick: () => setStudentSoonOpen(true) },
@@ -451,7 +449,6 @@ export const ProfessionalSuite = ({ data, onUpdateDb, onSwitchArea }) => {
                         <BarBtn icon="ph-calendar-dots" label="Agenda" badge={todayAppts || null} onClick={() => setAgenda({ date: dateKey(new Date()) })} />
                         <BarBtn icon={widgetsEditing ? 'ph-check' : 'ph-squares-four'} label={widgetsEditing ? 'Fine' : 'Widget'} onClick={() => setWidgetsEditing((v) => !v)} className="max-[1359px]:!hidden" />
                         <BarBtn icon="ph-gear" label="Impostazioni" onClick={() => setShowSettings(true)} />
-                        {onSwitchArea && <BarBtn icon="ph-swap" label="Cambia area" onClick={onSwitchArea} />}
                         <BarBtn icon="ph-globe" label="Vai al sito" onClick={vaiAlSito} />
                         <ArchiveStatusChip orb />
                         <BarBtn icon="ph-sign-out" label="Esci" onClick={openExitDialog} />

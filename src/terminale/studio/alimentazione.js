@@ -69,7 +69,7 @@ export const ALIMENTAZIONE = [
     [/\besporta\w* un diario\b/, () => non('esporta il diario in un file a parte', ['Resta nell’archivio'])],
     [/\bfoto\b.*\bdiario\b/, () => non('raccoglie foto nel diario')],
     [/\b(crea\w*|fare) (una )?lista della spesa\b|\besporta\w* la lista della spesa\b|\blista per reparto\b|\braggruppare la lista\b/, stampaDieta('La lista della spesa esce con la stampa del piano (e in Chef per i menù).')],
-    [/\bdispensa\b/, () => non('ha una dispensa nello studio', ['La spesa si ricava dal piano o dal menù; le scorte di laboratorio stanno nel Magazzino'])],
+    [/\bdispensa\b/, () => non('ha una dispensa nello studio', ['La spesa si ricava dal piano o dal menù'])],
     [/\bmenu settimanale\b/, inRicette('I menù si compongono in Chef; i giorni di un piano si scrivono nella dieta del paziente.')],
     [/\bmenu senza ricette\b/, (c) => { const l = menu(c).filter((m) => !(m.sections || []).some((s) => s.dishes?.length)); return l.length ? con([r(`Menù senza ricette: ${l.length}`), ...tabella([['menù'], ...l.map((m) => [m.title || 'senza titolo'])])], [], RICETTE) : di(menu(c).length ? 'Tutti i menù hanno almeno una ricetta.' : 'Non ci sono menù in archivio.', [], RICETTE); }],
     [/\bstampa\w* un menu\b|\bmenu in formato a4\b/, inRicette('I menù si stampano da Chef URBIOS, in A4.')],

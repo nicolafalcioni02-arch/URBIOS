@@ -1,12 +1,14 @@
 import React, { useRef, useEffect } from 'react';
 import { calculateTotals } from '../logic/dietTotals';
+import { loadPlotly } from '../smartReport/ReportChart';
 
 // --- SOTTO-COMPONENTE: GENERATORE MINI GRAFICI ---
 export const MiniReportChart = ({ report, allDays }) => {
     const miniPlotRef = useRef(null);
 
     useEffect(() => {
-        if (!window.Plotly || !miniPlotRef.current) return;
+        const el = miniPlotRef.current;
+        if (!el) return undefined;
 
         const config = report.config;
         let labels = [];
@@ -109,8 +111,11 @@ export const MiniReportChart = ({ report, allDays }) => {
             layout.margin = { l: 0, r: 0, b: 0, t: 0 };
         }
 
-        window.Plotly.purge(miniPlotRef.current);
-        window.Plotly.newPlot(miniPlotRef.current, plotData, layout, { displayModeBar: false, responsive: true, staticPlot: true }); // staticPlot disabilita interazioni pesanti sulle card
+        let vivo = true;
+        loadPlotly().then((P) => {
+            if (vivo) P.newPlot(el, plotData, layout, { displayModeBar: false, responsive: true, staticPlot: true }); // staticPlot disabilita interazioni
+        }).catch(() => {});
+        return () => { vivo = false; };
     }, [report, allDays]);
 
     return <div ref={miniPlotRef} style={{ width: '100%', height: '220px', marginTop: 'auto' }}></div>;

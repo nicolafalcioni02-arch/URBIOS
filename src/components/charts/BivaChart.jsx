@@ -201,7 +201,7 @@ export const BivaChart = ({ rz, xc, h }) => {
             xaxis: { title: 'R/H', showgrid: true, gridcolor: '#ddd', showbackground: false, range: [0, maxX], autorange: false },
             yaxis: { title: 'Xc/H', showgrid: true, gridcolor: '#ddd', showbackground: false, range: [0, maxY], autorange: false },
             zaxis: { title: 'Prob', showgrid: true, gridcolor: '#ddd', showbackground: false, range: [0, 'auto'], autorange: false },
-            camera: { eye: { x: 1.5, y: 1.5, z: 0.8 } },
+            camera: { eye: { x: 1.7, y: 1.7, z: 0.9 }, center: { x: 0, y: 0, z: -0.18 } }, // un po' più in alto: i nomi degli assi stanno sotto
             aspectmode: 'cube',
         },
 

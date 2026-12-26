@@ -1,7 +1,9 @@
 // Copia di lavoro nel browser (IndexedDB), per non perdere nulla se si aggiorna la pagina.
 // Se l'archivio è cifrato, qui dentro c'è SOLO testo cifrato (la chiave esiste solo in memoria).
 // Viene cancellata a "Esci".
-const DB_NAME = 'urbios-local';
+import { LAB } from '../programma.js';
+
+const DB_NAME = LAB ? 'urbios-lab' : 'urbios-local';
 const STORE = 'kv';
 const KEY = 'working';
 

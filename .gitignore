@@ -12,3 +12,4 @@ dev/
 .claude/
 docs/liquid-glass-apple-hig.md
 _site/
+dist-lab/

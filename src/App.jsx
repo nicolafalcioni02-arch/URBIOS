@@ -2,9 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { StartScreen } from './views/start/StartScreen';
 import { WelcomeView } from './views/WelcomeView';
 import { ProfessionalSuite } from './views/ProfessionalSuite';
-import { ModeSelect } from './views/ModeSelect';
 import { ProfileSetup, needsProfile } from './views/ProfileSetup';
-import { Lab } from './lab/Lab';
 import { ArchiveProvider, useArchive } from './storage/ArchiveProvider';
 import { RecoveryCodeModal } from './components/archive/RecoveryCodeModal';
 import { ExitDialog } from './components/archive/ExitDialog';
@@ -21,7 +19,7 @@ import { Terminale } from './terminale/Terminale';
 import { RetroDesk } from './looks/RetroDesk';
 
 // Il database NON è più salvato in chiaro nel browser: vive in memoria e nel file archivio dell'utente
-// (vedi src/storage/). Qui si decide solo quale schermata mostrare.
+// (vedi src/storage/). Qui si decide solo quale schermata mostrare. Il Laboratorio è un programma a parte: src/lab/LabApp.jsx.
 const AppShell = () => {
     const a = useArchive();
     useKeyboardInset();
@@ -29,41 +27,21 @@ const AppShell = () => {
     const colore = coloreOf(a.status === 'open' ? a.db : null);
     useEffect(() => { applyColore(colore); }, [colore]);
     const [welcomeDone, setWelcomeDone] = useState(false);
-    const [mode, setMode] = useState(null); // null = scelta area | 'lab' | 'sport'
     const finishWelcome = useCallback(() => setWelcomeDone(true), []);
 
-    // il Laboratorio resta fuori dall'aspetto Nuovo
-    useEffect(() => {
-        if (mode === 'lab') document.documentElement.dataset.area = 'lab';
-        else delete document.documentElement.dataset.area;
-    }, [mode]);
-
-    // l'ultima area scelta si ricorda: riaprendo, dopo il saluto, si entra lì senza scelta
-    useLayoutEffect(() => {
-        if (a.status !== 'open') { setWelcomeDone(false); setMode(null); return; }
-        const area = localStorage.getItem('urbios_area');
-        if (area === 'lab' || area === 'sport') setMode(area);
-    }, [a.status]);
-    const scegliArea = useCallback((id) => { localStorage.setItem('urbios_area', id); setMode(id); }, []);
+    useLayoutEffect(() => { if (a.status !== 'open') setWelcomeDone(false); }, [a.status]);
 
     let content = null;
     if (!a.ready) content = <div className="h-screen" style={{ background: "var(--paper)" }} />;
     else if (a.status !== 'open') content = <StartScreen />;
     else if (needsProfile(a.db)) content = <ProfileSetup data={a.db} onUpdateDb={a.setDb} />;
     else if (!welcomeDone) content = <WelcomeView data={a.db} onComplete={finishWelcome} />;
-    else if (!mode) content = <ModeSelect data={a.db} onSelect={scegliArea} onExit={a.openExitDialog} />;
-    else if (mode === 'lab')
-        content = (
-            <div className="h-screen overflow-hidden">
-                <Lab db={a.db} onUpdateDb={a.setDb} onBack={() => setMode(null)} />
-            </div>
-        );
-    else if (mode !== 'rotta' && lookOf(a.db) === 'terminale') content = <Terminale db={a.db} onUpdateDb={a.setDb} onSwitchArea={() => setMode(null)} onExit={a.openExitDialog} />;
-    else if (lookOf(a.db) === 'rotta') content = <Rotta db={a.db} onUpdateDb={a.setDb} onSwitchArea={() => setMode(null)} onExit={a.openExitDialog} />;
+    else if (lookOf(a.db) === 'terminale') content = <Terminale db={a.db} onUpdateDb={a.setDb} onExit={a.openExitDialog} />;
+    else if (lookOf(a.db) === 'rotta') content = <Rotta db={a.db} onUpdateDb={a.setDb} onExit={a.openExitDialog} />;
     else
         content = (
             <div className="h-screen overflow-hidden">
-                <ProfessionalSuite data={a.db} onUpdateDb={a.setDb} onSwitchArea={() => setMode(null)} />
+                <ProfessionalSuite data={a.db} onUpdateDb={a.setDb} />
             </div>
         );
 
@@ -75,9 +53,9 @@ const AppShell = () => {
             {a.status === 'open' && a.phone.screen && <PhoneSync />}
             {a.exitDialogOpen && a.status === 'open' && <ExitDialog />}
             {/* Hacker mode ha il suo "salva" in testata: la pastiglia coprirebbe la riga dei comandi */}
-            {a.status === 'open' && welcomeDone && mode !== 'lab' && !(mode && mode !== 'rotta' && lookOf(a.db) === 'terminale') && <ArchiveStatusChip />}
+            {a.status === 'open' && welcomeDone && lookOf(a.db) !== 'terminale' && <ArchiveStatusChip />}
             {a.status === 'open' && <SaveReminder />}
-            {a.status === 'open' && welcomeDone && mode !== 'rotta' && lookOf(a.db) === 'retro' && <RetroDesk db={a.db} onUpdateDb={a.setDb} />}
+            {a.status === 'open' && welcomeDone && lookOf(a.db) === 'retro' && <RetroDesk db={a.db} onUpdateDb={a.setDb} />}
         </>
     );
 };

@@ -69,7 +69,6 @@ const pageOf = () => {
     const scheda = q('[data-paziente]');
     if (scheda) return 'paziente:' + scheda.dataset.paziente; // ogni scheda ha i suoi: un post-it non passa da un paziente all'altro
     if (q('.home-head, .m-home-head')) return 'home';
-    if (q('.mode-select')) return 'area';
     if (q('.lab-main, .dk-screen, .lab-ws')) return 'lab';
     return 'altro';
 };

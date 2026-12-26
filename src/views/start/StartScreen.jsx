@@ -3,11 +3,12 @@ import { ShaderCanvas } from '../../components/visuals/ShaderCanvas';
 import { useArchive } from '../../storage/ArchiveProvider';
 import { readFileAsText } from '../../storage/fileIO';
 import { ALLOW_DEMO_ENTRY } from '../../config';
-import { canInstall, install, howTo, isIos } from '../../install';
+import { canInstall, install, howTo, isIos, ICONA } from '../../install';
 import { InstallaIphone } from '../InstallaIphone';
 import { SYNC_ON } from '../../storage/sync/useMacSync';
 import { PHONE_SYNC } from '../../storage/sync/usePhoneSync';
 import { ask } from '../../components/ui/ask';
+import { CARTELLA, LAB } from '../../programma';
 
 const errText = (e) =>
     ({
@@ -17,7 +18,7 @@ const errText = (e) =>
         TOO_NEW: 'Il file è stato creato con una versione più recente di URBIOS.',
         NO_CRYPTO: 'Questo browser non permette la cifratura (apri URBIOS da un browser aggiornato).',
         NOT_ENCRYPTED: "L'archivio non è cifrato: non serve il codice di recupero.",
-        MANCA: 'Non trovo più la cartella Archivio URBIOS. Premi "Cerca un’altra cartella" e indica dov’è.',
+        MANCA: `Non trovo più la cartella ${CARTELLA}. Premi "Cerca un’altra cartella" e indica dov’è.`,
         VUOTA: 'In quella cartella non c’è un archivio URBIOS.',
         ALTRO_ARCHIVIO: 'Quella è già la cartella di un archivio. Per crearne un altro fai una cartella nuova.',
         PERMESSO: 'Senza il tuo consenso non posso usare la cartella.',
@@ -48,10 +49,10 @@ export const StartScreen = () => {
     const [canvasSize, setCanvasSize] = useState(300);
     const heroRef = useRef(null);
 
-    const [help, setHelp] = useState(window.location.hash === '#installa'); // si arriva qui dalla pagina "Installa" del sito
+    const [help, setHelp] = useState(false); // istruzioni a mano, quando il browser non apre la sua finestra
 
-    // alla prima apertura si propone subito l'installazione; una volta risposto non torna più
-    const [proponi, setProponi] = useState(() => canInstall() && (!localStorage.getItem('urbios_installa_visto') || (isIos() && window.location.hash === '#installa')));
+    // alla prima apertura si propone subito l'installazione; una volta risposto torna solo arrivando dalla pagina «Installa» del sito (#installa)
+    const [proponi, setProponi] = useState(() => canInstall() && (!localStorage.getItem('urbios_installa_visto') || window.location.hash === '#installa'));
     const chiudiProposta = () => {
         localStorage.setItem('urbios_installa_visto', '1');
         setProponi(false);
@@ -151,7 +152,7 @@ export const StartScreen = () => {
             const info = await a.readFromFolder(choose);
             const res = await a.openFromFolder(info);
             if (res.needsSecret) {
-                setSource({ kind: 'folder', info, name: 'La tua cartella Archivio URBIOS' });
+                setSource({ kind: 'folder', info, name: `La tua cartella ${CARTELLA}` });
                 go('secret');
             }
         });
@@ -231,9 +232,9 @@ export const StartScreen = () => {
                     </button>
                 )}
                 <div className="st-due rise">
-                    {scelta('ph-folder-open', 'Apri il mio archivio', 'Ho già usato URBIOS', () => (a.folderSupported ? onFolder(false) : fileInput.current.click()))}
+                    {scelta('ph-folder-open', 'Apri il mio archivio', LAB ? 'Ho già usato il Laboratorio' : 'Ho già usato URBIOS', () => (a.folderSupported ? onFolder(false) : fileInput.current.click()))}
                     {scelta('ph-plus-circle', 'Comincio da zero', r || a.hasFolder ? 'Un archivio nuovo' : 'È la prima volta', () => go('new'))}
-                    {ALLOW_DEMO_ENTRY && scelta('ph-play-circle', 'Guardo la demo', 'Pazienti finti', a.enterDemo)}
+                    {ALLOW_DEMO_ENTRY && scelta('ph-play-circle', 'Guardo la demo', LAB ? 'Dati finti' : 'Pazienti finti', a.enterDemo)}
                 </div>
                 <div className="st-altro">
                     {canInstall() && (
@@ -248,7 +249,7 @@ export const StartScreen = () => {
                         </>
                     )}
                     {a.folderSupported && a.hasFolder && <button type="button" onClick={() => onFolder(true)}>Cerca un’altra cartella</button>}
-                    {a.folderSupported && <button type="button" onClick={() => fileInput.current.click()}>Ho un file salvato altrove</button>}
+                    {a.folderSupported && <button type="button" onClick={() => fileInput.current.click()}>{LAB ? 'Avevo il Laboratorio dentro URBIOS' : 'Ho un file salvato altrove'}</button>}
                     {a.legacyFound && (
                         <button type="button" onClick={() => run(a.importLegacy)} disabled={busy}>
                             <i className="ph ph-clock-counter-clockwise" aria-hidden="true"></i> Recupera i dati della versione precedente
@@ -337,7 +338,7 @@ export const StartScreen = () => {
                             <p>Premi il tasto qui sotto. Nella finestra che si apre:</p>
                             <ol>
                                 <li><i className="ph ph-desktop" aria-hidden="true"></i><span>{SYNC_ON ? <>Vai su <b>iCloud Drive</b> (per lavorare anche da iPhone)</> : <>Vai sulla <b>Scrivania</b></>}</span></li>
-                                <li><i className="ph ph-folder-plus" aria-hidden="true"></i><span>Premi <b>Nuova cartella</b> e chiamala <b>Archivio URBIOS</b></span></li>
+                                <li><i className="ph ph-folder-plus" aria-hidden="true"></i><span>Premi <b>Nuova cartella</b> e chiamala <b>{CARTELLA}</b></span></li>
                                 <li><i className="ph ph-check" aria-hidden="true"></i><span>Premi <b>Seleziona</b>, poi <b>Consenti</b></span></li>
                             </ol>
                             <p>Da lì in poi salva da solo, con una copia di riserva. {SYNC_ON ? 'URBIOS non li manda a nessuno: in iCloud Drive li copia Apple sui tuoi dispositivi.' : 'I file non escono dal computer.'}</p>
@@ -369,7 +370,7 @@ export const StartScreen = () => {
                         <ShaderCanvas size={canvasSize} className="rounded-full" />
                         <span style={{ fontSize: canvasSize * 0.27 }} aria-hidden="true">Ciao</span>
                     </div>
-                    <p>Il tuo archivio è qui, su questo computer.</p>
+                    <p>{LAB ? 'Il tuo Laboratorio è qui, su questo computer.' : 'Il tuo archivio è qui, su questo computer.'}</p>
                 </div>
                 <div className="st-fine">
                     <button type="button" className="st-crea st-entra" onClick={() => (inSospeso ? onResume() : onFolder(false))} disabled={busy} autoFocus>
@@ -388,13 +389,13 @@ export const StartScreen = () => {
     if (mode === 'home') {
         return (
             <div className="start-wrap st-home">
-                <p className="st-marca">URBIOS</p>
+                <p className="st-marca">{LAB ? 'URBIOS Laboratorio' : 'URBIOS'}</p>
                 <div className="st-testa">
                     <div className="st-sfera">
                         <ShaderCanvas size={canvasSize} className="rounded-full" />
                         <span style={{ fontSize: canvasSize * 0.27 }} aria-hidden="true">Ciao</span>
                     </div>
-                    <p>Da dove partiamo?</p>
+                    <p>{LAB ? 'Questo è il Laboratorio. Da dove partiamo?' : 'Da dove partiamo?'}</p>
                 </div>
                 {body}
                 <p className="start-foot">I dati restano solo su questo dispositivo</p>
@@ -403,8 +404,8 @@ export const StartScreen = () => {
                     <div className="st-velo">
                         <div className="st-proposta rise" role="dialog" aria-modal="true" aria-labelledby="st-proposta-t">
                             <div className="st-testata">
-                                <img src="./icon-192.png" alt="" width="104" height="104" />
-                                <h2 id="st-proposta-t">Il tuo studio, a un {isIos() ? 'tocco' : 'clic'}.</h2>
+                                <img src={ICONA} alt="" width="104" height="104" />
+                                <h2 id="st-proposta-t">Il tuo {LAB ? 'laboratorio' : 'studio'}, a un {isIos() ? 'tocco' : 'clic'}.</h2>
                             </div>
                             <ul>
                                 <li><i className="ph ph-cursor-click" aria-hidden="true"></i><span>{isIos() ? 'La sua icona nella schermata Home' : 'La sua icona nel Dock o nel menù Start'}</span></li>
@@ -413,7 +414,7 @@ export const StartScreen = () => {
                             </ul>
                             {help && <p className="st-aiuto">{howTo()}</p>}
                             <button type="button" className="st-si" onClick={async () => { if (help) chiudiProposta(); else if (await install()) chiudiProposta(); else setHelp(true); }}>
-                                {help ? 'Ho capito' : 'Installa URBIOS'}
+                                {help ? 'Ho capito' : LAB ? 'Installa il Laboratorio' : 'Installa URBIOS'}
                             </button>
                             <button type="button" className="st-no" onClick={chiudiProposta}>Continua nel browser</button>
                         </div>

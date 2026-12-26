@@ -16,7 +16,7 @@ import { ok, sotto } from './testo';
 
 const MASSIMO = 9; // Alt+1 … Alt+9
 
-export const Terminale = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
+export const Terminale = ({ db, onUpdateDb, onExit }) => {
     const { dirty, ephemeral } = useArchive();
     const [schede, setSchede] = useState(() => [{ n: 1, pid: null, iniziale: BENVENUTO }]);
     const [attiva, setAttiva] = useState(1);
@@ -77,7 +77,7 @@ export const Terminale = ({ db, onUpdateDb, onSwitchArea, onExit }) => {
                     schede={linguette} attiva={attiva} demo={ephemeral} daSalvare={dirty}
                     onScegli={(n) => (n === attiva ? api.current?.fuoco() : setAttiva(n))} onChiudi={chiudi} onNuova={() => nuova()} onLascia={() => api.current?.lancia('chiudi')}
                     onSalva={() => api.current?.lancia('salva')} onColori={() => setColori(!colori)}
-                    onImpostazioni={() => setImpostazioni(true)} onAree={onSwitchArea} onEsci={onExit}
+                    onImpostazioni={() => setImpostazioni(true)} onEsci={onExit}
                 />
 
                 <div className="tm-corpo">

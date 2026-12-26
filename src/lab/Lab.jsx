@@ -43,10 +43,9 @@ const LabInner = ({ db, onUpdateDb, onBack }) => {
     const desk = !useCompact(1099); // da 1100px: barra laterale + due colonne; sotto: barra in basso (iPad)
     const lab = useMemo(() => labOf(db), [db]);
     const ov = useMemo(() => overview(lab), [lab]);
-    // TEMPORANEO (da togliere prima della pubblicazione): i dati di esempio (exampleData.js + exampleExtra.js) ci sono sempre, senza premere nulla.
-    // Si inseriscono una volta per apertura se il laboratorio è vuoto.
+    // in demo i dati di esempio (exampleData.js + exampleExtra.js) ci sono già; in un archivio vero si mettono solo premendo «esempio»
     const seeded = useRef(false);
-    useEffect(() => { if (!seeded.current && labIsEmpty(lab)) { seeded.current = true; loadExample(onUpdateDb); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => { if (ephemeral && !seeded.current && labIsEmpty(lab)) { seeded.current = true; loadExample(onUpdateDb); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
     const alerts = ov.scaduti.length + ov.scorta.length + ov.scadenza.length;
     const [view, setView] = useState('home');
     const [sel, setSel] = useState(null); // { record, isNew }
